@@ -1335,7 +1335,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
- * code, the `definition` and `style` of a paragraph, the `section` and `appendix` of a heading and the
+ * code, the `definition` and `style` of a paragraph, the `section`, `appendix` and `unnumbered` of a heading and the
  * `marker` and `checked` of a bullet item, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
@@ -1343,7 +1343,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", withOptional("paragraph", ["align", "indent", "layout", "definition", "style"])],
-  ["heading", withOptional("heading", ["layout", "section", "appendix"])],
+  ["heading", withOptional("heading", ["layout", "section", "appendix", "unnumbered"])],
   ["bulletItem", withOptional("bulletItem", ["listStyle", "marker", "checked", "layout"])],
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
@@ -1387,7 +1387,7 @@ export const LAYOUT_BLOCK_TYPES: ReadonlySet<string> = new Set(LAYOUT_BLOCKS);
 /** The fields of §2.19 to §2.23 of v5, by block, which ProseMirror likewise writes as `null` when absent. */
 export const LIST_AND_SECTION_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
   ["paragraph", ["definition"]],
-  ["heading", ["section", "appendix"]],
+  ["heading", ["section", "appendix", "unnumbered"]],
   ["bulletItem", ["checked", "marker"]],
 ]);
 

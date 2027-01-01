@@ -150,7 +150,10 @@ const BLOCK_FIELDS: ReadonlyMap<
           "style",
         ]),
       ],
-      ["heading", new Set(["type", "id", "level", "layout", "section", "appendix", "children"])],
+      [
+        "heading",
+        new Set(["type", "id", "level", "layout", "section", "appendix", "unnumbered", "children"]),
+      ],
       [
         "bulletItem",
         new Set(["type", "id", "level", "listStyle", "marker", "checked", "layout", "children"]),
@@ -385,6 +388,9 @@ function validateBlock(
   if (has("appendix") && (raw.appendix !== true || raw.level !== 1)) {
     errors.push({ path: `${path}.appendix`, code: "HEADING_APPENDIX_INVALID" });
   }
+  if (has("unnumbered") && (raw.unnumbered !== true || raw.level !== 1 || has("appendix"))) {
+    errors.push({ path: `${path}.unnumbered`, code: "HEADING_UNNUMBERED_INVALID" });
+  }
   const section = has("section")
     ? validateSection(raw.section, `${path}.section`, errors)
     : undefined;
@@ -416,6 +422,7 @@ function validateBlock(
         ...withLayout,
         ...(section === undefined ? {} : { section }),
         ...(has("appendix") ? { appendix: true as const } : {}),
+        ...(has("unnumbered") ? { unnumbered: true as const } : {}),
         children: children as TextNodeV5[],
       };
     case "codeBlock":

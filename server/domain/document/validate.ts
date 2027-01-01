@@ -208,6 +208,8 @@ export const VALIDATION_ERROR_CODES = [
   "TABLE_DECIMAL_COLUMNS_INVALID",
   // `form` of a cross reference (v5 §2.34), appended likewise.
   "CROSS_REFERENCE_FORM_INVALID",
+  // A chapter without a number (v5 §2.35), appended likewise.
+  "HEADING_UNNUMBERED_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

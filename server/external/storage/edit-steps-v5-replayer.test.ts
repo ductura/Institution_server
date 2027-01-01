@@ -195,6 +195,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
           "definition",
           "section",
           "appendix",
+          "unnumbered",
           "checked",
           "marker",
           "style",
@@ -364,6 +365,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       ["paragraph", {}, { definition: "term" }],
       ["heading", { level: 1 }, { section }],
       ["heading", { level: 1 }, { appendix: true }],
+      ["heading", { level: 1 }, { unnumbered: true }],
       ["bulletItem", { level: 0 }, { marker: "–", checked: false }],
     ];
     for (const [type, base, fields] of cases) {
@@ -387,8 +389,9 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
           content: { attrs: object }[];
         };
         for (const { attrs } of range.content) {
-          // Every schema without these fields is also one without `style`.
-          for (const key of [...Object.keys(fields), "style"]) Reflect.deleteProperty(attrs, key);
+          // Every schema without these fields is also one without `style` and `unnumbered`.
+          for (const key of [...Object.keys(fields), "style", "unnumbered"])
+            Reflect.deleteProperty(attrs, key);
         }
         const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
         return event([{ stepType: "replace", from, to, removedSha256 }]);

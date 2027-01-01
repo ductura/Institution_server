@@ -2,7 +2,12 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
-import { appendixNumberer, captionCounter, type CaptionNumber } from "./appendix.ts";
+import {
+  appendixNumberer,
+  captionCounter,
+  unnumberedChapters,
+  type CaptionNumber,
+} from "./appendix.ts";
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { refersTo, type ReferenceWords } from "./reference-forms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
@@ -886,6 +891,7 @@ function modelOf(
       : undefined;
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
+  const unnumberedOf = unnumberedChapters();
   const boxCounts = new Map<BoxKind, number>();
   const captions = captionCounter();
   // The number of the figure at hand: the images of a group share it.
@@ -961,7 +967,8 @@ function modelOf(
       case "heading": {
         const appendix = appendixOf(node.level, "appendix" in node && node.appendix === true);
         captions.heading(node.level, appendix);
-        if (appendix === undefined) {
+        const unnumbered = unnumberedOf(node.level, "unnumbered" in node && !!node.unnumbered);
+        if (appendix === undefined && !unnumbered) {
           counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
           for (let i = node.level; i < 3; i += 1) counters[i] = 0;
         }
@@ -980,8 +987,9 @@ function modelOf(
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: appendix ?? counters.slice(0, node.level).join("."),
+          number: unnumbered ? "" : (appendix ?? counters.slice(0, node.level).join(".")),
           ...(appendix === undefined ? {} : { appendix: true as const }),
+          ...(unnumbered ? { unnumbered: true as const } : {}),
           ...("section" in node && node.section ? { section: node.section } : {}),
           runs,
           ...formatOf(node),

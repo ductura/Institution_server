@@ -58,7 +58,7 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
   const linesOf = (block: ExportBlock): string | string[] => {
     switch (block.kind) {
       case "heading":
-        return `${block.number} ${textOf(block.runs)}`;
+        return [block.number, textOf(block.runs)].filter(Boolean).join(" ");
       case "paragraph":
       case "quote":
         return textOf(block.runs);

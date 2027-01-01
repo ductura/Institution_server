@@ -1,5 +1,5 @@
 import { continuesImageGroup } from "../../domain/index.ts";
-import { appendixNumberer, captionCounter } from "./appendix.ts";
+import { appendixNumberer, captionCounter, unnumberedChapters } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -76,6 +76,7 @@ export function referencesOf(
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
   const appendixOf = appendixNumberer(labels.appendix ?? "");
+  const unnumberedOf = unnumberedChapters();
   const captions = captionCounter();
   let image = "";
   // A cross reference to any image of a group goes to the caption of the figure.
@@ -86,6 +87,7 @@ export function referencesOf(
     if (n.type === "heading") {
       const appendix = appendixOf(n.level, n.appendix === true);
       captions.heading(n.level, appendix);
+      const unnumbered = unnumberedOf(n.level, n.unnumbered === true);
       if (appendix !== undefined) {
         const letter = appendix.slice(appendix.lastIndexOf(" ") + 1);
         targets.set(n.id, {
@@ -94,12 +96,12 @@ export function referencesOf(
           full: appendix,
           ...(letter === appendix ? { number: letter } : { number: letter, apart: true }),
         });
-      } else if (printed) {
+      } else if (printed || unnumbered) {
         const text = n.children
           .map((r) => (r.type === "text" ? r.text : " "))
           .join("")
           .trim();
-        const { reference } = printed(n.level, text);
+        const reference = printed?.(n.level, text, unnumbered).reference ?? (text || "[?]");
         // A heading without a number is named by its title in every form.
         targets.set(n.id, {
           kind: "heading",

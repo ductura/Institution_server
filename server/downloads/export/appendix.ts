@@ -17,6 +17,15 @@ export function appendixNumberer(label: string) {
   };
 }
 
+/** Whether a heading is in a chapter without a number (v5 §2.35): every heading goes through it. */
+export function unnumberedChapters() {
+  let inside = false;
+  return (level: 1 | 2 | 3, unnumbered: boolean): boolean => {
+    if (level === 1) inside = unnumbered;
+    return inside;
+  };
+}
+
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /** A, B, … Z, AA, AB, …: as the columns of a sheet. */
