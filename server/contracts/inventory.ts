@@ -289,6 +289,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-51-SRV: the DOCX with the list of abbreviations; Ductus has no such route.
+  "app/api/works/[documentId]/export/with-abbreviations/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // ED-POB-129-SRV: the DOCX or ODT with the lists of captions; Ductus has no such route.
   "app/api/works/[documentId]/export/with-lists/route.ts": {
     methods: ["GET"],

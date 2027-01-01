@@ -130,6 +130,7 @@ import {
   createWorkExportChoiceRouteFor,
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
+  createWorkExportWithAbbreviationsRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -958,6 +959,7 @@ async function main(): Promise<void> {
       // ED-POB-58: the DOCX with the comments of the work, only when asked for here.
       createWorkExportCommentsRouteFor(databases.main, imageStore),
       createWorkExportWithListsRouteFor(databases.main, imageStore),
+      createWorkExportWithAbbreviationsRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),

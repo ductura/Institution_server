@@ -2,6 +2,7 @@
 import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
 import { commentedBlock, commentedWork, commentEdge, commentParts } from "./docx-comments.ts";
+import { abbreviationPage, abbreviationTable, type AbbreviationList } from "./abbreviation-list.ts";
 import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
 import { indexField, xeField, type IndexWords } from "./index-terms.ts";
@@ -366,6 +367,7 @@ export function renderDocx(
   formulas: WorkBudget = workBudget(),
   lists: readonly CaptionList[] = [],
   aligns?: "matrix",
+  abbreviations?: AbbreviationList,
 ): Uint8Array {
   const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
@@ -411,6 +413,14 @@ export function renderDocx(
     if (own) under.set(own, xml);
     else together += xml;
   }
+  // ED-POB-51-SRV: under the student's own heading, otherwise on a page of its own.
+  let ownPage = "";
+  if (abbreviations) {
+    const width = textWidthOf(page, false);
+    const own = ownHeading(model.blocks, abbreviations);
+    if (own) under.set(own, abbreviationTable(abbreviations, width));
+    else ownPage = abbreviationPage(abbreviations, width);
+  }
   let mainBody: string;
   let hasFooter = false;
   if (page.layout) {
@@ -421,7 +431,7 @@ export function renderDocx(
       cover0,
       blocks,
       render,
-      { together, under },
+      { together, under, page: ownPage },
     );
     mainBody = result.xml;
     hasFooter = result.hasFooter;
@@ -438,7 +448,8 @@ export function renderDocx(
     }
     const first = blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
-    const front = together && together + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    const lead = together + ownPage;
+    const front = lead && lead + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     mainBody = cover0 + front + body.join("") + sectionOf(page, landscape);
   }
   if (styled) {

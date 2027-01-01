@@ -850,6 +850,7 @@ export {
   createWorkExportChoiceRouteFor,
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
+  createWorkExportWithAbbreviationsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

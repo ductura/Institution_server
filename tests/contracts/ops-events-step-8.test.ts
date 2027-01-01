@@ -329,6 +329,7 @@ import {
   createWorkExportChoiceRouteFor,
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
+  createWorkExportWithAbbreviationsRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createVerifiedSheetXlsxRouteFor,
@@ -939,6 +940,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createWorkExportChoiceRouteFor", () => [createWorkExportChoiceRouteFor(STAND_IN)]],
   ["createWorkExportCommentsRouteFor", () => [createWorkExportCommentsRouteFor(STAND_IN)]],
   ["createWorkExportWithListsRouteFor", () => [createWorkExportWithListsRouteFor(STAND_IN)]],
+  [
+    "createWorkExportWithAbbreviationsRouteFor",
+    () => [createWorkExportWithAbbreviationsRouteFor(STAND_IN)],
+  ],
   ["createWorkExportOdtRouteFor", () => [createWorkExportOdtRouteFor(STAND_IN)]],
   ["createWorkExportTextRouteFor", () => [createWorkExportTextRouteFor(STAND_IN)]],
   ["createWorkExportRulesRouteFor", () => [createWorkExportRulesRouteFor(STAND_IN)]],
