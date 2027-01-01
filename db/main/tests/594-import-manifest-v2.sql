@@ -1,4 +1,4 @@
--- ED-POB-62-SRV (20270102160000): which manifest v2 a stored import may hold. Invented values only.
+-- ED-POB-62-SRV (20270102180000): which manifest v2 a stored import may hold. Invented values only.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
