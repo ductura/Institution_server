@@ -537,6 +537,8 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Boje markera u izvozu (ED-POB-115).** Student za Word i PDF bira „s bojama” ili „bez boja”: `work.export-choice.get` i `work.export-pdf-choice.get` s `highlights=keep|none` (zadano `keep`) i neobaveznim `uncited`. `none` izostavlja samo oznaku `highlight`; tekst i ostalo oblikovanje ostaju, a izbor se ne sprema u rad.
 
+**Komentari u Wordu (ED-POB-58).** Samo na zahtjev, kroz `work.export-comments.get` (upit kao `work.export-choice.get`), Word nosi komentare rada kao prave Wordove komentare na mjestu. Čita ih isti popis kao uređivač (`collaboration.list_comments_v3`), pa u datoteku ulaze samo objavljeni komentari koje ta osoba ionako vidi; nacrti i privatne bilješke nikad. Komentar stoji točno na označenom tekstu. Ako tog teksta više nema, stoji na odlomku i navodi ga, a opći komentar i komentar na nestali odlomak stoje na naslovu rada. Autor je uloga („Student”, „Nastavnik”), bez imena. Dokument i snimka se ne mijenjaju: otisak imenuje samo tekst.
+
 ## 9. Format koraka `ductus-edit-steps-v5`
 
 Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:

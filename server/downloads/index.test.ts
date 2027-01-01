@@ -52,6 +52,7 @@ describe("server/downloads public interface", () => {
       "merlinRosterCsv",
       "pageSetupOf",
       "pageShapeOf",
+      "placeComments",
       "renderDocx",
       "renderInterviewPdf",
       "renderOdt",

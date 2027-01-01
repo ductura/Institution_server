@@ -831,6 +831,7 @@ export {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportCommentsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

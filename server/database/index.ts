@@ -896,6 +896,9 @@ export {
   type WorkVersionsReader,
 } from "./work-versions/index.ts";
 export {
+  createWorkCommentsReader,
+  type WorkComments,
+  type WorkCommentsReader,
   createWorkExportFormatReader,
   createWorkCitationStyleWriter,
   createWorkFacultyStyleReader,

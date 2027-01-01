@@ -1,5 +1,6 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
 import type { PageSetup } from "../../domain/index.ts";
+import { commentedBlock, commentedWork, commentEdge, commentParts } from "./docx-comments.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
 import { createNumbering } from "./numbering-v5.ts";
 import {
@@ -101,6 +102,7 @@ function run(r: ExportRun): string {
 function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = false): string {
   return items
     .map((r) => {
+      if (r.comments !== undefined) return commentEdge(r.comments);
       if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
       // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
       if (r.formula !== undefined) {
@@ -341,11 +343,15 @@ export function renderDocx(
   let drawing = 0;
   const numbering = model.nativeLists ? createNumbering() : undefined;
   const render = (b: ExportBlock, width: number) =>
-    b.kind === "table"
-      ? tableXml(b, width, page)
-      : b.kind === "image"
-        ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
-        : block(b, links, notes, width, numbering);
+    commentedBlock(
+      b.kind === "table"
+        ? tableXml(b, width, page)
+        : b.kind === "image"
+          ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
+          : block(b, links, notes, width, numbering),
+      b.kind,
+      b.comments,
+    );
   let mainBody: string;
   let hasFooter = false;
   if (page.layout) {
@@ -379,9 +385,11 @@ export function renderDocx(
     mainBody = resolve(mainBody);
     notes.xml = notes.xml.map(resolve);
   }
+  if (model.comments) mainBody = commentedWork(mainBody, model.comments.onWork);
   const mathNs = mainBody.includes("<m:oMath") ? ` xmlns:m="${MATH_NS}"` : "";
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   // Parts for footnotes only when the work has one, so a work without stays byte-equal.
+  const comments = commentParts(head, model.comments);
   const nums = numbering?.xml();
   const numParts: [string, string][] = nums
     ? [["word/numbering.xml", `${head}<w:numbering ${NS}>${nums}</w:numbering>`]]
@@ -404,7 +412,7 @@ export function renderDocx(
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${styled ? '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' : ""}${props}</w:style>`;
   const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) + ownStyles(model.styles) : ""}</w:styles>`;
-  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
+  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${comments.rels}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")
       ? '<Default Extension="png" ContentType="image/png"/>'
@@ -417,7 +425,7 @@ export function renderDocx(
     [
       [
         "[Content_Types].xml",
-        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${nums ? '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' : ""}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}</Types>`,
+        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${nums ? '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' : ""}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}${comments.types}</Types>`,
       ],
       [
         "_rels/.rels",
@@ -434,6 +442,7 @@ export function renderDocx(
         ? [["word/footer1.xml", `${head}<w:ftr ${NS}>${footerXml(page.layout)}</w:ftr>`]]
         : []),
       ...noteParts,
+      ...comments.parts,
     ]
       .map(([name, xml]): ZipEntry => ({ name: name!, data: enc.encode(xml) }))
       .concat(parts.map((p): ZipEntry => ({ name: `word/media/${p.name}`, data: p.bytes }))),

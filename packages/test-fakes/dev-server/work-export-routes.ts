@@ -17,12 +17,14 @@ import {
   type CanonicalDocumentV4,
   type RichDocument,
   type UncitedSources,
+  type WorkComment,
 } from "../../../server/domain/index.ts";
 import {
   A4_PAGE,
   buildExportModel,
   hasListedSources,
   highlightsOf,
+  placeComments,
   PPTX_TYPE,
   ODT_TYPE,
   renderDocx,
@@ -39,6 +41,7 @@ import {
 import { pinsOf } from "./assignment-template-routes.ts";
 import type { Context, Handlers, Reply } from "./server.ts";
 import { readerOf } from "./state.ts";
+import { windowOf } from "./collaboration-routes.ts";
 
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -61,6 +64,33 @@ function styleOf(state: State, work: Work) {
   return { id: null, family, confirmed: pinned !== null };
 }
 
+/** The comments of the work as the list of comments shows them. */
+function commentsOf(state: State, work: Work): WorkComment[] {
+  const own = state.comments.filter((c) => c.documentId === work.documentId);
+  return own.map((c) => {
+    const thread = own.filter((o) => o.threadId === c.threadId);
+    const opening = thread[0] === c;
+    const place = opening ? state.threadPlace.get(c.threadId) : undefined;
+    const also = opening ? (state.threadPlaces.get(c.threadId) ?? []) : [];
+    return {
+      threadId: c.threadId,
+      commentId: c.id,
+      position: thread.indexOf(c) + 1,
+      authorRole: c.authorId === work.studentId ? "student" : "teacher",
+      body: c.deletedAt === null ? c.body : null,
+      resolved: state.threads.get(c.threadId) === "resolved",
+      createdWindow: windowOf(c.at),
+      anchors: (c.anchor === null
+        ? also
+        : [c.anchor, ...also]) as unknown as WorkComment["anchors"],
+      node: place?.type === "node" ? { nodeId: place.nodeId, quote: place.quote } : null,
+      suggestion: opening
+        ? (state.suggestions.find((s) => s.threadId === c.threadId)?.text ?? null)
+        : null,
+    };
+  });
+}
+
 type Asked = Parameters<NonNullable<Handlers["work.export-with-uncited.get"]>>[0];
 
 /** The DOCX of the current revision, with these uncited sources in its literature. */
@@ -69,6 +99,7 @@ function docxOf(
   versionId: string | undefined,
   uncited: UncitedSources | undefined | "invalid",
   highlights?: "none",
+  withComments = false,
 ) {
   if (account === null) return { error: "unauthorized" as const };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -93,13 +124,18 @@ function docxOf(
     citations,
     ...(highlights && { highlights }),
   });
-  const model = buildExportModel(
-    (snapshot.highlights === "none"
+  const printed = (
+    snapshot.highlights === "none"
       ? withoutHighlights(snapshot.document as RichDocument)
-      : snapshot.document) as CanonicalDocumentV4,
-    merlinHr.exportLabels,
-    citations,
-  );
+      : snapshot.document
+  ) as CanonicalDocumentV4;
+  const plain = buildExportModel(printed, merlinHr.exportLabels, citations);
+  const model = withComments
+    ? placeComments(plain, printed, {
+        list: commentsOf(state, work),
+        labels: merlinHr.exportComments,
+      })
+    : plain;
   return {
     status: 200 as const,
     headers: {
@@ -108,6 +144,22 @@ function docxOf(
     },
     body: new Blob([renderDocx(model, snapshot.cover, snapshot.pageSetup)], { type: DOCX_TYPE }),
   };
+}
+
+function choiceOf(
+  asked: Context<"work.export-choice.get" | "work.export-comments.get">,
+  withComments: boolean,
+) {
+  const query = new URLSearchParams(asked.query);
+  const highlights = highlightsOf(query);
+  const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+  return docxOf(
+    asked,
+    asked.query.versionId,
+    highlights === "invalid" ? "invalid" : uncited,
+    highlights === "none" ? highlights : undefined,
+    withComments,
+  );
 }
 
 function sheetWorkbook(
@@ -148,17 +200,9 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
   "work.export-with-uncited.get": (asked) =>
     docxOf(asked, asked.query.versionId, uncitedOf(new URLSearchParams(asked.query))),
   // ED-POB-115: the DOCX with the student's choices.
-  "work.export-choice.get": (asked) => {
-    const query = new URLSearchParams(asked.query);
-    const highlights = highlightsOf(query);
-    const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
-    return docxOf(
-      asked,
-      asked.query.versionId,
-      highlights === "invalid" ? "invalid" : uncited,
-      highlights === "none" ? highlights : undefined,
-    );
-  },
+  "work.export-choice.get": (asked) => choiceOf(asked, false),
+  // ED-POB-58: the same DOCX with the comments of the work.
+  "work.export-comments.get": (asked) => choiceOf(asked, true),
   // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, for the readers of the DOCX.
   // A work whose document is not a valid spreadsheet (a text work) and an unknown
   // sheet are the same 404. The real source is app.read_work_export.

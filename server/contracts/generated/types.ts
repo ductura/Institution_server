@@ -5755,6 +5755,13 @@ export type Operations = {
     success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
+  "work.export-comments.get": {
+    params: { "documentId": string };
+    query: { "highlights"?: "keep" | "none"; "uncited"?: string; "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.export-odt.get": {
     params: { "documentId": string };
     query: { "versionId"?: string };

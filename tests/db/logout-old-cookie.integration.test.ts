@@ -121,6 +121,7 @@ import {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportCommentsRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createVerifiedSheetXlsxRouteFor,
@@ -1532,6 +1533,13 @@ const SESSION_ROUTES = {
   "work.export-choice.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/choice?highlights=none`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-POB-58: the DOCX with comments of a work it may not read is 404, as a missing work.
+  "work.export-comments.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/comments`,
     body: () => undefined,
     live: 404,
   },
@@ -6899,6 +6907,7 @@ const FACTORIES = [
   "createWorkExportRouteFor",
   "createWorkExportWithUncitedRouteFor",
   "createWorkExportChoiceRouteFor",
+  "createWorkExportCommentsRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -7283,6 +7292,7 @@ const MOUNTED = [
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportChoiceRouteFor(databases.main),
+  createWorkExportCommentsRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),

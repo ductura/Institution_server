@@ -21,6 +21,7 @@ export {
   renderWorkDocx,
   hasListedSources,
   highlightsOf,
+  placeComments,
   styledCitations,
   uncitedOf,
   type UncitedSources,

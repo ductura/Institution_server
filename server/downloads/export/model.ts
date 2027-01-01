@@ -1,5 +1,6 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
@@ -87,6 +88,8 @@ export type ExportRun = {
   readonly ref?: string;
   /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
   readonly lineBreak?: true;
+  /** ED-POB-58: where these comments of the file begin or end; the run has no text. */
+  readonly comments?: { readonly at: "start" | "end"; readonly ids: readonly number[] };
 };
 
 /** The runs as text on one line, a line break as a space: a title, a heading to compare. */
@@ -130,7 +133,11 @@ export const justifiedBlocks = (
         b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
       );
 
-export type ExportBlock = BlockShape & Anchored;
+export type ExportBlock = BlockShape &
+  Anchored & {
+    /** ED-POB-58: the comments of the file on the whole block. */
+    readonly comments?: readonly number[];
+  };
 
 type BlockShape =
   | ({
@@ -226,6 +233,8 @@ export type ExportModel = {
   readonly blocks: readonly ExportBlock[];
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
+  /** ED-POB-58: only in a file asked for with its comments (placeComments). */
+  readonly comments?: PlacedComments;
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
