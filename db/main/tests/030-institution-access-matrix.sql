@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12285);
+SELECT plan(12310);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -249,7 +249,7 @@ SELECT bag_eq(
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_late_rule_change', 'assignment_source_rule_change', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
-        'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
+        'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold', 'course_origin_kinds',
         'course_required_source', 'source_proof_request', 'work_literature_seen',
         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
         'mentorship_opening',
@@ -442,6 +442,7 @@ SELECT bag_eq(
     'faculty_exam_term_proposal: faculty_exam_term_proposal_owner ALL to ductus_identity',
     'course_ductura_rollout: course_ductura_rollout_owner ALL to ductus_identity',
     'origin_threshold: origin_threshold_owner ALL to ductus_identity',
+    'course_origin_kinds: course_origin_kinds_owner ALL to ductus_identity',
     'work_language_override: work_language_override_owner ALL to ductus_identity',
     'work_language_override: work_language_override_read SELECT to ductus_app',
     'work_accommodation: work_accommodation_owner ALL to ductus_identity',
@@ -2022,7 +2023,8 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
         AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
     AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'SRV-1111: ' || t.nsp || '.' || t.rel || ' has forced RLS, the identity owner and no privilege for another role')
-  FROM (VALUES ('institution', 'origin_threshold'), ('audit', 'origin_threshold_event')) AS t (nsp, rel)
+  FROM (VALUES ('institution', 'origin_threshold'), ('audit', 'origin_threshold_event'),
+    ('institution', 'course_origin_kinds'), ('audit', 'course_origin_kinds_event')) AS t (nsp, rel)
   JOIN pg_class c ON c.oid = (t.nsp || '.' || t.rel)::regclass;
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
@@ -2032,7 +2034,8 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.origin_thresholds_read()', 'app.origin_threshold_put(text,numeric,text)',
        'app.origin_threshold_clear(text)', 'app.work_origin_threshold_status(text)',
        'app.origin_thresholds_read_v2()', 'app.work_origin_threshold_status_v2(text)',
-       'app.work_origin_comparison(text)']) f
+       'app.work_origin_comparison(text)', 'app.course_origin_kinds_read(uuid)',
+       'app.course_origin_kinds_put(uuid,text[])']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-1111: only the web role (and the owner) execute the threshold RPCs');
 
@@ -6249,6 +6252,25 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8c1. 572-student-resolves-comment.sql: the same thread, opened again. Only
+-- the student owner takes the student's way; the teacher gets no row and no
+-- resolution there, anybody else is refused; the details are in 572.
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.reopen_thread({potvrda}::uuid)::text $$), NULL,
+  'F4S-PRISTUP: Vesna reopens the thread');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT document_id FROM collaboration.own_thread_to_resolve({potvrda}::uuid) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN '-'
+    WHEN 'ana' THEN 'doc-ana-z1' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.own_thread_to_resolve, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.resolve_own_thread({potvrda}::uuid, true)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'ana' THEN '' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.resolve_own_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8d. 313-comment-places.sql (SRV-ED-KOM-VISE-MJESTA, 20261221520000): the
 -- further places of a thread. Forced RLS with the owner's policy alone and no
 -- runtime grant on the table; only the teacher of the work adds a place
@@ -6665,6 +6687,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.manual_questionnaire_response(uuid,jsonb)'), ('app.move_qual_code(uuid,integer)'), ('app.my_account()'),
   ('app.my_submission_history(uuid)'), ('app.my_withdrawal_terms(uuid)'), ('app.open_mentorship(uuid,text,text)'),
   ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean,integer)'),
+  ('app.course_origin_kinds_put(uuid,text[])'), ('app.course_origin_kinds_read(uuid)'),
   ('app.origin_threshold_clear(text)'), ('app.origin_threshold_put(text,numeric,text)'),
   ('app.origin_thresholds_read()'), ('app.origin_work_access(text,boolean)'), ('app.peer_review_work(uuid)'),
   ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),
@@ -6829,6 +6852,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
   -- SRV-BILJESKE-RAD: every role, relation, place and bound cell is in 367-teacher-note-anchor.sql.
   ('collaboration.create_teacher_note_v2(text,text,jsonb,uuid,uuid)'), ('collaboration.list_teacher_notes_v2(text)'),
+  -- R-3: every role, relation and bound cell is in 576-teacher-step-note.sql.
+  ('collaboration.create_teacher_step_note(text,text,text)'), ('collaboration.list_teacher_notes_v3(text)'),
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
   -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
   ('collaboration.get_work_review_v2(text)'),
@@ -6858,6 +6883,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_version_notes(text,bigint,integer)'), ('collaboration.set_version_note(text,bigint,text)'),
   -- R-13-SRV: 540-replay-moments.sql covers each role, the mentor and the relation; a team member is in 502.
   ('app.read_replay_moments(text)'),
+  -- R-155: 575-work-rules-at-start.sql covers each role, the mentor and the relation.
+  ('app.work_rules_at_start(text)'),
   -- STUDIO-15-SRV: every role, relation, turn, input and bound cell is in 384-work-defence.sql.
   ('collaboration.read_work_defence(text)'), ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
   -- STUDIO-13-SRV: every role, relation, turn, input and bound cell is in 403-studio-mentoring.sql.
@@ -7001,7 +7028,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
   ('collaboration.read_live_state(text,text)'),
-  ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'), ('collaboration.reopen_thread(uuid)'),
+  ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'),
   ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
   ('collaboration.rereview_revision_request(uuid,bigint)'),
   ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
@@ -7177,6 +7204,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_team_work_state(uuid)'),
   -- NF-S-TIM-DOK-SRV-3: the caller's own confirmations of a team's submission, in 355-team-submission.sql.
   ('app.my_team_submission_confirmations(uuid)'),
+  ('app.my_team_submission_members(uuid)'),
   ('app.recorded_submission_for_receipt(uuid,uuid)'),
   -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
   ('institution.student_archive()'),

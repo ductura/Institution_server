@@ -118,6 +118,8 @@ export type Assignment = {
   readonly courseId: string;
   version: number;
   content: AssignmentContent;
+  /** R-155: the evidence profile of version 1, kept once a later version replaces content. */
+  profileAtStart?: AssignmentContent["evidenceProfile"];
   language: Language;
   /** Version of the notice each student acknowledged, by student id. */
   acknowledged: Map<string, { version: number; at: string }>;

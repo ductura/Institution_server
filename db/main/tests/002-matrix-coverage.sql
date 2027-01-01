@@ -120,6 +120,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'mentorship_event', '104-mentorship-request.sql'),
     ('audit', 'network_engineer_event', '133-network-engineer-appointment.sql'),
     ('audit', 'origin_threshold_event', '224-faculty-thresholds.sql'),
+    ('audit', 'course_origin_kinds_event', '571-course-origin-kinds.sql'),
     ('audit', 'ops_journal', '336-ops-alarm-board.sql'),
     ('audit', 'operator_action_log', '345-operator-action-log.sql'),
     ('audit', 'operator_problem_report_event', '360-operator-problem-report-inbox.sql'),
@@ -402,6 +403,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'push_preference', '030-institution-access-matrix.sql'),
     ('institution', 'push_subscription', '030-institution-access-matrix.sql'),
     ('institution', 'origin_threshold', '030-institution-access-matrix.sql'),
+    ('institution', 'course_origin_kinds', '571-course-origin-kinds.sql'),
     ('institution', 'peer_review', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_allocation', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_round', '030-institution-access-matrix.sql'),
@@ -519,7 +521,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 423, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 425, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
