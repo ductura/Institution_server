@@ -1,4 +1,10 @@
 export {
+  addedDetails,
+  kindWordOf,
+  SOURCE_TYPES_WITHOUT_STYLE_RULE,
+  type SourceKindWords,
+} from "./added-types.ts";
+export {
   deriveBibliography,
   formatCitation,
   type Bibliography,
@@ -29,6 +35,7 @@ export {
 export {
   isKnownPrintVersion,
   JUSTIFIED_SINCE,
+  FACULTY_STYLE_SINCE,
   KNOWN_PRINT_VERSIONS,
   RECORDED_PRINT_VERSION,
 } from "./print-version.ts";

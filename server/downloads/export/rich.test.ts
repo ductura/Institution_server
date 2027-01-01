@@ -14,10 +14,14 @@ import {
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {
@@ -217,6 +221,27 @@ describe("column widths and image description (contract v5)", () => {
     entries(renderDocx(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }), COVER)).get(
       "word/document.xml",
     ) ?? "";
+  it("writes a line break inside its paragraph, heading and list item, a title in one line", () => {
+    const children = [
+      { type: "text", text: "Prvi", marks: [] },
+      { type: "hardBreak" },
+      { type: "text", text: "drugi", marks: ["bold"] },
+    ];
+    const nodes = [
+      { type: "heading", id: id(1), level: 1, children },
+      { type: "paragraph", id: id(2), children },
+      { type: "orderedItem", id: id(3), children },
+      { type: "quote", id: id(4), children },
+    ];
+    const body = xml(...nodes);
+    const broken = [...body.matchAll(/<w:p>(?:(?!<\/w:p>).)*?Prvi(?:(?!<\/w:p>).)*<\/w:p>/gsu)]
+      .map(([p]) => p)
+      .filter((p) => p.includes("<w:br/>"));
+    expect(broken).toHaveLength(4);
+    for (const p of broken) expect(p).toMatch(/Prvi<.*<w:br\/>.*>drugi</su);
+    expect(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }).title).toBe("Prvi drugi");
+  });
+
   const numbers = (text: string, tag: string) =>
     [...text.matchAll(new RegExp(`<w:${tag} w:w="(\\d+)"`, "g"))].map((m) => Number(m[1]));
 
@@ -236,6 +261,36 @@ describe("column widths and image description (contract v5)", () => {
     expect(numbers(doc, "tcW")).toEqual([...grid, ...grid, ...grid]);
   });
 
+  it("states the title of the work in the properties of the file, escaped", () => {
+    const heading = (text: string) => ({
+      type: "heading",
+      id: id(1),
+      level: 1,
+      numbering: "none",
+      children: text === "" ? [] : [{ type: "text", text, marks: [] }],
+    });
+    const parts = (version: number, text: string) =>
+      entries(
+        renderDocx(
+          buildExportModel({ ...v5(heading(text)), schemaVersion: version } as never, LABELS, {
+            kind: "legacy",
+          }),
+          COVER,
+        ),
+      );
+    const named = parts(5, 'Kompost "A" & <tlo>');
+    expect(named.get("docProps/core.xml")).toContain(
+      "<dc:title>Kompost &quot;A&quot; &amp; &lt;tlo&gt;</dc:title>",
+    );
+    expect(named.get("_rels/.rels")).toContain('Target="docProps/core.xml"');
+    expect(named.get("[Content_Types].xml")).toContain('PartName="/docProps/core.xml"');
+    // A work without a title, or from before v5, keeps the file it had.
+    for (const other of [parts(5, ""), parts(5, " "), parts(4, "Kompost")]) {
+      expect(other.has("docProps/core.xml")).toBe(false);
+      expect(other.get("_rels/.rels")).not.toContain("docProps");
+      expect(other.get("[Content_Types].xml")).not.toContain("docProps");
+    }
+  });
   it("gives a merged area the width of all its columns", () => {
     const doc = xml(
       table(1, {

@@ -7,10 +7,14 @@ import { MATH_NS, MAX_TEX_LENGTH, texToOmml } from "./omml.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {

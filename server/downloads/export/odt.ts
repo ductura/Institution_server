@@ -5,12 +5,16 @@
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
-import { gridOf } from "./docx-table.ts";
+import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
+import { seqName, sequenceText, type Sequence } from "./docx-fields.ts";
+import { cellPlacesOf, type CellPlace } from "./table-align.ts";
+import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import {
   justifiedBlocks,
   type ExportBlock,
   type ExportModel,
   type ExportRun,
+  type ExportStyle,
   type Layout,
 } from "./model.ts";
 import {
@@ -30,6 +34,7 @@ export const ODT_TYPE = "application/vnd.oasis.opendocument.text";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
+type GroupBlock = Extract<ExportBlock, { kind: "imageGroup" }>;
 type Numbered = Pick<ExportBlock, "anchor" | "seq">;
 
 const NS =
@@ -84,13 +89,15 @@ type Context = {
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
   /** v5: the bookmarks this work prints; a reference to any other target stays plain text. */
   readonly anchors: ReadonlySet<string>;
+  /** ED-POB-129-SRV: the sequences a list collects; empty without lists. */
+  readonly sequences: ReadonlySet<string>;
   tableCount: number;
   imageCount: number;
 };
 
-function runStyle(ctx: Context, r: ExportRun): string | undefined {
+function textProps(r: ExportRun): string {
   const lang = r.language?.split("-") ?? [];
-  const props =
+  return (
     (r.bold ? ' fo:font-weight="bold" style:font-weight-asian="bold"' : "") +
     (r.italic ? ' fo:font-style="italic" style:font-style-asian="italic"' : "") +
     (r.strike
@@ -103,7 +110,12 @@ function runStyle(ctx: Context, r: ExportRun): string | undefined {
       ? ` fo:language="${xmlEscape(lang[0])}"${lang[1] ? ` fo:country="${xmlEscape(lang[1])}"` : ""}`
       : "") +
     runFormatProps(r) +
-    underlineProps(r);
+    underlineProps(r)
+  );
+}
+
+function runStyle(ctx: Context, r: ExportRun): string | undefined {
+  const props = textProps(r);
   if (props === "") return undefined;
   return ctx.text.get(
     props,
@@ -118,13 +130,39 @@ const bookmark = (anchor: string | undefined, inner: string): string =>
     ? inner
     : `<text:bookmark-start text:name="${anchor}"/>${inner}<text:bookmark-end text:name="${anchor}"/>`;
 
+function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }): string {
+  const name = b.seq && seqName(b.seq.label);
+  return name && ctx.sequences.has(name)
+    ? `(${sequenceField(ctx, b.seq!)})`
+    : textParts(`(${b.seq ? sequenceText(b.seq) : b.number})`);
+}
+
+/** The number as a text:sequence when a list collects it; plain text otherwise. */
+function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): string {
+  const name = seqName(seq.label);
+  if (!ctx.sequences.has(name)) return span(ctx, plainRun(head, bold));
+  return span(ctx, plainRun(`${seq.label} `, bold)) + sequenceField(ctx, seq);
+}
+
+function sequenceField(ctx: Context, { label, number, letter, restart }: Sequence): string {
+  const name = seqName(label);
+  const formula = restart ? `ooow:${number}` : `ooow:${name}+1`;
+  const field = `<text:sequence text:ref-name="ref${name}${letter ?? ""}${number}" text:name="${name}" text:formula="${formula}" style:num-format="1">${number}</text:sequence>`;
+  return (letter ? span(ctx, plainRun(letter, false)) : "") + field;
+}
+
+const sequenceDecls = (names: ReadonlySet<string>): string =>
+  names.size === 0
+    ? ""
+    : `<text:sequence-decls>${[...names].map((name) => `<text:sequence-decl text:display-outline-level="0" text:name="${name}"/>`).join("")}</text:sequence-decls>`;
+
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
   if (b.anchor === undefined || b.seq === undefined) return span(ctx, plainRun(text, bold));
-  const head = `${b.seq.label} ${b.seq.number}`;
+  const head = `${b.seq.label} ${sequenceText(b.seq)}`;
   const rest = text.slice(head.length);
   return (
-    bookmark(b.anchor, span(ctx, plainRun(head, bold))) +
+    bookmark(b.anchor, counted(ctx, b.seq, head, bold)) +
     (rest === "" ? "" : span(ctx, plainRun(rest, bold)))
   );
 }
@@ -140,15 +178,24 @@ function span(ctx: Context, r: ExportRun): string {
 }
 
 function runs(ctx: Context, items: readonly ExportRun[], inNote = false): string {
+  const entryOf = (r: ExportRun | undefined) => r?.index && JSON.stringify(r.index);
   return items
-    .map((r) => {
+    .map((r, i) => {
       if (r.footnote !== undefined && !inNote) return note(ctx, r.footnote);
       const inner = span(ctx, r);
-      return r.href === undefined
-        ? inner
-        : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+      const xml =
+        r.href === undefined
+          ? inner
+          : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+      // The mark of the index follows the last run of a marked occurrence.
+      return r.index && entryOf(r) !== entryOf(items[i + 1]) ? xml + indexMark(r.index) : xml;
     })
     .join("");
+}
+
+function indexMark({ term, sub }: NonNullable<ExportRun["index"]>): string {
+  const key = sub === undefined ? "" : ` text:key1="${xmlEscape(term)}"`;
+  return `<text:alphabetical-index-mark text:string-value="${xmlEscape(sub ?? term)}"${key}/>`;
 }
 
 /** A footnote (document v4 §3.3) as an ODF note: the reference in the text, the note in its body. */
@@ -165,12 +212,16 @@ type ParagraphOptions = {
   /** The page style this paragraph starts, so a change of orientation starts a page. */
   readonly master?: string;
   readonly breakBefore?: boolean;
+  /** The paragraph turns off the page break of its style, unless it starts a page anyway. */
+  readonly noBreak?: boolean;
   readonly props?: string;
   readonly parent?: string;
 };
 
 function paragraphStyle(ctx: Context, o: ParagraphOptions): string | undefined {
-  const { master, breakBefore, props, parent } = o;
+  const { master, breakBefore, noBreak, parent } = o;
+  const auto = noBreak && !breakBefore && master === undefined ? ' fo:break-before="auto"' : "";
+  const props = auto === "" ? o.props : auto + (o.props ?? "");
   if (master === undefined && !breakBefore && props === undefined) return parent;
   const key = JSON.stringify([parent ?? "", master ?? "", breakBefore ?? false, props ?? ""]);
   return ctx.paragraphs.get(
@@ -185,17 +236,22 @@ const TEXT_ALIGN = { left: "start", center: "center", right: "end", justify: "ju
 
 /** v5: the indent (one step is 360 twips), the alignment and the format, as in the DOCX. */
 function layoutProps(layout: Layout = {}): ParagraphOptions {
-  const { align, definition, format, indent } = layout;
+  const { align, definition, format, indent, style } = layout;
   const left =
     indent === undefined
       ? undefined
       : 360 * indent + (definition === "description" ? DESCRIPTION_LEFT : 0);
   const props =
-    formatProps(format, left === undefined ? {} : { left }) +
+    formatProps(format, left === undefined ? {} : { left }, style?.layout.format?.border) +
     (align !== undefined ? ` fo:text-align="${TEXT_ALIGN[align]}"` : "");
   return {
     ...(props === "" ? {} : { props }),
     ...(definition ? { parent: DEFINITION_PARENTS[definition] } : {}),
+    ...(style ? { parent: style.key } : {}),
+    // Only a style of the student can have a break this paragraph turns off.
+    ...(style?.layout.format?.pageBreakBefore && format?.pageBreakBefore === false
+      ? { noBreak: true }
+      : {}),
     ...pageBreak(format),
   };
 }
@@ -222,6 +278,8 @@ const plainRun = (text: string, bold = false): ExportRun => ({
   subscript: false,
 });
 
+const HIGHLIGHTED_LINE = ' fo:border-left="3pt solid #000000" fo:background-color="#d9d9d9"';
+
 /** The first paragraph of a block carries the page style or the page break it needs. */
 type Lead = { master?: string; breakBefore?: boolean };
 
@@ -233,7 +291,8 @@ function tableCell(
   inHeader: boolean,
   bodyIndex: number,
   fills: ReadonlyMap<string, string>,
-  drawn: TableLines,
+  drawn: DrawnLines,
+  { horizontal, vertical }: CellPlace,
 ): string {
   const merge = b.merges.find(
     (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
@@ -250,16 +309,22 @@ function tableCell(
   const rowSpan = merge?.rowSpan ?? 1;
   const lines = [
     ...(r === 0 ? ["top"] : []),
-    ...((inHeader && rowSpan === 1) || r + rowSpan === b.rows.length ? ["bottom"] : []),
+    ...(drawn === "noVertical" || (inHeader && rowSpan === 1) || r + rowSpan === b.rows.length
+      ? ["bottom"]
+      : []),
   ];
   const border =
     drawn === "grid"
       ? ' fo:border="0.5pt solid #000000"'
       : ` fo:border="none"${lines.map((side) => ` fo:border-${side}="0.5pt solid #000000"`).join("")}`;
+  const upright =
+    vertical === "top"
+      ? ""
+      : ` style:vertical-align="${vertical === "center" ? "middle" : "bottom"}"`;
   const style = ctx.cells.get(
-    `${fill ?? ""}${border}`,
+    `${fill ?? ""}${border}${upright}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" ${border.trimStart()}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
+      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" ${border.trimStart()}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}${upright}/></style:style>`,
   );
   const spans =
     merge === undefined
@@ -268,17 +333,22 @@ function tableCell(
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
   // ODT has no tab for the decimal separator here: such a number stands at the right.
-  const align = !inHeader && b.decimalColumns?.includes(c) ? "right" : b.columnAligns?.[c];
+  const side = !inHeader && b.decimalColumns?.includes(c) ? "right" : horizontal;
   const inner = para(
     ctx,
     span(ctx, plainRun(text, inHeader)),
-    align && align !== "left" ? layoutProps({ align }) : {},
+    side === "left" ? {} : layoutProps({ align: side }),
   );
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
 
 /** The caption of a table or a picture; `keep`: something of the same block follows it. */
-const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lead: Lead = {}) =>
+const captionXml = (
+  ctx: Context,
+  b: TableBlock | ImageBlock | GroupBlock,
+  keep: boolean,
+  lead: Lead = {},
+) =>
   para(ctx, numbered(ctx, b, b.caption), {
     ...lead,
     parent: "Caption",
@@ -300,7 +370,8 @@ function tableXml(
   page: PageSetup,
 ): string {
   const captionBelow = page.captions?.table === "below";
-  const lines: TableLines = page.tableLines ?? "grid";
+  const lines = drawnLinesOf(b, page);
+  const under = textsUnder(b);
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
   ctx.tableCount += 1;
@@ -321,9 +392,7 @@ function tableXml(
   // with the caption below. LibreOffice then moves the whole table to the next page, so a longer one
   // breaks over the pages as in the DOCX; there is no way to keep only its last row with the caption.
   const own = captionBelow ? lead : {};
-  const withNext = captionBelow
-    ? whole || b.rows.length <= KEPT_ROWS
-    : whole && b.source !== undefined;
+  const withNext = captionBelow ? whole || b.rows.length <= KEPT_ROWS : whole && under.length > 0;
   const flow =
     (own.breakBefore ? ' fo:break-before="page"' : "") +
     (withNext ? ' fo:keep-with-next="always"' : "") +
@@ -335,12 +404,13 @@ function tableXml(
   );
   // A row stays whole on a page, unless one may be taller than a page (table-fit.ts).
   const keep = fit.rows ? "always" : "auto";
+  const placeOf = cellPlacesOf(b);
   const rows = b.rows
     .map((_row, r) => {
       const inHeader = b.header && r === 0;
       const bodyIndex = r - (b.header ? 1 : 0);
       const cells = Array.from({ length: columns }, (_, c) =>
-        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
+        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines, placeOf(r, c)),
       ).join("");
       const minHeight = b.rowHeights?.[r] ?? 0;
       const height = minHeight > 0 ? ` style:min-row-height="${minHeight}pt"` : "";
@@ -368,12 +438,16 @@ function tableXml(
     (rows.head === "" ? "" : `<table:table-header-rows>${rows.head}</table:table-header-rows>`) +
     rows.body +
     "</table:table>" +
-    (captionBelow ? captionXml(ctx, b, b.source !== undefined) : "") +
-    (b.source
-      ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" })
-      : captionBelow
-        ? ""
-        : para(ctx, ""))
+    (captionBelow ? captionXml(ctx, b, under.length > 0) : "") +
+    under
+      .map((text, i) =>
+        para(ctx, span(ctx, plainRun(text)), {
+          parent: "Caption",
+          ...(i < under.length - 1 ? { props: ' fo:keep-with-next="always"' } : {}),
+        }),
+      )
+      .join("") +
+    (under.length > 0 || captionBelow ? "" : para(ctx, ""))
   );
 }
 
@@ -438,6 +512,52 @@ function imageXml(
   );
 }
 
+/** A group of images: a table without lines, one image and its own caption in a cell. */
+function imageGroupXml(
+  ctx: Context,
+  b: GroupBlock,
+  images: ExportImages | undefined,
+  widthTwips: number,
+  lead: Lead,
+  captionAbove: boolean,
+): string {
+  const column = Math.floor(widthTwips / b.columns);
+  const columnStyle = ctx.columns.get(
+    String(column),
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-column"><style:table-column-properties style:column-width="${inches(column)}"/></style:style>`,
+  );
+  const tableStyle = ctx.tables.get(
+    `group ${column * b.columns}`,
+    (name) =>
+      `<style:style style:name="${name}" style:family="table"><style:table-properties style:width="${inches(column * b.columns)}" table:align="left"/></style:style>`,
+  );
+  ctx.tableCount += 1;
+  const table = `Table${ctx.tableCount}`;
+  const rows: string[] = [];
+  for (let at = 0; at < b.items.length; at += b.columns) {
+    const cells = Array.from({ length: b.columns }, (_, i) => {
+      const item = b.items[at + i];
+      const content = item
+        ? imageXml(ctx, item, images, column - 216, {}, false)
+        : para(ctx, "", {});
+      return `<table:table-cell office:value-type="string">${content}</table:table-cell>`;
+    });
+    rows.push(`<table:table-row>${cells.join("")}</table:table-row>`);
+  }
+  // The page break or master page of a group stands before the table.
+  const before = captionAbove
+    ? captionXml(ctx, b, true, lead)
+    : lead.breakBefore || lead.master
+      ? para(ctx, "", lead)
+      : "";
+  return (
+    before +
+    `<table:table table:name="${table}" table:style-name="${tableStyle}"><table:table-column table:style-name="${columnStyle}" table:number-columns-repeated="${b.columns}"/>${rows.join("")}</table:table>` +
+    (captionAbove ? "" : captionXml(ctx, b, false))
+  );
+}
+
 function block(ctx: Context, b: ExportBlock, lead: Lead): string {
   switch (b.kind) {
     case "heading":
@@ -467,12 +587,20 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
         ...pageBreak(b.format),
         props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"${formatProps(b.format)}`,
       });
+    case "music":
+      return (
+        para(ctx, textParts(b.label), { ...lead, parent: "Caption" }) +
+        b.lines
+          .map((line) => para(ctx, textParts(line), { parent: "Preformatted_20_Text" }))
+          .join("")
+      );
     case "code":
       return (
         b.lines
           .map((line, i) =>
             para(ctx, textParts(line), {
               ...(i === 0 ? lead : {}),
+              ...(b.highlighted?.has(i + 1) ? { props: HIGHLIGHTED_LINE } : {}),
               parent: "Preformatted_20_Text",
             }),
           )
@@ -490,7 +618,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       // The TeX is printed as text with its number, as the DOCX does (open item: typeset formula).
       return para(
         ctx,
-        `${textParts(b.tex)}<text:tab/>${bookmark(b.anchor, textParts(`(${b.number})`))}`,
+        `${textParts(b.tex)}<text:tab/>${bookmark(b.anchor, formulaNumber(ctx, b))}`,
         {
           ...lead,
           props: ' fo:text-align="center"',
@@ -500,6 +628,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       return para(ctx, "", { breakBefore: true });
     case "table":
     case "image":
+    case "imageGroup":
       // Written by renderOdt, which knows the text width and the attachments.
       return "";
   }
@@ -530,7 +659,7 @@ function coverXml(ctx: Context, cover: ExportCover, title: string): string {
 }
 
 const isLandscape = (b: ExportBlock): boolean =>
-  (b.kind === "table" || b.kind === "image") && b.landscape;
+  (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
 
 function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
   const [w, h] = landscape
@@ -543,6 +672,17 @@ function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
     : [s.top, s.right, s.bottom, s.left];
   return `<style:page-layout style:name="${name}"><style:page-layout-properties fo:page-width="${inches(w)}" fo:page-height="${inches(h)}" style:print-orientation="${landscape ? "landscape" : "portrait"}" fo:margin-top="${inches(top)}" fo:margin-bottom="${inches(bottom)}" fo:margin-left="${inches(left)}" fo:margin-right="${inches(right)}"/></style:page-layout>`;
 }
+
+/** v5 §2.24: the student's own styles as named styles, as in the DOCX. */
+const ownStylesXml = (styles: readonly ExportStyle[] = []): string =>
+  styles
+    .map(({ key, name, layout, run }) => {
+      const { props = "", breakBefore } = layoutProps(layout);
+      const paragraph = `${breakBefore ? ' fo:break-before="page"' : ""}${props}`;
+      const text = textProps(run);
+      return `<style:style style:name="${key}" style:display-name="${xmlEscape(name)}" style:family="paragraph" style:parent-style-name="Standard">${paragraph ? `<style:paragraph-properties${paragraph}/>` : ""}${text ? `<style:text-properties${text}/>` : ""}</style:style>`;
+    })
+    .join("");
 
 /**
  * ED-PAPIR-WORD-SRV: the faculty's body text as the paragraph default (font, size, proportional
@@ -562,7 +702,7 @@ function textDefaults(page: PageSetup): { face: string; style: string } {
   return { face, style };
 }
 
-function stylesXml(page: PageSetup, definitions: string): string {
+function stylesXml(page: PageSetup, named: string): string {
   const defaults = textDefaults(page);
   const heading = (n: number) =>
     `<style:style style:name="Heading_20_${n}" style:display-name="Heading ${n}" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:keep-with-next="always"/><style:text-properties fo:font-size="${(36 - n * 4) / 2}pt" fo:font-weight="bold"/></style:style>`;
@@ -577,7 +717,7 @@ function stylesXml(page: PageSetup, definitions: string): string {
     '<style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt" fo:font-style="italic"/></style:style>' +
     '<style:style style:name="Footnote" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt"/></style:style>' +
     '<style:style style:name="Preformatted_20_Text" style:display-name="Preformatted Text" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:background-color="#f2f2f2"/><style:text-properties style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;"/></style:style>' +
-    definitions +
+    named +
     "</office:styles>" +
     `<office:automatic-styles>${pageLayout("pmPortrait", page, false)}${pageLayout("pmLandscape", page, true)}</office:automatic-styles>` +
     '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmPortrait"/><style:master-page style:name="Landscape" style:page-layout-name="pmLandscape"/></office:master-styles>' +
@@ -604,6 +744,7 @@ export function renderOdt(
   cover: ExportCover,
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
+  lists: readonly CaptionList[] = [],
 ): Uint8Array {
   const ctx: Context = {
     text: new StyleBook("T"),
@@ -617,8 +758,22 @@ export function renderOdt(
     anchors: printedAnchors(model.blocks),
     tableCount: 0,
     imageCount: 0,
+    sequences: new Set(lists.map((list) => list.sequence)),
   };
   const body: string[] = [coverXml(ctx, cover, model.title)];
+  const under = new Map<ExportBlock, string>();
+  let together = "";
+  for (const list of lists) {
+    const own = ownHeading(model.blocks, list);
+    if (own) under.set(own, odtList(list, false));
+    // The lists start a page of their own, after the cover.
+    else
+      together += odtList(
+        list,
+        (together === "" && paragraphStyle(ctx, { breakBefore: true })) || true,
+      );
+  }
+  body.push(together);
   let landscape = false;
   let first = true;
   for (const b of justifiedBlocks(model.blocks, page.justified)) {
@@ -633,20 +788,32 @@ export function renderOdt(
     landscape = isLandscape(b);
     first = false;
     const width = textWidthOf(page, landscape);
+    const line = b.kind === "paragraph" ? b.indexLine : undefined;
+    if (line === "first" || line === "only") {
+      body.push(
+        '<text:alphabetical-index text:name="Kazalo1"><text:alphabetical-index-source/><text:index-body>',
+      );
+    }
     body.push(
-      b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page)
-        : b.kind === "image"
-          ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
-          : block(ctx, b, lead),
+      b.kind === "imageGroup"
+        ? imageGroupXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+        : b.kind === "table"
+          ? tableXml(ctx, b, width, lead, page)
+          : b.kind === "image"
+            ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+            : block(ctx, b, lead),
     );
+    if (line === "last" || line === "only") {
+      body.push("</text:index-body></text:alphabetical-index>");
+    }
+    body.push(under.get(b) ?? "");
   }
   const media = ctx.images;
   const content =
-    `${HEAD}<office:document-content ${NS}>` +
+    `${HEAD}<office:document-content ${NS}${lists.length ? ' xmlns:ooow="http://openoffice.org/2004/writer"' : ""}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
     `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
-    `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
+    `<office:body><office:text>${sequenceDecls(ctx.sequences)}${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +
     `<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${ODT_TYPE}"/>` +
@@ -668,7 +835,10 @@ export function renderOdt(
     ["mimetype", enc.encode(ODT_TYPE)],
     ["META-INF/manifest.xml", enc.encode(manifest)],
     ["meta.xml", enc.encode(meta)],
-    ["styles.xml", enc.encode(stylesXml(page, definitionStylesXml(model.blocks)))],
+    [
+      "styles.xml",
+      enc.encode(stylesXml(page, definitionStylesXml(model.blocks) + ownStylesXml(model.styles))),
+    ],
     ["content.xml", enc.encode(content)],
     ...media.map((m): [string, Uint8Array] => [`Pictures/${m.name}`, m.bytes]),
   ];

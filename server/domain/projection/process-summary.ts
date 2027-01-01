@@ -1,4 +1,5 @@
 import { isSha256Hex } from "../declaration/shape.ts";
+import { isClientInterruption, type ClientInterruption } from "../evidence/interruption.ts";
 import {
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
@@ -72,12 +73,16 @@ export type ProcessSummaryInput = {
   head: EvidenceChainHeadV2 | null;
   thresholds: ProcessSummaryThresholds;
   /**
-   * Hashes of the segments whose commit carried the client's statement that
-   * earlier steps were not received. One the record does not hold is ignored:
-   * the reader may know of a segment past the listed head. Left out is none.
+   * The segments whose commit carried the client's statement that earlier
+   * steps were not received, with what it said interrupted it (R-143) if it
+   * did. One the record does not hold is ignored: the reader may know of a
+   * segment past the listed head. Left out is none.
    */
-  stepsNotReceived?: readonly string[];
+  stepsNotReceived?: readonly StepsNotReceivedMark[];
 };
+
+/** One such segment by its hash. */
+export type StepsNotReceivedMark = { segmentHash: string; interruption?: ClientInterruption };
 
 /** Two whole minutes in UTC, as the segment carries them (D-24). */
 export type MinuteSpan = { from: string; to: string };
@@ -103,12 +108,13 @@ export type ProcessSummaryV1 = {
   /**
    * Where the client stated that earlier steps were not received, in the
    * order of the chain: the last minute recorded before (none before the
-   * first segment) and the first after. Declared, not observed; no cause, no
-   * number of steps, nothing of the writer. No key when there is none.
+   * first segment) and the first after, and what the client said interrupted
+   * it, if it did. Declared, not observed; no number of steps, nothing of the
+   * writer. No key when there is none.
    */
   stepsNotReceived?: {
     evidenceKind: "declared";
-    items: { previousEndedAt?: string; nextStartedAt: string }[];
+    items: { previousEndedAt?: string; nextStartedAt: string; interruption?: ClientInterruption }[];
   };
   recordState: "complete" | "has_gaps";
 };
@@ -132,6 +138,14 @@ function hasExactKeys(value: Record<string, unknown>, keys: ReadonlySet<string>)
   return own.length === keys.size && own.every((key) => keys.has(key));
 }
 
+function isMark(value: unknown): value is StepsNotReceivedMark {
+  return (
+    isPlainObject(value) &&
+    isSha256Hex(value.segmentHash) &&
+    (value.interruption === undefined || isClientInterruption(value.interruption))
+  );
+}
+
 /**
  * An unknown input field is a caller bug and throws: a field that names who
  * asks, or a switch for raw data, must not be silently accepted.
@@ -144,8 +158,8 @@ function assertInput(input: unknown): asserts input is ProcessSummaryInput {
     );
   }
   const stated = input.stepsNotReceived;
-  if ("stepsNotReceived" in input && !(Array.isArray(stated) && stated.every(isSha256Hex))) {
-    throw new Error("process-summary: stepsNotReceived must be segment hashes");
+  if ("stepsNotReceived" in input && !(Array.isArray(stated) && stated.every(isMark))) {
+    throw new Error("process-summary: stepsNotReceived must name segment hashes");
   }
   if (!Array.isArray(input.payloads)) {
     throw new Error("process-summary: payloads must be an array");
@@ -243,17 +257,19 @@ export async function projectProcessSummary(
   const chain = await verifyEvidenceChainV2(payloads, input.head);
   if (!chain.ok) return { ok: false, reason: chain.reason };
 
-  const stated = new Set(input.stepsNotReceived);
+  const stated = new Map(input.stepsNotReceived?.map((mark) => [mark.segmentHash, mark]));
   const statedItems: NonNullable<ProcessSummaryV1["stepsNotReceived"]>["items"] = [];
   const segments: EvidenceSegment[] = [];
   for (const payload of payloads) {
     const verified = await verifyCanonicalEvidencePayloadV2(payload);
     if (!verified.ok) throw new Error("process-summary: verified payload no longer verifies");
-    if (stated.has(verified.sha256)) {
+    const mark = stated.get(verified.sha256);
+    if (mark !== undefined) {
       const previous = segments.at(-1);
       statedItems.push({
         ...(previous === undefined ? {} : { previousEndedAt: previous.observedEndedAt }),
         nextStartedAt: verified.segment.observedStartedAt,
+        ...(mark.interruption === undefined ? {} : { interruption: mark.interruption }),
       });
     }
     segments.push(verified.segment);

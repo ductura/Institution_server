@@ -128,6 +128,18 @@ describe("a table in the PDF of the Merlin package", () => {
     expect(to).toBeCloseTo(LEFT + TEXT_WIDTH, 0);
   });
 
+  it("without vertical lines keeps those of the rows, and the note stands above the source (v5 §2.25, §2.26)", async () => {
+    const [page] = await pagesOf([
+      table({ lineStyle: "noVertical", note: "* p < 0,05", source: "vlastita obrada" }),
+    ]);
+    const { upright, level } = linesOf(page!);
+    expect(upright).toEqual([]);
+    expect(level).toHaveLength(4);
+    const note = word(page!, "* p < 0,05").y;
+    expect(note).toBeLessThan(word(page!, "Veljača").y);
+    expect(note).toBeGreaterThan(word(page!, "Izvor: vlastita obrada").y);
+  });
+
   it("has no line inside a merged area", async () => {
     const [page] = await pagesOf([
       table({
@@ -380,4 +392,68 @@ it("renders v5 table width, centring, minimum row height and column alignment in
     0,
   );
   expect(word(plain!, "Mjesec").text).toBe(word(page!, "Mjesec").text);
+});
+
+describe("where the text of a cell stands in the PDF (v5 §2.14, §2.15)", () => {
+  const rowHeights = [0, 100, 100];
+
+  it("in the middle or at the bottom of its row, the cell before the table", async () => {
+    const [plain] = await pagesOf([table({ rowHeights })]);
+    const [page] = await pagesOf([
+      table({
+        rowHeights,
+        verticalAlign: "bottom",
+        cellAligns: [
+          { row: 1, column: 1, horizontal: "right", vertical: "center" },
+          { row: 1, column: 2, vertical: "top" },
+        ],
+      }),
+    ]);
+    const down = (text: string) => word(plain!, text).y - word(page!, text).y;
+    expect(down("Mjesec")).toBeCloseTo(0, 1);
+    expect(down("40 %")).toBeCloseTo(0, 1);
+    expect(down("Siječanj")).toBeGreaterThan(60);
+    expect(down("120")).toBeCloseTo(down("Siječanj") / 2, 1);
+    expect(down("60 %")).toBeCloseTo(down("Siječanj"), 1);
+    expect(word(page!, "120").to).toBeCloseTo(LEFT + (2 * TEXT_WIDTH) / 3 - 4, 0);
+    expect(page!.rules).toEqual(plain!.rules);
+  });
+
+  it("over the whole height of a merged area", async () => {
+    const merged = {
+      rows: [ROWS[0]!, ROWS[1]!, ["", "95", "60 %"]],
+      rowHeights,
+      merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 1 }],
+    };
+    const [plain] = await pagesOf([table(merged)]);
+    const [page] = await pagesOf([
+      table({ ...merged, cellAligns: [{ row: 1, column: 0, vertical: "bottom" }] }),
+    ]);
+    const [last] = await pagesOf([table({ ...merged, verticalAlign: "bottom" })]);
+    expect(word(plain!, "Siječanj").y - word(page!, "Siječanj").y).toBeGreaterThan(160);
+    expect(word(page!, "Siječanj").y).toBeCloseTo(word(last!, "95").y, 1);
+  });
+
+  it("keeps every line of a row that goes on over the pages inside the table", async () => {
+    const words = Array.from({ length: 220 }, (_, i) => `r${i}`);
+    const pages = await pagesOf([
+      table({
+        rows: [
+          ["N", "B"],
+          [words.join(" "), "kratko"],
+        ],
+        columnWidths: [10, 190],
+        verticalAlign: "center",
+      }),
+    ]);
+    expect(pages.length).toBeGreaterThan(1);
+    const text = pages.flatMap((page) => page.words.map((w) => w.text)).join(" ");
+    expect(text.split(/\s+/u).filter((w) => /^r\d/u.test(w))).toEqual(words);
+    for (const page of pages) {
+      const edges = page.rules.map((rule) => rule.y);
+      const inside = page.words.filter((w) => /^(r\d|kratko)/u.test(w.text));
+      expect(Math.min(...inside.map((w) => w.y))).toBeGreaterThan(Math.min(...edges));
+      expect(Math.max(...inside.map((w) => w.y))).toBeLessThan(Math.max(...edges));
+    }
+  });
 });

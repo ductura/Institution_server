@@ -19,6 +19,7 @@ import {
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   GUTTER_BOUNDS,
+  HARD_BREAK_BLOCKS,
   LAYOUT_BLOCKS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
@@ -43,11 +44,24 @@ import {
   COLUMN_ALIGNS,
   MAX_LIST_START,
   MAX_ROW_HEIGHT_PT,
+  MAX_PARAGRAPH_STYLES,
+  MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS,
   ORDERED_LIST_STYLES,
+  PARAGRAPH_STYLE_MARKS,
   MIN_COLUMN_WIDTH,
+  MAX_FORMULA_MACROS,
+  MAX_MUSIC_CAPTION_CODE_POINTS,
+  MAX_MUSIC_SOURCE_CODE_POINTS,
+  MUSIC_NOTATIONS,
+  MAX_FORMULA_MACRO_ARGS,
+  MAX_FORMULA_MACRO_BODY_CODE_POINTS,
+  MAX_FORMULA_MACRO_NAME_LETTERS,
+  MAX_TABLE_NOTE_CODE_POINTS,
+  REFUSED_MACRO_COMMANDS,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
   TABLE_ALIGNS,
+  TABLE_LINE_STYLES,
   TABLE_VERTICAL_ALIGNS,
   UNDERLINE_STYLES,
   PARAGRAPH_ALIGNMENTS,
@@ -56,7 +70,10 @@ import {
   SOURCE_COMMON_OPTIONAL_V5,
   SOURCE_REQUIRED_V5,
   SOURCE_TEXT_FIELD_MAX_V5,
-  SOURCE_TYPES,
+  SOURCE_TYPES_NOT_WRITTEN,
+  SOURCE_TYPES_V5,
+  SOURCE_TYPES_WITHOUT_STYLE_RULE,
+  THESIS_KINDS,
   missingSourceFields,
   validateDocumentV5,
 } from "../../server/domain/index.ts";
@@ -78,6 +95,23 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.minTableColumnPercent).toBe(MIN_TABLE_COLUMN_PERCENT);
     expect(DOCUMENT_FORMAT_V5.tableAlignments).toEqual(TABLE_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.maxRowHeightPt).toBe(MAX_ROW_HEIGHT_PT);
+    expect(DOCUMENT_FORMAT_V5.maxParagraphStyles).toBe(MAX_PARAGRAPH_STYLES);
+    expect(DOCUMENT_FORMAT_V5.maxParagraphStyleNameCodePoints).toBe(
+      MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS,
+    );
+    expect(DOCUMENT_FORMAT_V5.paragraphStyleMarks).toEqual(PARAGRAPH_STYLE_MARKS);
+    expect(DOCUMENT_FORMAT_V5.tableLineStyles).toEqual(TABLE_LINE_STYLES);
+    expect(DOCUMENT_FORMAT_V5.maxTableNoteCodePoints).toBe(MAX_TABLE_NOTE_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacros).toBe(MAX_FORMULA_MACROS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacroNameLetters).toBe(MAX_FORMULA_MACRO_NAME_LETTERS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacroArgs).toBe(MAX_FORMULA_MACRO_ARGS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacroBodyCodePoints).toBe(
+      MAX_FORMULA_MACRO_BODY_CODE_POINTS,
+    );
+    expect(DOCUMENT_FORMAT_V5.musicNotations).toEqual(MUSIC_NOTATIONS);
+    expect(DOCUMENT_FORMAT_V5.maxMusicSourceCodePoints).toBe(MAX_MUSIC_SOURCE_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.maxMusicCaptionCodePoints).toBe(MAX_MUSIC_CAPTION_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.refusedMacroCommands).toEqual(REFUSED_MACRO_COMMANDS);
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments).toEqual(CELL_VERTICAL_ALIGNS);
     // The whole table takes any but the first, which is what absence means.
@@ -126,7 +160,12 @@ describe("document/format-v5.json and the domain", () => {
     expect(format.maxSourceSeriesCodePoints).toBe(SOURCE_TEXT_FIELD_MAX_V5.series);
     expect(format.maxSourceDoiLength).toBe(MAX_SOURCE_DOI_LENGTH);
     expect(format.maxSourceTranslators).toBe(MAX_SOURCE_EDITORS);
-    expect(Object.keys(format.sourceTypeFields)).toEqual([...SOURCE_TYPES]);
+    expect(Object.keys(format.sourceTypeFields)).toEqual([...SOURCE_TYPES_V5]);
+    expect(format.sourceTypesNotWritten).toEqual(SOURCE_TYPES_NOT_WRITTEN);
+    expect(format.sourceTypesWithoutStyleRule).toEqual(SOURCE_TYPES_WITHOUT_STYLE_RULE);
+    expect(format.thesisKinds).toEqual(THESIS_KINDS);
+    expect(format.sourceTextMaxCodePoints).toEqual(SOURCE_TEXT_FIELD_MAX_V5);
+    expect(format.maxSourceInterviewers).toBe(MAX_SOURCE_EDITORS);
 
     const person = [{ kind: "person", family: "Autor", given: "Ana" }];
     const values: Record<string, unknown> = {
@@ -135,9 +174,17 @@ describe("document/format-v5.json and the domain", () => {
       editors: person,
       translator: person,
       url: "https://primjer.invalid/a",
+      archiveUrl: "https://arhiva.invalid/2026/https://primjer.invalid/a",
       accessed: "2026-01-02",
       doi: "10.1234/primjer",
       isbn: "9780000000002",
+      thesisKind: format.thesisKinds[0],
+      celex: "32000R0001",
+      eli: "/eli/primjer/2020/1",
+      ecli: "ECLI:HR:SUD:2020:1",
+      decisionDate: "2020-02-29",
+      interviewDate: "2020-02-29",
+      interviewer: person,
     };
     const every = new Set(
       Object.values(format.sourceTypeFields).flatMap(({ complete, other }) => [
@@ -146,7 +193,7 @@ describe("document/format-v5.json and the domain", () => {
         ...format.sourceOptional,
       ]),
     );
-    for (const type of SOURCE_TYPES) {
+    for (const type of SOURCE_TYPES_V5) {
       const own = format.sourceTypeFields[type]!;
       const least = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", type, title: "Naslov" };
       expect(missingSourceFields(least)).toEqual(own.complete.filter((name) => name !== "title"));
@@ -245,6 +292,22 @@ describe("document/format-v5.json and the domain", () => {
           },
         ],
       }).ok;
+    expect(format.hardBreakBlocks).toEqual(HARD_BREAK_BLOCKS);
+    for (const type of [...format.hardBreakBlocks, "codeBlock"]) {
+      const { ok } = validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [
+          {
+            type,
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            ...(type === "heading" ? { level: 1 } : {}),
+            children: [{ type: "hardBreak" }],
+          },
+        ],
+      });
+      expect(ok, type).toBe(format.hardBreakBlocks.includes(type));
+    }
     const border = { sides: format.borderSides, style: format.borderStyles[0], width: 4 };
     for (const type of [...format.layoutBlocks, "codeBlock"]) {
       const known = format.layoutBlocks.includes(type);
@@ -334,10 +397,17 @@ describe("document/format-v5.json and the domain", () => {
     };
     expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth)).toBe(true);
     expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth - 1)).toBe(false);
-    const withAttributes = ["underlineStyle", "textColor", "letterSpacing", "highlight"];
+    const withAttributes = [
+      "underlineStyle",
+      "textColor",
+      "letterSpacing",
+      "highlight",
+      "indexTerm",
+    ];
     const plain = DOCUMENT_FORMAT_V5.markOrder.filter(
       (mark) => !["sub", "lang", "link", "paste", ...withAttributes].includes(mark),
     );
     expect(validateDocumentV5(doc([], plain)).ok).toBe(true);
+    expect(validateDocumentV5(doc([], [{ type: "indexTerm" }])).ok).toBe(true);
   });
 });

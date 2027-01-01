@@ -43,6 +43,14 @@ export type CommentDraft = {
   readonly createdWindow: string;
   /** The kind the teacher gave the draft (EDI-R20); null for none. */
   readonly kind: CommentKind | null;
+  /** The rubric criterion linked to the thread (OC-22), on the draft that opens it; null for none. */
+  readonly criterion: CommentCriterion | null;
+};
+
+export type CommentCriterion = {
+  readonly rubricVersion: number;
+  readonly criterionId: string;
+  readonly title: string;
 };
 
 /** The kinds of the comment bank (Q-6). */
@@ -130,7 +138,7 @@ const SQL = {
   createDraftWithKind: "SELECT collaboration.create_comment_draft_v2($1, $2, $3::jsonb, $4) AS id",
   replyDraft: "SELECT collaboration.reply_comment_draft($1, $2::uuid, $3) AS id",
   listDrafts:
-    'SELECT thread_id AS "threadId", comment_id AS "commentId", comment_position AS position, body AS text, anchor, state, created_window AS "createdWindow", kind FROM collaboration.list_comment_drafts($1)',
+    'SELECT thread_id AS "threadId", comment_id AS "commentId", comment_position AS position, body AS text, anchor, state, created_window AS "createdWindow", kind, criterion FROM collaboration.list_comment_drafts_v2($1)',
   discardDraft: "SELECT collaboration.discard_comment_draft($1::uuid)",
   publish: "SELECT collaboration.publish_comments($1) AS published",
   // The key of create, discard and publish_comments, so no draft of this teacher on this work
@@ -192,6 +200,18 @@ const revision = (value: unknown): number => {
   return n;
 };
 
+function toCriterion(value: unknown): CommentCriterion | null {
+  if (value === null) return null;
+  if (typeof value !== "object") throw new Malformed();
+  const { rubricVersion, criterionId, title } = value as Record<string, unknown>;
+  if (!Number.isSafeInteger(rubricVersion)) throw new Malformed();
+  return {
+    rubricVersion: rubricVersion as number,
+    criterionId: text(criterionId),
+    title: text(title),
+  };
+}
+
 function toDraft(row: Record<string, unknown>): CommentDraft {
   const { anchor, state, position, kind } = row;
   if (kind !== null && kind !== "must" && kind !== "sugg" && kind !== "q" && kind !== "praise") {
@@ -211,6 +231,7 @@ function toDraft(row: Record<string, unknown>): CommentDraft {
     state,
     createdWindow: instant(row.createdWindow),
     kind,
+    criterion: toCriterion(row.criterion),
   };
 }
 

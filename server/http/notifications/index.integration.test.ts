@@ -1009,3 +1009,62 @@ it("leaves rubric_changed out of the inbox", async () => {
   const body = (await (await get()).json()) as { notifications: unknown[] };
   expect(body.notifications).toEqual([]);
 });
+
+// OC-28 and OC-16: a grade published or a published one changed, told to the student of the work.
+const gradeRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: i % 2 === 0 ? "grade_published" : "grade_changed",
+  targetId: ASSIGNMENT,
+  documentId: "doc-izmisljeni-ana",
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const gradeDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, createdAt, ...row } = gradeRow(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, createdAt: new Date(createdAt) };
+};
+
+it("lists the grade notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => gradeDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/grades?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => gradeRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain("institution.list_grade_notifications($1)");
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the grades list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/grades"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/grades${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/grades?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/grades")).status).toBe(503);
+  // A row outside the contract (the grade or the reason leaking in) never goes out.
+  for (const leak of [{ grade: "4" }, { reason: "Izmišljen razlog." }]) {
+    query.mockResolvedValueOnce({ rows: [{ ...gradeDbRow(0), ...leak }], rowCount: 1 });
+    expect((await get("/grades")).status).toBe(503);
+  }
+});
+
+it("leaves the grade kinds out of the inbox", async () => {
+  const rows = ["grade_published", "grade_changed"].map((kind, i) => ({
+    id: gradeRow(i).id,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  }));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const body = (await (await get()).json()) as { notifications: unknown[] };
+  expect(body.notifications).toEqual([]);
+});

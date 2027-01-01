@@ -28,15 +28,15 @@ CREATE FUNCTION pg_temp.replay_log() RETURNS text[] LANGUAGE sql STABLE AS $$
 $$;
 -- Ana commits revision p_revision from text p_from to text p_to (letters), with or without the statement.
 CREATE FUNCTION pg_temp.commit(p_revision bigint, p_from text, p_to text, p_segment_hash text,
-                               p_predecessor text, p_mark boolean) RETURNS text
+                               p_predecessor text, p_mark boolean, p_cause text DEFAULT NULL) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask('ana', format(
-    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb, %L::boolean)',
+    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb, %L::boolean, %L::text)',
     'pkg-a', 'request-' || p_revision, p_revision - 1, pg_temp.sha(repeat(p_from, 64)), pg_temp.sha(repeat(p_to, 64)),
     pg_temp.descriptor(p_segment => 'segment-a-' || p_revision, p_sequence_from => p_revision,
                        p_sequence_to => p_revision, p_hash => repeat(p_segment_hash, 64),
                        p_predecessor => CASE WHEN p_predecessor IS NOT NULL THEN repeat(p_predecessor, 64) END)::text,
-    repeat(p_segment_hash, 64), 'synthetic://pkg-a/request-' || p_revision, repeat(p_to, 64), p_mark))
+    repeat(p_segment_hash, 64), 'synthetic://pkg-a/request-' || p_revision, repeat(p_to, 64), p_mark, p_cause))
 $$;
 
 -- 0. Catalogue.
@@ -47,7 +47,8 @@ SELECT is((SELECT format('%s|%s|%s|%s', proowner::regrole, prosecdef, provolatil
     FROM pg_proc WHERE oid = 'app.read_replay_steps_not_received(text)'::regprocedure),
   'ductus_identity|t|v|t', 'the read: identity owner, SECURITY DEFINER, VOLATILE, empty search_path');
 SELECT is(pg_get_function_result('app.read_replay_steps_not_received(text)'::regprocedure),
-  'TABLE(segment_hash text, stated_by text)', 'the read answers the segment and who stated it, nothing more');
+  'TABLE(segment_hash text, stated_by text, interruption_cause text)',
+  'the read answers the segment, who stated it and the cause they stated, nothing more');
 SELECT bag_eq(
   $$ SELECT r || ' ' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
                                             'ductus_identity', 'ductus_evidence', 'ductus_test_stranger', 'public']) AS r
@@ -83,7 +84,8 @@ SELECT is(pg_temp.commit(2, 'd', 'e', 'c', 'b', true), 'reserved', 'fixture: rev
 SELECT is(pg_temp.commit(3, 'e', 'f', '7', 'c', false), 'reserved', 'fixture: revision 3 without it');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'requested',
   'fixture: the submission of revision 3 is requested');
-SELECT is(pg_temp.commit(4, 'f', 'e', '8', '7', true), 'reserved', 'fixture: revision 4 with the statement');
+SELECT is(pg_temp.commit(4, 'f', 'e', '8', '7', true, 'offline'), 'reserved',
+  'fixture: revision 4 with the statement and its cause (R-143)');
 
 -- 3. The read: the owner and the teacher, nobody else.
 SELECT is(pg_temp.stated(a.name), 'c:client,8:client',
@@ -101,6 +103,9 @@ FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a',
   AS d (id, label);
 SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
   'the teacher''s read is logged in audit.access_log as replay; the owner''s and every refused read are not');
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
+    FROM app.read_replay_steps_not_received('doc-a') $$), 'c:-,8:offline', a.name || ' reads the cause where the client stated one, NULL elsewhere (R-143)')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
 -- The helper answers only the caller's institution's segments of the document named.
 SELECT is(pg_temp.ask_as('ductus_identity', c.actor, format($$ SELECT count(*)::text
     FROM app.replay_steps_not_received_marks(%L, ARRAY[repeat(%L, 64)]) $$, c.document, c.hash)), c.answer, c.label)

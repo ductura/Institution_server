@@ -37,6 +37,8 @@ export const SEALED_LENGTHS = {
   iv: 12,
   /** 1280 bytes of JCS({text, place}) padded with zeros, and 16 bytes of the GCM tag. */
   noteCiphertext: 1296,
+  /** 4096 bytes of JCS({context, link, note}) padded with zeros, and 16 bytes of the GCM tag. */
+  holeNoteCiphertext: 4112,
   salt: 16,
   /** The 32-byte note key and 16 bytes of the GCM tag. */
   wrappedKey: 48,
@@ -72,6 +74,24 @@ export const SealedSelfNoteState = closed({
   readingPlace: Type.Union([closed({ place: WorkPlace, updatedAt: Instant }), Type.Null()]),
 });
 export const SealedSelfNoteInput = closed({ sealed: SealedNote });
+
+/** A work keeps at most this many notes at holes; the next one is 422. */
+export const HOLE_NOTES_MAX = 100;
+/** IDE-R1: a note at a hole of the work, sealed on the device under the same note key. */
+export const SealedHoleNote = closed({
+  v: Type.Literal(1),
+  keyId: Uuid,
+  iv: base64url(SEALED_LENGTHS.iv),
+  ct: base64url(SEALED_LENGTHS.holeNoteCiphertext),
+});
+const KeptHoleNote = closed({ noteId: Uuid, sealed: SealedHoleNote, updatedAt: Instant });
+export const SealedHoleNotesState = closed({
+  notes: Type.Array(KeptHoleNote, { maxItems: HOLE_NOTES_MAX }),
+});
+export const SealedHoleNoteState = closed({ note: KeptHoleNote });
+export const SealedHoleNoteDeleted = closed({ deleted: Type.Boolean() });
+export const SealedHoleNoteInput = closed({ sealed: SealedHoleNote });
+export const SealedHoleNoteParams = closed({ documentId: WorkId, noteId: Uuid });
 
 /** The note key wrapped (AES-256-GCM) by a key derived from one secret with its own salt. */
 const WrappedKey = closed({
@@ -257,4 +277,66 @@ export const selfNoteKeyRoutes = [
   profileSelfNoteKeyDelete,
   profileSelfNoteKeyCheckedDelete,
 ] as const;
-export const selfNoteSealedRoutes = [...sealedSelfNoteRoutes, ...selfNoteKeyRoutes] as const;
+// IDE-R1: the student's own notes at the holes of the work (a place still
+// without a source), so they reach the student's other device (20270102050000).
+// One row is one note under an id the device makes; what hole it belongs to
+// is inside the ciphertext.
+export const workSealedHoleNotesGet = defineRoute({
+  id: "work.sealed-hole-notes.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/sealed-hole-notes",
+  inventory: "app/api/works/[documentId]/sealed-hole-notes/route.ts",
+  access: "student_owner",
+  summary: `The student's sealed notes at the holes of the work, by noteId, each byte for byte as it was written; at most ${HOLE_NOTES_MAX}. The hole, the note and its link are inside the ciphertext. ${OWNER_ONLY}`,
+  request: { params },
+  responses: [
+    { status: 200, description: "every note the owner keeps", body: SealedHoleNotesState },
+  ],
+  errors: readErrors,
+});
+
+export const workSealedHoleNotePut = defineRoute({
+  id: "work.sealed-hole-note.put",
+  method: "PUT",
+  path: "/api/v1/works/{documentId}/sealed-hole-notes/{noteId}",
+  inventory: "app/api/works/[documentId]/sealed-hole-notes/[noteId]/route.ts",
+  access: "student_owner",
+  summary: `Writes one sealed note under the id the device made, replacing the earlier one: {sealed: {v: 1, keyId, iv, ct}}, iv 12 and ct 4112 bytes in base64url. The last write wins. keyId must be the note key the owner keeps now (profile.self-note-key.get), else 409 and nothing is written; a new note over the ${HOLE_NOTES_MAX} of the work is 422. ${OWNER_ONLY}`,
+  request: {
+    params: SealedHoleNoteParams,
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: SealedHoleNoteInput,
+  },
+  responses: [{ status: 200, description: "the note as it is kept", body: SealedHoleNoteState }],
+  errors: writeErrors,
+});
+
+export const workSealedHoleNoteDelete = defineRoute({
+  id: "work.sealed-hole-note.delete",
+  method: "DELETE",
+  path: "/api/v1/works/{documentId}/sealed-hole-notes/{noteId}",
+  inventory: "app/api/works/[documentId]/sealed-hole-notes/[noteId]/route.ts",
+  access: "student_owner",
+  summary: `Deletes one sealed note; deleted is false when there was none, and nothing changes. ${OWNER_ONLY}`,
+  request: { params: SealedHoleNoteParams, maxBodyBytes: 0 },
+  responses: [{ status: 200, description: "whether a note went", body: SealedHoleNoteDeleted }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+const sealedHoleNoteRoutes = [
+  workSealedHoleNotesGet,
+  workSealedHoleNotePut,
+  workSealedHoleNoteDelete,
+] as const;
+export const selfNoteSealedRoutes = [
+  ...sealedSelfNoteRoutes,
+  ...selfNoteKeyRoutes,
+  ...sealedHoleNoteRoutes,
+] as const;

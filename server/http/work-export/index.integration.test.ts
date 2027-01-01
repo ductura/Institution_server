@@ -6,9 +6,19 @@ import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
-import { createWorkExportReader, type WithActor } from "../../database/index.ts";
+import {
+  createWorkExportReader,
+  type WithActor,
+  type WorkPlanStore,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { createWorkExportRoute, createWorkExportWithUncitedRoute } from "./index.ts";
+import {
+  createWorkExportChoiceRoute,
+  createWorkExportRoute,
+  createWorkExportWithAbbreviationsRoute,
+  createWorkExportWithListsRoute,
+  createWorkExportWithUncitedRoute,
+} from "./index.ts";
 
 const TOKEN = "E".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -40,7 +50,9 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function serve(answer: object[] | Error) {
+type Plan = Awaited<ReturnType<WorkPlanStore["read"]>>;
+
+async function serve(answer: object[] | Error, plan: Plan = { status: "not_found" }) {
   const spy = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
     if (answer instanceof Error) throw answer;
     return answer;
@@ -54,18 +66,29 @@ async function serve(answer: object[] | Error) {
       },
     });
   };
+  const deps = [
+    createWorkExportReader(withRefs(withActor)),
+    async () => async () => ({
+      faculty: null,
+      citationStyle: "fpzg" as const,
+      workCitationStyle: { id: null, family: null, confirmed: false },
+      printVersion: 1,
+    }),
+  ] as const;
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportRoute, createWorkExportWithUncitedRoute].map((create) =>
-      create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
-        faculty: null,
-        citationStyle: "fpzg",
-        printVersion: 1,
-      })),
-    ),
+    routes: [
+      ...[
+        createWorkExportRoute,
+        createWorkExportWithUncitedRoute,
+        createWorkExportChoiceRoute,
+        createWorkExportWithListsRoute,
+      ].map((create) => create(...deps)),
+      createWorkExportWithAbbreviationsRoute({ read: async () => plan }, ...deps),
+    ],
   });
   const url = (path = DOCUMENT, search = "?format=docx") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/export${search}`;
@@ -240,4 +263,90 @@ it("does not tell a stranger whether a source is in the work", async () => {
   const { url } = await serve([{ outcome: "not_found" }]);
   const at = url(DOCUMENT, "").replace(/export$/u, `export/with-uncited?uncited=${SOURCE}`);
   expect(await problem(await get(at))).toEqual([404, "not_found"]);
+});
+
+it("keeps or leaves out the marker colors on the choice route only (ED-POB-115)", async () => {
+  const marked = BODY.replace('"marks":[]', '"marks":[{"type":"highlight","color":"#ffee00"}]');
+  const { url, spy } = await serve([{ ...FOUND, body: marked }]);
+  const at = (search: string) => url(DOCUMENT, "").replace(/export$/u, `export/choice${search}`);
+  const bytes = async (address: string) => Buffer.from(await (await get(address)).arrayBuffer());
+  const plain = await bytes(url());
+  expect(plain.includes('w:fill="ffee00"')).toBe(true);
+  for (const search of ["", "?highlights=keep"])
+    expect((await bytes(at(search))).equals(plain), search).toBe(true);
+  expect((await bytes(at("?highlights=none"))).includes('w:fill="ffee00"')).toBe(false);
+  const calls = spy.mock.calls.length;
+  for (const search of ["?highlights=no", "?highlights=none&highlights=none", "?format=docx"])
+    expect((await get(at(search))).status, search).toBe(422);
+  expect(spy).toHaveBeenCalledTimes(calls);
+});
+
+it("ED-POB-129-SRV: serves DOCX and ODT with lists under the snapshot of the plain export", async () => {
+  const { url } = await serve([FOUND]);
+  const plain = await get(url(DOCUMENT, "?format=docx"));
+  const at = (search: string) =>
+    url(DOCUMENT, "").replace(/export$/u, `export/with-lists${search}`);
+  for (const [format, type] of [
+    ["docx", "wordprocessingml"],
+    ["odt", "opendocument.text"],
+  ]) {
+    const listed = await get(at(`?format=${format}&lists=tables,figures`));
+    expect(listed.status, format).toBe(200);
+    expect(listed.headers.get("content-type")).toContain(type);
+    expect(listed.headers.get("x-export-snapshot-sha256")).toBe(
+      plain.headers.get("x-export-snapshot-sha256"),
+    );
+  }
+  for (const search of [
+    "",
+    "?format=docx",
+    "?lists=tables",
+    "?format=pdf&lists=tables",
+    "?format=docx&lists=all",
+    "?format=docx&lists=tables,tables",
+    "?format=docx&lists=tables&lists=figures",
+    "?format=odt&lists=tables&uncited=all",
+  ])
+    expect(await problem(await get(at(search))), search).toEqual([422, "invalid_input"]);
+  expect(await problem(await get(at("?format=docx&lists=tables"), null))).toEqual([
+    401,
+    "unauthorized",
+  ]);
+});
+
+it("prints the abbreviations of the plan for its owner, and none for another reader", async () => {
+  const kept: Plan = {
+    status: "ok",
+    plan: {
+      question: null,
+      purposes: [],
+      terms: [
+        { term: "IZM", definition: "izmišljena kratica", kind: "abbreviation" },
+        { term: "pojam", definition: "nije kratica", kind: "term" },
+      ],
+      updatedAt: "2026-11-27T10:00:00.000Z",
+    },
+  };
+  const path = `${DOCUMENT}/export/with-abbreviations`;
+  const exported = async (plan?: Plan) => {
+    const { url } = await serve([FOUND], plan);
+    const response = await get(url().replace(`${DOCUMENT}/export`, path));
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const plain = Buffer.from(await (await get(url())).arrayBuffer());
+    await running?.close();
+    running = undefined;
+    return { status: response.status, bytes, plain };
+  };
+
+  const owner = await exported(kept);
+  expect(owner.status).toBe(200);
+  for (const text of ["Popis kratica", "izmišljena kratica"])
+    expect(owner.bytes.includes(Buffer.from(text))).toBe(true);
+  expect(owner.bytes.includes(Buffer.from("nije kratica"))).toBe(false);
+
+  const other = await exported();
+  expect(other.status).toBe(200);
+  expect(other.bytes.equals(other.plain)).toBe(true);
+
+  expect((await exported({ status: "unavailable" })).status).toBe(503);
 });

@@ -1,0 +1,44 @@
+{
+  "document": {
+    "nodes": [
+      {
+        "children": [],
+        "id": "00000000-0000-4000-8000-000000000000",
+        "type": "paragraph"
+      },
+      {
+        "type": "paragraph",
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000061",
+        "children": [
+          {
+            "type": "text",
+            "text": "Odlomak.",
+            "marks": []
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000062",
+        "align": "left",
+        "landscape": false,
+        "widthPercent": 60,
+        "group": {
+          "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000063",
+          "columns": 2
+        }
+      }
+    ],
+    "schemaVersion": 5,
+    "sources": []
+  },
+  "steps": [
+    {
+      "stepType": "replace",
+      "from": 2,
+      "to": 13,
+      "removedSha256": "2c42d8a213f40d22034c6b6cbe94b206f87e2eeaf6f10e885634298c62021685"
+    }
+  ],
+  "removedRange": "{\"content\":[{\"attrs\":{\"align\":null,\"definition\":null,\"indent\":null,\"layout\":null,\"nodeId\":\"aaaaaaaa-aaaa-4aaa-8aaa-000000000061\",\"style\":null,\"variantGroup\":null},\"content\":[{\"text\":\"Odlomak.\",\"type\":\"text\"}],\"type\":\"paragraph\"},{\"attrs\":{\"align\":\"left\",\"alt\":null,\"attachmentId\":null,\"attachmentSha256\":null,\"chartSource\":null,\"crop\":null,\"group\":{\"columns\":2,\"id\":\"aaaaaaaa-aaaa-4aaa-8aaa-000000000063\"},\"landscape\":false,\"nodeId\":\"aaaaaaaa-aaaa-4aaa-8aaa-000000000062\",\"source\":null,\"title\":null,\"widthPercent\":60,\"wrap\":null},\"type\":\"image\"}]}"
+}

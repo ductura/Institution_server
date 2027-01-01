@@ -9,7 +9,7 @@
 // write the media type, the bounded body and its shape, then
 // server/database/self-note-sealed. The database decides who may; a refusal
 // of the relation is 404, a key that is not there or not the one named 409, a
-// malformed input 422, and none of them writes anything. A throw is 503 and
+// malformed input (a hole note's id included, IDE-R1) 422, and none of them writes anything. A throw is 503 and
 // reported. The edge never logs or reports a body: it carries only bytes the
 // server cannot read.
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -18,6 +18,8 @@ import { Value } from "@sinclair/typebox/value";
 
 import {
   isWorkId,
+  SealedHoleNoteInput,
+  SealedHoleNoteParams,
   SealedSelfNoteInput,
   SelfNoteKeyCheckedParams,
   SelfNoteKeyCheckedQuery,
@@ -122,6 +124,9 @@ function queryOf(target: string | undefined): { ifVersion?: string } | null {
 }
 
 const stateOf = (ok: Answered) => ok["state"];
+const notesOf = (ok: Answered) => ({ notes: ok["notes"] });
+const noteOf = (ok: Answered) => ({ note: ok["note"] });
+const deletedOf = (ok: Answered) => ({ deleted: ok["deleted"] });
 const keyOf = (ok: Answered) => ({ key: ok["key"] });
 
 function routeFor(sealed: SelfNoteSealed, contract: Contract): Route {
@@ -183,8 +188,39 @@ function routeFor(sealed: SelfNoteSealed, contract: Contract): Route {
       if (contract.id === "work.sealed-self-note.delete") {
         return answer(response, contract, () => sealed.clearNote(token, documentId), stateOf);
       }
+      if (contract.id === "work.sealed-hole-notes.get") {
+        return answer(response, contract, () => sealed.listHoleNotes(token, documentId), notesOf);
+      }
+      const named = { documentId, noteId: params?.noteId };
+      const holeNote =
+        contract.id === "work.sealed-hole-note.put" ||
+        contract.id === "work.sealed-hole-note.delete";
+      if (holeNote && !Value.Check(SealedHoleNoteParams, named)) {
+        return refuse(response, 422, "invalid_input");
+      }
+      const noteId = named.noteId as string;
+      if (contract.id === "work.sealed-hole-note.delete") {
+        return answer(
+          response,
+          contract,
+          () => sealed.deleteHoleNote(token, documentId, noteId),
+          deletedOf,
+        );
+      }
       const body = await jsonBody(request, response, contract);
       if (!body.ok) return;
+      if (holeNote) {
+        if (!Value.Check(SealedHoleNoteInput, body.value)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const hole = (body.value as { sealed: SealedNote }).sealed;
+        return answer(
+          response,
+          contract,
+          () => sealed.writeHoleNote(token, documentId, noteId, hole),
+          noteOf,
+        );
+      }
       if (!Value.Check(SealedSelfNoteInput, body.value)) {
         return sendProblem(response, 422, "invalid_input");
       }
@@ -199,7 +235,7 @@ export function createSelfNoteSealedRoutes(sealed: SelfNoteSealed): Route[] {
   return selfNoteSealedRoutes.map((contract) => routeFor(sealed, contract));
 }
 
-/** All seven routes over main's application withActor. */
+/** All the routes over main's application withActor. */
 export function createSelfNoteSealedRoutesFor(main: { withActor: WithActor }): Route[] {
   return createSelfNoteSealedRoutes(createSelfNoteSealed(main.withActor));
 }

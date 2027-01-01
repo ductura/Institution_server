@@ -20,6 +20,7 @@ import {
 } from "../../contracts/index.ts";
 import type { CanonicalDocumentV2 } from "../../domain/index.ts";
 
+import type { ImportComments } from "./comments.ts";
 import { readDocx } from "./read-docx.ts";
 
 export type DocxImportPreview = {
@@ -30,6 +31,8 @@ export type DocxImportPreview = {
   readonly manifestSha256: string;
   readonly content: CanonicalDocumentV2;
   readonly traces: readonly ImportTraceV1[];
+  /** Outside the manifest and every hash: for the answer to the student alone (comments.ts). */
+  readonly comments: ImportComments;
   readonly rawByteLength: number;
   readonly fileName: string | null;
 };
@@ -52,8 +55,10 @@ export function prepareDocxImport(input: {
    * manifest is importKind cloud-version with savedAt, a whole UTC minute (M10).
    */
   readonly cloudVersion?: { readonly savedAt: string };
+  /** ED-POB-36-SRV: read the comments too; else the preview has none. */
+  readonly withComments?: boolean;
 }): DocxImportPrepared {
-  const read = readDocx(input.bytes, input.limits, input.uuid);
+  const read = readDocx(input.bytes, input.limits, input.uuid, input.withComments);
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();
   const recomputed = {
@@ -86,6 +91,7 @@ export function prepareDocxImport(input: {
       manifestSha256: sha256Hex(manifestText),
       content: read.content,
       traces: read.traces,
+      comments: read.comments,
       rawByteLength: input.bytes.length,
       fileName: input.fileName === null ? null : normalizeImportFileName(input.fileName),
     },

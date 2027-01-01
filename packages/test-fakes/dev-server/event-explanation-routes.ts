@@ -6,7 +6,8 @@
 // naming it (supersedes) and the earlier one stays. The real rules are
 // app.add_work_event_explanation and app.work_event_explanations. A note beside
 // a sign (paste-sign/<block id>) needs a text that says something, and a reader
-// who is not the owner gets it only once the work is submitted.
+// who is not the owner gets it only once the work is submitted. While a
+// submission of the work stands, nothing is added or replaced (409, R-4).
 import { isPasteSignEventId, parseEventExplanationBody } from "../../../server/domain/index.ts";
 
 import type { Handlers } from "./server.ts";
@@ -40,6 +41,8 @@ export const EVENT_EXPLANATION_HANDLERS: Handlers = {
     if (isPasteSignEventId(body.eventId) && !parseEventExplanationBody(body).ok) {
       return { error: "invalid_input" };
     }
+    // R-4: nothing is added or replaced while a submission of the work stands.
+    if (work.submittedAt !== null) return { error: "conflict" };
     const supersedes = body.supersedes ?? null;
     const ofEvent = state.eventExplanations.filter(
       (record) => record.documentId === work.documentId && record.eventId === body.eventId,

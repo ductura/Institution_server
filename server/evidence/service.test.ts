@@ -252,6 +252,7 @@ describe("createEvidenceService().commit", () => {
       null,
       // OPORAVAK-SLANJA: the client stated nothing about steps not received.
       false,
+      null,
     ]);
   });
 
@@ -290,6 +291,16 @@ describe("createEvidenceService().commit", () => {
       const { run, queries } = setup({ ...CONTEXT_ROW, transactionKnown: true });
       await run({ segment: unattributed, stepsNotReceived: true });
       expect(queries.find((q) => q.kind === "commit")?.values[11]).toBe(true);
+    });
+
+    it("passes the stated cause of the interruption on, and null without one (R-143)", async () => {
+      const { run, queries } = setup();
+      const marked = { segment: unattributed, stepsNotReceived: true } as const;
+      await run({ ...marked, interruption: { cause: "offline", statedBy: "client" } });
+      await run({ ...marked, interruption: { cause: "unclean_close", statedBy: "client" } });
+      await run(marked);
+      const commits = queries.filter((q) => q.kind === "commit").map((q) => q.values[12]);
+      expect(commits).toEqual(["offline", "unclean_close", null]);
     });
 
     it("refuses the mark when any change of the segment names another source", async () => {
@@ -485,6 +496,21 @@ describe("createEvidenceService().commit", () => {
       `a mark of steps not received that is ${JSON.stringify(mark)}`,
       { stepsNotReceived: mark as unknown as true },
     ]),
+    [
+      "an interruption without the mark (R-143)",
+      { interruption: { cause: "offline", statedBy: "client" } },
+    ],
+    ...[null, "offline", { cause: "crash", statedBy: "client" }].map(
+      (interruption): [string, Partial<EvidenceCommitRequest>] => [
+        `an interruption that is ${JSON.stringify(interruption)}`,
+        {
+          stepsNotReceived: true,
+          interruption: interruption as unknown as NonNullable<
+            EvidenceCommitRequest["interruption"]
+          >,
+        },
+      ],
+    ),
   ] as [string, Partial<EvidenceCommitRequest>][])(
     "refuses %s as invalid before reading any state",
     async (_, change) => {
@@ -905,6 +931,53 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
   const V4_STEPS = "ductus-edit-steps-v4";
   const V5_STEPS = "ductus-edit-steps-v5";
 
+  // ED-FAK-04-SRV (document v5 §2.12.1): valid, but not taken into a work until the web reads it.
+  const ADDED = {
+    id: "cccccccc-cccc-4ccc-8ccc-000000000001",
+    type: "dataset",
+    title: "Izmišljeni podaci",
+  };
+  const ARCHIVED = { ...ADDED, type: "web", archiveUrl: "https://arhiva.invalid/a" };
+  const ARCHIVED_DOCUMENT = canonicalizeJcs({
+    ...(JSON.parse(V5_DOCUMENT) as Record<string, unknown>),
+    sources: [ARCHIVED],
+  });
+  const ADDED_TYPE_DOCUMENT = canonicalizeJcs({
+    ...(JSON.parse(V5_DOCUMENT) as Record<string, unknown>),
+    sources: [ADDED],
+  });
+
+  it("takes a source of the four types in a step, and refuses an added type or field", async () => {
+    for (const text of [ADDED_TYPE_DOCUMENT, ARCHIVED_DOCUMENT]) {
+      const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(text));
+      expect(verified.ok).toBe(true);
+    }
+    for (const [label, source, status] of [
+      ["book", { ...ADDED, type: "book" }, "stale_base"],
+      ["dataset", ADDED, "invalid"],
+      ["web with an archive link", ARCHIVED, "invalid"],
+    ] as const) {
+      const { document } = ending(V5_DOCUMENT, V5_STEPS);
+      const hash = createHash("sha256").update(document).digest("hex");
+      const last = golden.segment.events.length - 1;
+      const segment = segmentWith({
+        finalDocumentHash: hash,
+        events: golden.segment.events.map((event, i) =>
+          i === last
+            ? {
+                ...event,
+                steps: [{ stepType: "sourceSet", source }],
+                afterDocumentHash: hash,
+              }
+            : event,
+        ),
+        captureContext: { editorModel: "prosemirror", transactionFormat: V5_STEPS },
+      });
+      const { run } = setup(CONTEXT_ROW, V1_ZERO, 5);
+      expect((await run({ segment, document })).status, label).toBe(status);
+    }
+  });
+
   it("has a v5 document the domain takes", async () => {
     const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(V5_DOCUMENT));
     expect(verified.ok && verified.document.schemaVersion).toBe(5);
@@ -934,6 +1007,8 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
     ["v4 steps and a v5 snapshot on a v5 work", 5, V5_DOCUMENT, V4_STEPS],
     ["v5 steps and a v4 snapshot on a v5 work", 5, V4_DOCUMENT, V5_STEPS],
     ["v5 steps on a work of version 6", 6, V5_DOCUMENT, V5_STEPS],
+    ["a source of a type not written yet on a v5 work", 5, ADDED_TYPE_DOCUMENT, V5_STEPS],
+    ["a source with an archive link on a v5 work", 5, ARCHIVED_DOCUMENT, V5_STEPS],
   ])("refuses %s as invalid before anything is stored", async (_, version, text, format) => {
     const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, version);
     expect(await run(ending(text, format))).toEqual({ status: "invalid" });

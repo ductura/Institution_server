@@ -77,16 +77,22 @@ SELECT is(
   || 'app.worker_mark_student_data_export_ready(uuid,bytea) ductus_identity true true, '
   || 'app.worker_own_student_data_export_citation_styles(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_declarations(uuid) ductus_evidence true true, '
+  -- TEH-140: the files and saved versions (565-student-data-export-full-contents.sql).
+  || 'app.worker_own_student_data_export_drawings(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_keys(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_pictures(uuid) ductus_identity true true, '
+  || 'app.worker_own_student_data_export_research_attachments(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_submission_documents(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_team_works(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_versions(uuid,bigint) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_works(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_exports_to_prepare() ductus_identity true true, '
   || 'app.worker_student_data_export_access_log(uuid) ductus_identity true true, '
   -- F4-1.1-4-6-SRV: the codes of the package (287-student-data-export-confirmation-codes.sql).
   || 'app.worker_student_data_export_confirmation_codes(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_export_notes(uuid) ductus_evidence true true, '
+  || 'app.worker_student_data_export_submission_contents(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_export_submissions(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_exports_to_prepare() ductus_identity true true',
   'owners, SECURITY DEFINER only for the RPCs, and an empty search_path');
@@ -115,6 +121,9 @@ SELECT bag_eq(
         -- F4-1.1-4-6-SRV: the codes of the package, the worker's and its owner's alone.
         'ductus_worker app.worker_student_data_export_confirmation_codes(uuid)',
         'ductus_evidence app.worker_student_data_export_confirmation_codes(uuid)',
+        -- TEH-54: the contents of the submissions of the package.
+        'ductus_worker app.worker_student_data_export_submission_contents(uuid)',
+        'ductus_evidence app.worker_student_data_export_submission_contents(uuid)',
         -- NF-S-IZVOZ-SVE-SRV (355-student-data-export-self.sql): the own export.
         'ductus_app app.request_own_student_data_export(bytea)',
         'ductus_worker app.worker_own_student_data_exports_to_prepare()',
@@ -137,7 +146,13 @@ SELECT bag_eq(
         'ductus_evidence app.student_data_export_document_ids(uuid)',
         -- 516-own-export-citation-styles.sql: the styles of the package; the inner read serves the identity owner alone.
         'ductus_worker app.worker_own_student_data_export_citation_styles(uuid)',
-        'ductus_evidence app.own_student_data_export_printed(uuid)'],
+        'ductus_evidence app.own_student_data_export_printed(uuid)',
+        -- 565-student-data-export-full-contents.sql: the files and saved versions.
+        'ductus_worker app.worker_own_student_data_export_pictures(uuid)',
+        'ductus_worker app.worker_own_student_data_export_drawings(uuid)',
+        'ductus_worker app.worker_own_student_data_export_research_attachments(uuid)',
+        'ductus_worker app.worker_own_student_data_export_versions(uuid,bigint)',
+        'ductus_evidence app.worker_own_student_data_export_versions(uuid,bigint)'],
   'the web role runs the four RPCs, the worker its three steps, nobody else anything');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),

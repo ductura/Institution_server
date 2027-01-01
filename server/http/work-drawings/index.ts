@@ -8,6 +8,7 @@
 import { Value } from "@sinclair/typebox/value";
 
 import {
+  replayDrawingVersionsGet,
   studentWorkDrawingsGet,
   studentWorkDrawingsPost,
   studentWorkDrawingVersionsPost,
@@ -16,6 +17,7 @@ import {
   workDrawingPreviewGet,
   workIdFromPath,
 } from "../../contracts/index.ts";
+import { readReplayDrawingVersions, type WithActor } from "../../database/index.ts";
 import { checkSession, liveSessionTokenFromCookie } from "../../session/index.ts";
 import { attachmentStorage } from "../attachments/index.ts";
 import {
@@ -176,13 +178,35 @@ export function createWorkDrawingRoutes(
   ];
 }
 
+/**
+ * R-11: the versions with their places in the record the replay shows. An
+ * answer outside the contract is 503, never a shorter list.
+ */
+export function replayDrawingVersionsRoute(withActor: WithActor): Route {
+  const contract = replayDrawingVersionsGet;
+  return readRoute(contract, ids(contract, "documentId"), async (token, { documentId }) => {
+    const read = await readReplayDrawingVersions(withActor, token, documentId!);
+    if (read.status === "unauthenticated") return { status: "unauthorized" };
+    if (read.status === "not_found") return { status: "not_found" };
+    if (read.status !== "ok") throw new Error("replay drawing versions: unavailable");
+    const body = { drawingVersions: read.drawingVersions };
+    if (!Value.Check(contract.responses[0]!.body!, body)) {
+      throw new Error("replay drawing versions: an answer outside the contract");
+    }
+    return { status: "ok", body };
+  });
+}
+
 export function createWorkDrawingRoutesFor(
   main: Pick<Databases["main"], "withActor" | "actorReader">,
   env: NodeJS.ProcessEnv,
   root: string,
 ): Route[] {
-  return createWorkDrawingRoutes(
-    createWorkDrawingService(main.withActor, attachmentStorage(env, root)),
-    main.actorReader,
-  );
+  return [
+    ...createWorkDrawingRoutes(
+      createWorkDrawingService(main.withActor, attachmentStorage(env, root)),
+      main.actorReader,
+    ),
+    replayDrawingVersionsRoute(main.withActor),
+  ];
 }

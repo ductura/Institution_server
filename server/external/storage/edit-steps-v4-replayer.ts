@@ -27,8 +27,8 @@ import { claimWork, eventWork, respellWork } from "./edit-steps-work.ts";
 /**
  * Server replayer of `ductus-edit-steps-v4` (KR-V4-SRV, contract
  * document-schema-v4 §9 and §11). The rules are in `edit-steps-v4-rules.ts`;
- * this driver checks each claim (a removed range, an old source record or
- * the old cover) synchronously with `node:crypto`, at the point the rules ask
+ * this driver checks each claim (a removed range, an old source record,
+ * the old cover the old paragraph styles or the old macros) synchronously with `node:crypto`, at the point the rules ask
  * for it, as the v1 to v3 drivers do.
  */
 
@@ -39,8 +39,13 @@ const digestOf = (toCanonical: typeof editStepsV4Canonical) =>
     toCanonical,
     documentOf: (state) => state.doc,
     withDocument: (state, doc) => ({ ...state, doc }),
-    bare: (doc) => ({ doc, sources: [], cover: null }),
-    besideDocument: (state) => [state.sources, state.cover],
+    bare: (doc) => ({ doc, sources: [], cover: null, paragraphStyles: null, formulaMacros: null }),
+    besideDocument: (state) => [
+      state.sources,
+      state.cover,
+      state.paragraphStyles,
+      state.formulaMacros,
+    ],
   });
 const digestV4 = digestOf(editStepsV4Canonical);
 const digestV5 = digestOf(editStepsV5Canonical);
@@ -81,42 +86,82 @@ function* applyV4(state: EditStepsV4Document, event: EvidenceEventV5): Parts<Edi
   return result;
 }
 
+/** The first forms are those of today's editor (`olderRemovedRangeForms`). */
+const TODAYS_FORMS = 2;
+
+type Reading = { result?: EditStepsV4Document; cut: boolean; failure?: unknown };
+
 /** A caller that stops between two parts stops the event, not only its first reading. */
 function* applyV5(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
-  const read = (from: EditStepsV4Document) =>
-    checkClaims(runEditStepsV5(from, event), (claim) => claimHolds(5, claim));
-  const readAsWritten = function* () {
-    const result = yield* read(state);
+  const read = (from: EditStepsV4Document, older: number, reading: Reading) =>
+    checkClaims(runEditStepsV5(from, event), function* (claim) {
+      const held = yield* claimHolds(5, claim, older);
+      reading.cut ||= !held;
+      return held;
+    });
+  const readAsWritten = function* (older: number, reading: Reading) {
+    const result = yield* read(state, older, reading);
     yield eventWork(state, result);
     return result;
   };
-  if (!browserParagraphDefaults(event)) return yield* readAsWritten();
+  if (!browserParagraphDefaults(event)) return yield* readAsWritten(Infinity, { cut: false });
   // Browser v5 writes indent:0 even on an unindented paragraph. Apply
   // its exact PM defaults for boundary checks and removed-range hashes.
   // Keep the older explicit-zero spelling when that is the signed result.
+  const matches = (result: EditStepsV4Document) =>
+    digestV5(result).sha256 === event.afterDocumentHash;
+  const readRespelled = function* (older: number): Parts<Reading> {
+    const reading: Reading = { cut: false };
+    try {
+      const respelled = mapIndent(state, null, 0);
+      yield respellWork(state.doc, respelled.doc);
+      const result = mapIndent(yield* read(respelled, older, reading), 0, null);
+      yield eventWork(state, result);
+      if (matches(result)) reading.result = result;
+    } catch {
+      // The original reader below still checks every step and removal.
+    }
+    return reading;
+  };
+  // Both readings try today's shape before either walks the older ones: a
+  // large range costs its length again for every older form.
+  const respelled = yield* readRespelled(TODAYS_FORMS);
+  if (respelled.result) return respelled.result;
+  const written: Reading = { cut: false };
   try {
-    const respelled = mapIndent(state, null, 0);
-    yield respellWork(state.doc, respelled.doc);
-    const result = mapIndent(yield* read(respelled), 0, null);
-    yield eventWork(state, result);
-    if (digestV5(result).sha256 === event.afterDocumentHash) return result;
-  } catch {
-    // The original reader below still checks every step and removal.
+    written.result = yield* readAsWritten(TODAYS_FORMS, written);
+    if (matches(written.result)) return written.result;
+  } catch (failure) {
+    written.failure = failure;
   }
-  return yield* readAsWritten();
+  // A reading that refused no claim reads the same with every form.
+  if (respelled.cut) {
+    const { result } = yield* readRespelled(Infinity);
+    if (result) return result;
+  }
+  if (written.cut) return yield* readAsWritten(Infinity, { cut: false });
+  if (!written.result) throw written.failure;
+  return written.result;
 }
 
 /**
  * The recorded hash is that of the claim, or of the same range as a client
  * whose schema has fewer optional fields wrote it. A missing or another
- * hash never holds.
+ * hash never holds. At most `older` of those other forms are tried.
  */
-function* claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): Parts<boolean> {
+export function* claimHolds(
+  version: 4 | 5,
+  { canonical, recorded }: RemovedRangeClaim,
+  older = Infinity,
+): Parts<boolean> {
   yield claimWork(canonical);
   if (sha256Hex(canonical) === recorded) return true;
+  let tried = 0;
   for (const form of olderRemovedRangeForms(version, canonical)) {
     yield claimWork(form);
     if (sha256Hex(form) === recorded) return true;
+    tried += 1;
+    if (tried >= older) break;
   }
   return false;
 }

@@ -1,0 +1,499 @@
+[
+  {
+    "id": "biotech",
+    "faculty": "biotech",
+    "style": "biotech",
+    "outcome": "custom-spec",
+    "inText": "paren-number"
+  },
+  {
+    "id": "efos",
+    "faculty": "efos",
+    "style": "efos",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "efri",
+    "faculty": "efri",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "efst",
+    "faculty": "efst",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "efzg",
+    "faculty": "efzg",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "erf",
+    "faculty": "erf",
+    "style": "erf",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "fazos",
+    "faculty": "fazos",
+    "style": "apa7",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "fbf",
+    "faculty": "fbf",
+    "style": "fbf",
+    "outcome": "custom-spec",
+    "inText": "paren-number"
+  },
+  {
+    "id": "fer",
+    "faculty": "fer",
+    "style": "fer",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "ferit",
+    "faculty": "ferit",
+    "style": "ferit-brojcani",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "ffrz",
+    "faculty": "ffrz",
+    "style": "ffrz",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "ffzg-apa7",
+    "faculty": "ffzg",
+    "style": "apa7",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "ffzg-filoz-fusnote",
+    "faculty": "ffzg",
+    "style": "filoz-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "fhs",
+    "faculty": "fhs",
+    "style": "fhs-apa",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "fmtu-chicago-author",
+    "faculty": "fmtu",
+    "style": "chicago-author",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "fmtu-chicago-notes",
+    "faculty": "fmtu",
+    "style": "chicago-notes",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "fpz",
+    "faculty": "fpz",
+    "style": "vancouver",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "fpzg",
+    "faculty": "fpzg",
+    "style": "fpzg",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "geof",
+    "faculty": "geof",
+    "style": "geof",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "grad",
+    "faculty": "grad",
+    "style": "grad",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "grafos",
+    "faculty": "grafos",
+    "style": "grafos-brojcani",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "grf",
+    "faculty": "grf",
+    "style": "grf",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "kbf",
+    "faculty": "kbf",
+    "style": "kbf-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "kemos",
+    "faculty": "kemos",
+    "style": "kemos-brojcani",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "kif",
+    "faculty": "kif",
+    "style": "kif",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "kifst",
+    "faculty": "kifst",
+    "style": "kifst",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "libertas",
+    "faculty": "libertas",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "medri",
+    "faculty": "medri",
+    "style": "medri",
+    "outcome": "custom-spec",
+    "inText": "paren-number"
+  },
+  {
+    "id": "mef",
+    "faculty": "mef",
+    "style": "mef",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "mefos",
+    "faculty": "mefos",
+    "style": "mefos",
+    "outcome": "custom-spec",
+    "inText": "paren-number"
+  },
+  {
+    "id": "mefst",
+    "faculty": "mefst",
+    "style": "mefst",
+    "outcome": "custom-spec",
+    "inText": "paren-number"
+  },
+  {
+    "id": "mev-harvard",
+    "faculty": "mev",
+    "style": "harvard",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "mev-vancouver",
+    "faculty": "mev",
+    "style": "vancouver",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "pbf",
+    "faculty": "pbf",
+    "style": "pbf",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "pfri-europski-fusnote",
+    "faculty": "pfri",
+    "style": "europski-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "pfri-harvardski-brojcani",
+    "faculty": "pfri",
+    "style": "harvardski-brojcani",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "pfst",
+    "faculty": "pfst",
+    "style": "pfst",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "pmf",
+    "faculty": "pmf",
+    "style": "pmf",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "pmfst",
+    "faculty": "pmfst",
+    "style": "pmfst",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "pravo",
+    "faculty": "pravo",
+    "style": "pravo-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "pravri",
+    "faculty": "pravri",
+    "style": "pravri-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "ptfos",
+    "faculty": "ptfos",
+    "style": "ptfos-autor-godina",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "pvzg",
+    "faculty": "pvzg",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "rgnf",
+    "faculty": "rgnf",
+    "style": "rgnf-harvard",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "riteh",
+    "faculty": "riteh",
+    "style": "riteh",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "sfzg",
+    "faculty": "sfzg",
+    "style": "vancouver",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "sumfak",
+    "faculty": "sumfak",
+    "style": "sumfak",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "ttf-apa7",
+    "faculty": "ttf",
+    "style": "apa7",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "ttf-vancouver",
+    "faculty": "ttf",
+    "style": "vancouver",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "ufri",
+    "faculty": "ufri",
+    "style": "ufri",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "ufzg",
+    "faculty": "ufzg",
+    "style": "apa7",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "unidu-harvard",
+    "faculty": "unidu",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "unidu-povijest-fusnote",
+    "faculty": "unidu",
+    "style": "unidu-povijest-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "unin-apa7",
+    "faculty": "unin",
+    "style": "apa7",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "unin-harvard",
+    "faculty": "unin",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "unin-vancouver",
+    "faculty": "unin",
+    "style": "vancouver",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "unipu-chicago-notes",
+    "faculty": "fetpu",
+    "style": "chicago-notes",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "unipu-harvard",
+    "faculty": "fetpu",
+    "style": "harvard",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "unizd-fusnote",
+    "faculty": "unizd",
+    "style": "unizd-fusnote",
+    "outcome": "custom-spec",
+    "inText": "note-number"
+  },
+  {
+    "id": "unizd-harvard",
+    "faculty": "unizd",
+    "style": "harvard",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "vef",
+    "faculty": "vef",
+    "style": "vef",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "veleknin",
+    "faculty": "veleknin",
+    "style": "veleknin",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "veleri",
+    "faculty": "veleri",
+    "style": "veleri",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "vevu",
+    "faculty": "vevu",
+    "style": "vevu",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "vhzk",
+    "faculty": "vhzk",
+    "style": "vhzk-harvard",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "vkjs",
+    "faculty": "vkjs",
+    "style": "apa7",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "vub",
+    "faculty": "vub",
+    "style": "vancouver",
+    "outcome": "style-pin",
+    "inText": null
+  },
+  {
+    "id": "vuv",
+    "faculty": "vuv",
+    "style": "vuv",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "vvg",
+    "faculty": "vvg",
+    "style": "vvg",
+    "outcome": "custom-spec",
+    "inText": "bracket-number"
+  },
+  {
+    "id": "zsem",
+    "faculty": "zsem",
+    "style": "zsem",
+    "outcome": "custom-spec",
+    "inText": "author-year"
+  },
+  {
+    "id": "zvu",
+    "faculty": "zvu",
+    "style": "vancouver",
+    "outcome": "custom-spec",
+    "inText": "paren-number"
+  }
+]

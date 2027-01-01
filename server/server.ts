@@ -28,7 +28,9 @@ import {
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
+  createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createDatabases,
   createErrorReporter,
   createUncaughtCapture,
@@ -74,6 +76,7 @@ import {
   createTextCheckConfigRoute,
   createTeacherWorkRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
+  createWorkFileRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
@@ -83,10 +86,12 @@ import {
   lti13Problems,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
+  createCourseAnalyticsRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
+  createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
@@ -110,6 +115,7 @@ import {
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
+  createSourceCheckRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
@@ -122,9 +128,14 @@ import {
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportChoiceRouteFor,
+  createWorkExportCommentsRouteFor,
+  createWorkExportWithListsRouteFor,
+  createWorkExportWithAbbreviationsRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
+  createWorkCitationStyleRoutesFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -132,6 +143,8 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createGradeRecordRouteFor,
+  createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
@@ -154,6 +167,7 @@ import {
   createQualitativeCodesRoutesFor,
   createThesisRoutesFor,
   createThesisTopicRoutesFor,
+  createRepositoryDetailsRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createSourceLookupRoutesFor,
@@ -233,6 +247,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
@@ -281,6 +296,7 @@ import {
   createLiveRoutesFor,
   createCollaborationCommentsRouteFor,
   createCommentConfirmationRouteFor,
+  createCommentCriterionRouteFor,
   createCommentPlaceRouteFor,
   createPlacedCommentRouteFor,
   createRevisionRequestsRouteFor,
@@ -318,6 +334,7 @@ import {
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
+  createChangeCriteriaRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createAssignmentTitlePageRoutesFor,
@@ -339,6 +356,9 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createSourceRuleRoutesFor,
+  createSubmissionContentsRoutesFor,
+  createSubmissionReflectionRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -355,6 +375,8 @@ import {
   operatorTrailFor,
   withAdminTrail,
   withSecondFactorGate,
+  createFreshSecondFactorReader,
+  withFreshSecondFactor,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
@@ -705,6 +727,8 @@ async function main(): Promise<void> {
       // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
       createWorkSourceExistenceRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
+      // R-8: the recorded checks of the sources of a work.
+      ...createSourceCheckRoutesFor(databases.main, process.env),
       // SRV-PDF-CITAC: the student's annotations on the PDF of an own source.
       ...createSourceAnnotationRoutesFor(databases.main),
       ...createSourceProofRoutesFor(databases.main),
@@ -712,6 +736,8 @@ async function main(): Promise<void> {
       // The teacher's read of one work by its document id (SRV-2003).
       ...createTeacherWorkRoutesFor(databases.main),
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
+      // R-94: whether a file is the submitted work, by its SHA-256.
+      ...createWorkFileRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
       ...createOriginCompositionRoutesFor(
@@ -729,6 +755,8 @@ async function main(): Promise<void> {
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),
+      // EF-217: the teacher switches an analytic of a course off; the student reads which are shown.
+      ...createCourseAnalyticsRoutesFor(databases.main),
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
       // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.
@@ -737,6 +765,7 @@ async function main(): Promise<void> {
       createRevisionPointRouteFor(databases.main),
       ...createVersionNotesRoutesFor(databases.main),
       ...createReplayMomentsRoutesFor(databases.main),
+      ...createWorkRulesAtStartRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),
@@ -819,6 +848,8 @@ async function main(): Promise<void> {
       createCollaborationCommentsRouteFor(databases.main),
       // SRV-ED-KOM-POTVRDA (D47): the teacher confirms or sends back a must comment.
       createCommentConfirmationRouteFor(databases.main),
+      // OC-22: the teacher links a comment to a criterion of the rubric.
+      createCommentCriterionRouteFor(databases.main),
       // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
       createCommentPlaceRouteFor(databases.main),
       // ED-OGL-18-MJESTO-SRV: the teacher's comment on the title or on a whole node of the text.
@@ -890,6 +921,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireRoutesFor(databases.main),
       // SRV-V17-RUBRIC-LEVEL: the teacher's mark of a level per rubric criterion on a work.
       ...createWorkRubricRoutesFor(databases.main, recordTeaching),
+      // OC-60: the teacher's links between the changes of two versions and the rubric's criteria.
+      ...createChangeCriteriaRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ADMIN: the work template of the institution per work type.
       ...createWorkTemplateRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ASSIGN: the work template frozen on an assignment.
@@ -929,6 +962,12 @@ async function main(): Promise<void> {
       createWorkExportRouteFor(databases.main, imageStore),
       // ED-POB-106: the same DOCX with the uncited sources the student lists.
       createWorkExportWithUncitedRouteFor(databases.main, imageStore),
+      // ED-POB-115: the DOCX with the student's choices (marker colors, uncited sources).
+      createWorkExportChoiceRouteFor(databases.main, imageStore),
+      // ED-POB-58: the DOCX with the comments of the work, only when asked for here.
+      createWorkExportCommentsRouteFor(databases.main, imageStore),
+      createWorkExportWithListsRouteFor(databases.main, imageStore),
+      createWorkExportWithAbbreviationsRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
@@ -936,6 +975,8 @@ async function main(): Promise<void> {
       createWorkExportRulesRouteFor(databases.main),
       // REPRO-OBLIK-LISTA: the page of the export for the sheet of the replay, the same readers.
       createWorkPageShapeRouteFor(databases.main),
+      // FAK-4-SRV: the citation style of a work from its faculty, without its text.
+      ...createWorkCitationStyleRoutesFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.
@@ -949,6 +990,10 @@ async function main(): Promise<void> {
       createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+      // OC-83: the record of the published grade of the student's own work, a deterministic ZIP.
+      createGradeRecordRouteFor(databases.main),
+      // ED-NOV-05-SRV: where a student's work repeats their own earlier work, for the student alone.
+      createOwnReuseRouteFor(databases.main, evidenceDeps),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
       createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
@@ -965,8 +1010,21 @@ async function main(): Promise<void> {
         ),
         databases.main,
       ),
+      // ED-POB-115: the PDF with the student's choices.
+      excludePracticeAssignment(
+        createWorkPdfChoiceRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          imageStore,
+        ),
+        databases.main,
+      ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
       createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN),
+      createRepositoryPackageSecondRouteFor(
+        databases.main,
+        process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+      ),
       createWorkVersionRouteFor(databases.main, evidenceDeps),
       // SRV-2004: the comparison of two revisions of a work, rebuilt from the record.
       createWorkCompareRouteFor(databases.main, evidenceDeps),
@@ -996,6 +1054,7 @@ async function main(): Promise<void> {
       ...createThesisRoutesFor(databases.main),
       // SRV-V16-TEMA-PRIJEDLOG: the student proposes the topic of a thesis, the mentor decides.
       ...createThesisTopicRoutesFor(databases.main),
+      ...createRepositoryDetailsRoutesFor(databases.main),
       // SRV-V16-POVJERENSTVO-ZAPIS: the committee of a thesis as a list, named by the administrator.
       ...createThesisCommitteeRoutesFor(databases.main),
       // SRV-V16-POPIS-FAKULTET: the theses of the faculty for the registrar, read only.
@@ -1023,6 +1082,11 @@ async function main(): Promise<void> {
       // SRV-NF4-KASNA-POLJE: whether a submission after the deadline is allowed.
       ...createLateSubmissionRoutesFor(databases.main, recordTeaching),
       ...createLateRuleRoutesFor(databases.main, recordTeaching),
+      ...createSourceRuleRoutesFor(databases.main, recordTeaching),
+      // TEH-54: what each submission was made of, with versions and hashes.
+      ...createSubmissionContentsRoutesFor(databases.main),
+      // EF-14: a student's reflection on a submission.
+      ...createSubmissionReflectionRoutesFor(databases.main),
       ...createSubmissionReconstructionRoutesFor(databases.main),
       // SRV-ASIST-PREKIDAC: the assistant switch per course and its availability.
       ...createCourseAssistantRoutesFor(databases.main, assistantProvider),
@@ -1254,6 +1318,7 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      ...createWithheldItemRoutesFor(databases.main),
       ...createWorkDeletionRoutesFor(databases.main),
       // ARH-D3: the institution's legal addendum.
       ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
@@ -1317,7 +1382,11 @@ async function main(): Promise<void> {
     // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
     routes: limitAccount(
       withSecondFactorGate(
-        withAdminTrail(options.routes, operatorTrail),
+        // OC-85: a sensitive action asks for a confirmation at most 15 minutes old.
+        withFreshSecondFactor(
+          withAdminTrail(options.routes, operatorTrail),
+          createFreshSecondFactorReader(databases.main.withActor),
+        ),
         databases.main.totp.status,
       ),
     ),

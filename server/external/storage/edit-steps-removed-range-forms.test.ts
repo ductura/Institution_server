@@ -39,7 +39,7 @@ const CITATION: Group = [
 ];
 const PURPOSE: Group = [["citation"], ["purpose"]];
 const CELLS: Group = [["table"], ["cellAligns", "verticalAlign"]];
-const DECIMAL: Group = [["table"], ["decimalColumns"]];
+const NOTE: Group = [["table"], ["lineStyle", "note"]];
 const BULLET: Group = [["bulletItem"], ["listStyle"]];
 const ORDERED: Group = [["orderedItem"], ["listStyle", "start"]];
 const LIST = [BULLET, ORDERED];
@@ -53,51 +53,38 @@ const NEWEST: Group[] = [
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CITATION, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [
-      FOOTNOTE,
-      CITATION,
-      CELLS,
-      ...LIST,
-      LOOK,
-      WIDTHS,
-      SIDE,
-      ALT,
-      LAYOUT,
-      ...NEWEST,
-      PURPOSE,
-      DECIMAL,
-    ],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, ...NEWEST, PURPOSE, DECIMAL],
-    [...NEWEST, PURPOSE, DECIMAL],
-    [FOOTNOTE, PURPOSE, DECIMAL],
-    [PURPOSE, DECIMAL],
-    [FOOTNOTE, LAYOUT, ...NEWEST, DECIMAL],
-    [LAYOUT, ...NEWEST, DECIMAL],
-    [FOOTNOTE, ...NEWEST, DECIMAL],
-    [...NEWEST, DECIMAL],
-    [FOOTNOTE, DECIMAL],
-    [DECIMAL],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, ...NEWEST, PURPOSE, NOTE],
+    [...NEWEST, PURPOSE, NOTE],
+    [FOOTNOTE, PURPOSE, NOTE],
+    [PURPOSE, NOTE],
+    [FOOTNOTE, LAYOUT, ...NEWEST, NOTE],
+    [LAYOUT, ...NEWEST, NOTE],
+    [FOOTNOTE, ...NEWEST, NOTE],
+    [...NEWEST, NOTE],
+    [FOOTNOTE, NOTE],
+    [NOTE],
     [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE],
     [LAYOUT, ...NEWEST, PURPOSE],
     [FOOTNOTE, LAYOUT, ...NEWEST],
@@ -115,7 +102,7 @@ const absent = (...fields: string[]): Attrs =>
   Object.fromEntries(fields.map((field) => [field, null]));
 const fieldsOf = (type: string) =>
   absent(
-    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, DECIMAL, LOOK, WIDTHS, SIDE, ALT].flatMap(
+    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, NOTE, LOOK, WIDTHS, SIDE, ALT].flatMap(
       ([types, fields]) => (types.includes(type) ? fields : []),
     ),
   );
@@ -297,6 +284,42 @@ describe("the forms of a removed range signed by an older schema", () => {
     expect(forms).toEqual(byDefinition(version, range));
     expect(forms).toHaveLength(count);
     expect(new Set([range, ...forms]).size).toBe(count + 1);
+  });
+
+  it("know `group` of an image and `style` of a paragraph independently", () => {
+    const range = (attrs: Attrs, picture: Attrs) =>
+      canonical(
+        { type: "paragraph", attrs: { nodeId: "p", ...attrs } },
+        { type: "image", attrs: { nodeId: "i", ...picture } },
+      );
+    const forms = [...olderRemovedRangeForms(5, range({ style: null }, { group: null }))];
+    expect(forms).toContain(range({ style: null }, {}));
+    expect(forms).toContain(range({}, { group: null }));
+    expect(forms).toContain(range({}, {}));
+  });
+
+  it("take a schema with `style` but without `group` and `appendix`", () => {
+    const range = (heading: Attrs, picture: Attrs) =>
+      canonical(
+        { type: "heading", attrs: { nodeId: "h", level: 1, ...heading } },
+        { type: "paragraph", attrs: { nodeId: "p", style: null } },
+        { type: "image", attrs: { nodeId: "i", ...picture } },
+      );
+    const forms = [...olderRemovedRangeForms(5, range({ appendix: null }, { group: null }))];
+    expect(forms).toContain(range({}, {}));
+  });
+
+  it("write `decimalColumns` of a table only where an older schema could", () => {
+    const range = (attrs: Attrs) =>
+      canonical({ type: "table", attrs: { nodeId: "t", cellFormulas: null, ...attrs } });
+    const unused = [...olderRemovedRangeForms(5, range({ decimalColumns: null }))];
+    expect(unused).toContain(range({}));
+    expect(unused).toContain(canonical({ type: "table", attrs: { nodeId: "t" } }));
+    expect(unused).toContain(
+      canonical({ type: "table", attrs: { nodeId: "t", decimalColumns: null } }),
+    );
+    for (const form of olderRemovedRangeForms(5, range({ decimalColumns: [1] })))
+      expect(form).toContain('"decimalColumns":[1]');
   });
 
   it("write the range once, however many forms it has", () => {

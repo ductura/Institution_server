@@ -41,8 +41,14 @@ export type WorkAttachment = {
   readonly createdAt: string;
 };
 
+/** ED-POB-142-SRV: whether the file sent is one its author marked as a blurred copy of a picture. */
+type Served = { readonly blurred: boolean };
+
+/** An attachment of a list: for a reader, the id and the hash the text names with the file they are served. */
+export type WorkAttachmentListed = WorkAttachment & Served;
+
 /** One attachment read by id, with the work it belongs to. */
-export type WorkAttachmentRecord = WorkAttachment & {
+export type WorkAttachmentRecord = WorkAttachmentListed & {
   readonly assignmentId: string;
   readonly studentId: string;
   /** Whether this reader may not be told who made the work: the file is then sent without what names its author. */
@@ -65,18 +71,43 @@ export type WorkAttachmentAdd =
   | Refusal
   | { readonly status: "invalid_input" };
 export type WorkAttachmentList =
-  { readonly status: "read"; readonly attachments: WorkAttachment[] } | Refusal;
+  { readonly status: "read"; readonly attachments: WorkAttachmentListed[] } | Refusal;
 export type WorkAttachmentRead =
   { readonly status: "read"; readonly attachment: WorkAttachmentRecord } | Refusal;
+
+/** A blurred copy and the original of it the server holds; null when it stayed on the device. */
+export type WorkAttachmentBlur = {
+  readonly copyId: string;
+  readonly originalId: string | null;
+  /** Whether a submitted version names the original: its readers keep seeing it there. */
+  readonly originalInSubmission: boolean;
+  readonly createdAt: string;
+};
+export type WorkAttachmentBlurInput = {
+  readonly assignmentId: string;
+  readonly copyId: string;
+  readonly originalId: string | null;
+};
+export type WorkAttachmentBlurAdd =
+  | { readonly status: "added"; readonly created: boolean }
+  | Refusal
+  | { readonly status: "invalid_input" };
+export type WorkAttachmentBlurList =
+  { readonly status: "read"; readonly blurs: WorkAttachmentBlur[] } | Refusal;
 
 const FIELDS =
   'id, media_type AS "mediaType", byte_size AS "byteSize", sha256, pixel_width AS "pixelWidth", ' +
   'pixel_height AS "pixelHeight", storage_ref AS "storageRef", created_at AS "createdAt"';
 const ADD_SQL = `SELECT ${FIELDS}, created
   FROM institution.add_work_attachment($1::uuid, $2::text, $3::integer, $4::text, $5::text, $6::integer, $7::integer)`;
-const LIST_SQL = `SELECT ${FIELDS} FROM institution.work_attachments($1::uuid, $2::uuid)`;
-const READ_SQL = `SELECT ${FIELDS}, assignment_id AS "assignmentId", student_id AS "studentId"
+const LIST_SQL = `SELECT ${FIELDS}, blurred FROM institution.work_attachments($1::uuid, $2::uuid)`;
+const READ_SQL = `SELECT ${FIELDS}, blurred, assignment_id AS "assignmentId", student_id AS "studentId"
   FROM institution.read_work_attachment($1::uuid)`;
+const ADD_BLUR_SQL = `SELECT copy_id AS "copyId", original_id AS "originalId", created
+  FROM institution.add_attachment_blur($1::uuid, $2::uuid, $3::uuid)`;
+const LIST_BLURS_SQL = `SELECT copy_id AS "copyId", original_id AS "originalId",
+  original_in_submission AS "originalInSubmission", created_at AS "createdAt"
+  FROM institution.my_attachment_blurs($1::uuid)`;
 
 // The assignment a work (its document id) of the caller belongs to: attachments are keyed by the
 // assignment, a work by its document id. Only the caller's own works (app.student_workspace()).
@@ -98,8 +129,17 @@ type Row = {
   storageRef: unknown;
   createdAt: unknown;
   created?: unknown;
+  blurred?: unknown;
   assignmentId?: unknown;
   studentId?: unknown;
+};
+
+type BlurRow = {
+  copyId: unknown;
+  originalId: unknown;
+  originalInSubmission?: unknown;
+  createdAt?: unknown;
+  created?: unknown;
 };
 
 const isId = (value: unknown): value is string =>
@@ -177,6 +217,23 @@ function attachmentOf(row: Row): WorkAttachment {
   };
 }
 
+function listedOf(row: Row): WorkAttachmentListed {
+  if (typeof row.blurred !== "boolean") throw new Error("invalid work attachment row");
+  return { ...attachmentOf(row), blurred: row.blurred };
+}
+
+function blurOf(row: BlurRow): WorkAttachmentBlur {
+  const { copyId, originalId, originalInSubmission } = row;
+  if (
+    !isId(copyId) ||
+    (originalId !== null && !isId(originalId)) ||
+    typeof originalInSubmission !== "boolean"
+  ) {
+    throw new Error("invalid work attachment blur row");
+  }
+  return { copyId, originalId, originalInSubmission, createdAt: instantOf(row.createdAt) };
+}
+
 function codeOf(error: unknown): unknown {
   try {
     return error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
@@ -251,7 +308,7 @@ export function createWorkAttachments(withActor: WithActor) {
           id: string | null,
         ): Promise<WorkAttachmentList> => {
           const { rows } = await tx.query<Row>(LIST_SQL, [assignmentId, id]);
-          return { status: "read", attachments: rows.map(attachmentOf) };
+          return { status: "read", attachments: rows.map(listedOf) };
         };
         if (studentId === null) return await withActor(token, (tx) => read(tx, null));
         return await withStudent(withActor, token, { assignmentId, ref: studentId }, (tx, { id }) =>
@@ -283,12 +340,58 @@ export function createWorkAttachments(withActor: WithActor) {
           return {
             status: "read",
             attachment: {
-              ...attachmentOf(row),
+              ...listedOf(row),
               assignmentId: row.assignmentId,
               studentId: row.studentId,
               namesWithheld: withheld,
             },
           };
+        });
+      } catch (error) {
+        const refusal = refusalOf(codeOf(error));
+        if (refusal !== undefined) return refusal;
+        throw error;
+      }
+    },
+    /** The author marks one of their pictures as the blurred copy of another, or of one never sent here. */
+    async addBlur(token: string, input: WorkAttachmentBlurInput): Promise<WorkAttachmentBlurAdd> {
+      const { assignmentId, copyId, originalId } = input;
+      if (!isId(assignmentId) || !isId(copyId) || (originalId !== null && !isId(originalId)))
+        return { status: "not_found" };
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<BlurRow>(ADD_BLUR_SQL, [
+            assignmentId,
+            copyId,
+            originalId,
+          ]);
+          const row = rows[0];
+          // Confirmed inside the transaction, so another answer rolls the write back.
+          if (
+            rows.length !== 1 ||
+            row?.copyId !== copyId ||
+            row.originalId !== originalId ||
+            typeof row.created !== "boolean"
+          ) {
+            throw new Error("unconfirmed work attachment blur");
+          }
+          return { status: "added", created: row.created };
+        });
+      } catch (error) {
+        const code = codeOf(error);
+        if (code === "ZD422") return { status: "invalid_input" };
+        const refusal = refusalOf(code);
+        if (refusal !== undefined) return refusal;
+        throw error;
+      }
+    },
+    /** The caller's own blurred copies in one work, oldest first. */
+    async listBlurs(token: string, assignmentId: string): Promise<WorkAttachmentBlurList> {
+      if (!isId(assignmentId)) return { status: "not_found" };
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<BlurRow>(LIST_BLURS_SQL, [assignmentId]);
+          return { status: "read", blurs: rows.map(blurOf) };
         });
       } catch (error) {
         const refusal = refusalOf(codeOf(error));

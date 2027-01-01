@@ -1,8 +1,10 @@
-// IZVOZ-PORAVNANJE-SRV: version 2 of our printing brings the faculty's justified text. A work
-// submitted under version 1 keeps its files byte for byte, for every profile. Each hash below names
-// the releases of the rules it covers and was taken from the exports before version 2 existed, so a
-// new release never moves it. A change of one changes files of submitted works: that needs a new
-// version, not a new hash.
+// IZVOZ-PORAVNANJE-SRV: version 2 of our printing brings the faculty's justified text. Each hash
+// below names the releases of the rules it covers, so a new release never moves it. Until the first
+// real user (owner's decision of 2026-12-31, no old works, ductura/.github#383) an intended change
+// of the version 1 files updates the hash, with the reason in the PR; from then on it needs a new
+// version. Changed so far by #2214 (heading numbers of a v5 work are marked in the DOCX), by the
+// rulebook margins printing where the margins rule is not verified and by ED-NOV-02 (a v5 DOCX
+// states the title of the work in its properties; nothing on the page moves).
 import { createHash } from "node:crypto";
 
 import { expect, it } from "vitest";
@@ -74,12 +76,12 @@ it.each([
   {
     packages: "1.0.0 and 2.2.95",
     releases: [LEKTA_FIRST_RELEASE, "dc6ed2be5f5e"],
-    hash: "f801c5f9294874a63d5f9e912d7e502fd177e0bf5f3e6904856b7c34d4176742",
+    hash: "4aa1095448288570a1fecea0b830717cb45cef094d702387dae929521e614d12",
   },
   {
     packages: "2.2.96",
     releases: ["3baea761eca2"],
-    hash: "36cbf43dbd488e6a48e2ecd2ad21427ddf47f55640707e9b8a5d14f351171a8c",
+    hash: "a7bf700125baa5ffe6fc25266fc4df0c07a620f43c55c7ccc0e6e3d1cea3cfe5",
   },
 ])("keeps the page and the file of every profile of $packages under version 1", (pinned) => {
   const formats = formatsOf(pinned.releases);

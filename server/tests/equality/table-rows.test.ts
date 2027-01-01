@@ -19,10 +19,14 @@ import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../../
 const COVER = { institution: "", unit: "", workType: "", student: "Demo", mentor: "" };
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: {
     citedAfter: "cit. prema",
     missingSource: "(izvor nije u popisu)",
@@ -32,6 +36,13 @@ const LABELS: ExportLabels = {
     pages: "str.",
     locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
     incomplete: "[nepotpuno]",
+    sourceKinds: {
+      undergraduate: "završni rad",
+      graduate: "diplomski rad",
+      specialist: "specijalistički rad",
+      doctoral: "doktorski rad",
+      interview: "razgovor",
+    },
   },
   literature: {
     heading: "Literatura",

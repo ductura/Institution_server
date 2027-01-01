@@ -14,6 +14,8 @@ type RawInterview = {
     closing?: { closedAt: string; systemError: boolean; reason: string };
     /** Only on a question linked to a criterion the caller reads. */
     criterion?: { rubricVersion: number; criterionId: string; title: string };
+    /** Only on a question asked at a moment of the work's record. */
+    atRevision?: number;
   }[];
   explanations: { id: string; questionId: string | null; text: string; createdAt: string }[];
   appointment:
@@ -69,7 +71,8 @@ const explanation = (raw: RawExplanation): RawExplanation => ({
 });
 
 const GET_SQL = "SELECT institution.work_interview_get($1) AS result";
-const ADD_QUESTION_SQL = "SELECT institution.add_work_interview_question($1, $2, $3) AS result";
+const ADD_QUESTION_SQL =
+  "SELECT institution.add_work_interview_question($1, $2, $3, $4::bigint) AS result";
 const REMOVE_QUESTION_SQL =
   "SELECT institution.remove_work_interview_question($1, $2::uuid) AS result";
 const CLOSE_QUESTION_SQL =
@@ -107,9 +110,14 @@ export function createWorkInterviewStore(withActor: WithActor) {
       documentId: string,
       paragraphRef: string | null,
       questionText: string,
+      atRevision: number | null,
     ) =>
       question(
-        await one<RawQuestion>(token, ADD_QUESTION_SQL, documentId, [paragraphRef, questionText]),
+        await one<RawQuestion>(token, ADD_QUESTION_SQL, documentId, [
+          paragraphRef,
+          questionText,
+          atRevision,
+        ]),
       ),
     removeQuestion: async (token: string, documentId: string, questionId: string) => {
       await one<unknown>(token, REMOVE_QUESTION_SQL, documentId, [questionId]);

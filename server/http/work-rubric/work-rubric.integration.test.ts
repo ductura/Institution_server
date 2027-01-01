@@ -274,6 +274,7 @@ it("keeps private marks out of every student-facing and export contract", () => 
   // OC-54: a question for the discussion names the criterion the teacher linked it to (version,
   // id, title); it carries no level, mark, note or author. That the student gets it only while
   // they read that rubric is held by db/main/tests/531 and server/http/work-interview.
+  const COMMENTS = "collaboration.comments.post";
   const interview = [
     "work.interview.get",
     "work.interview-questions.post",
@@ -287,6 +288,7 @@ it("keeps private marks out of every student-facing and export contract", () => 
     "student.exercise-rubric-publication.get",
     "student.assessment-publication.get",
     GRADE,
+    COMMENTS,
     ...interview,
     ...objections,
   ]);
@@ -294,6 +296,13 @@ it("keeps private marks out of every student-facing and export contract", () => 
   expect(gradeRoute?.access).toBe("student_owner");
   expect(JSON.stringify(gradeRoute?.responses)).not.toMatch(
     /"(?:selectedLevels|level|criteri[^"]*|marks|note|private[^"]*|score|rank|weight|total|author[^"]*)":/iu,
+  );
+  // OC-22: a comment names the criterion a teacher linked its thread to (version, id, title), and
+  // no level, mark, points or grade; what the student gets of it is held by db/main/tests/574.
+  const comments = ROUTES.find((route) => route.id === COMMENTS);
+  expect(comments?.access).toBe("owner_or_course_teacher");
+  expect(JSON.stringify(comments?.responses)).not.toMatch(
+    /"(?:selectedLevels|level|marks|note|private[^"]*|grade|score|points|rank|weight|total)":/iu,
   );
   for (const id of interview) {
     const route = ROUTES.find((candidate) => candidate.id === id);
@@ -310,7 +319,11 @@ it("keeps private marks out of every student-facing and export contract", () => 
     );
   }
   for (const id of found.filter(
-    (routeId) => routeId !== GRADE && !interview.includes(routeId) && !objections.includes(routeId),
+    (routeId) =>
+      routeId !== GRADE &&
+      routeId !== COMMENTS &&
+      !interview.includes(routeId) &&
+      !objections.includes(routeId),
   )) {
     const publication = ROUTES.find((route) => route.id === id);
     expect(publication?.access).toBe("student_owner");

@@ -173,14 +173,15 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     $$ app.recorded_submission_for_receipt $$),
   ('the caller''s own work, requests, notes or notices', $$
     app.my_assistant_available app.my_assistant_requests app.my_lekta_profile app.my_practice_feedback_available app.my_session_actor
-    app.my_submission_reconstruction app.my_team_submission_confirmations app.my_work_deletion_requests app.work_submitted
+    app.student_assignment_analytics
+    app.my_submission_reconstruction app.my_team_submission_confirmations app.my_team_submission_members app.my_work_deletion_requests app.work_submitted
     app.work_document_in_assignment app.read_my_access_log app.open_student_work app.student_workspace app.student_effective_due_at
     app.student_late_exception_until app.student_withdrawal_terms app.request_work_deletion app.read_assignment_rubric_student
     app.read_assignment_title_page app.trash_draft app.trashed_drafts app.restore_draft
-    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*4 app.read_own_reconstruction_checkpoint
-    app.request_submission*2 app.record_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
+    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*5 app.read_own_reconstruction_checkpoint
+    app.request_submission*2 app.record_submission app.record_requested_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
     app.attach_submission_receipt app.attach_withdrawal_receipt app.read_submission_receipt app.read_submission_record
-    app.read_submission_word_source app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
+    app.read_submission_word_source app.read_own_reuse_sources app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
     app.qual_codes app.qual_export_segments app.qual_material app.qual_materials app.qual_segments app.move_qual_code app.update_qual_code
     app.create_qual_code app.create_qual_material app.create_qual_segment app.delete_qual_code app.delete_qual_material app.delete_qual_segment
     app.set_qual_code_parent
@@ -214,9 +215,10 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.public_receipt_verification app.public_receipt_verification_by_code $$),
   ('settings, form or rubric of an assignment or course, no student named', $$
     app.assignment_institution_config app.assignment_rubric_stats app.assignment_team_document_mode app.assignment_team_setting
-    app.assignment_similarity_settings app.set_assignment_similarity_settings
+    app.assignment_similarity_settings app.set_assignment_similarity_settings app.course_analytics_switch
     app.set_assignment_team_setting*2 app.get_assignment_code_tests app.set_assignment_code_tests app.list_assignment_rubric_changes
-    app.read_assignment_rubric_teacher app.publish_assignment_rubric app.read_assignment_milestones app.replace_assignment_milestones
+    app.read_assignment_rubric_teacher app.publish_assignment_rubric app.publish_scaled_assignment_rubric
+    app.read_assignment_rubric_scale app.read_assignment_milestones app.replace_assignment_milestones
     app.input_rhythm_switch app.input_rhythm_switch_clear app.input_rhythm_switch_read app.lti_deep_link_target app.lti_link_resource
     app.peer_review_round app.peer_review_round_v2 app.set_peer_review_round app.set_peer_review_round_v2 app.allocate_peer_review
     app.add_peer_review_calibration_sample app.add_peer_review_calibration_sample_with_key app.require_declaration_for_form app.teacher_assignment_late_submission
@@ -227,7 +229,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.publish_assignment_version*2 institution.publish_faculty_rule_version institution.declaration_question_setting
     institution.declaration_required_setting institution.profile_tools_setting institution.submission_withdrawal_setting
     institution.set_assignment_work_language institution.set_declaration_question institution.set_declaration_required
-    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_profile_tools institution.set_submission_withdrawal
+    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_assignment_source_rule app.teacher_assignment_source_rule institution.set_profile_tools institution.set_submission_withdrawal
     institution.request_merlin_package $$),
   ('the roster, groups and teams of a course, no work', $$
     app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team app.teacher_create_team_with_key

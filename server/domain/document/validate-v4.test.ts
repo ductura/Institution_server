@@ -146,6 +146,20 @@ describe("code block (§4.2, class 53)", () => {
       accepts(doc({ type: "codeBlock", id: P, children: [text("x")], language }));
     }
     expect(CODE_LANGUAGES).toEqual(expect.arrayContaining(["cpp", "matlab", "verilog", "vhdl"]));
+    expect(CODE_LANGUAGES).toEqual(
+      expect.arrayContaining([
+        "assembly",
+        "bash",
+        "csharp",
+        "go",
+        "julia",
+        "kotlin",
+        "php",
+        "rust",
+        "swift",
+        "typescript",
+      ]),
+    );
   });
 
   it("refuses a language in another spelling than the list", () => {

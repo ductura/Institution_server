@@ -18,7 +18,13 @@ import {
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
-import { ODT_TYPE, pageSetupOf, renderWorkOdt } from "../../downloads/index.ts";
+import {
+  ODT_TYPE,
+  pageSetupOf,
+  renderWorkOdt,
+  styledCitations,
+  type CaptionListKind,
+} from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -53,7 +59,8 @@ function unavailable(response: ServerResponse, reason: string): void {
   }
 }
 
-type Asked = { readonly revision: number | null } | "invalid";
+type Asked =
+  { readonly revision: number | null; readonly lists?: readonly CaptionListKind[] } | "invalid";
 
 /** The closed query: only versionId, a revision, once. */
 function askedOf(url: string | undefined): Asked {
@@ -70,9 +77,11 @@ function askedOf(url: string | undefined): Asked {
 export function createWorkExportOdtRoute(
   read: WorkExportReader,
   format: WorkExportFormatReader,
+  contract: Route["contract"] = CONTRACT,
+  asks: (url: string | undefined) => Asked = askedOf,
 ): Route {
   return {
-    contract: CONTRACT,
+    contract,
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
@@ -80,7 +89,7 @@ export function createWorkExportOdtRoute(
       if (documentId === null || !isWorkId(documentId)) {
         return sendProblem(response, 404, "not_found");
       }
-      const asked = askedOf(request.url);
+      const asked = asks(request.url);
       if (asked === "invalid") return sendProblem(response, 422, "invalid_input");
       try {
         // The submission the export follows is noted before the text and checked after it.
@@ -95,15 +104,16 @@ export function createWorkExportOdtRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // ED-PAPIR-WORD-SRV: the faculty's page, read after the text as for the DOCX.
-        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const { faculty, citationStyle, citationSpec, printVersion } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "general", printVersion);
         const odt = renderWorkOdt({
           body: source.body,
           revision: source.revision,
           savedAt: source.savedAt,
+          ...(asked.lists && { lists: asked.lists }),
           labels: merlinHr.exportLabels,
           pageSetup,
-          citations: { kind: "styled", style: citationStyle },
+          citations: styledCitations(citationStyle, undefined, citationSpec),
         });
         if (odt.status === "unreadable") {
           unavailable(response, odt.reason);
@@ -119,7 +129,7 @@ export function createWorkExportOdtRoute(
         });
         response.end(Buffer.from(odt.bytes));
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), CONTRACT.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
     },

@@ -94,6 +94,10 @@ export {
   type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
+export {
+  createRepositoryDetailsStore,
+  type RepositoryDetailsStore,
+} from "./repository-details/index.ts";
 // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
 export {
   createPersonOffboardingStore,
@@ -113,7 +117,9 @@ export {
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
+  createRepositoryPackageSecondReader,
   type RepositoryPackageReader,
+  type RepositoryPackageRecord,
   type RepositoryPackageSource,
 } from "./repository-package/index.ts";
 export {
@@ -509,6 +515,8 @@ export {
   MY_SUBMISSION_STATE_NOT_FOUND,
   MY_SUBMISSION_STATE_ROW_MALFORMED,
   MY_SUBMISSION_STATE_UNAUTHENTICATED,
+  NOT_FOUND as MY_SUBMISSION_STATE_ABSENT,
+  readMySubmissionStateIn,
 } from "./my-submission-state.ts";
 export type {
   MySubmissionStateReader,
@@ -613,6 +621,7 @@ export {
   bibliographyRecordWithId,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileEntries,
   parseBibliographyFileRecords,
   planBibliographyImport,
   serializeBibliography,
@@ -626,6 +635,10 @@ export {
   type SourceExistence,
   type StoredSource,
   type WorkSource,
+  type WorkSourceEntry,
+  type WorkSourceEntryImport,
+  type WorkSourceEntryList,
+  type WorkSourceEntrySave,
   type WorkSourceImport,
   type WorkSourceRecordImport,
   type WorkSourceInput,
@@ -675,8 +688,13 @@ export {
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,
+  type WorkAttachmentBlur,
+  type WorkAttachmentBlurAdd,
+  type WorkAttachmentBlurInput,
+  type WorkAttachmentBlurList,
   type WorkAttachmentInput,
   type WorkAttachmentList,
+  type WorkAttachmentListed,
   type WorkAttachmentMediaType,
   type WorkAttachmentRead,
   type WorkAttachmentRecord,
@@ -729,6 +747,12 @@ export {
   type WorkDrawingMediaType,
   type WorkDrawingPreviewType,
 } from "./work-drawings/index.ts";
+// R-11: the places of those versions in the record the replay shows.
+export {
+  readReplayDrawingVersions,
+  type ReplayDrawingVersion,
+  type ReplayDrawingVersionsOutcome,
+} from "./replay-drawing-versions/index.ts";
 // SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
 export {
   createPushQueue,
@@ -896,12 +920,19 @@ export {
   type WorkVersionsReader,
 } from "./work-versions/index.ts";
 export {
+  createWorkCommentsReader,
+  type WorkComments,
+  type WorkCommentsReader,
   createWorkExportFormatReader,
+  createWorkCitationStyleWriter,
+  createWorkFacultyStyleReader,
   createWorkExportRulesStateReader,
   createWorkExportReader,
   readWorkExport,
   type WorkExportFormat,
   type WorkExportFormatReader,
+  type WorkCitationStyleWriter,
+  type WorkFacultyStyleReader,
   type WorkExportReader,
   type WorkExportRulesState,
   type WorkExportRulesStateReader,
@@ -920,6 +951,12 @@ export {
   type PortfolioItemRows,
   type PortfolioRead,
   type PortfolioReader,
+} from "./portable-record/index.ts";
+// OC-83: the record of the published grade of the student's own work.
+export {
+  createGradeRecordReader,
+  type GradeRecordRead,
+  type GradeRecordReader,
 } from "./portable-record/index.ts";
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
@@ -967,6 +1004,7 @@ export {
   type AssignmentRubric,
   type AssignmentRubricStore,
   type RubricCriterion,
+  type RubricScaleEntry,
 } from "./assignment-rubric/index.ts";
 export {
   createStudentTaskPlanPort,
@@ -1082,8 +1120,15 @@ export type {
   OperatorApsCodes,
   OperatorApsRedeemed,
 } from "./operator-aps-code.ts";
-export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp.ts";
+export {
+  createFreshSecondFactorReader,
+  createSecondFactorStatusReader,
+  createTotpAuth,
+  TOTP_SQL,
+} from "./totp.ts";
 export type {
+  FreshSecondFactorReader,
+  FreshSecondFactorRefusal,
   SecondFactorStatus,
   SecondFactorStatusReader,
   TotpUnavailableReason,
@@ -1137,6 +1182,11 @@ export {
   type LegalHolds,
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
+export {
+  createWithheldItems,
+  type WithheldItem,
+  type WithheldItems,
+} from "./withheld-item/index.ts";
 export {
   createWorkDeletion,
   type OwnDeletionRequest,
@@ -1269,6 +1319,7 @@ export {
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,
 } from "./teacher-submitted-version/index.ts";
+export { createWorkFiles, type SubmittedFileOutcome, type WorkFiles } from "./work-file/index.ts";
 // PROC-RAZGOVOR-SRV: the suggested conversation questions of a submitted work.
 export {
   createInterviewQuestionSuggestions,
@@ -1399,12 +1450,42 @@ export {
   createCourseWeeklyPlanPort,
 } from "./course-weekly-plan/index.ts";
 export {
+  createOwnReuseReader,
+  type OwnReuseReader,
+  type OwnReuseRecord,
+  type OwnReuseSources,
+} from "./own-reuse/index.ts";
+export {
+  createSourceRulePort,
+  type SourceRule,
+  type SourceRulePort,
+  type SourceRuleResult,
+  type SourceRuleValue,
+} from "./source-rule/index.ts";
+export {
   createLateRulePort,
   type LateRule,
   type LateRulePort,
   type LateRuleResult,
   type LateRuleValue,
+  type LateSubmissionView,
+  type StudentLateSubmissions,
+  type TeacherLateSubmissions,
 } from "./late-rule/index.ts";
+export {
+  createSubmissionContentsPort,
+  type SubmissionContentsEntry,
+  type SubmissionContentsPort,
+  type SubmissionContentsResult,
+} from "./submission-contents/index.ts";
+export {
+  createSubmissionReflectionsPort,
+  type SubmissionReflection,
+  type SubmissionReflectionAdd,
+  type SubmissionReflectionInput,
+  type SubmissionReflectionsPort,
+  type SubmissionReflectionsRead,
+} from "./submission-reflections/index.ts";
 export {
   createLateSubmissionPort,
   type LateSubmissionPort,
@@ -1424,6 +1505,13 @@ export {
   type CourseAssistantPort,
   type CourseAssistantSwitch,
 } from "./course-assistant.ts";
+export {
+  createCourseAnalytics,
+  createWorkAnalyticsShown,
+  workAnalyticsShown,
+  type CourseAnalytic,
+  type CourseAnalytics,
+} from "./course-analytics/index.ts";
 export {
   createInputRhythm,
   RHYTHM_MAX_GAPS_PER_BURST,
@@ -1451,6 +1539,11 @@ export {
   type ReplayMoments,
 } from "./replay-moments/index.ts";
 export {
+  createWorkRulesAtStart,
+  type ReadWorkRulesAtStart,
+  type WorkRulesAtStart,
+} from "./work-rules-at-start/index.ts";
+export {
   createVersionNotes,
   isVersionNote,
   VERSION_NOTE_LIMIT,
@@ -1458,6 +1551,13 @@ export {
   type VersionNote,
   type VersionNotes,
 } from "./version-notes/index.ts";
+export {
+  CHANGE_CRITERIA_LIMIT,
+  type ChangeCriteria,
+  type ChangeCriterionLink,
+  type ChangeCriterionWrite,
+  createChangeCriteria,
+} from "./change-criteria/index.ts";
 export {
   COURSE_ROLLOUT_STATES,
   COURSE_ROLLOUTS_MAX,
@@ -1537,11 +1637,15 @@ export {
   type AiTransferCreated,
   type AiTransferCreateOutcome,
   type AiTransfers,
+  type RecordedAiTransfer,
+  type RecordedAiTransfersOutcome,
 } from "./ai-transfer/index.ts";
 export {
+  COURSE_THRESHOLD_KINDS,
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
   THRESHOLD_ORIGINS_WITH_UNKNOWN,
+  type CourseThresholdKind,
   type FacultyThresholds,
   type Threshold,
   type ThresholdComparison,
@@ -2385,3 +2489,10 @@ export {
   createUnknownPrintVersionsCount,
   type UnknownPrintVersionsCount,
 } from "./worker-print-versions/index.ts";
+export {
+  createSourceChecks,
+  type SourceCheckOutcome,
+  type SourceCheckRecord,
+  type SourceChecks,
+  type SourceRetraction,
+} from "./source-checks/index.ts";

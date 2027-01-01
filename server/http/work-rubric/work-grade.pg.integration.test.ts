@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase, exclusive, settled } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { createStudentWorksReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 
 import { createWorkRubricRoutesFor } from "./index.ts";
@@ -141,6 +141,28 @@ it("keeps a working grade with its history and shows the student only what was p
       get(`/teacher/works/${documentId}/grade`, token);
     const read = (token: string, documentId = "doc-a") => get(`/works/${documentId}/grade`, token);
 
+    // "Moji radovi" names the grade exactly as the work's own read does, a draft never.
+    const works = createStudentWorksReader(withActor);
+    const listed = async () => {
+      const list = await works.works(OWNER);
+      expect(list.map(({ workId }) => workId)).toEqual(["doc-a"]);
+      expect(list[0]).toHaveProperty("publishedGrade");
+      const own = ((await (await read(OWNER)).json()) as { grade: Entry | null }).grade;
+      expect(list[0]!.publishedGrade).toEqual(
+        own === null
+          ? null
+          : {
+              official: false,
+              grade: own.grade,
+              points: own.points,
+              publishedAt: own.publishedAt,
+            },
+      );
+      expect(draftTraces(list)).toEqual([]);
+      return list[0]!.publishedGrade?.grade ?? null;
+    };
+    expect(await listed()).toBeNull();
+
     // A rubric mark on the work: it never becomes a grade.
     expect(
       (await send("PUT", "/teacher/works/doc-a/rubric/topic", TEACHER, { level: 2, note: null }))
@@ -265,6 +287,8 @@ it("keeps a working grade with its history and shows the student only what was p
       firstBody,
     );
     expect(await (await read(OWNER)).json()).toEqual({ official: false, grade: null, history: [] });
+
+    expect(await listed()).toBeNull();
 
     // A change needs a reason; a publication needs the published justification.
     expect((await put(TEACHER, { grade: "3", reason: null, publish: false })).status).toBe(422);
@@ -400,6 +424,8 @@ it("keeps a working grade with its history and shows the student only what was p
     };
     expect(await ownerRead.json()).toEqual({ official: false, grade: shown, history: [shown] });
     expect(draftTraces(await (await read(OWNER)).json())).toEqual([]);
+    expect(await listed()).toBe("3");
+    expect(await works.works(OTHER_STUDENT)).toEqual([]);
 
     // The grade was never computed from the rubric mark, and no submission changed.
     expect(
@@ -572,6 +598,44 @@ it("keeps a working grade with its history and shows the student only what was p
       rubricVersion: 1,
       justificationRubricVersion: 0,
     });
+
+    // OC-85: a teacher with a second factor confirms it again before a published grade changes.
+    const current = async () =>
+      ((await (await read(OWNER)).json()) as { grade: Entry }).grade.grade as string;
+    await db.exec(`INSERT INTO identity.totp_credential
+        (id, user_id, institution_id, secret_ciphertext, secret_nonce, confirmed_at, last_step)
+      VALUES ('00000000-0000-4000-8000-000000337f01', pg_temp.id('vesna'), pg_temp.id('fak_a'),
+              decode(repeat('aa', 36), 'hex'), decode(repeat('bb', 12), 'hex'), now(), 1)`);
+    const confirmedAgo = (minutes: number) =>
+      db.query(
+        `INSERT INTO identity.session_webauthn_confirmation AS f
+           (session_id, institution_id, credential_id, factor_kind, confirmed_at, expires_at)
+         SELECT s.id, s.institution_id, '00000000-0000-4000-8000-000000337f01', 'totp',
+                clock_timestamp() - make_interval(mins => $1), s.expires_at
+           FROM identity.session s WHERE s.token_hash = sha256(convert_to($2, 'UTF8'))
+         ON CONFLICT (session_id, factor_kind) DO UPDATE SET confirmed_at = excluded.confirmed_at`,
+        [minutes, TEACHER],
+      );
+    const change = { grade: "5", reason: "Izmišljeni ispravak ocjene.", publish: true };
+    const kept = (await entries()).length;
+    for (const confirm of [async () => undefined, () => confirmedAgo(16)]) {
+      await confirm();
+      const refused = await put(TEACHER, change);
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toMatchObject({
+        code: "forbidden",
+        reason: "second_factor_required",
+        reasonKey: "adminSettings.secondFactorRequired",
+      });
+    }
+    // Without a relation the answer does not say that a published grade is there.
+    expect(await (await put(OTHER_TEACHER, change)).json()).not.toHaveProperty("reason");
+    expect(await entries()).toHaveLength(kept);
+    expect(await current()).toBe("3");
+    expect((await put(TEACHER, { ...change, publish: false })).status).toBe(200);
+    await confirmedAgo(1);
+    expect((await put(TEACHER, change)).status).toBe(200);
+    expect(await current()).toBe("5");
   } finally {
     await running?.close();
     await settled(db);

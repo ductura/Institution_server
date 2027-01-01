@@ -17,6 +17,7 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
+import type { ImportComments } from "./comments.ts";
 import { convertDocumentV4, type ExtractedImage, type ImageAttachment } from "./convert-v4.ts";
 import type { FormattingOmitted } from "./formatting.ts";
 import { readPackage } from "./package.ts";
@@ -33,6 +34,8 @@ export type DocxReadV4 =
       readonly omitted: ImportOmittedV2[];
       /** The formatting the content does not carry; only counted with the lists, else empty. */
       readonly formattingOmitted: FormattingOmitted[];
+      /** The comments as points for the student; only read with the lists, else empty. */
+      readonly comments: ImportComments;
       /** The distinct PNG and JPEG pictures of the main part within the import bounds. */
       readonly images: readonly ExtractedImage[];
     }
@@ -61,6 +64,8 @@ export function readDocxV4(
   basic = false,
   /** Only what the preview-lists and review routes publish; see convert-v4.ts. */
   narrow = false,
+  /** ED-POB-34-SRV: read the Zotero and Mendeley citations; see convert-v4.ts. */
+  sourceId?: (record: string) => string,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -69,7 +74,11 @@ export function readDocxV4(
   }
   const zip = openZip(bytes, limits);
   if (!zip.ok) return zip;
-  const pkg = readPackage(zip.archive, limits, { footnotes: true, numbering: withLists });
+  const pkg = readPackage(zip.archive, limits, {
+    footnotes: true,
+    numbering: withLists,
+    commentsExtended: withLists,
+  });
   if (!pkg.ok) return pkg;
   const found: ExtractedImage[] = [];
   const converted = convertDocumentV4(
@@ -82,12 +91,20 @@ export function readDocxV4(
     withLists,
     basic,
     narrow,
+    sourceId,
   );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
   const schemaVersion = withLists ? 5 : 4;
   const checked = validateRichDocument(
-    { schemaVersion, nodes: converted.nodes, sources: [] },
+    {
+      schemaVersion,
+      nodes: converted.nodes,
+      ...(converted.paragraphStyles.length === 0
+        ? {}
+        : { paragraphStyles: converted.paragraphStyles }),
+      sources: converted.sources,
+    },
     schemaVersion,
   );
   // The converter only builds what the document version takes; a refusal here is a bug, read as a broken package.
@@ -105,6 +122,7 @@ export function readDocxV4(
     traces: converted.traces,
     omitted: converted.omitted,
     formattingOmitted: converted.formattingOmitted,
+    comments: converted.comments,
     images: found,
   };
 }

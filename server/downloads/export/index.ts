@@ -18,13 +18,34 @@ export {
   type WorkDocx,
   type WorkDocxInput,
 } from "./work-docx.ts";
-export { hasListedSources, styledCitations, uncitedOf, type UncitedSources } from "./uncited.ts";
+export {
+  placeComments,
+  type CommentLabels,
+  type CommentsInput,
+  type PlacedComments,
+} from "./comments.ts";
+export {
+  hasListedSources,
+  highlightsOf,
+  styledCitations,
+  uncitedOf,
+  type UncitedSources,
+} from "./uncited.ts";
+export {
+  printOptionsOf,
+  PRINT_PAGES_PATTERN,
+  type PageRange,
+  type PdfPrintQuery,
+} from "./print.ts";
 // The columns and the stripes of a table, for the PDF of the Merlin package.
-export { gridOf, STRIPE_FILL } from "./docx-table.ts";
+export { cellPlacesOf, type CellPlace } from "./table-align.ts";
+export { gridOf, STRIPE_FILL, textsUnder } from "./docx-table.ts";
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules for the DOCX and ODT of a work.
 export { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 export { renderOdt, ODT_TYPE } from "./odt.ts";
 export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
+export { abbreviationList, type Abbreviation } from "./abbreviation-list.ts";
+export { captionLists, captionListsOf, type CaptionListKind } from "./caption-lists.ts";
 export { renderWorkText, type SavedTextLabels, type WorkText } from "./work-text.ts";
 export {
   renderSheetXlsx,
@@ -45,3 +66,4 @@ export {
   type SlidesExportSlide,
 } from "./slides-model.ts";
 export { renderSlidesPptx, type SlidesPptx, type SlidesPptxInput } from "./pptx.ts";
+export { withoutIndex } from "./index-terms.ts";

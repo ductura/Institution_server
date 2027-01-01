@@ -3,7 +3,9 @@
 // server/domain/lekta/paketi/*.json (the imports and the data object of
 // server/domain/lekta/catalog.ts, and the JSON_IMPORTS entry in
 // scripts/lint-rules/import-boundary.ts) from the directory. scripts/lekta-izdanje.ts
-// does this for a new release; by hand, `pnpm exec prettier --write` the two files after it.
+// does this for a new release. It also writes server/domain/lekta/citation-specs.json, the list of
+// the files in paketi/citati/ that citation-style.ts reads (FAK-4-SRV). By hand, run
+// `pnpm exec prettier --write` on the first two files after it.
 //   node scripts/lekta-katalog.ts
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -39,6 +41,30 @@ export function rewriteBoundary(source: string, ids: string[]): string {
   );
 }
 
+/** Of each file in paketi/citati/ what the choice of a style reads: whose it is and how it cites. */
+export function citationSpecsOf(dir: string): Record<string, string | null>[] {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => {
+      const { id, fakultet, stil, ishod, uTekstu } = JSON.parse(
+        readFileSync(join(dir, f), "utf8"),
+      ) as {
+        id: string;
+        fakultet: string;
+        stil: string;
+        ishod: string;
+        uTekstu?: { nacin: string };
+      };
+      return { id, faculty: fakultet, style: stil, outcome: ishod, inText: uTekstu?.nacin ?? null };
+    });
+}
+
+export const CITATION_SPECS = join(ROOT, "server/domain/lekta/citation-specs.json");
+export const CITATION_SPECS_DIR = join(DIR, "citati");
+export const citationSpecsFile = () =>
+  `${JSON.stringify(citationSpecsOf(CITATION_SPECS_DIR), null, 2)}\n`;
+
 if (process.argv[1] && join(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const ids = readdirSync(DIR)
     .filter((f) => f.endsWith(".json"))
@@ -46,5 +72,6 @@ if (process.argv[1] && join(process.argv[1]) === fileURLToPath(import.meta.url))
     .sort();
   writeFileSync(CATALOG, rewriteCatalog(readFileSync(CATALOG, "utf8"), ids));
   writeFileSync(BOUNDARY, rewriteBoundary(readFileSync(BOUNDARY, "utf8"), ids));
+  writeFileSync(CITATION_SPECS, citationSpecsFile());
   console.log(`catalogue: ${ids.length} packages`);
 }

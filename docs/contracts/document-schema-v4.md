@@ -198,15 +198,16 @@ U retku (inline atom):
 }
 ```
 
-| Polje      | Pravilo                                                                                                          | Greška                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `language` | neobavezan; jedan od `c`, `cpp`, `html`, `java`, `javascript`, `matlab`, `python`, `r`, `sql`, `verilog`, `vhdl` | `CODE_LANGUAGE_INVALID` |
-| `caption`  | neobavezan; uredan tekst do 300                                                                                  | `CODE_CAPTION_INVALID`  |
-| `children` | niz tekstnih čvorova; od oznaka samo `paste` i `imported`; bez inline atoma                                      | `CODE_CONTENT_INVALID`  |
+| Polje      | Pravilo                                                                                                                                                                                                       | Greška                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `language` | neobavezan; jedan od `assembly`, `bash`, `c`, `cpp`, `csharp`, `go`, `html`, `java`, `javascript`, `julia`, `kotlin`, `matlab`, `php`, `python`, `r`, `rust`, `sql`, `swift`, `typescript`, `verilog`, `vhdl` | `CODE_LANGUAGE_INVALID` |
+| `caption`  | neobavezan; uredan tekst do 300                                                                                                                                                                               | `CODE_CAPTION_INVALID`  |
+| `children` | niz tekstnih čvorova; od oznaka samo `paste` i `imported`; bez inline atoma                                                                                                                                   | `CODE_CONTENT_INVALID`  |
 
 - Blok koda je tekstni blok kao odlomak, pa se u njemu tipka koracima nad tekstom. Tekst smije sadržavati prijelom retka (U+000A), kao svaki tekstni čvor. Prazan blok koda je `children: []`.
 - Izbor ugovora: oznake podrijetla `paste` i `imported` smiju na tekst bloka koda, jer oznaka ostaje do uklanjanja samog teksta (odjeljak 3.1, ✓ B-7): kod zalijepljen ili uvezen u blok koda, i odlomak s takvim tekstom pretvoren u blok koda, zadržavaju oznaku. Oznake oblikovanja (`bold` do `link`) u bloku koda ne postoje; pretvorba odlomka u blok koda ih uklanja kao `removeMark`.
 - Odsutan `language` znači „bez bojenja” (prototip `''`). Prototipni `c` pokriva C i C#; C++ ima svoj `cpp`.
+- `assembly`, `bash`, `csharp`, `go`, `julia`, `kotlin`, `php`, `rust`, `swift` i `typescript` dodani su ugovorom API-ja 1.530.0, jednako aditivno; WEB prvo preslikava popis.
 - `cpp`, `matlab`, `verilog` i `vhdl` dodani su naknadno (SHEMA-V4-FORMULA-KOD, [ADR](../adr/shema-v4-formula-kod.md)). Promjena je aditivna: dokument zapisan prije njih ih ne sadrži, pa ostaje valjan bez migracije. Popis je zatvoren i piše se točno ovako (malim slovima); `C++`, `CPP` ili `systemverilog` daju `CODE_LANGUAGE_INVALID`.
 - Broj ispisa („Ispis 2.”) se ne sprema; izvodi se redom blokova koda.
 - Tab: editor ga pretvara u četiri razmaka (prototip). Validator ne odbija tab u tekstu koda, jer ga ne odbija ni u drugom tekstu.

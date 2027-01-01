@@ -22,6 +22,7 @@ import { parseJson } from "./request-json.ts";
 export const ROW_JUDGED_IMPORTS: ReadonlySet<string> = new Set([
   "institution.roster-imports.post",
   "institution.teacher-imports.post",
+  "student.work-source-entries.import.post",
   "student.work-source-records.import.post",
   "student.work-sources.import.post",
 ]);

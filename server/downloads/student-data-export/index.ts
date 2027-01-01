@@ -28,6 +28,17 @@ export {
   type OwnWorksSubmission,
 } from "./own-package.ts";
 export {
+  OWN_WORKS_FILE_OVERHEAD,
+  OWN_WORKS_FILES_MAX_BYTES,
+  type OwnWorksDrawingVersion,
+  type OwnWorksFile,
+  type OwnWorksFiles,
+  type OwnWorksFileStorage,
+  type OwnWorksPicture,
+  type OwnWorksResearchAttachment,
+  type OwnWorksVersion,
+} from "./own-contents.ts";
+export {
   runStudentDataExportPass,
   studentDataExportTokenHash,
   type StudentDataExportFailure,

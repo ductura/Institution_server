@@ -3,7 +3,12 @@ import { resolve } from "node:path";
 import { Value } from "@sinclair/typebox/value";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createInputRhythm, type InputRhythm, type WithActor } from "../../database/index.ts";
+import {
+  createInputRhythm,
+  createWorkAnalyticsShown,
+  type InputRhythm,
+  type WithActor,
+} from "../../database/index.ts";
 import {
   AUTOTYPER_RULE,
   evaluateAutotyper,
@@ -21,7 +26,8 @@ import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } fro
 // 404 (C-23), and the teacher's switch of the rhythm holds (switched off,
 // there are no bursts and nothing is judged). The institution's setting
 // (config/faculties/<faculty>/autotyper-flag.json, off by default) decides
-// whether the rule runs at all. The answer is a signal for the teacher's
+// whether the rule runs at all, and the teacher's switch of the course (EF-217)
+// whether its answer is shown; either off reads the same. The answer is a signal for the teacher's
 // review, never a verdict, and is checked against its contract before it leaves.
 const ROUTE = ROUTES.find((route) => route.id === "work.autotyper-flag.get");
 const BODY = ROUTE?.responses.find((response) => response.status === 200)?.body;
@@ -36,6 +42,8 @@ export type AutotyperFlagRouteOptions = {
   readonly readSlug: SlugReader;
   /** The setting of an institution by its slug; off unless its file says on. */
   readonly setting: (slug: string | null) => AutotyperSetting;
+  /** Whether the course of the work shows the flag (EF-217). */
+  readonly shown: (token: string, documentId: string) => Promise<boolean | "unavailable">;
 };
 
 const OFF = {
@@ -66,7 +74,9 @@ export function createAutotyperFlagRoute(options: AutotyperFlagRouteOptions): Ro
       if (read.status !== "ok") return unavailable(response, read.status);
       const slug = await options.readSlug(token);
       if (slug === "unavailable") return unavailable(response, "slug");
-      const value = options.setting(slug).enabled
+      const shown = options.setting(slug).enabled && (await options.shown(token, id));
+      if (shown === "unavailable") return unavailable(response, "switch of the course");
+      const value = shown
         ? { enabled: true, rule: AUTOTYPER_RULE, ...evaluateAutotyper(read.bursts) }
         : OFF;
       if (!Value.Check(BODY!, value)) return unavailable(response, "answer outside the contract");
@@ -97,9 +107,11 @@ export function createAutotyperFlagRouteFor(
   { withActor }: { withActor: WithActor },
   root: string = resolve("config/faculties"),
 ): Route {
+  const shown = createWorkAnalyticsShown(withActor);
   return createAutotyperFlagRoute({
     rhythm: createInputRhythm(withActor),
     readSlug: createSlugReader(withActor),
     setting: (slug) => readAutotyperSettingFile(root, slug),
+    shown: (token, id) => shown(token, id, "autotyper_flag"),
   });
 }

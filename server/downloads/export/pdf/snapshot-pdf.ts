@@ -40,6 +40,8 @@ export async function freezePdfSource(source: {
   readonly expiresAt: string;
   /** How the citations of the work are printed; there is no default (DAN-1678). */
   readonly citations: ExportCitations;
+  /** ED-POB-115: "none" leaves out the colors of the marker. */
+  readonly highlights?: "none";
 }): Promise<ExportSnapshot | null> {
   let document: RichDocument;
   let versionId: string;
@@ -74,6 +76,7 @@ export async function freezePdfSource(source: {
         : pageSetupOf(source.faculty, "preview", source.printVersion),
     expiresAt: source.expiresAt,
     citations: source.citations,
+    ...(source.highlights === undefined ? {} : { highlights: source.highlights }),
   });
 }
 
@@ -110,11 +113,18 @@ export async function createSnapshotPdf(
   verify?: VerifyPdfA,
   load?: WorkImageLoader,
 ) {
-  const { bytes } = await renderSnapshotDocx(snapshot, labels, load);
+  const { bytes, converterBytes } = await renderSnapshotDocx(
+    snapshot,
+    labels,
+    load,
+    undefined,
+    "matrix",
+  );
   const docx = Buffer.from(bytes);
+  const input = converterBytes && !docx.equals(converterBytes) ? Buffer.from(converterBytes) : docx;
   if (verify !== undefined) {
     try {
-      const pdf = candidate2u(await convert(docx, "archive"));
+      const pdf = candidate2u(await convert(input, "archive"));
       const outputSha256 = sha256(pdf);
       const report = await verify(Buffer.from(pdf));
       if (report.outputSha256 === outputSha256 && reportPasses(report.xml)) {
@@ -130,6 +140,6 @@ export async function createSnapshotPdf(
       // The unverified candidate is discarded, including its XMP identification.
     }
   }
-  const pdf = await convert(docx, "plain");
+  const pdf = await convert(input, "plain");
   return { pdf, docx, format: "pdf", outputSha256: sha256(pdf), reportHash: null } as const;
 }

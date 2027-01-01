@@ -51,6 +51,11 @@ const INCOMPLETE = {
   record: { id: PROOF, type: "web", title: "Mrežna stranica" },
   proofCount: 0,
 };
+/** ED-FAK-04-SRV: a source of a later type, as app.teacher_source_guidance_entries gives it. */
+const ADDED = {
+  ...INCOMPLETE,
+  record: { id: PROOF, type: "caseLaw", title: "Izmišljena presuda" },
+};
 const proofRequest = {
   id: "00000000-0000-4000-8000-00000000e5a1",
   sourceId: SRC,
@@ -103,6 +108,7 @@ async function fixture(options: { breakAnswer?: boolean } = {}) {
                 sources: [
                   { ...source({ requirement: "required" }), proofCount: 1 },
                   ...(sql.includes("guidance_records") ? [INCOMPLETE] : []),
+                  ...(sql.includes("guidance_entries") ? [ADDED] : []),
                 ],
                 proofRequests: [proofRequest],
                 literatureSeenAt: null,
@@ -240,17 +246,40 @@ describe("teacher source guidance", () => {
     });
   });
 
-  it("refuses the records as the guidance, and answers 503 when the database fails", async () => {
+  it("shows the sources of every type, and says which have no style rule", async () => {
     const { base } = await fixture();
-    const url = `${works(base)}/source-guidance-records`;
-    expect((await fetch(url)).status).toBe(401);
-    expect((await get(url, SIGNED_OUT)).status).toBe(401);
-    for (const token of [STUDENT, STRANGER]) expect((await get(url, token)).status).toBe(404);
-    expect((await get(url, BROKEN)).status).toBe(503);
-    await running?.close();
-    const broken = await fixture({ breakAnswer: true });
-    expect((await get(`${works(broken.base)}/source-guidance-records`)).status).toBe(503);
+    const answer = await get(`${works(base)}/source-guidance-entries`, COLLAB);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    expect(await answer.json()).toMatchObject({
+      canWrite: false,
+      sources: [
+        { record, missing: [], hasStyleRule: true, proofCount: 1 },
+        {
+          record: ADDED.record,
+          missing: ["court", "caseNumber", "decisionDate"],
+          hasStyleRule: false,
+          proofCount: 0,
+        },
+      ],
+      proofRequests: [proofRequest],
+    });
   });
+
+  it.each(["records", "entries"])(
+    "refuses the %s as the guidance, and answers 503 when the database fails",
+    async (name) => {
+      const { base } = await fixture();
+      const url = `${works(base)}/source-guidance-${name}`;
+      expect((await fetch(url)).status).toBe(401);
+      expect((await get(url, SIGNED_OUT)).status).toBe(401);
+      for (const token of [STUDENT, STRANGER]) expect((await get(url, token)).status).toBe(404);
+      expect((await get(url, BROKEN)).status).toBe(503);
+      await running?.close();
+      const broken = await fixture({ breakAnswer: true });
+      expect((await get(`${works(broken.base)}/source-guidance-${name}`)).status).toBe(503);
+    },
+  );
 
   it("answers 401 without a session and 404 for every refusal, alike", async () => {
     const { base } = await fixture();

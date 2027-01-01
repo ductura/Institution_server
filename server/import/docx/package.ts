@@ -30,6 +30,8 @@ export type DocxParts = {
   readonly document: XmlElement;
   readonly styles: XmlElement | null;
   readonly comments: XmlElement | null;
+  /** The part that names replies and resolved comments, read only on request; else null. */
+  readonly commentsExtended?: XmlElement | null;
   /** The footnotes part, read only on request; else null. */
   readonly footnotes: XmlElement | null;
   /** The numbering part, read only on request; else null. */
@@ -96,10 +98,16 @@ function resolveTarget(sourceFolder: string, target: string): string {
   return parts.join("/");
 }
 
+type ReadOptions = {
+  readonly footnotes?: boolean;
+  readonly numbering?: boolean;
+  readonly commentsExtended?: boolean;
+};
+
 export function readPackage(
   archive: ZipArchive,
   limits: ImportReadLimitsV1,
-  options: { readonly footnotes?: boolean; readonly numbering?: boolean } = {},
+  options: ReadOptions = {},
 ): PackageRead {
   try {
     return { ok: true, parts: read(archive, limits, options) };
@@ -109,11 +117,7 @@ export function readPackage(
   }
 }
 
-function read(
-  archive: ZipArchive,
-  limits: ImportReadLimitsV1,
-  options: { readonly footnotes?: boolean; readonly numbering?: boolean },
-): DocxParts {
+function read(archive: ZipArchive, limits: ImportReadLimitsV1, options: ReadOptions): DocxParts {
   const xmlLimits = { maxDepth: limits.maxXmlDepth, maxAttributes: limits.maxXmlAttributes };
   const xmlOf = (name: string): XmlElement => {
     const part = archive.read(name);
@@ -211,6 +215,15 @@ function read(
     if (!has(target)) throw new Refusal("PACKAGE_INVALID");
     return xmlOf(target);
   };
+  // Only tells replies and resolved comments apart: a broken one never refuses the file.
+  const extended = (): XmlElement | null => {
+    try {
+      return single("commentsExtended");
+    } catch (thrown) {
+      if (thrown instanceof Refusal) return null;
+      throw thrown;
+    }
+  };
   const source = mainPart.toLowerCase();
   const pictures = new Map(
     (relationshipsOf.get(source) ?? [])
@@ -248,6 +261,7 @@ function read(
     document: xmlOf(mainPart),
     styles: single("styles"),
     comments: single("comments"),
+    commentsExtended: options.commentsExtended === true ? extended() : null,
     footnotes: options.footnotes === true ? single("footnotes") : null,
     numbering: options.numbering === true ? single("numbering") : null,
     headersFooters: internal(source, "header").length + internal(source, "footer").length,

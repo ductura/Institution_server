@@ -84,4 +84,119 @@ export const workExportWithUncitedGet = defineRoute({
   errors: workExportGet.errors,
 });
 
-export const workExportDocxRoutes = [workExportGet, workExportWithUncitedGet] as const;
+/** ED-POB-115: with the marker colors of the text ("keep", also when absent) or without ("none"). */
+export const ExportHighlights = Type.Union([Type.Literal("keep"), Type.Literal("none")]);
+
+/**
+ * ED-POB-115: the DOCX with the student's choices. A route of its own, since a new query parameter
+ * on a published route breaks its clients.
+ */
+export const workExportChoiceGet = defineRoute({
+  id: "work.export-choice.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/choice",
+  inventory: "app/api/works/[documentId]/export/choice/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export.get, for the same readers and versions, with the choices of the student. highlights=none leaves out the colors of the marker and nothing else; uncited is as in work.export-with-uncited.get. When the choices change nothing, the bytes and X-Export-Snapshot-Sha256 are those of work.export.get.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      highlights: Type.Optional(ExportHighlights),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
+/**
+ * ED-POB-58: the DOCX with the comments of the work at their places. A route of its own: asking
+ * for it is the only way to a file with comments, and every other export stays as it is.
+ */
+export const workExportCommentsGet = defineRoute({
+  id: "work.export-comments.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/comments",
+  inventory: "app/api/works/[documentId]/export/comments/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export-choice.get, for the same readers, versions and choices, with the comments of the work as Word comments at their places: exactly the published comments the list action of collaboration.comments.post shows to the same reader, never a draft or a private note. Answers and resolved threads are marked as in Word. A comment whose text is no longer in the version stands on its paragraph and quotes the text; a general one, and one whose paragraph is gone, stands on the title. The author is the role, never a name. X-Export-Snapshot-Sha256 names the text only: the comments change the bytes, not the hash. For a work without comments the bytes are those of work.export-choice.get.",
+  request: workExportChoiceGet.request,
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
+/**
+ * ED-POB-129-SRV: DOCX or ODT with the lists of captions as real fields. A route of its own:
+ * a new query parameter would break the closed query of the published export routes.
+ */
+export const workExportWithListsGet = defineRoute({
+  id: "work.export-with-lists.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/with-lists",
+  inventory: "app/api/works/[documentId]/export/with-lists/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX (format=docx) of work.export.get or the ODT (format=odt) of work.export-odt.get, for the same readers and versions, with the lists of captions asked in lists (tables, figures, listings, formulas, separated by commas). Each is a real field the office program can update, under the student's own empty heading of that name, otherwise after the contents or before the text. A list with nothing to count is left out, and a work before document v5 has none. The lists do not enter the export snapshot, so X-Export-Snapshot-Sha256 is that of the same export without them. uncited is that of work.export-with-uncited.get and goes with format=docx only.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      format: Type.Union([Type.Literal("docx"), Type.Literal("odt")]),
+      lists: Type.String({
+        pattern:
+          "^(?:tables|figures|listings|formulas)(?:,(?:tables|figures|listings|formulas)){0,3}$",
+        maxLength: 36,
+      }),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the DOCX or ODT bytes of the version",
+      contentType: [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.oasis.opendocument.text",
+      ],
+      headers: ["x-export-snapshot-sha256", "content-disposition"],
+    },
+  ],
+  errors: workExportGet.errors,
+});
+
+/**
+ * ED-POB-51-SRV: the DOCX with the list of abbreviations. A route of its own, as
+ * work.export-with-lists.get: the closed queries and the pattern of lists stay as published.
+ */
+export const workExportWithAbbreviationsGet = defineRoute({
+  id: "work.export-with-abbreviations.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/with-abbreviations",
+  inventory: "app/api/works/[documentId]/export/with-abbreviations/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export.get, for the same readers and versions, with the list of abbreviations as a table: the pairs of kind abbreviation of work.plan.get as they are now, in alphabetical order, under the student's own empty heading of the list, otherwise on a page of its own after the contents or before the text. Only the owner reads the plan, so for another reader, and for a work with no abbreviation, there is no list. The list does not enter the export snapshot, so X-Export-Snapshot-Sha256 is that of the same export without it. lists is that of work.export-with-lists.get and uncited that of work.export-with-uncited.get.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      format: Type.Literal("docx"),
+      lists: Type.Optional(workExportWithListsGet.request.query.properties.lists),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
+export const workExportDocxRoutes = [
+  workExportGet,
+  workExportWithUncitedGet,
+  workExportChoiceGet,
+  workExportCommentsGet,
+  workExportWithListsGet,
+  workExportWithAbbreviationsGet,
+] as const;

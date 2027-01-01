@@ -134,6 +134,8 @@ function previewOf(
   }: Pick<Context<"work.imports.preview.post">, "state" | "account" | "params" | "body">,
   withLists: boolean,
   review = false,
+  full = false,
+  cited = false,
 ): ReviewReply {
   if (account === null) return { error: "unauthorized" };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -154,6 +156,8 @@ function previewOf(
     importId: ids.importId,
     uuid: ids.uuid,
     withLists,
+    full,
+    cited,
   });
   if (!prepared.ok) {
     return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
@@ -171,6 +175,12 @@ function previewOf(
       traces: [...preview.traces],
       omitted: [...preview.omitted],
       ...(review ? { formattingOmitted: [...preview.formattingOmitted] } : {}),
+      ...(withLists
+        ? {
+            comments: [...preview.comments.comments],
+            commentsUnread: [...preview.comments.unread],
+          }
+        : {}),
       rawByteLength: preview.rawByteLength,
       fileName: preview.fileName,
     },
@@ -288,6 +298,7 @@ export const IMPORT_HANDLERS: Handlers = {
       limits: IMPORT_READ_LIMITS,
       importId: ids.importId,
       uuid: ids.uuid,
+      withComments: true,
     });
     if (!prepared.ok) {
       return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
@@ -316,6 +327,8 @@ export const IMPORT_HANDLERS: Handlers = {
         fileFormat: "docx",
         content: preview.content as PreviewContent,
         traces: [...preview.traces],
+        comments: [...preview.comments.comments],
+        commentsUnread: [...preview.comments.unread],
         rawByteLength: preview.rawByteLength,
         fileName: preview.fileName,
         baseRevision: row.baseRevision,
@@ -334,6 +347,15 @@ export const IMPORT_HANDLERS: Handlers = {
     previewOf(context, true) as Reply<"work.imports.preview-lists.post">,
 
   "work.imports.review.post": (context) => previewOf(context, true, true),
+  "work.imports.review-full.post": (context) =>
+    previewOf(context, true, true, true) as Reply<"work.imports.review-full.post">,
+  "work.imports.preview-full.post": (context) =>
+    previewOf(context, true, true, true) as Reply<"work.imports.preview-full.post">,
+  // ED-POB-34-SRV: the same with the citations and their sources.
+  "work.imports.review-cited.post": (context) =>
+    previewOf(context, true, true, true, true) as Reply<"work.imports.review-cited.post">,
+  "work.imports.preview-cited.post": (context) =>
+    previewOf(context, true, true, true, true) as Reply<"work.imports.preview-cited.post">,
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

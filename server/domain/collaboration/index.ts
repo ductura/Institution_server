@@ -1,4 +1,5 @@
 export * from "./anchor.ts";
+export * from "./work-comment.ts";
 export * from "./share.ts";
 export * from "./revision-request.ts";
 export * from "./comment.ts";

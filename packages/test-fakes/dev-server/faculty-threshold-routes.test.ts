@@ -105,4 +105,62 @@ describe("the thresholds of the dev fake server", () => {
       vi.useRealTimers();
     }
   });
+
+  // R-122: the course narrows the comparison, and a submitted work keeps the list of its submission.
+  it("compares only the kinds of the course, for the student and the teacher", async () => {
+    const state = createState();
+    const admin = { ...ORIGIN, ...(await signIn(state, "administrator")) };
+    const student = { ...ORIGIN, ...(await signIn(state, "student")) };
+    const teacher = { ...ORIGIN, ...(await signIn(state, "nastavnik")) };
+    const course = `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`;
+    const work = state.works.find((entry) => entry.documentId === IDS.document)!;
+    for (const kind of ["assistant_inserted", "pasted_unknown"])
+      await send(state, `${LIST}/${kind}`, {
+        method: "PUT",
+        headers: admin,
+        body: { thresholdPercent: 50, strictness: "hard" },
+      });
+    const narrow = (kinds: string[] | null, headers = teacher) =>
+      send(state, course, { method: "PUT", headers, body: { kinds } });
+    const read = async () => {
+      const answers = [];
+      for (const headers of [student, teacher])
+        answers.push((await send(state, `${WORK}/origin-thresholds/v2`, { headers })).json);
+      expect(answers[1]).toEqual(answers[0]);
+      const { comparison, rules } = answers[0] as {
+        comparison: { origin: string }[];
+        rules: object;
+      };
+      return { origins: comparison.map((entry) => entry.origin), rules };
+    };
+    const both = ["assistant_inserted", "pasted_unknown"];
+    expect((await send(state, course, { headers: teacher })).json).toEqual({
+      courseId: IDS.course,
+      kinds: null,
+    });
+    expect((await narrow([], student)).status).toBe(404);
+    expect((await read()).origins).toEqual(both);
+    expect((await narrow(["pasted_unknown", "imported_file"])).json).toEqual({
+      courseId: IDS.course,
+      kinds: ["imported_file", "pasted_unknown"],
+    });
+    expect((await read()).origins).toEqual(["pasted_unknown"]);
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 60_000 });
+    try {
+      work.submittedAt = new Date().toISOString();
+      vi.setSystemTime(Date.now() + 60_000);
+      const kept = { origins: ["pasted_unknown"], rules: { basis: "submission" } };
+      // A kind without a threshold changes nothing that is compared.
+      await narrow(["pasted_unknown"]);
+      expect(await read()).toEqual({ ...kept, rules: { ...kept.rules, changedSince: false } });
+      await narrow([]);
+      expect(await read()).toEqual({ ...kept, rules: { ...kept.rules, changedSince: true } });
+      work.submittedAt = null;
+      expect(await read()).toEqual({ origins: [], rules: { basis: "current" } });
+      await narrow(null);
+      expect((await read()).origins).toEqual(both);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

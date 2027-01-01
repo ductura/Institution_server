@@ -186,7 +186,7 @@ SELECT is(substr(pg_temp.ask_as('ductus_evidence', 'anon', s), 1, 5), 'ZD403', '
 FROM unnest(ARRAY[
   $$UPDATE evidence.submission_note SET text = 'Izmijenjeno' RETURNING 1$$,
   $$DELETE FROM evidence.submission_note RETURNING 1$$,
-  'TRUNCATE evidence.submission_note']) s;
+  'TRUNCATE evidence.submission_note, evidence.source_self_report']) s;
 SELECT is(substr(pg_temp.ask('ana', s), 1, 5), '42501', 'web role: ' || split_part(s, E'\n', 1))
 FROM unnest(ARRAY[
   'SELECT count(*)::text FROM evidence.submission_note',

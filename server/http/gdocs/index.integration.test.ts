@@ -127,7 +127,12 @@ beforeEach(async () => {
   read.mockReset();
   upload.mockReset();
   format.mockReset().mockResolvedValue(formatOf);
-  formatOf.mockReset().mockResolvedValue({ faculty: null, citationStyle: "fpzg", printVersion: 1 });
+  formatOf.mockReset().mockResolvedValue({
+    faculty: null,
+    citationStyle: "fpzg",
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
+  });
   read.mockResolvedValue({
     status: "found",
     revision: 3,
@@ -233,18 +238,41 @@ it("prints the citations in the style of the submission the export follows, as W
     body: JSON.stringify(document),
     savedAt: SAVED,
   });
-  formatOf.mockResolvedValue({ faculty: null, citationStyle: "ieee", printVersion: 1 });
+  formatOf.mockResolvedValue({
+    faculty: null,
+    citationStyle: "ieee",
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
+  });
   expect((await exportWork({ versionId: "3" })).status).toBe(200);
   expect(format).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", 3);
   expect(format.mock.invocationCallOrder[0]!).toBeLessThan(read.mock.invocationCallOrder[0]!);
   expect(formatOf).toHaveBeenCalledWith("submitted");
   expect(Buffer.from(upload.mock.calls[0]![2]).toString("utf8")).toContain("[1]");
 
+  // FAK-4-SRV: the faculty's spec writes the literature of the Google document too.
+  const sent = () => Buffer.from(upload.mock.calls.at(-1)![2]).toString("utf8");
+  const spec = async (citationSpec?: string) => {
+    formatOf.mockResolvedValue({
+      faculty: null,
+      citationStyle: "apa",
+      workCitationStyle: { id: citationSpec ?? null, family: "apa", confirmed: true },
+      ...(citationSpec && { citationSpec }),
+      printVersion: 1,
+    });
+    expect((await exportWork()).status).toBe(200);
+    return sent()
+      .split(/<[^>]*>/u)
+      .join("");
+  };
+  expect(await spec("hr:efos")).not.toBe(await spec());
+  upload.mockClear();
+
   // Another submission meanwhile, or one without its style: nothing leaves.
   const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
   formatOf.mockRejectedValue(new Error("work export rules: another submission meanwhile"));
   expect(await problem(await exportWork())).toEqual([503, "unavailable"]);
-  expect(upload).toHaveBeenCalledTimes(1);
+  expect(upload).not.toHaveBeenCalled();
   quiet.mockRestore();
 });
 
@@ -283,6 +311,7 @@ it("gives the Google document the page of the faculty, as Word has it", async ()
       ],
     },
     citationStyle: "fpzg" as const,
+    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
   };
   formatOf.mockResolvedValue(shaped);

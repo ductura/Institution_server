@@ -55,8 +55,11 @@ function qrSquares(url: string): string[] {
 }
 
 /** Each shown string of the page with its baseline position. */
-async function shownText(pdf: Uint8Array): Promise<{ str: string; x: number; y: number }[]> {
-  const page = await (await getDocumentProxy(Uint8Array.from(pdf))).getPage(1);
+async function shownText(
+  pdf: Uint8Array,
+  number = 1,
+): Promise<{ str: string; x: number; y: number }[]> {
+  const page = await (await getDocumentProxy(Uint8Array.from(pdf))).getPage(number);
   return (await page.getTextContent()).items.flatMap((item) =>
     "str" in item && item.str !== ""
       ? [{ str: item.str, x: item.transform[4] as number, y: item.transform[5] as number }]
@@ -176,6 +179,69 @@ describe("receipt PDF", () => {
     expect(
       shown.some(({ str }) => /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/.test(str)),
     ).toBe(false);
+  });
+
+  const dataset = (name: string | null, version = 1) =>
+    ({ kind: "dataset", name, version, sha256: "4".repeat(64) }) as const;
+  const linesOf = async (pdf: Uint8Array, number: number) =>
+    (await shownText(pdf, number)).map(({ str }) => str).filter((str) => str.trim() !== "");
+  const pagesOf = async (pdf: Uint8Array) =>
+    (await PDFDocument.load(pdf, { updateMetadata: false })).getPageCount();
+
+  it("lists each element with its version and hash on the page after the receipt (TEH-54)", async () => {
+    const signed = await receipt();
+    const elements = [
+      dataset("anketa čćžšđ.csv", 3),
+      { kind: "picture", name: null, version: 1, sha256: "5".repeat(64) },
+    ] as const;
+    const pdf = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, CODE, elements);
+    expect(await linesOf(pdf, 2)).toEqual([
+      "Što je predano uz tekst",
+      "Otisak popisa (SHA-256)",
+      createHash("sha256")
+        .update(`dataset\t3\t${"4".repeat(64)}\npicture\t1\t${"5".repeat(64)}\n`)
+        .digest("hex"),
+      "Podaci: anketa čćžšđ.csv",
+      "Verzija 3",
+      `SHA-256 ${"4".repeat(64)}`,
+      "Slika u tekstu",
+      "Verzija 1",
+      `SHA-256 ${"5".repeat(64)}`,
+    ]);
+    // The receipt itself is as without the list, and the same input gives the same bytes.
+    const plain = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, CODE);
+    expect(await shownText(pdf)).toEqual(await shownText(plain));
+    expect(await pagesOf(pdf)).toBe(2);
+    expect(await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, CODE, elements)).toEqual(pdf);
+  });
+
+  it("is the one page as before without a stored list and with an empty one (TEH-54)", async () => {
+    const signed = await receipt();
+    const plain = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, CODE);
+    for (const elements of [null, []]) {
+      expect(await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, CODE, elements)).toEqual(plain);
+    }
+  });
+
+  it("keeps a long or unprintable name on the page and every element on some page (TEH-54)", async () => {
+    const signed = await receipt();
+    const long = "W".repeat(255);
+    const odd = dataset("c\u030C\n\u6F22.csv");
+    const wide = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, null, [dataset(long), odd]);
+    const shown = await linesOf(wide, 2);
+    expect(shown.join("")).toContain(`Podaci: ${long}`);
+    expect(shown.filter((str) => str.includes("W")).length).toBeGreaterThan(3);
+    expect(shown).toContain("Podaci: č??.csv");
+
+    const many = Array.from({ length: 500 }, (_, index) => dataset(`tablica-${index}.csv`));
+    const pdf = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, null, many);
+    const names: string[] = [];
+    for (let number = 2; number <= (await pagesOf(pdf)); number += 1) {
+      const lines = await shownText(pdf, number);
+      expect(Math.min(...lines.map(({ y }) => y))).toBeGreaterThanOrEqual(54);
+      names.push(...lines.map(({ str }) => str).filter((str) => str.startsWith("Podaci: ")));
+    }
+    expect(names).toEqual(many.map(({ name }) => `Podaci: ${name}`));
   });
 
   it("renders the same single-page PDF every time and changes it for a different work hash", async () => {

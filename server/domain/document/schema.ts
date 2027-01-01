@@ -206,7 +206,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "pageBreak",
     ]),
   ],
-  // v5 has the blocks of v4; it adds fields and a mark, not blocks (contract v5 §1).
+  // v5 has the blocks of v4 and `music` (contract v5 §1 and §2.28).
   [
     DOCUMENT_SCHEMA_VERSION_V5,
     new Set<string>([
@@ -219,6 +219,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "image",
       "formula",
       "pageBreak",
+      "music",
     ]),
   ],
 ]);
@@ -323,6 +324,22 @@ export const SOURCE_TEXT_FIELD_MAX_V5 = {
   ...SOURCE_TEXT_FIELD_MAX,
   edition: 100,
   series: 300,
+  institution: 300,
+  gazette: 300,
+  gazetteIssue: 100,
+  court: 300,
+  caseNumber: 100,
+  archive: 300,
+  collection: 300,
+  signature: 100,
+  standardNumber: 100,
+  patentNumber: 100,
+  office: 300,
+  repository: 300,
+  version: 100,
+  medium: 200,
+  holder: 300,
+  duration: 100,
 } as const;
 /** Longest DOI of a source, in characters (v5 §2.12). */
 export const MAX_SOURCE_DOI_LENGTH = 300;
@@ -385,6 +402,42 @@ export const SOURCE_TYPES = ["book", "article", "chapter", "web"] as const;
 
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
+/** The types only a source of v5 can have (v5 §2.12.1, ED-FAK-04-SRV). */
+export const ADDED_SOURCE_TYPES = [
+  "thesis",
+  "legislation",
+  "caseLaw",
+  "archival",
+  "standard",
+  "patent",
+  "dataset",
+  "software",
+  "interview",
+  "artwork",
+  "audiovisual",
+] as const;
+export const SOURCE_TYPES_V5 = [...SOURCE_TYPES, ...ADDED_SOURCE_TYPES] as const;
+
+export type SourceTypeV5 = (typeof SOURCE_TYPES_V5)[number];
+
+/**
+ * The types of v5 the server reads and prints but does not take in a new state of a work yet. A
+ * type leaves the list once the web reads it, and never comes back: stored works then hold it.
+ */
+export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = ADDED_SOURCE_TYPES;
+
+/**
+ * The fields of a source the server reads but does not take in a new state of a work or in the
+ * list of sources yet; one leaves the list as a type leaves `SOURCE_TYPES_NOT_WRITTEN`.
+ */
+export const SOURCE_FIELDS_NOT_WRITTEN = [
+  "archiveUrl",
+] as const satisfies readonly (keyof DocumentSourceV5)[];
+
+/** What a thesis was written for (v5 §2.12.1). */
+export const THESIS_KINDS = ["undergraduate", "graduate", "specialist", "doctoral"] as const;
+export type ThesisKind = (typeof THESIS_KINDS)[number];
+
 /**
  * A source record of document v5 (v5 §2.12, ED-POB-26-SRV): only `id`, `type`
  * and `title` must be there. A field its type asks for may be absent, and the
@@ -393,11 +446,11 @@ export type SourceType = (typeof SOURCE_TYPES)[number];
  */
 export type DocumentSourceV5 = {
   id: SourceId;
-  type: SourceType;
+  type: SourceTypeV5;
   title: string;
   authors?: SourceAuthor[];
   year?: number;
-  /** Of a book and a chapter. */
+  /** Of a book and a chapter; the place of a thesis, the publisher of four added types too. */
   place?: string;
   publisher?: string;
   /** Of an article. */
@@ -407,8 +460,41 @@ export type DocumentSourceV5 = {
   /** Of a chapter. */
   editors?: SourcePerson[];
   bookTitle?: string;
-  /** Of a web page. */
+  /** Of a web page and every added type. */
   url?: string;
+  /** The kept copy of what `url` shows, in a web archive; of the types with a `url`. */
+  archiveUrl?: string;
+  /** Of a thesis. */
+  institution?: string;
+  thesisKind?: ThesisKind;
+  /** Of legislation. */
+  gazette?: string;
+  gazetteIssue?: string;
+  celex?: string;
+  eli?: string;
+  /** Of case law: only the mark of the case, never the names of its parties. */
+  court?: string;
+  caseNumber?: string;
+  decisionDate?: string;
+  ecli?: string;
+  /** Of archival material. */
+  archive?: string;
+  collection?: string;
+  signature?: string;
+  /** Of a standard and a patent. */
+  standardNumber?: string;
+  patentNumber?: string;
+  office?: string;
+  /** Of a dataset and software. */
+  repository?: string;
+  version?: string;
+  /** Of an interview. */
+  interviewer?: SourcePerson[];
+  interviewDate?: string;
+  /** Of an artwork and audiovisual material. */
+  medium?: string;
+  holder?: string;
+  duration?: string;
   /** Of every type. */
   pages?: string;
   accessed?: string;
@@ -461,7 +547,7 @@ export function isRequestId(value: unknown): value is RequestId {
 }
 
 /**
- * `targetId` of a cross reference (§3.4): a block id in the form an edit step
+ * `targetId` of a cross reference (§3): a block id in the form an edit step
  * writes it (lowercase UUID v4), narrower than `isNodeId` on purpose.
  */
 export function isCrossReferenceTarget(value: unknown): value is NodeId {
@@ -519,7 +605,7 @@ export function citedSourcesOf(citation: CitationNodeV5): readonly CitedSourceV5
 export type FootnoteNode = { type: "footnote"; text: string };
 
 /**
- * Points at a block by id (§3.4). A target that is no block, or no heading,
+ * Points at a block by id (§3). A target that is no block, or no heading,
  * is valid and shown as a cross reference without a target.
  */
 export type CrossReferenceNode = { type: "crossReference"; targetId: NodeId };
@@ -565,15 +651,25 @@ export const MAX_LINK_HREF_LENGTH = 2048;
  * before them never carries them, so it stays valid without migration.
  */
 export const CODE_LANGUAGES = [
+  "assembly",
+  "bash",
   "c",
   "cpp",
+  "csharp",
+  "go",
   "html",
   "java",
   "javascript",
+  "julia",
+  "kotlin",
   "matlab",
+  "php",
   "python",
   "r",
+  "rust",
   "sql",
+  "swift",
+  "typescript",
   "verilog",
   "vhdl",
 ] as const;
@@ -698,6 +794,21 @@ export type CodeBlockNode = {
   children: TextNodeV4[];
   language?: CodeLanguage;
   caption?: string;
+};
+/** v5 §2.31: what a code block says about itself besides its text. All optional. */
+export const CODE_ROLES = ["output", "before", "after"] as const;
+export type CodeRole = (typeof CODE_ROLES)[number];
+export const MAX_CODE_HIGHLIGHT_RANGES = 50;
+export const MAX_CODE_FILE_NAME_CODE_POINTS = 255;
+export const MAX_CODE_ORIGIN_LINE = 1_000_000;
+/** Lines of the block, from 1, both included. */
+export type CodeLineRange = { from: number; to: number };
+/** The lines of the student's file the block was taken from. */
+export type CodeOrigin = { fileName?: string; fromLine: number; toLine: number };
+export type CodeBlockNodeV5 = CodeBlockNode & {
+  highlightLines?: CodeLineRange[];
+  origin?: CodeOrigin;
+  role?: CodeRole;
 };
 /** The only nesting of v4: one or more paragraphs (§4.3). */
 export type BoxNode = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV4[] };
@@ -841,6 +952,21 @@ export function isListMarker(value: unknown): value is string {
 /** The part a paragraph has in a list of definitions (v5 §2.21). */
 export const PARAGRAPH_DEFINITIONS = ["term", "description"] as const;
 export type ParagraphDefinition = (typeof PARAGRAPH_DEFINITIONS)[number];
+
+/** The named paragraph styles a student adds to a work (v5 §2.24). */
+export const MAX_PARAGRAPH_STYLES = 50;
+export const MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS = 60;
+/** The marks a style may give its whole paragraph: a closed list, without a font and its size. */
+export const PARAGRAPH_STYLE_MARKS = [
+  "bold",
+  "italic",
+  "underline",
+  "smallCaps",
+  "textColor",
+  "letterSpacing",
+] as const;
+/** A lowercase UUID v4, as the id of a source. */
+export type ParagraphStyleId = string;
 
 /** The largest `start` of a numbered item (v5 §2.17), as Word's. */
 export const MAX_LIST_START = 32_767;
@@ -1005,6 +1131,14 @@ export const TABLE_LOOK_FIELDS = ["align", "columnAligns", "rowHeights", "widthP
 export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
 export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
 export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
+/** The lines of a table other than those of every row and column (§2.25), and the text under it (§2.26). */
+export const TABLE_LINE_STYLES = ["noVertical"] as const;
+export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
+export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
+/** Cells whose text is the value of a formula (§2.30). */
+export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
+/** `formula` begins with `=`; the text of the cell is what the client computed from it. */
+export type TableCellFormula = { row: number; column: number; formula: string };
 /** Columns whose numbers stand on their decimal separator (§2.23). */
 export const TABLE_DECIMAL_FIELDS = ["decimalColumns"] as const;
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
@@ -1021,8 +1155,38 @@ export type TableLook = {
   columnAligns?: (typeof COLUMN_ALIGNS)[number][];
   verticalAlign?: (typeof TABLE_VERTICAL_ALIGNS)[number];
   cellAligns?: TableCellAlign[];
+  lineStyle?: (typeof TABLE_LINE_STYLES)[number];
+  note?: string;
+  cellFormulas?: TableCellFormula[];
   decimalColumns?: number[];
 };
+
+/** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */
+export const MAX_FORMULA_MACROS = 100;
+export const MAX_FORMULA_MACRO_NAME_LETTERS = 32;
+export const MAX_FORMULA_MACRO_ARGS = 9;
+export const MAX_FORMULA_MACRO_BODY_CODE_POINTS = 500;
+/**
+ * The commands no macro may call or be named after: those that define others,
+ * change how text is read, or reach a file, an address or the page around the
+ * formula. A closed list, without the leading backslash.
+ */
+export const REFUSED_MACRO_COMMANDS = [
+  ...["def", "edef", "gdef", "xdef", "let", "futurelet", "global", "long", "outer"],
+  ...["newcommand", "renewcommand", "providecommand", "newenvironment", "renewenvironment"],
+  ...["DeclareMathOperator", "DeclareRobustCommand", "DeclarePairedDelimiter"],
+  ...["csname", "endcsname", "expandafter", "noexpand", "makeatletter", "makeatother"],
+  ...["catcode", "char", "verb", "special", "directlua", "require", "usepackage"],
+  ...["input", "include", "immediate", "openin", "openout", "read", "write"],
+  ...["href", "url", "includegraphics", "htmlClass", "htmlData", "htmlId", "htmlStyle"],
+] as const;
+export type FormulaMacro = { name: string; args: number; body: string };
+/** §2.7.1: on what right the picture is used, as the student says it. */
+export const IMAGE_USAGE_RIGHTS = ["own", "licence", "permission", "publicDomain"] as const;
+export type ImageUsageRight = (typeof IMAGE_USAGE_RIGHTS)[number];
+
+/** §2.7.2: the licence of the picture as the student writes it, printed with its source. */
+export const MAX_IMAGE_LICENSE_CODE_POINTS = 100;
 
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
@@ -1033,12 +1197,55 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  * its `{header, rows}` when the chart was drawn, and the kind of chart. A
  * reference like a cross reference: the table may be gone or changed since.
  */
-export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
+export type ChartSource = {
+  kind: ChartKind;
+  tableId: NodeId;
+  tableSha256: string;
+  /** Table columns holding the errors, in series order; bar, line and scatter only. */
+  errorColumns?: number[];
+  /** A regression line; scatter only. */
+  regression?: ChartRegression;
+};
+export const CHART_REGRESSIONS = ["linear"] as const;
+export type ChartRegression = (typeof CHART_REGRESSIONS)[number];
 
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
-/** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
-export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
+/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource`, `group`, `usageRight` and `license` (§2.4, §2.6, §2.7, §2.28). */
+export type ImageNodeV5 = ImageNode & {
+  alt?: string;
+  wrap?: true;
+  chartSource?: ChartSource;
+  usageRight?: ImageUsageRight;
+  license?: string;
+  group?: ImageGroup;
+};
+
+/** The columns a group of images is laid out in: 2x2, or three in a row. */
+export const IMAGE_GROUP_COLUMNS = [2, 3] as const;
+/**
+ * v5 §2.28: consecutive images with the same `id` are one figure, lettered (a),
+ * (b), (c) in the order of the document. The first of them gives the columns and
+ * the title of the figure; each image keeps its own title and source.
+ */
+export type ImageGroup = {
+  id: SourceId;
+  columns: (typeof IMAGE_GROUP_COLUMNS)[number];
+  title?: string;
+};
+
+/** Whether `node` is of the same figure as the block right before it. */
+export function continuesImageGroup(
+  previous: { type: string; group?: ImageGroup } | undefined,
+  node: { type: string; group?: ImageGroup },
+): boolean {
+  return (
+    previous?.type === "image" &&
+    node.type === "image" &&
+    node.group !== undefined &&
+    previous.group?.id === node.group.id
+  );
+}
 
 /** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */
 export const UNDERLINE_STYLES = ["single", "double", "dotted", "dashed", "wavy"] as const;
@@ -1052,10 +1259,28 @@ export type UnderlineStyleMark = {
 };
 export type TextColorMark = { type: "textColor"; color: DocumentColor };
 export type LetterSpacingMark = { type: "letterSpacing"; twips: number };
+/**
+ * The marked text is an entry of the index of terms and names (v5 §3):
+ * `term` when it reads otherwise than the text, `sub` for an entry below it.
+ */
+export type IndexTermMark = {
+  type: "indexTerm";
+  term?: string;
+  sub?: string;
+  see?: string;
+  seeAlso?: string;
+};
+export const MAX_INDEX_TERM_CODE_POINTS = 200;
 
 /** The marks of v5: those of v4, `strike`, `smallCaps` and three marks with attributes. */
 export type MarkV5 =
-  MarkV4 | "strike" | "smallCaps" | UnderlineStyleMark | TextColorMark | LetterSpacingMark;
+  | MarkV4
+  | "strike"
+  | "smallCaps"
+  | UnderlineStyleMark
+  | TextColorMark
+  | LetterSpacingMark
+  | IndexTermMark;
 
 /** Canonical order of mark types in v5 (§3). */
 export const MARK_V5_ORDER = [
@@ -1072,6 +1297,7 @@ export const MARK_V5_ORDER = [
   "highlight",
   "lang",
   "link",
+  "indexTerm",
   "paste",
   "imported",
 ] as const;
@@ -1082,8 +1308,23 @@ export function markV5Type(mark: MarkV5): MarkV5Type {
 }
 
 export type TextNodeV5 = { type: "text"; text: string; marks: MarkV5[] };
+/** A line break inside a block (v5 §2.23): an atom without fields and marks. */
+export type HardBreakNode = { type: "hardBreak" };
+/** The blocks whose text may hold a `hardBreak`. */
+export const HARD_BREAK_BLOCKS = [
+  "paragraph",
+  "heading",
+  "bulletItem",
+  "orderedItem",
+  "quote",
+] as const;
 export type InlineNodeV5 =
-  TextNodeV5 | CitationNodeV5 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
+  | TextNodeV5
+  | CitationNodeV5
+  | FootnoteNodeV4
+  | CrossReferenceNode
+  | InlineFormulaNode
+  | HardBreakNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";
@@ -1094,6 +1335,17 @@ export type ParagraphNodeV5 = {
   indent?: ParagraphIndent;
   layout?: BlockLayout;
   definition?: ParagraphDefinition;
+  /** The id of one of `paragraphStyles`; when the style is gone, as if absent. Never beside `definition`. */
+  style?: ParagraphStyleId;
+};
+/** What the paragraph itself says about a field wins over its style, and the style over the faculty (§2.24). */
+export type ParagraphStyle = {
+  id: ParagraphStyleId;
+  name: string;
+  align?: ParagraphAlignment;
+  indent?: ParagraphIndent;
+  layout?: BlockLayout;
+  marks?: MarkV5[];
 };
 export type HeadingNodeV5 = {
   type: "heading";
@@ -1101,7 +1353,9 @@ export type HeadingNodeV5 = {
   level: HeadingLevel;
   layout?: BlockLayout;
   section?: DocumentSection;
-  children: TextNodeV5[];
+  /** The chapter is an appendix (v5 §2.29); only on level 1. */
+  appendix?: true;
+  children: (TextNodeV5 | HardBreakNode)[];
 };
 export type BulletItemNodeV5 = {
   type: "bulletItem";
@@ -1133,22 +1387,39 @@ export type QuoteNodeV5 = {
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
 export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
 
+/** The notations a music block is written in (§2.28). */
+export const MUSIC_NOTATIONS = ["abc", "musicxml"] as const;
+export type MusicNotation = (typeof MUSIC_NOTATIONS)[number];
+export const MAX_MUSIC_SOURCE_CODE_POINTS = 20000;
+export const MAX_MUSIC_CAPTION_CODE_POINTS = 500;
+/** A music block (§2.28): its source as the student wrote it, never read or changed here. */
+export type MusicNode = {
+  type: "music";
+  id: NodeId;
+  notation: MusicNotation;
+  source: string;
+  caption?: string;
+};
+
 export type DocumentNodeV5 =
   | ParagraphNodeV5
   | HeadingNodeV5
   | BulletItemNodeV5
   | OrderedItemNodeV5
   | QuoteNodeV5
-  | CodeBlockNode
+  | CodeBlockNodeV5
   | BoxNodeV5
   | FormulaNode
   | PageBreakNode
   | TableNodeV5
-  | ImageNodeV5;
+  | ImageNodeV5
+  | MusicNode;
 
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;
   nodes: DocumentNodeV5[];
   sources: DocumentSourceV5[];
   cover?: DocumentCover;
+  paragraphStyles?: ParagraphStyle[];
+  formulaMacros?: FormulaMacro[];
 };
