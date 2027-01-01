@@ -636,6 +636,14 @@ Neobavezno polje na `table`, od ugovora API-ja 1.528.0: stupci u kojima brojevi 
 
 Cilj kojeg nema u svakom je obliku „[?]”.
 
+### 2.35 Naslov i brojanje kutije (`title`, `numbering`)
+
+- Oba polja su neobavezna na `box`. Bez njih se dokument, sažetak i ispis ne mijenjaju.
+- `title` je ime tvrdnje (npr. „Pitagora”): obrezan tekst bez upravljačkih i zabranjenih znakova, najviše 200 kodnih točaka. Inače `BOX_TITLE_INVALID`.
+- `numbering` je `"shared"` (jedan zajednički brojač rada za sve takve kutije) ili `"none"` (bez broja). Bez polja se broji po vrsti, kao dosad. Druga vrijednost, i svaka vrijednost na dokazu (`proof`), daje `BOX_NUMBERING_INVALID`.
+- Ispis: „Teorem 2 (Pitagora).”, bez broja „Teorem (Pitagora).”, dokaz „Dokaz (Skica)”. U Wordu zajednički brojač ima polje `SEQ DucturaBox`.
+- Upućivanje na kutiju s naslovom ispisuje i naslov („Teorem 2 (Pitagora)”), a oblik `number` samo broj. Kutija bez broja u svakom se obliku zove vrstom i naslovom.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                                                                                               |

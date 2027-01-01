@@ -197,6 +197,7 @@ const SIGNED_WITH_A_VALUE: Readonly<Record<RichSchemaVersion, readonly FieldGrou
   5: [
     [["crossReference"], ["form"]],
     [["footnote"], ["id"]],
+    [["box"], ["numbering", "title"]],
   ],
 };
 
@@ -410,7 +411,11 @@ function richSchema(version: RichSchemaVersion): Schema {
         code: true,
         marks: "paste imported",
       },
-      box: { group: "block", content: "paragraph+", attrs: attrsOf(["kind"], []) },
+      box: {
+        group: "block",
+        content: "paragraph+",
+        attrs: attrsOf(["kind"], v5 ? ["title", "numbering"] : []),
+      },
       formula: blockAtom(["tex"]),
       pageBreak: blockAtom([]),
       table: blockAtom(

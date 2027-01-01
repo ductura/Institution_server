@@ -272,7 +272,7 @@ function block(
       );
     case "box":
       return (
-        `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${b.seq ? numberedText(b.label, b.seq, b.anchor, true) : run({ text: b.label, bold: true, italic: false, superscript: false, subscript: false })}</w:p>` +
+        `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${b.seq ? numberedText(b.label, b.seq, b.anchor, true) : bookmark(b.anchor, run({ text: b.label, bold: true, italic: false, superscript: false, subscript: false }))}</w:p>` +
         b.paragraphs
           .map(
             (p, i) => `<w:p>${paragraphProperties(b.layouts?.[i])}${runs(p, links, notes)}</w:p>`,

@@ -13,7 +13,13 @@ export type Sequence = {
   readonly letter?: string;
   /** The field is set to `number` here instead of counting on. */
   readonly restart?: true;
+  /** The SEQ identifier, where it is not the label: boxes of several kinds share a counter. */
+  readonly name?: string;
+  /** Text right after the number that belongs to the name a reference shows. */
+  readonly title?: string;
 };
+
+export const seqId = ({ label, name }: Sequence): string => name ?? seqName(label);
 
 /** "3", or "A3" in an appendix. */
 export const sequenceText = ({ letter, number }: Sequence): string => `${letter ?? ""}${number}`;
@@ -26,15 +32,13 @@ const textRun = (text: string, bold = false): string =>
 /** A SEQ identifier is one word: letters, digits and underscores. */
 export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
 
-export function seqField(
-  { label, number, anchor, letter, restart }: Sequence,
-  bold = false,
-): string {
+export function seqField(sequence: Sequence, bold = false): string {
+  const { number, anchor, letter, restart } = sequence;
   const reset = restart ? ` \\r ${number}` : "";
   return bookmark(
     anchor,
     (letter ? textRun(letter, bold) : "") +
-      `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
+      `<w:fldSimple w:instr="SEQ ${seqId(sequence)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
   );
 }
 
@@ -62,10 +66,9 @@ export function numberedText(
   bold = false,
 ): string {
   const head = `${seq.label} ${sequenceText(seq)}`;
-  return (
-    bookmark(anchor, textRun(`${seq.label} `, bold) + seqField(seq, bold)) +
-    textRun(text.slice(head.length), bold)
-  );
+  const title = seq.title ?? "";
+  const named = textRun(`${seq.label} `, bold) + seqField(seq, bold) + textRun(title, bold);
+  return bookmark(anchor, named) + textRun(text.slice(head.length + title.length), bold);
 }
 
 export function refField(anchor: string, run: string): string {
