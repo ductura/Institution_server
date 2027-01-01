@@ -475,6 +475,7 @@ describe("route inventory", () => {
       "projection.process-summary-details.post: app/api/process-summary/details/route.ts is not in the inventory",
       "collaboration.revision-send.post: app/api/revision-send/route.ts is not in the inventory",
       "collaboration.comment-confirmation.post: app/api/comment-confirmation/[action]/route.ts is not in the inventory",
+      "collaboration.comment-criterion.post: app/api/comment-criteria/route.ts is not in the inventory",
       "collaboration.comment-place.post: app/api/comment-places/route.ts is not in the inventory",
       "collaboration.placed-comment.post: app/api/placed-comments/route.ts is not in the inventory",
       "teacher.comments-publish.post: app/api/teacher/assignments/[assignmentId]/comments-publish/route.ts is not in the inventory",

@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
+import { Criterion, CriterionId, RubricVersion } from "./work-interview.ts";
 
 // Literal port of Ductus 078c780 app/api/comments/[action]/route.ts and
 // src/server/collaboration/comments.ts (B-10). Reads are POST too, so a work
@@ -187,6 +188,13 @@ const commentView = (standing: boolean) =>
       Type.Union([CommentPlace, Type.Null()], {
         description:
           "ED-OGL-18-MJESTO-SRV: the title or the whole node the thread stands on (collaboration.placed-comment.post), with the quote it had when the comment was written; the client shows the place as changed when the work no longer has that quote there. On the opening comment (position 1), whose anchor is then null. Null on every other comment, on a general comment and on a thread with a text anchor.",
+      }),
+    ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    criterion: Type.Optional(
+      Type.Union([Criterion, Type.Null()], {
+        description:
+          "OC-22: the rubric criterion a teacher linked to the thread by hand (collaboration.comment-criterion.post), on the opening comment (position 1), beside its place in the text. It says only what the comment is about: no level, points or grade. At rubricVersion 0 the title is the message key workingCriteria.<id>. The student gets it only while the rubric they read has the same criterion. Null on every other comment and on a thread without one.",
       }),
     ),
     /** Optional in the schema only so older clients stay valid; the server always sends it. */
@@ -551,6 +559,44 @@ export const commentPlacePost = defineRoute({
   ],
 });
 
+// OC-22: a teacher links a comment thread to one criterion of the assignment's
+// rubric. A route of its own, because a new field of a comment body would
+// change that route's existing schemas (contracts:breaking). Database:
+// collaboration.set_comment_thread_criterion (20261231220000).
+export const commentCriterionPost = defineRoute({
+  id: "collaboration.comment-criterion.post",
+  method: "POST",
+  path: "/api/v1/comment-criteria",
+  inventory: "app/api/comment-criteria/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of the work links a comment thread a teacher opened, or a draft of their own, to one criterion of the assignment's rubric in force, or removes the link (OC-22). Body {criterion, documentId, threadId}, exactly those keys, at most 2 KiB; criterion is {rubricVersion, criterionId}, or null to remove the link, and replaces the one the thread had. Answers 204; the lists of comments and of drafts then show it. It writes no level, points or grade, and nothing of the submitted work. The student who owns the work and a teacher who does not read the rubric are 403; anybody else, a thread of another work, another teacher's draft and a thread that does not exist are 404; a criterion that is not in the version in force is 422; a resolved thread and a thread a student opened are 409.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 2 * 1024,
+    body: closed({
+      criterion: Type.Union([
+        closed({ rubricVersion: RubricVersion, criterionId: CriterionId }),
+        Type.Null(),
+      ]),
+      documentId: WorkId,
+      threadId: Id,
+    }),
+  },
+  responses: [{ status: 204, description: "the thread has the criterion, or none" }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 // ED-OGL-18-MJESTO-SRV: the field "Mjesto" of a teacher's new comment. The
 // whole work and a marked text are create of collaboration.comments.post
 // (anchor null, or a text anchor); this route takes the title of the work and
@@ -668,6 +714,7 @@ export const collaborationRoutes = [
   revisionRequestsPost,
   revisionSendPost,
   commentConfirmationPost,
+  commentCriterionPost,
   commentPlacePost,
   placedCommentPost,
   teacherCommentsPublishPost,

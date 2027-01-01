@@ -222,6 +222,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     [
       "cloud-imports.disconnect.post",
       "collaboration.comment-confirmation.post",
+      "collaboration.comment-criterion.post",
       "collaboration.comment-place.post",
       "collaboration.suggestion-accept.post",
       "collaboration.suggestion-reject.post",
