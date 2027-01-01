@@ -196,6 +196,9 @@ export {
   ownWorksExportNotice,
 } from "./evidence-export.ts";
 
+// OC-83: the record of the published grade of the student's own work.
+export { createGradeRecordRoute, createGradeRecordRouteFor } from "./grade-record.ts";
+
 // NF-PORTFELJ: the student's process portfolio across the whole study.
 import { processPortfolioLabels } from "./evidence-export.ts";
 import { createProcessPortfolioRoute } from "./process-portfolio.ts";

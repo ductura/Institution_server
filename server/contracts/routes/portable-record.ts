@@ -104,6 +104,36 @@ export const studentEvidenceExportGet = defineRoute({
   ],
 });
 
+// OC-83 (rule 5, D-135): the record of one published grade for the student it
+// was given to, readable without Ductura and an account. Only what the student
+// already reads of the own work goes in; no published grade is the same 404 as
+// another's work.
+export const studentGradeRecordGet = defineRoute({
+  id: "student.grade-record.get",
+  method: "GET",
+  path: "/api/v1/student/works/{documentId}/grade-record",
+  inventory: "app/api/student/works/[documentId]/grade-record/route.ts",
+  access: "student_owner",
+  summary:
+    "Download the record of the published grade of the caller's own work as application/zip (zapis-ocjene.zip), readable without Ductura and without an account. manifest.json (format ductura.grade-record.v1) is the table of contents: it names every other file with its size and SHA-256 and is not signed. zapis-ocjene.txt says everything in words; ocjena.json holds the published grades with their points, reasons and rubric version (official is always false: the official grade is the one in ISVU) and the submission that holds now with its revision, time, text hash and receipt digest; rubrika.json holds the latest published justification with the criteria and levels of the rubric version it was given by, the chosen levels and the feedback, and says whether it is the one the grade names; komentari.json holds the published comments of the work by role, without names, with times in five-minute windows; izjava.json holds the declaration bound to the submission or null; rad.json is the exact submitted text, left out when there is no submission; procitaj-me.txt says what the package holds and what it does not show. A draft grade, an unpublished justification or comment, a draft declaration and uploaded files never go in, and nothing says that one exists. The signed receipt itself is in the portable record (student.portable-record.get). Nothing is stored; the same data gives the same bytes, and a later comment, grade or submission changes them. X-Content-SHA256 is the SHA-256 of the ZIP. A work without a published grade, another's or an unknown work and a teacher of the work are the same 404.",
+  request: {
+    params: closed({ documentId: Type.String({ minLength: 1, maxLength: 256 }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "ZIP bytes (application/zip); the contract format has no binary body",
+      headers: ["content-disposition", "cache-control", "x-content-sha256"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 // NF-PORTFELJ (prenosivi-portfelj-procesa, Daniel 8. 12. 2026.): the student's
 // process portfolio across the whole study. The student alone names the works
 // that go in (assignments from student.archive.get) and alone decides whom the
@@ -158,5 +188,6 @@ export const portableRecordRoutes = [
   studentPortableRecordGet,
   studentPortableRecordSecondGet,
   studentEvidenceExportGet,
+  studentGradeRecordGet,
   studentProcessPortfolioPost,
 ] as const;

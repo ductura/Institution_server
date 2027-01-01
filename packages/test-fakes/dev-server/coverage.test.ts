@@ -3147,6 +3147,29 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // OC-83: the record of the grade a teacher published with its justification.
+  "student.grade-record.get": {
+    seed(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    before: [
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/assessment-publication`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+        body: { rubricVersion: 0, selectedLevels: [], feedback: "Obrazloženje." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/grade`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { grade: "4", reason: null, publish: true },
+      },
+    ],
+    request: { path: `/api/v1/student/works/${IDS.document}/grade-record`, as: "student" },
+  },
   // ED-NOV-05-SRV: a second own work of the student against the submitted one.
   "student.work-own-reuse.get": {
     before: SUBMIT_STEPS,
@@ -8604,5 +8627,17 @@ it.each(SHOWN_SUBMISSION_ROUTES)("%s holds only for the submission shown", async
   if (many) {
     const two = { ...(request.body as object), expectedSubmissionIds: [null, null] };
     expect(await status(false, { ...request, body: two })).toBe(422);
+  }
+});
+
+it("gives the grade record only to the student owner of a published grade (OC-83)", async () => {
+  const state = createState();
+  const { request, before, seed } = SCENARIOS["student.grade-record.get"];
+  seed?.(state);
+  expect((await run(state, request)).status).toBe(404);
+  for (const step of before ?? []) expect((await run(state, step)).status).toBe(200);
+  expect((await run(state, request)).status).toBe(200);
+  for (const as of ["student-2", "nastavnik"] as const) {
+    expect((await run(state, { ...request, as })).status).toBe(404);
   }
 });

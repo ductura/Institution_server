@@ -56,6 +56,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** Thrown inside the transaction for a row of an unexpected shape; rolls the call back. */
 class Malformed extends Error {}
+export { Malformed as AssessmentMalformed };
 
 function selectionOf(value: unknown): Selection {
   if (!value || typeof value !== "object" || !("criterionId" in value) || !("level" in value)) {
@@ -113,6 +114,23 @@ function publicationOf(row: Row): AssessmentPublicationRecord {
 
 const COLUMNS =
   "id, rubric_version AS version, selected_levels AS levels, feedback, replaces_id AS replaces, published_at AS published";
+
+/** The student owner's read within the caller's transaction; also for the grade record (OC-83). */
+export async function readStudentAssessmentIn(tx: ActorTransaction, workId: string) {
+  const { rows } = await tx.query<Row>(
+    `SELECT ${COLUMNS}, criteria FROM collaboration.read_assessment_publication($1)`,
+    [workId],
+  );
+  if (rows.length > 1) throw new Malformed();
+  const row = rows[0];
+  if (row === undefined) return { publication: null };
+  const publication = publicationOf(row);
+  const { criteria } = row;
+  if (publication.rubricVersion === 0 ? criteria !== null : !Array.isArray(criteria)) {
+    throw new Malformed();
+  }
+  return { publication: { ...publication, criteria } };
+}
 
 export function createAssessmentPublication(withActor: WithActor) {
   async function settled<T>(call: () => Promise<T>): Promise<Result<T>> {
@@ -237,21 +255,7 @@ export function createAssessmentPublication(withActor: WithActor) {
     },
     /** The student owner's latest publication of an own graded work, or null before any. */
     read(token: string, documentId: string) {
-      return run(token, documentId, async (tx, workId) => {
-        const { rows } = await tx.query<Row>(
-          `SELECT ${COLUMNS}, criteria FROM collaboration.read_assessment_publication($1)`,
-          [workId],
-        );
-        if (rows.length > 1) throw new Malformed();
-        const row = rows[0];
-        if (row === undefined) return { publication: null };
-        const publication = publicationOf(row);
-        const { criteria } = row;
-        if (publication.rubricVersion === 0 ? criteria !== null : !Array.isArray(criteria)) {
-          throw new Malformed();
-        }
-        return { publication: { ...publication, criteria } };
-      });
+      return run(token, documentId, readStudentAssessmentIn);
     },
   };
 }

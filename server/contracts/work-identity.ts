@@ -45,6 +45,7 @@ export const WORK_IDENTITY = {
     "student.deletion-requests.get",
     "student.evidence-export.get",
     "student.exercise-rubric-publication.get",
+    "student.grade-record.get",
     "student.mentored-assignments.get",
     "student.peer-review-response.post",
     "student.peer-review-usefulness.post",

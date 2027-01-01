@@ -85,6 +85,9 @@ function badFeedback(feedback: string | null): boolean {
 // grade (ISVU). The real rules are 20261222040000_work_grade.sql.
 type GradeEntry = Operations["teacher.work-grade.get"]["success"]["body"]["history"][number];
 const grades = new WeakMap<object, Map<string, GradeEntry[]>>();
+/** The published grades of a work, oldest first (OC-83: the grade record reads them too). */
+export const publishedGradesOf = (state: State, documentId: string): readonly GradeEntry[] =>
+  (grades.get(state.assignments)?.get(documentId) ?? []).filter(({ published }) => published);
 
 // OCJ-BODOVI-SRV: points next to the grade, as 20261222250000_work_grade_points.sql bounds them.
 type Points = { value: number; max: number } | null;
@@ -802,9 +805,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       course?.studentIds.includes(account.id) !== true
     )
       return { error: "not_found" };
-    const published = (grades.get(state.assignments)?.get(params.documentId) ?? []).filter(
-      ({ published }) => published,
-    );
+    const published = publishedGradesOf(state, params.documentId);
     const history = published.map(
       (
         {

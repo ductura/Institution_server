@@ -2118,6 +2118,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7600737949",
   },
+  // OC-83: the record of the published grade of the student's own work; Ductus has no such route.
+  "app/api/student/works/[documentId]/grade-record/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/portable-record.ts",
+  },
   // NF-PORTFELJ (Ductus#2074 c.7876560133): the student's process portfolio across the whole study; Ductus has no such route.
   "app/api/student/process-portfolio/route.ts": {
     methods: ["POST"],
