@@ -1,5 +1,6 @@
 import type { Operations } from "../../contracts/index.ts";
 
+import { noteGrade } from "./grade-notification-routes.ts";
 import { latestRubricDefinition, latestRubricIds } from "./assignment-rubric-routes.ts";
 import { hidesNames } from "./anonymous-grading-routes.ts";
 import { requestKeyOf } from "./request-key.ts";
@@ -776,6 +777,16 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     };
     rows.set(params.documentId, [...history, entry]);
     grades.set(state.assignments, rows);
+    const differs = shown?.grade !== entry.grade || !samePoints(shown.points ?? null, points);
+    if (entry.published && differs) {
+      noteGrade(state, {
+        recipientId: work.studentId,
+        kind: shown === undefined ? "grade_published" : "grade_changed",
+        targetId: work.assignmentId,
+        documentId: params.documentId,
+        createdAt: entry.recordedAt,
+      });
+    }
     key.remember();
     return { status: 200, body: teacherGrade([...history, entry]) };
   },

@@ -1,0 +1,255 @@
+import { Type, type TSchema } from "@sinclair/typebox";
+
+import {
+  ImportFileNameV1,
+  ImportOmittedV2,
+  ImportTraceV1,
+  IMPORT_OMITTED_KINDS_V2,
+  IMPORT_TRACE_KINDS_V1,
+  MAX_IMPORT_RAW_BYTES,
+} from "../import/index.ts";
+import { closed, defineRoute } from "../schema/index.ts";
+
+import {
+  FootnoteV4,
+  FormattingOmitted,
+  ImageV4,
+  ImportId,
+  InlineFormulaV5,
+  literalsOf,
+  MAX_FORMATTING_OMITTED,
+  NodeId,
+  previewRequest,
+  Sha256,
+  TableV4,
+  workImportsPreviewPost,
+} from "./import.ts";
+
+// ED-POB-120-SRV: the import review with the whole form of the text in document v5
+// (document-schema-v5.md §2 and §3). The preview-lists and review routes keep their answer, so
+// these two publish every field of a text block at once: a later widening of an answer is breaking.
+// Tables, pictures and footnotes keep their v4 shape, as the reader makes no more of them. The
+// lists of values are those of server/domain (contracts import nothing; a test holds them together).
+
+const flag = Type.Optional(Type.Boolean());
+const integer = (minimum: number, maximum: number) => Type.Integer({ minimum, maximum });
+const Color = literalsOf([
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "purple",
+  "blue",
+  "lightBlue",
+  "teal",
+  "green",
+  "lime",
+  "brown",
+  "gold",
+  "grey",
+]);
+
+const plain = literalsOf([
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "smallCaps",
+  "sup",
+  "sub",
+  "imported",
+]);
+/** Canonical order MARK_V5_ORDER, each type at most once, "imported" last and always there. */
+const Marks = Type.Array(
+  Type.Union([
+    plain,
+    closed({
+      type: Type.Literal("underlineStyle"),
+      style: literalsOf(["single", "double", "dotted", "dashed", "wavy"]),
+      color: Type.Optional(Color),
+    }),
+    closed({ type: Type.Literal("textColor"), color: Color }),
+    closed({ type: Type.Literal("letterSpacing"), twips: integer(-40, 200) }),
+    closed({ type: Type.Literal("highlight"), color: Type.String({ minLength: 1 }) }),
+    closed({ type: Type.Literal("lang"), lang: Type.String({ minLength: 1 }) }),
+    closed({ type: Type.Literal("link"), href: Type.String({ minLength: 1, maxLength: 4096 }) }),
+  ]),
+  { minItems: 1, uniqueItems: true },
+);
+const Text = closed({
+  type: Type.Literal("text"),
+  text: Type.String({ minLength: 1 }),
+  marks: Marks,
+});
+const inline = Type.Array(Type.Union([Text, FootnoteV4, InlineFormulaV5]));
+
+const layout = Type.Optional(
+  Type.Object(
+    {
+      lineSpacing: Type.Optional(integer(50, 500)),
+      spaceBefore: Type.Optional(integer(0, 2880)),
+      spaceAfter: Type.Optional(integer(0, 2880)),
+      firstLineIndent: Type.Optional(integer(-2835, 2835)),
+      keepTogether: flag,
+      keepWithNext: flag,
+      pageBreakBefore: flag,
+      widowControl: flag,
+      border: Type.Optional(
+        closed({
+          sides: Type.Array(literalsOf(["top", "right", "bottom", "left"]), {
+            minItems: 1,
+            maxItems: 4,
+            uniqueItems: true,
+          }),
+          style: literalsOf(["single", "double", "dotted", "dashed"]),
+          width: integer(2, 48),
+          color: Type.Optional(Color),
+        }),
+      ),
+      shading: Type.Optional(Color),
+    },
+    { additionalProperties: false, minProperties: 1 },
+  ),
+);
+
+const RunningPart = Type.Union([
+  closed({ type: Type.Literal("text"), text: Type.String({ minLength: 1, maxLength: 400 }) }),
+  closed({ type: literalsOf(["chapter", "pageNumber", "pageCount"]) }),
+]);
+const optionalKeys = <T extends TSchema>(keys: readonly string[], value: T) =>
+  Type.Object(Object.fromEntries(keys.map((key) => [key, Type.Optional(value)])), {
+    additionalProperties: false,
+  });
+const RunningPages = optionalKeys(
+  ["default", "first", "even"],
+  optionalKeys(["left", "center", "right"], Type.Array(RunningPart, { minItems: 1, maxItems: 8 })),
+);
+const section = Type.Optional(
+  Type.Object(
+    {
+      headers: Type.Optional(RunningPages),
+      footers: Type.Optional(RunningPages),
+      pageNumbering: Type.Optional(
+        closed({
+          format: literalsOf(["decimal", "lowerRoman", "upperRoman"]),
+          start: Type.Optional(integer(1, 32_767)),
+        }),
+      ),
+      orientation: Type.Optional(literalsOf(["portrait", "landscape"])),
+      gutter: Type.Optional(integer(0, 2268)),
+    },
+    { additionalProperties: false, minProperties: 1 },
+  ),
+);
+
+const paragraph = closed({
+  type: Type.Literal("paragraph"),
+  id: NodeId,
+  align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
+  indent: Type.Optional(integer(0, 5)),
+  layout,
+  definition: Type.Optional(literalsOf(["term", "description"])),
+  children: inline,
+});
+const listItem = { id: NodeId, level: Type.Optional(integer(0, 8)), layout, children: inline };
+
+export const ImportContentV5 = closed({
+  schemaVersion: Type.Literal(5),
+  nodes: Type.Array(
+    Type.Union([
+      paragraph,
+      closed({
+        type: Type.Literal("heading"),
+        id: NodeId,
+        level: Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
+        layout,
+        section,
+        children: Type.Array(Text),
+      }),
+      closed({
+        ...listItem,
+        type: Type.Literal("bulletItem"),
+        listStyle: Type.Optional(literalsOf(["disc", "circle", "square", "dash"])),
+        marker: Type.Optional(Type.String({ minLength: 1, maxLength: 2 })),
+        checked: flag,
+      }),
+      closed({
+        ...listItem,
+        type: Type.Literal("orderedItem"),
+        listStyle: Type.Optional(
+          literalsOf([
+            "decimalDot",
+            "decimalParen",
+            "lowerLetterParen",
+            "upperLetterDot",
+            "lowerRomanDot",
+            "upperRomanDot",
+            "lowerRomanParens",
+            "decimalMultilevel",
+          ]),
+        ),
+        start: Type.Optional(integer(1, 32_767)),
+      }),
+      closed({ type: Type.Literal("quote"), id: NodeId, layout, children: inline }),
+      closed({ type: Type.Literal("formula"), id: NodeId, tex: Type.String({ minLength: 1 }) }),
+      TableV4,
+      ImageV4,
+    ]),
+    { minItems: 1 },
+  ),
+  sources: Type.Array(closed({}), { maxItems: 0 }),
+});
+
+const answer = closed({
+  importId: ImportId,
+  manifestSha256: Sha256,
+  source: Type.Literal("import"),
+  evidenceKind: Type.Literal("imported"),
+  fileFormat: Type.Literal("docx"),
+  content: ImportContentV5,
+  traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+  omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
+  formattingOmitted: Type.Array(FormattingOmitted, { maxItems: MAX_FORMATTING_OMITTED }),
+  rawByteLength: integer(1, MAX_IMPORT_RAW_BYTES),
+  fileName: ImportFileNameV1,
+});
+
+export const workImportsReviewFullPost = defineRoute({
+  id: "work.imports.review-full.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/review-full",
+  inventory: "app/api/works/[documentId]/imports/review-full/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review.post (the same body, gate, limits and refusals, nothing stored), but content is document v5 with the form of the text the reader makes of the DOCX (paragraph align and indent; the marks strike, sup and sub), in the shapes of document-schema-v5.md §2 and §3; a field the reader does not make yet is absent. formattingOmitted lists what the content leaves out.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a DOCX as document v5, nothing stored",
+      body: answer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+export const workImportsPreviewFullPost = defineRoute({
+  id: "work.imports.preview-full.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/preview-full",
+  inventory: "app/api/works/[documentId]/imports/preview-full/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review-full.post, but the PNG and JPEG pictures of the DOCX are stored as attachments of the work and come back as image blocks, as work.imports.preview-lists.post does.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a DOCX as document v5, its pictures stored as attachments",
+      body: answer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+export const importV5Routes = [workImportsReviewFullPost, workImportsPreviewFullPost] as const;
