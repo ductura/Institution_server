@@ -213,6 +213,8 @@ export const VALIDATION_ERROR_CODES = [
   "BOX_NUMBERING_INVALID",
   // `tabStops` of a layout (v5 §2.18), appended likewise.
   "LAYOUT_TAB_STOPS_INVALID",
+  // A chapter without a number (v5 §2.37), appended likewise.
+  "HEADING_UNNUMBERED_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
