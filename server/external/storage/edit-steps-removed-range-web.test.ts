@@ -37,6 +37,8 @@ const VERSIONS = [
 const NOT_IN_THE_BROWSER = {
   4: ["bulletItem.level", "footnote.content", "orderedItem.level"],
   5: [
+    "box.numbering",
+    "box.title",
     "crossReference.form",
     "footnote.content",
     "footnote.id",

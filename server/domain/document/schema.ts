@@ -1380,7 +1380,7 @@ export type HeadingNodeV5 = {
   section?: DocumentSection;
   /** The chapter is an appendix (v5 §2.29); only on level 1. */
   appendix?: true;
-  /** The chapter and its subheadings have no number (v5 §2.35); only on level 1, never an appendix. */
+  /** The chapter and its subheadings have no number (v5 §2.36); only on level 1, never an appendix. */
   unnumbered?: true;
   children: (TextNodeV5 | HardBreakNode | FieldNode)[];
 };
@@ -1412,7 +1412,19 @@ export type QuoteNodeV5 = {
   children: InlineNodeV5[];
 };
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
-export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
+export const BOX_NUMBERINGS = ["shared", "none"] as const;
+export type BoxNumbering = (typeof BOX_NUMBERINGS)[number];
+export const BOX_TITLE_MAX = 200;
+export type BoxNodeV5 = {
+  type: "box";
+  id: NodeId;
+  kind: BoxKind;
+  children: ParagraphNodeV5[];
+  /** The name of the statement, printed in parentheses after its number. */
+  title?: string;
+  /** Absent: counted per kind. "shared": one counter of the work. "none": no number. */
+  numbering?: BoxNumbering;
+};
 
 /** The notations a music block is written in (§2.28). */
 export const MUSIC_NOTATIONS = ["abc", "musicxml"] as const;

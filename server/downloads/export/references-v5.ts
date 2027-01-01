@@ -1,4 +1,5 @@
 import { continuesImageGroup } from "../../domain/index.ts";
+import { boxCounter } from "./box-numbers.ts";
 import { appendixNumberer, captionCounter, unnumberedChapters } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
@@ -70,9 +71,9 @@ export function referencesOf(
 ) {
   const use = referenceUse(doc);
   const targets = new Map<string, ReferenceTarget>();
-  const named = (kind: "box" | "table" | "image" | "listing", label: string, number: string) =>
+  const named = (kind: "table" | "image" | "listing", label: string, number: string) =>
     ({ kind, full: `${label} ${number}`, number, apart: true }) as const;
-  const boxCounts = new Map<string, number>();
+  const boxNumber = boxCounter(labels.boxes);
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
   const appendixOf = appendixNumberer(labels.appendix ?? "");
@@ -115,9 +116,14 @@ export function referencesOf(
         targets.set(n.id, { kind: "heading", full: number, number });
       }
     } else if (n.type === "box" && n.kind !== "proof") {
-      const count = (boxCounts.get(n.kind) ?? 0) + 1;
-      boxCounts.set(n.kind, count);
-      targets.set(n.id, named("box", labels.boxes[n.kind], String(count)));
+      const { name, number } = boxNumber(n);
+      // A box without a number is named by its word and title in every form.
+      targets.set(
+        n.id,
+        number === undefined
+          ? { kind: "box", full: name }
+          : { kind: "box", full: name, number: String(number), apart: true },
+      );
     } else if (n.type === "table")
       targets.set(n.id, named("table", labels.table, captions.next("table").text));
     else if (n.type === "image") {

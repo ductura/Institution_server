@@ -17,6 +17,8 @@ import { isAllowedMultilineText, isAllowedText, isAllowedTrimmedText } from "./f
 import { validateCodeExtras } from "./validate-code-v5.ts";
 import {
   BOX_KINDS,
+  BOX_NUMBERINGS,
+  BOX_TITLE_MAX,
   CODE_LANGUAGES,
   DOCUMENT_SCHEMA_VERSION_V4,
   DOCUMENT_SCHEMA_VERSION_V5,
@@ -44,6 +46,7 @@ import {
   isSourceId,
   markV5Type,
   type BoxKind,
+  type BoxNumbering,
   type BulletItemNodeV5,
   type CanonicalDocumentV4,
   type CanonicalDocumentV5,
@@ -160,6 +163,7 @@ const BLOCK_FIELDS: ReadonlyMap<
       ],
       ["orderedItem", new Set(["type", "id", "level", "listStyle", "start", "layout", "children"])],
       ["quote", new Set(["type", "id", "layout", "children"])],
+      ["box", new Set([...BLOCK_FIELDS_V4.get("box")!, "title", "numbering"])],
       ["table", TABLE_FIELDS_V5],
       ["image", IMAGE_FIELDS_V5],
       [
@@ -568,8 +572,28 @@ function validateBox(
     const node = validateBlock(child, childPath, version, seenIds, errors);
     if (node) children.push(node as ParagraphNodeV5);
   });
+  const titled = Object.hasOwn(raw, "title");
+  if (version === 5 && titled && !isAllowedTrimmedText(raw.title, BOX_TITLE_MAX)) {
+    errors.push({ path: `${path}.title`, code: "BOX_TITLE_INVALID" });
+  }
+  const numbered = Object.hasOwn(raw, "numbering");
+  // A proof has no number to choose.
+  if (
+    version === 5 &&
+    numbered &&
+    (raw.kind === "proof" || !(BOX_NUMBERINGS as readonly unknown[]).includes(raw.numbering))
+  ) {
+    errors.push({ path: `${path}.numbering`, code: "BOX_NUMBERING_INVALID" });
+  }
   if (id === null || errors.length > before) return null;
-  return { type: "box", id, kind: raw.kind as BoxKind, children };
+  return {
+    type: "box",
+    id,
+    kind: raw.kind as BoxKind,
+    children,
+    ...(titled ? { title: raw.title as string } : {}),
+    ...(numbered ? { numbering: raw.numbering as BoxNumbering } : {}),
+  };
 }
 
 /**

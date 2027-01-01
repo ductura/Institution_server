@@ -1348,6 +1348,7 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
   ["codeBlock", withOptional("codeBlock", ["highlightLines", "origin", "role"])],
+  ["box", withOptional("box", ["title", "numbering"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   [
     "image",
@@ -1572,6 +1573,11 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
     if (nodeAttrs.caption === null) delete nodeAttrs.caption;
     if (nodeAttrs.language === null) delete nodeAttrs.language;
     for (const field of ["highlightLines", "origin", "role"]) {
+      if (nodeAttrs[field] === null) delete nodeAttrs[field];
+    }
+  }
+  if (type === "box") {
+    for (const field of ["title", "numbering"]) {
       if (nodeAttrs[field] === null) delete nodeAttrs[field];
     }
   }
