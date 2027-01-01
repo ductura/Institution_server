@@ -90,7 +90,9 @@ function partsOf(list: readonly WorkComment[], nodes?: unknown[]) {
   };
 }
 
-const plain = (xml: string) => xml.replace(/<[^>]+>/gu, "");
+/** The text between the tags. */
+const plain = (xml: string) =>
+  [...xml.matchAll(/(?:^|>)([^<>]+)/gu)].map(([, text]) => text).join("");
 /** The text between the edges of a comment. */
 function marked(body: string, comment: number): string {
   const from = body.indexOf(`<w:commentRangeStart w:id="${comment}"/>`);
