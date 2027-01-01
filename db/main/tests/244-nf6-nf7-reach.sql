@@ -224,7 +224,7 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['audit.teacher_role_event', 'audit.institution_admin_event', 'audit.network_engineer_event',
                              'audit.institution_role_expiry_event',
                              'audit.shared_admin_action', 'audit.study_confirmation_event',
-                             'audit.faculty_rule_event', 'audit.origin_threshold_event', 'audit.declaration_question_event',
+                             'audit.faculty_rule_event', 'audit.origin_threshold_event', 'audit.course_origin_kinds_event', 'audit.declaration_question_event',
                              'institution.roster_import', 'institution.work_mentor_consent_event',
                              'institution.work_thesis_stage_event', 'institution.work_thesis_form_event']) AS t
      WHERE has_table_privilege(r, t, p) $$,

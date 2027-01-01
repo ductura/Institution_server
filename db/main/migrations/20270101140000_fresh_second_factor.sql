@@ -69,6 +69,44 @@ $$;
 REVOKE ALL ON FUNCTION app.fresh_second_factor_refusal() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.fresh_second_factor_refusal() TO ductus_app;
 
+-- A change of the factors themselves is a sensitive action too: new recovery
+-- codes, a replaced TOTP credential and a further security key ask for the same
+-- 15 minutes. The first factor of a person is enrolled as before.
+DO $$
+DECLARE
+  v_change record;
+  v_def text;
+BEGIN
+  FOR v_change IN SELECT * FROM (VALUES
+    ('identity.begin_totp_enrolment(bytea,uuid,bytea,bytea)',
+     $s$identity.second_factor_confirmed(v_session, pg_catalog.clock_timestamp())$s$,
+     $s$identity.second_factor_confirmed_since(v_session,
+       pg_catalog.clock_timestamp(), pg_catalog.clock_timestamp() - interval '15 minutes')$s$),
+    ('identity.replace_totp_recovery_codes(bytea,bytea[])',
+     $s$identity.second_factor_confirmed(v_session, pg_catalog.clock_timestamp())$s$,
+     $s$identity.second_factor_confirmed_since(v_session,
+       pg_catalog.clock_timestamp(), pg_catalog.clock_timestamp() - interval '15 minutes')$s$),
+    ('identity.confirm_totp_session(bytea,uuid,bigint,bytea[])',
+     $s$identity.second_factor_confirmed(v_session, v_now)$s$,
+     $s$identity.second_factor_confirmed_since(v_session, v_now, v_now - interval '15 minutes')$s$),
+    ('identity.add_webauthn_credential(bytea,bytea,bigint)',
+     $s$identity.second_factor_confirmed(
+       (SELECT s FROM identity.session s WHERE s.token_hash = app.session_key()),
+       pg_catalog.clock_timestamp())$s$,
+     $s$identity.second_factor_confirmed_since(
+       (SELECT s FROM identity.session s WHERE s.token_hash = app.session_key()),
+       pg_catalog.clock_timestamp(), pg_catalog.clock_timestamp() - interval '15 minutes')$s$)
+  ) AS c (signature, was, becomes) LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_change.signature::regprocedure);
+    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_change.was, ''))
+       <> pg_catalog.length(v_change.was) THEN
+      RAISE EXCEPTION 'OC-85: % does not contain the expected condition once', v_change.signature;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v_change.was, v_change.becomes);
+  END LOOP;
+END
+$$;
+
 -- The one writer of a grade: after every other refusal, so that no one without
 -- the relation to the work learns anything, and only when the published value changes.
 DO $$
@@ -123,6 +161,40 @@ BEGIN
     END IF;
   END IF;
 $body$, ''), E'  v_confirmation text;\n', '');
+END
+$$;
+DO $$
+DECLARE
+  v_change record;
+  v_def text;
+BEGIN
+  FOR v_change IN SELECT * FROM (VALUES
+    ('identity.begin_totp_enrolment(bytea,uuid,bytea,bytea)',
+     $s$identity.second_factor_confirmed_since(v_session,
+       pg_catalog.clock_timestamp(), pg_catalog.clock_timestamp() - interval '15 minutes')$s$,
+     $s$identity.second_factor_confirmed(v_session, pg_catalog.clock_timestamp())$s$),
+    ('identity.replace_totp_recovery_codes(bytea,bytea[])',
+     $s$identity.second_factor_confirmed_since(v_session,
+       pg_catalog.clock_timestamp(), pg_catalog.clock_timestamp() - interval '15 minutes')$s$,
+     $s$identity.second_factor_confirmed(v_session, pg_catalog.clock_timestamp())$s$),
+    ('identity.confirm_totp_session(bytea,uuid,bigint,bytea[])',
+     $s$identity.second_factor_confirmed_since(v_session, v_now, v_now - interval '15 minutes')$s$,
+     $s$identity.second_factor_confirmed(v_session, v_now)$s$),
+    ('identity.add_webauthn_credential(bytea,bytea,bigint)',
+     $s$identity.second_factor_confirmed_since(
+       (SELECT s FROM identity.session s WHERE s.token_hash = app.session_key()),
+       pg_catalog.clock_timestamp(), pg_catalog.clock_timestamp() - interval '15 minutes')$s$,
+     $s$identity.second_factor_confirmed(
+       (SELECT s FROM identity.session s WHERE s.token_hash = app.session_key()),
+       pg_catalog.clock_timestamp())$s$)
+  ) AS c (signature, was, becomes) LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_change.signature::regprocedure);
+    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_change.was, ''))
+       <> pg_catalog.length(v_change.was) THEN
+      RAISE EXCEPTION 'OC-85: % does not contain the expected condition once', v_change.signature;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v_change.was, v_change.becomes);
+  END LOOP;
 END
 $$;
 DROP FUNCTION app.fresh_second_factor_refusal();

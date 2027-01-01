@@ -162,5 +162,56 @@ SELECT is(pg_temp.put('vesna', '2', 'Treći ispravak.', true), 'ZD428: second_fa
   'a teacher who must have a factor and has none is asked to enrol one');
 SELECT is(pg_temp.shown(), '3 4 5', 'and the published grade stays');
 
+-- The factors themselves: with an active factor, each change asks for a confirmation
+-- at most 15 minutes old; the first factor is enrolled without one.
+CREATE FUNCTION pg_temp.auth(p_actor text, p_sql text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask_as('ductus_auth', 'anon',
+    replace(p_sql, '{h}', format('%L::bytea', sha256(convert_to(t.token, 'UTF8')))))
+    FROM tok t WHERE t.name = p_actor
+$$;
+CREATE FUNCTION pg_temp.change(p_actor text, p_what text, p_id text) RETURNS text LANGUAGE sql AS $$
+  SELECT CASE p_what
+    WHEN 'begin' THEN pg_temp.auth(p_actor, format(
+      'SELECT identity.begin_totp_enrolment({h}, %L::uuid, %L::bytea, %L::bytea)::text',
+      p_id, decode(repeat('aa', 36), 'hex'), decode(repeat('bb', 12), 'hex')))
+    WHEN 'confirm' THEN pg_temp.auth(p_actor, format(
+      $q$ SELECT identity.confirm_totp_session({h}, %L::uuid, 10,
+            ARRAY(SELECT sha256(convert_to('n' || i, 'UTF8')) FROM generate_series(1, 10) i)) $q$, p_id))
+    WHEN 'codes' THEN pg_temp.auth(p_actor,
+      $q$ SELECT identity.replace_totp_recovery_codes({h},
+            ARRAY(SELECT sha256(convert_to('c' || i, 'UTF8')) FROM generate_series(1, 10) i))::text $q$)
+    WHEN 'key' THEN left(pg_temp.ask(p_actor,
+      $q$ SELECT CASE WHEN identity.add_webauthn_credential('\x5861', '\x0102', 0) IS NOT NULL THEN 'true' END $q$), 20)
+  END
+$$;
+SELECT is(pg_temp.ask('iva', 'SELECT app.teacher_second_factor_put(false)::text'), 'true', 'the setting is turned off');
+DELETE FROM identity.totp_credential t USING (SELECT pg_temp.id('vesna') AS id) v WHERE t.user_id = v.id;
+DELETE FROM identity.session_webauthn_confirmation f USING identity.session s
+ WHERE s.id = f.session_id AND s.user_id = pg_temp.id('vesna');
+SELECT is(pg_temp.change('vesna', 'begin', '00000000-0000-4000-8000-000000586f01'), 'true', 'the first factor is begun as before');
+SELECT is(pg_temp.change('vesna', 'confirm', '00000000-0000-4000-8000-000000586f01'), 'enrolled', 'and confirmed as before');
+SELECT pg_temp.prove('vesna', 'totp', interval '15 minutes');
+SELECT is(pg_temp.ask('vesna', $$ SELECT app.my_second_factor() ->> 'confirmed' $$), 'true', 'the session stays confirmed');
+CREATE TEMP TABLE codes AS SELECT code_hash FROM identity.totp_recovery_code;
+SELECT is(left(pg_temp.change('vesna', w.what, '00000000-0000-4000-8000-000000586f02'), 5), 'ZD403',
+  w.what || ' asks for a confirmation younger than 15 minutes')
+  FROM (VALUES ('codes'), ('begin'), ('key')) w (what);
+SELECT set_eq('SELECT code_hash FROM identity.totp_recovery_code', 'SELECT code_hash FROM codes',
+  'the recovery codes stay as they were');
+SELECT pg_temp.prove('vesna', 'totp', interval '14 minutes 30 seconds');
+SELECT is(pg_temp.change('vesna', w.what, '00000000-0000-4000-8000-000000586f02'), 'true', w.what || ' after a fresh confirmation')
+  FROM (VALUES ('codes'), ('begin')) w (what);
+UPDATE identity.session_webauthn_confirmation f SET confirmed_at = statement_timestamp() - interval '15 minutes'
+  FROM identity.session s WHERE s.id = f.session_id AND s.user_id = pg_temp.id('vesna');
+SELECT is(left(pg_temp.change('vesna', 'confirm', '00000000-0000-4000-8000-000000586f02'), 5), 'ZD403',
+  'the replacement begun in time is not confirmed once the confirmation is 15 minutes old');
+SELECT is((SELECT count(*)::integer FROM identity.totp_credential
+            WHERE id = '00000000-0000-4000-8000-000000586f01' AND revoked_at IS NULL), 1, 'the factor in use stays');
+UPDATE identity.session_webauthn_confirmation f SET confirmed_at = statement_timestamp() - interval '1 minute'
+  FROM identity.session s WHERE s.id = f.session_id AND s.user_id = pg_temp.id('vesna');
+SELECT is(pg_temp.change('vesna', 'key', NULL), 'true', 'a security key is added after a fresh confirmation');
+SELECT is(pg_temp.change('vesna', 'confirm', '00000000-0000-4000-8000-000000586f02'), 'enrolled',
+  'and the replacement is confirmed after one');
+
 SELECT * FROM finish();
 ROLLBACK;
