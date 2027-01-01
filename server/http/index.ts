@@ -612,6 +612,7 @@ export {
   secondFactorReason,
   withSecondFactorGate,
 } from "./second-factor-gate.ts";
+export { withFreshSecondFactor } from "./fresh-second-factor.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
@@ -668,6 +669,7 @@ export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-pol
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
 export { cloudflareOperatorProblems } from "../traffic/index.ts";
 export {
+  createFreshSecondFactorReader,
   createDeviceLabelReader,
   createIdleMinutesFor,
   facultyRulesProblems,

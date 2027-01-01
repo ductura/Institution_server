@@ -6491,6 +6491,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.addendum_institution_labels(uuid[])'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
+  -- OC-85: the age of the confirmation, every factor state and the session states are in 586-fresh-second-factor.sql.
+  ('app.fresh_second_factor_refusal()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
   -- states and the trail are in 397-teacher-second-factor-setting.sql.
   ('app.teacher_second_factor_read()'), ('app.teacher_second_factor_put(boolean)'),

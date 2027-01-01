@@ -4,14 +4,15 @@
 // reads the published entries). The answer is a closed kind, never a database message or
 // SQLSTATE: ZD401 is unauthenticated, ZD403 forbidden (one answer for "not yours", "not there"
 // and "no relation", C-23), ZD409 conflict (not submitted, no published justification, history
-// full), ZD422 invalid (not on the course scale, a change without a reason), anything else
-// unavailable. A row of an unexpected shape is unavailable too. The grade is only ever the value
-// the teacher sent: nothing here reads the rubric or the evidence, and no number is computed.
+// full), ZD428 the change of a published grade waits for a fresh second factor (OC-85), ZD422
+// invalid (not on the course scale, a change without a reason), anything else unavailable. A row
+// of an unexpected shape is unavailable too. The grade is only ever the value the teacher sent:
+// nothing here reads the rubric or the evidence, and no number is computed.
 // OCJ-BODOVI-SRV (20261222230000): next to the grade the teacher may write points, {value, max},
 // each 0 to 1000 with at most one decimal; they are sent to the database as exact decimal text
 // and read back from it the same way, never computed or summed here.
 // The work is first named by the reference of the request (../work-ref).
-import type { ActorTransaction, WithActor } from "../index.ts";
+import type { ActorTransaction, FreshSecondFactorRefusal, WithActor } from "../index.ts";
 import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 export const WORK_GRADES = ["1", "2", "3", "4", "5", "pass", "fail"] as const;
@@ -82,7 +83,12 @@ export type StudentWorkGrade = {
 };
 
 export type WorkGradeRefusal =
-  "unauthenticated" | "forbidden" | "conflict" | "invalid" | "unavailable";
+  | "unauthenticated"
+  | "forbidden"
+  | "conflict"
+  | "invalid"
+  | "unavailable"
+  | FreshSecondFactorRefusal;
 type Result<T> = { readonly kind: "ok"; readonly value: T } | { readonly kind: WorkGradeRefusal };
 
 const refusals = new Map<string, WorkGradeRefusal>([
@@ -92,10 +98,22 @@ const refusals = new Map<string, WorkGradeRefusal>([
   ["ZD422", "invalid"],
 ]);
 
+// OC-85: the change of a published grade waits for a fresh second factor; the message is the reason.
+const confirmations: readonly FreshSecondFactorRefusal[] = [
+  "second_factor_required",
+  "second_factor_enrolment_required",
+];
+function confirmation(error: object): WorkGradeRefusal {
+  const message = "message" in error ? error.message : undefined;
+  return confirmations.find((reason) => reason === message) ?? "unavailable";
+}
+
 function refusal(error: unknown): WorkGradeRefusal {
   try {
-    if (error && typeof error === "object" && "code" in error && typeof error.code === "string")
+    if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+      if (error.code === "ZD428") return confirmation(error);
       return refusals.get(error.code) ?? "unavailable";
+    }
   } catch {
     // Error objects with inaccessible properties also fail closed.
   }

@@ -360,6 +360,8 @@ import {
   operatorTrailFor,
   withAdminTrail,
   withSecondFactorGate,
+  createFreshSecondFactorReader,
+  withFreshSecondFactor,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
@@ -1338,7 +1340,11 @@ async function main(): Promise<void> {
     // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
     routes: limitAccount(
       withSecondFactorGate(
-        withAdminTrail(options.routes, operatorTrail),
+        // OC-85: a sensitive action asks for a confirmation at most 15 minutes old.
+        withFreshSecondFactor(
+          withAdminTrail(options.routes, operatorTrail),
+          createFreshSecondFactorReader(databases.main.withActor),
+        ),
         databases.main.totp.status,
       ),
     ),
