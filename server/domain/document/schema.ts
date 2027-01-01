@@ -1305,13 +1305,27 @@ export const HARD_BREAK_BLOCKS = [
   "orderedItem",
   "quote",
 ] as const;
+/** A value the printed work fills in (v5 §2.32): an atom with the name of the value only. */
+export const FIELD_KINDS = [
+  "date",
+  "chapter",
+  "pageCount",
+  "wordCount",
+  "title",
+  "mentor",
+] as const;
+export type FieldKind = (typeof FIELD_KINDS)[number];
+export type FieldNode = { type: "field"; field: FieldKind };
+/** The blocks whose text may hold a `field`. */
+export const FIELD_BLOCKS = HARD_BREAK_BLOCKS;
 export type InlineNodeV5 =
   | TextNodeV5
   | CitationNodeV5
   | FootnoteNodeV4
   | CrossReferenceNode
   | InlineFormulaNode
-  | HardBreakNode;
+  | HardBreakNode
+  | FieldNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";
@@ -1342,7 +1356,7 @@ export type HeadingNodeV5 = {
   section?: DocumentSection;
   /** The chapter is an appendix (v5 §2.29); only on level 1. */
   appendix?: true;
-  children: (TextNodeV5 | HardBreakNode)[];
+  children: (TextNodeV5 | HardBreakNode | FieldNode)[];
 };
 export type BulletItemNodeV5 = {
   type: "bulletItem";

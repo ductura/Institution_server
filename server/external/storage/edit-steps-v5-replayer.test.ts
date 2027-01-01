@@ -1170,6 +1170,35 @@ describe("class 115: the line break (§2.23)", () => {
   });
 });
 
+describe("a field (§2.32)", () => {
+  const children = (state: EditStepsV4Document) =>
+    (canonicalOf(state).nodes[0] as { children: unknown[] }).children;
+
+  it.each(["date", "chapter", "pageCount", "wordCount", "title", "mentor"])(
+    "%s goes in, loads again and is a removed range with its own hash",
+    (field) => {
+      const atom = { type: "field", field };
+      const { steps, state } = play(zero(), (tr) => {
+        tr.insert(1, schema.nodes.field!.create({ field }));
+      });
+      expect(steps[0]).toMatchObject({ slice: { content: [atom] } });
+      expect(children(state)).toEqual([atom]);
+      const canonical = replayer.toCanonical(state);
+      expect(validateDocumentV5(canonical).ok).toBe(true);
+      const loaded = replayer.load(JSON.parse(canonicalizeJcs(canonical)) as JcsJsonValue);
+      expect(loaded.doc.eq(state.doc)).toBe(true);
+      const range = canonicalizeJcs(state.doc.slice(1, 2).toJSON() as JcsJsonValue);
+      expect(range).toBe(`{"content":[{"attrs":{"field":"${field}"},"type":"field"}]}`);
+      const removed = play(state, (tr) => tr.delete(1, 2));
+      expect(removed.steps[0]).toMatchObject({ removedSha256: sha256(range) });
+    },
+  );
+
+  it("is no node of the replay of v4", () => {
+    expect(editStepsV4Schema().nodes).not.toHaveProperty("field");
+  });
+});
+
 describe("the paragraph styles of the student (§9, point 10)", () => {
   const STYLE = "77777777-7777-4777-8777-000000000001";
   const styles = (name: string) => [{ align: "center", id: STYLE, name }];

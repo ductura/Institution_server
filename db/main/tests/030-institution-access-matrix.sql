@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12471);
+SELECT plan(12492);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1706,6 +1706,33 @@ FROM (VALUES
   ('vesna', '{z3}', '{tomo}', 'ZD403: forbid')
 ) AS c (actor, assignment, student, result);
 
+-- 1c1. R-146: a source reported after the submission is a note with a mark
+-- (evidence.source_self_report), only through its two RPCs. Nobody has
+-- submitted here, so the student of the work is told so (ZD410) and everyone
+-- else is refused; the reports themselves are in 584-source-self-report.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),
+  'R-146: source_self_report has forced RLS and no privilege outside its owner')
+  FROM pg_class c WHERE c.oid = 'evidence.source_self_report'::regclass;
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT ''ok'' FROM app.add_source_self_report(%s, NULL, ''Izostavljen izvor'')', c.assignment)), 1, 5),
+  c.outcome, format('R-146: %s reports a source on %s: %s', c.actor, c.assignment, c.outcome)
+)
+FROM (VALUES
+  ('ana', '{z1}', 'ZD410'), ('dora', '{z1}', 'ZD410'), ('vesna', '{z1}', 'ZD403'), ('marko', '{z1}', 'ZD403'),
+  ('boris', '{z1}', 'ZD403'), ('iva', '{z1}', 'ZD403'), ('tomo', '{z1}', 'ZD403'), ('tomo', '{z3}', 'ZD410'),
+  ('petra', '{z3}', 'ZD403')
+) AS c (actor, assignment, outcome);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM app.source_self_reports(%s, %s)', c.assignment, c.student)), 1, 5),
+  c.result, format('R-146: %s reads the marks of %s on %s: %s', c.actor, c.student, c.assignment, c.result)
+)
+FROM (VALUES
+  ('ana', '{z1}', '{ana}', '0'), ('vesna', '{z1}', '{ana}', '0'), ('dora', '{z1}', '{ana}', 'ZD403'),
+  ('marko', '{z1}', '{ana}', 'ZD403'), ('iva', '{z1}', '{ana}', 'ZD403'), ('petra', '{z3}', '{tomo}', '0'),
+  ('vesna', '{z3}', '{tomo}', 'ZD403')
+) AS c (actor, assignment, student, result);
+
 -- 1c2. SRV-1314: a student's amendment or dispute of a summary event
 -- (evidence.event_dispute) only through the two RPCs; the writer and the
 -- reader of the table are never the web role's. One cell per actor of the
@@ -3060,7 +3087,8 @@ FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
              ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works'),
              ('worker_own_student_data_export_citation_styles'), ('worker_own_student_data_export_pictures'),
-             ('worker_own_student_data_export_drawings'), ('worker_own_student_data_export_research_attachments')) AS f (fn)
+             ('worker_own_student_data_export_drawings'), ('worker_own_student_data_export_research_attachments'),
+             ('worker_own_student_data_export_print_fields')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
@@ -6800,6 +6828,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
   ('app.my_submission_print_versions(uuid)'), ('app.work_submission_print_versions(text)'),
   ('app.work_export_print_version(text,uuid)'),
+  -- ED-POB-132: every actor and case is in 578-work-print-fields.sql.
+  ('app.work_export_print_fields(text,uuid)'),
   -- R-189: every actor and case is in 516-submission-build.sql.
   ('app.my_submission_builds(uuid)'), ('app.work_submission_builds(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
@@ -7157,6 +7187,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_ops_incident_update_with_key(uuid,uuid,text,text,text)'),
   -- ARH-S9b: actor-level cases are in 450-request-key-work-evidence.sql.
   ('app.add_submission_note_with_key(uuid,uuid,text)'),
+  -- R-146: one cell per actor is in 1c1; with a request key in 584-source-self-report.sql.
+  ('app.add_source_self_report(uuid,uuid,text)'),
   ('institution.add_source_proof_with_key(uuid,uuid,uuid,text,text,bytea)'),
   ('app.work_origin_record_with_key(text,uuid,text,integer)'),
   ('app.input_rhythm_record_with_key(text,uuid,integer[])'),

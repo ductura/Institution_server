@@ -42,6 +42,7 @@ export {
   pageShapeOf,
   texToOmml,
   type ExportLabels,
+  type PrintedFacts,
   type SheetCsv,
 } from "./export/index.ts";
 // SRV-1902: the ZIP of all submissions of an assignment uses the same deterministic writer.

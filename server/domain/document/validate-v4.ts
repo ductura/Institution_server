@@ -64,6 +64,7 @@ import {
   type RichSchemaVersion,
   type TextNodeV4,
   type TextNodeV5,
+  FIELD_KINDS,
 } from "./schema.ts";
 import { checkUnknownFields, validateSources } from "./validate-sources.ts";
 import {
@@ -165,6 +166,7 @@ const BLOCK_FIELDS: ReadonlyMap<
 const TEXT_FIELDS = new Set(["type", "text", "marks"]);
 const INLINE_FORMULA_FIELDS = new Set(["type", "tex"]);
 const HARD_BREAK_FIELDS = new Set(["type"]);
+const FIELD_ATOM_FIELDS = new Set(["type", "field"]);
 const FOOTNOTE_FIELDS = new Set(["type", "text", "content"]);
 
 /** The inline atoms of v4 and the code for one in a heading (§3.1 of v3, §4.1). */
@@ -210,7 +212,7 @@ export function validateRichDocument(
     version,
   );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
-  // v5 §2.24: in v4 the field is UNKNOWN_FIELD above.
+  // v5 §2.32: in v4 the field is UNKNOWN_FIELD above.
   const paragraphStyles =
     fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
       ? validateParagraphStyles(doc.paragraphStyles, errors)
@@ -584,6 +586,16 @@ function validateInlineChildren(
       if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
       checkUnknownFields(raw as Raw, HARD_BREAK_FIELDS, childPath, errors);
       children.push({ type: "hardBreak" });
+      return;
+    }
+    if (atomType === "field" && version === DOCUMENT_SCHEMA_VERSION_V5) {
+      previous = null;
+      if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
+      checkUnknownFields(raw as Raw, FIELD_ATOM_FIELDS, childPath, errors);
+      const field = FIELD_KINDS.find((kind) => kind === (raw as Raw).field);
+      if (field === undefined) {
+        errors.push({ path: `${childPath}.field`, code: "FIELD_KIND_INVALID" });
+      } else children.push({ type: "field", field });
       return;
     }
     const text = validateText(raw, childPath, version, errors);

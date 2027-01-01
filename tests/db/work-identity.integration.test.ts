@@ -147,6 +147,8 @@ function urlOf(route: Route, course: Course, refs: Refs): string {
     // A pair of versions, the first before the second.
     fromRevision: "1",
     toRevision: "2",
+    // A list the server knows; the route refuses an unknown name with 422.
+    lists: "tables",
   };
   const parameters = contract.paths[route.path]?.get?.parameters ?? [];
   const valueOf = (name: string) =>

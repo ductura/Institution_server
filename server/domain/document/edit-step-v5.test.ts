@@ -565,6 +565,27 @@ describe("the line break in a step (§9 t. 9)", () => {
   });
 });
 
+describe("a field in a step (§2.32)", () => {
+  const DATE = { field: "date", type: "field" };
+
+  it("is read between text and in a heading, and only in v5", () => {
+    const step = insert([text([]), DATE, text([])]);
+    expect(v5(step)).toEqual({ ok: true, steps: [step] });
+    const heading = { type: "heading", attrs: { nodeId: null, level: 1 }, content: [DATE] };
+    expect(v5(insert([heading]), assignId).ok).toBe(true);
+    expect(refused(v4(step))).toBe("invalid_node");
+  });
+
+  it("is refused with another value or key, in code and in a footnote", () => {
+    expect(refused(v5(insert([{ ...DATE, field: "author" }])))).toBe("invalid_value");
+    expect(refused(v5(insert([{ ...DATE, marks: [] }])))).toBe("unknown_field");
+    const code = { type: "codeBlock", attrs: { nodeId: null }, content: [DATE] };
+    expect(refused(v5(insert([code])))).toBe("invalid_node");
+    const footnote = { type: "footnote", text: "Izmišljeno.", content: [DATE] };
+    expect(refused(v5(insert([footnote])))).toBe("invalid_node");
+  });
+});
+
 describe("paragraphStylesSet and the style of a paragraph (§9, point 10)", () => {
   const HASH = "a".repeat(64);
   const STYLE = "77777777-7777-4777-8777-000000000001";

@@ -1,4 +1,4 @@
-import { RECORDED_PRINT_VERSION } from "../../domain/index.ts";
+import { RECORDED_PRINT_VERSION, type WorkFields } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { shownSubmissionIds, withWork, type ResolvedWorkId } from "../work-ref/index.ts";
 
@@ -328,7 +328,7 @@ export async function readExportCitationStyle(
 // work was submitted under.
 const OF_ASSIGNMENT = `SELECT w.student_id::text AS "studentId", s.requested_minute AS "requestedMinute",
     r.submission_id::text AS "submissionId", c.citation_style AS style,
-    v.print_version AS "printVersion"
+    v.print_version AS "printVersion", f.title, f.mentor
   FROM unnest($2::uuid[], $3::text[], $4::bigint[]) AS w (student_id, document_id, revision)
   JOIN app.assignment_submissions($1::uuid) s
     ON s.student_id = w.student_id AND s.submitted AND s.revision = w.revision
@@ -336,7 +336,8 @@ const OF_ASSIGNMENT = `SELECT w.student_id::text AS "studentId", s.requested_min
   LEFT JOIN LATERAL app.work_submission_citation_styles(w.document_id) c
     ON c.submission_id = r.submission_id
   LEFT JOIN LATERAL app.work_submission_print_versions(w.document_id) v
-    ON v.submission_id = r.submission_id`;
+    ON v.submission_id = r.submission_id
+  LEFT JOIN LATERAL app.work_export_print_fields(w.document_id, r.submission_id) f ON true`;
 
 export type SubmittedRevision = {
   readonly studentId: string;
@@ -348,6 +349,8 @@ export type SubmittedRevisionStyle = {
   readonly requestedMinute: string;
   readonly citationStyle: string;
   readonly printVersion: PrintVersion;
+  /** What the fields "title" and "mentor" of the text print. */
+  readonly fields: WorkFields;
 };
 
 /**
@@ -362,29 +365,31 @@ export async function readSubmittedRevisionStyles(
 ): Promise<ReadonlyMap<string, SubmittedRevisionStyle>> {
   const styles = new Map<string, SubmittedRevisionStyle>();
   if (works.length === 0) return styles;
-  const { rows } = await tx.query<StyleRow & { studentId: unknown; requestedMinute: unknown }>(
-    OF_ASSIGNMENT,
-    [
-      assignmentId,
-      works.map((work) => work.studentId),
-      works.map((work) => work.documentId),
-      works.map((work) => work.revision),
-    ],
-  );
+  const { rows } = await tx.query<
+    StyleRow & { studentId: unknown; requestedMinute: unknown; title: unknown; mentor: unknown }
+  >(OF_ASSIGNMENT, [
+    assignmentId,
+    works.map((work) => work.studentId),
+    works.map((work) => work.documentId),
+    works.map((work) => work.revision),
+  ]);
   for (const row of rows) {
-    const { studentId, requestedMinute } = row;
+    const { studentId, requestedMinute, title, mentor } = row;
     const { citationStyle, printVersion } = submissionStyle(OF_WORK_SUBMISSIONS, row);
     if (
       typeof studentId !== "string" ||
       styles.has(studentId) ||
       !(requestedMinute instanceof Date) ||
-      !Number.isFinite(requestedMinute.getTime())
+      !Number.isFinite(requestedMinute.getTime()) ||
+      typeof title !== "string" ||
+      (mentor !== null && typeof mentor !== "string")
     )
       throw new Error("submitted revision style: row");
     styles.set(studentId, {
       requestedMinute: requestedMinute.toISOString(),
       citationStyle,
       printVersion,
+      fields: { title, mentor },
     });
   }
   return styles;

@@ -72,6 +72,7 @@ function reader(
   followed: readonly [Row[], Row[]?] = [[NONE]],
   styles: Record<string, Row[]> = TEACHER,
   versions: Row[] = [{ printVersion: 1 }],
+  fields: Row[] = [{ title: "Ogledna tema", mentor: "Demo Mentor" }],
 ) {
   let asked = 0;
   const query = vi.fn(async (sql: string, _values?: readonly unknown[]) => {
@@ -81,7 +82,9 @@ function reader(
         ? rows
         : sql.includes("app.work_export_print_version(")
           ? versions
-          : styleOf(styles, sql);
+          : sql.includes("app.work_export_print_fields(")
+            ? fields
+            : styleOf(styles, sql);
     if (answer === undefined) throw new Error(`not expected: ${sql}`);
     return { rows: answer, rowCount: answer.length };
   });
@@ -163,6 +166,7 @@ describe("createWorkExportFormatReader", () => {
         ["app.work_export_format", ["doc-a"]],
         ["app.work_submission_citation_styles", ["doc-a"]],
         ["app.work_citation_style", ["doc-a"]],
+        ["app.work_export_print_fields", ["doc-a", null]],
         ["app.work_chosen_citation_style", ["doc-a", null]],
       ],
     );
@@ -170,7 +174,51 @@ describe("createWorkExportFormatReader", () => {
     expect(format).toMatchObject({
       faculty: { profileId: "demo-profil", packageVersion: "7" },
       citationStyle: "vancouver",
+      fields: { title: "Ogledna tema", mentor: "Demo Mentor" },
     });
+  });
+
+  // ED-POB-132: what the fields "title" and "mentor" of the text print.
+  it("reads the title and the mentor of the submission the print follows", async () => {
+    const nameless = [{ title: "Ogledna tema", mentor: null }];
+    const r = reader(now, "demo-profil", [[held()]], TEACHER, undefined, nameless);
+    expect((await r.read()).fields).toEqual({ title: "Ogledna tema", mentor: null });
+    expect(r.query.mock.calls.at(-1)?.[1]).toEqual(["doc-a", "s1"]);
+  });
+
+  it.each([
+    ["no row", []],
+    [
+      "two rows",
+      [
+        { title: "A", mentor: null },
+        { title: "A", mentor: null },
+      ],
+    ],
+    ["no title", [{ title: null, mentor: null }]],
+    ["a mentor that is not text", [{ title: "A", mentor: 7 }]],
+  ])("prints no field from an answer with %s", async (_, rows) => {
+    const r = reader(now, "demo-profil", [[NONE]], TEACHER, undefined, rows);
+    await expect(r.read()).rejects.toThrow("work export print fields");
+  });
+
+  it("says the date is hidden only for a caller who may not be told who wrote the work", async () => {
+    expect(await reader(now).read()).not.toHaveProperty("dateHidden");
+    const withActor = (async (_token: string, run: (tx: { query: unknown }) => unknown) =>
+      run({
+        query: async (sql: string) => {
+          const rows = sql.includes("work_export_rules")
+            ? [NONE]
+            : sql.includes("work_export_format")
+              ? now
+              : sql.includes("work_export_print_fields")
+                ? [{ title: "Ogledna tema", mentor: null }]
+                : (styleOf(TEACHER, sql) ?? []);
+          return { rows, rowCount: rows.length };
+        },
+      })) as unknown as WithActor;
+    const hidden = createWorkExportFormatReader(withRefs(withActor, { "label-a": "doc-a" }));
+    expect(await (await hidden("t", "label-a", null))("saved")).toHaveProperty("dateHidden", true);
   });
 
   // LEKTA-PRAVILA-PRI-PREDAJI: the submission decides, whatever the work would follow now.
@@ -288,7 +336,7 @@ describe("the citation style of an export", () => {
     expect(await styleWith(held(), member)).toBe("apa");
     const r = reader(now, "demo-profil", [[held()]], member);
     await r.read();
-    expect(r.query.mock.calls.at(-2)).toEqual([
+    expect(r.query.mock.calls).toContainEqual([
       expect.stringContaining("app.my_submission_citation_styles("),
       ["a1"],
     ]);
