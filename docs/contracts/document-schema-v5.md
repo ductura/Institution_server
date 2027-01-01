@@ -527,7 +527,7 @@ Kratice za formule cijelog rada, uz `nodes`, `sources` i `cover` na vrhu dokumen
 ```json
 "annotations": [
   { "kind": "arrow", "color": "red", "from": { "x": 1000, "y": 1000 }, "to": { "x": 4000, "y": 3500 } },
-  { "kind": "scaleBar", "color": "black", "at": { "x": 500, "y": 9500 }, "length": 500 }
+  { "kind": "scaleBar", "color": "blue", "at": { "x": 500, "y": 9500 }, "length": 500 }
 ]
 ```
 
@@ -548,6 +548,8 @@ Kratice za formule cijelog rada, uz `nodes`, `sources` i `cover` na vrhu dokumen
 - Okvir je `{ "x", "y", "width", "height" }` u istim jedinicama, cijeli unutar slike, sa stranicama od najmanje 100 (`MIN_IMAGE_DETAIL_SIDE`).
 - Mjerna traka bez valjanog `scale` nije valjana. Klijent koji uklanja mjerilo u istom koraku uklanja i mjerne trake.
 - Nepoznata vrsta, polje koje nedostaje ili ne valja i nepoznata boja daju jednu `IMAGE_ANNOTATION_INVALID` s putem oznake (`….annotations[1]`), a svaki višak ključa `UNKNOWN_FIELD` s putem ključa. Ništa se ne popravlja.
+- **Crtanje.** `at` oznake `text` je gornji lijevi kut natpisa, a oznake `number` središte kruga. Natpis kote stoji na sredini crte, a duljina mjerne trake iznad nje (ispod nje kad iznad nema mjesta) s jedinicom iz `scale`, npr. „0,5 mm”. Isječak `detail` zadržava omjer stranica i stoji na sredini okvira `target`; oba okvira su obrubljena. Natpis koji bi izašao iz slike pomiče se unutar nje.
+- **Izvoz.** DOCX, ODT i PDF crtaju oznake kao zasebne oblike iznad slike, pa se u Wordu i LibreOfficeu mogu uređivati. Natpisi su na bijeloj podlozi, a crte imaju bijeli rub. Čitač DOCX-a bez podrške za skupine oblika prikazuje samo sliku. Jedinica se u izvozu ispisuje kako je zapisana, pa je mikrometar `um`. Slika koja nije dostupna nema ni oznake.
 - Granice i jedinice su izbor ugovora.
 
 ## 3. Oznake teksta koje dodaje v5
@@ -702,7 +704,7 @@ Odjeljak 2.27 dodaje neobavezno polje i korak, pa svaki ranije valjan dokument v
 
 ### 11.6 Mjerilo i oznake na slici: v5, bez v6
 
-Odjeljci 2.28 i 2.29 dodaju dva neobavezna polja, pa svaki ranije valjan dokument v5 i svaki zapis ostaju valjani s istim bajtovima, hashem i potpisom. Baza se ne mijenja. Klijent polja šalje tek kad ih poslužitelj prima (kad su njihove konstante u `format-v5.json`), a rad s poljem koje ne poznaje ne otvara za uređivanje (odjeljak 11.1, točka 7). Izvoz oznaka dolazi u sljedećem PR-u.
+Odjeljci 2.28 i 2.29 dodaju dva neobavezna polja, pa svaki ranije valjan dokument v5 i svaki zapis ostaju valjani s istim bajtovima, hashem i potpisom. Baza se ne mijenja. Klijent polja šalje tek kad ih poslužitelj prima (kad su njihove konstante u `format-v5.json`), a rad s poljem koje ne poznaje ne otvara za uređivanje (odjeljak 11.1, točka 7).
 
 ## 12. Klase ulaza i obavezni testovi
 

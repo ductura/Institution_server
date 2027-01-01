@@ -27,6 +27,8 @@ import { tableFitOf } from "./table-fit.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { xmlEscape } from "./xml.ts";
+import { markShapes, type CutSides } from "./image-marks.ts";
+import { markXml, type MarkStyles } from "./odt-marks.ts";
 
 export const ODT_TYPE = "application/vnd.oasis.opendocument.text";
 
@@ -437,25 +439,54 @@ function imageXml(
   // Crop is measured on the picture at its own size, taken as 96 pixels to the inch (open item).
   const inch = (pixels: number, percent: number) =>
     `${((pixels * percent) / 100 / PIXELS_PER_INCH).toFixed(4)}in`;
-  const clip =
-    crop.left + crop.right + crop.top + crop.bottom === 0
+  const clipOf = (cut: CutSides): string =>
+    cut.left + cut.right + cut.top + cut.bottom === 0
       ? ""
-      : ` fo:clip="rect(${inch(image.height, crop.top)}, ${inch(image.width, crop.right)}, ${inch(image.height, crop.bottom)}, ${inch(image.width, crop.left)})"`;
+      : ` fo:clip="rect(${inch(image.height, cut.top)}, ${inch(image.width, cut.right)}, ${inch(image.height, cut.bottom)}, ${inch(image.width, cut.left)})"`;
+  const clip = clipOf(crop);
   // A paragraph anchor lets later lines run alongside the picture. Include placement in
   // the style key: the same crop can appear on either side or inline in one document.
   const placement = b.wrapText
     ? `style:wrap="${b.wrapText}" style:horizontal-pos="${b.align === "left" ? "left" : "right"}" style:horizontal-rel="paragraph" style:vertical-pos="top" style:vertical-rel="paragraph" fo:margin-${b.wrapText}="0.125in"`
     : 'style:wrap="none" style:vertical-pos="top" style:vertical-rel="baseline" fo:margin="0in"';
-  const frameStyle = ctx.frames.get(
-    placement + clip,
-    (name) =>
-      `<style:style style:name="${name}" style:family="graphic"><style:graphic-properties ${placement} fo:border="none" style:mirror="none"${clip}/></style:style>`,
-  );
+  const graphic = (properties: string): string =>
+    ctx.frames.get(
+      properties,
+      (name) =>
+        `<style:style style:name="${name}" style:family="graphic"><style:graphic-properties ${properties}/></style:style>`,
+    );
+  const PLAIN = 'fo:border="none" style:mirror="none"';
   const align = b.align === "center" ? "center" : b.align === "right" ? "end" : "start";
+  const source = `<draw:image xlink:href="Pictures/${file}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>`;
+  const words = `<svg:title>${xmlEscape(b.caption)}</svg:title>${b.alt === undefined ? "" : `<svg:desc>${xmlEscape(b.alt)}</svg:desc>`}`;
+  const anchor = `draw:name="Image ${n}" text:anchor-type="${b.wrapText ? "paragraph" : "as-char"}"`;
+  const size = `svg:width="${inches(cx)}" svg:height="${inches(cy)}"`;
+  const marks = markShapes(b.annotations ?? [], b.scale, { width: cx, height: cy, crop });
+  const styles: MarkStyles = {
+    graphic,
+    text: (points, color, bold) => ({
+      paragraph: ctx.paragraphs.get(
+        "mark",
+        (name) =>
+          `<style:style style:name="${name}" style:family="paragraph"><style:paragraph-properties fo:text-align="center" fo:margin-top="0in" fo:margin-bottom="0in" fo:line-height="100%"/></style:style>`,
+      ),
+      run: ctx.text.get(
+        `mark ${points} ${color} ${bold}`,
+        (name) =>
+          `<style:style style:name="${name}" style:family="text"><style:text-properties fo:font-size="${points / 20}pt" fo:color="#${color}"${bold ? ' fo:font-weight="bold"' : ""}/></style:style>`,
+      ),
+    }),
+    escaped: textParts,
+    picture: (cut, place) =>
+      `<draw:frame draw:style-name="${graphic(PLAIN + clipOf(cut))}" ${place}>${source}</draw:frame>`,
+  };
   const frame =
-    `<draw:frame draw:style-name="${frameStyle}" draw:name="Image ${n}" text:anchor-type="${b.wrapText ? "paragraph" : "as-char"}" svg:width="${inches(cx)}" svg:height="${inches(cy)}">` +
-    `<draw:image xlink:href="Pictures/${file}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>` +
-    `<svg:title>${xmlEscape(b.caption)}</svg:title>${b.alt === undefined ? "" : `<svg:desc>${xmlEscape(b.alt)}</svg:desc>`}</draw:frame>`;
+    marks.length === 0
+      ? `<draw:frame draw:style-name="${graphic(`${placement} ${PLAIN}${clip}`)}" ${anchor} ${size}>${source}${words}</draw:frame>`
+      : `<draw:g draw:style-name="${graphic(placement)}" ${anchor}>${words}` +
+        styles.picture(crop, `svg:x="0in" svg:y="0in" ${size}`) +
+        marks.map((mark) => markXml(mark, styles)).join("") +
+        "</draw:g>";
   return (
     head +
     para(ctx, frame, { ...own, props: ` fo:text-align="${align}" fo:keep-with-next="always"` }) +

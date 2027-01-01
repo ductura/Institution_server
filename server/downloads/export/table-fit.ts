@@ -13,7 +13,7 @@ const NARROW = /[ijltfrI .,;:!'()|-]/u;
 const WIDE = /[mwMW@%]/u;
 const CAPITAL = /\p{Lu}/u;
 const ORDINARY = /[\p{Ll}\d]/u;
-const shareOf = (char: string): number => {
+export const shareOf = (char: string): number => {
   if (NARROW.test(char)) return 0.36;
   if (WIDE.test(char)) return 1;
   if (CAPITAL.test(char)) return 0.82;
@@ -49,7 +49,7 @@ function linesWith(text: string, after: RegExp, room: number): number {
 
 /** Word and LibreOffice also divide after a hyphen and some other signs, which can leave more of a
  * line empty. */
-const linesOf = (text: string, room: number): number =>
+export const linesOf = (text: string, room: number): number =>
   Math.max(linesWith(text, /(?<= )/u, room), linesWith(text, /(?<=[^\p{L}\p{N}\p{M}])/u, room));
 
 export type TableFit = {

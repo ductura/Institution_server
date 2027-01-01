@@ -87,3 +87,5 @@ Bajtovi privitaka slika još se ne čitaju iz pohrane (tablica privitaka je zase
 ## Što ne smije uvoziti
 
 Vrijede rubovi iz [karte servera](../../../docs/server-map.md): `domain` kroz `index.ts`.
+
+ED-POB-142-SRV: oznake na slici (ugovor v5, §2.29) najprije postaju oblici u jedinicama ispisa (`image-marks.ts`), a zatim Wordova skupina oblika (`docx-marks.ts`) ili ODF skupina (`odt-marks.ts`). Datoteka slike ostaje ista. Slika bez oznaka daje iste bajtove kao prije.

@@ -19,7 +19,9 @@ import type {
   CodeLanguage,
   ParagraphNodeV5,
   HeadingLevel,
+  ImageAnnotation,
   ImageCrop,
+  ImageScale,
   FootnoteNodeV4,
   InlineNodeV5,
   ListLevelV5,
@@ -218,6 +220,9 @@ type BlockShape =
       readonly wrapText?: "left" | "right";
       /** v5: what the image shows, for a reader who cannot see it. */
       readonly alt?: string;
+      /** v5 §2.28, §2.29: what the student drew on the picture, and the scale its bars are measured by. */
+      readonly annotations?: readonly ImageAnnotation[];
+      readonly scale?: ImageScale;
       readonly unavailable: string;
       readonly source?: string;
     }
@@ -752,6 +757,12 @@ export function buildExportModel(
             ? { wrapText: node.align === "left" ? "right" : "left" }
             : {}),
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
+          ...("annotations" in node && node.annotations
+            ? {
+                annotations: node.annotations,
+                ...(node.scale ? { scale: node.scale } : {}),
+              }
+            : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),

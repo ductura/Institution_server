@@ -8,6 +8,8 @@ import type { TableLines } from "../../domain/index.ts";
 import { numberedText } from "./docx-fields.ts";
 import { cellPlacesOf } from "./table-align.ts";
 import { tableFitOf } from "./table-fit.ts";
+import { markedDrawing, srcRect } from "./docx-marks.ts";
+import { markShapes } from "./image-marks.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -206,7 +208,6 @@ export function imageXml(
       type: image.type,
     });
   }
-  const src = `<a:srcRect l="${crop.left * 1000}" t="${crop.top * 1000}" r="${crop.right * 1000}" b="${crop.bottom * 1000}"/>`;
   const jc = b.align === "center" ? "center" : b.align === "right" ? "right" : "left";
   const extent = `<wp:extent cx="${cx}" cy="${cy}"/>`;
   // Anchor the picture at its paragraph in the text column. Reserve 1/8 inch for the gap.
@@ -216,13 +217,24 @@ export function imageXml(
       `<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>` +
       `${extent}<wp:wrapSquare wrapText="${b.wrapText}"/>`
     : `<wp:inline distT="0" distB="0" distL="0" distR="0">${extent}`;
-  const drawing =
-    `<w:drawing>${placement}` +
-    `<wp:docPr id="${n}" name="Image ${n}" descr="${xmlEscape(b.alt ?? b.caption)}"/>` +
-    `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>` +
-    `<pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}"/><pic:cNvPicPr/></pic:nvPicPr>` +
-    `<pic:blipFill><a:blip r:embed="rIdI${rel}"/>${src}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
-    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
-    `</pic:pic></a:graphicData></a:graphic></wp:${b.wrapText ? "anchor" : "inline"}></w:drawing>`;
+  const picture =
+    `<pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="rIdI${rel}"/>${srcRect(crop)}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>`;
+  const drawing = markedDrawing({
+    shapes: markShapes(b.annotations ?? [], b.scale, {
+      width: cx / EMU_PER_TWIP,
+      height: cy / EMU_PER_TWIP,
+      crop,
+    }),
+    picture,
+    rel: `rIdI${rel}`,
+    n,
+    cx,
+    cy,
+    placed: (graphic) =>
+      `<w:drawing>${placement}<wp:docPr id="${n}" name="Image ${n}" descr="${xmlEscape(b.alt ?? b.caption)}"/>` +
+      `<a:graphic>${graphic}</a:graphic></wp:${b.wrapText ? "anchor" : "inline"}></w:drawing>`,
+  });
   return `${head}<w:p><w:pPr><w:keepNext/><w:jc w:val="${jc}"/></w:pPr><w:r>${drawing}</w:r></w:p>${tail}`;
 }
