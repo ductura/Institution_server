@@ -93,7 +93,8 @@
               "indent": null,
               "variantGroup": null,
               "layout": null,
-              "definition": null
+              "definition": null,
+              "style": null
             },
             "content": [
               {
@@ -104,7 +105,7 @@
           }
         ]
       },
-      "removedSha256": "45932375b4dd7d27779bf37d31b24bb2b4bc68aad3762d473de162126a4968a2",
+      "removedSha256": "b38369717cf7c6386824c9ddc15c192f86e32ee8574087dc458ab49c40bb2162",
       "documentAfter": {
         "schemaVersion": 5,
         "sources": [],
