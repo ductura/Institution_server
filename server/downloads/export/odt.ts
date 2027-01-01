@@ -6,7 +6,7 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
-import { seqName, type Sequence } from "./docx-fields.ts";
+import { seqName, sequenceText, type Sequence } from "./docx-fields.ts";
 import { cellPlacesOf, type CellPlace } from "./table-align.ts";
 import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import {
@@ -133,19 +133,23 @@ const bookmark = (anchor: string | undefined, inner: string): string =>
 function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }): string {
   const name = b.seq && seqName(b.seq.label);
   return name && ctx.sequences.has(name)
-    ? `(${sequenceField(name, b.number)})`
-    : textParts(`(${b.number})`);
+    ? `(${sequenceField(ctx, b.seq!)})`
+    : textParts(`(${b.seq ? sequenceText(b.seq) : b.number})`);
 }
 
 /** The number as a text:sequence when a list collects it; plain text otherwise. */
 function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): string {
   const name = seqName(seq.label);
   if (!ctx.sequences.has(name)) return span(ctx, plainRun(head, bold));
-  return span(ctx, plainRun(`${seq.label} `, bold)) + sequenceField(name, seq.number);
+  return span(ctx, plainRun(`${seq.label} `, bold)) + sequenceField(ctx, seq);
 }
 
-const sequenceField = (name: string, number: number): string =>
-  `<text:sequence text:ref-name="ref${name}${number}" text:name="${name}" text:formula="ooow:${name}+1" style:num-format="1">${number}</text:sequence>`;
+function sequenceField(ctx: Context, { label, number, letter, restart }: Sequence): string {
+  const name = seqName(label);
+  const formula = restart ? `ooow:${number}` : `ooow:${name}+1`;
+  const field = `<text:sequence text:ref-name="ref${name}${letter ?? ""}${number}" text:name="${name}" text:formula="${formula}" style:num-format="1">${number}</text:sequence>`;
+  return (letter ? span(ctx, plainRun(letter, false)) : "") + field;
+}
 
 const sequenceDecls = (names: ReadonlySet<string>): string =>
   names.size === 0
@@ -155,7 +159,7 @@ const sequenceDecls = (names: ReadonlySet<string>): string =>
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
   if (b.anchor === undefined || b.seq === undefined) return span(ctx, plainRun(text, bold));
-  const head = `${b.seq.label} ${b.seq.number}`;
+  const head = `${b.seq.label} ${sequenceText(b.seq)}`;
   const rest = text.slice(head.length);
   return (
     bookmark(b.anchor, counted(ctx, b.seq, head, bold)) +

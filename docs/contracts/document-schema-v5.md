@@ -530,7 +530,7 @@ Neobavezno polje na `image`, od ugovora API-ja 1.529.0. Uzastopne slike s istim 
 
 - Neobavezno polje samo na `heading` **razine 1**, jedina vrijednost `true`. Odsutno znači obično poglavlje; `false`, `null` u dokumentu, druga vrijednost ili druga razina daju `HEADING_APPENDIX_INVALID`. U koraku je `null` odsutno polje, kao za `section`.
 - Prilog traje do sljedećeg naslova razine 1. Njegov broj je „Prilog A”, „Prilog B”, …, a naslovi unutar njega „A.1”, „A.1.1”. Prilozi ne ulaze u brojenje ostalih poglavlja, ni uz numeriranje iz profila fakulteta.
-- Popis literature koji izvoz dopisuje stoji ispred prvog priloga. Tablice, slike, jednadžbe i ispisi u prilogu zasad se broje s ostatkom rada.
+- Popis literature koji izvoz dopisuje stoji ispred prvog priloga. Tablice, slike, jednadžbe i ispisi u prilogu broje se po prilogu („Tablica A1”, „Slika B2”, „(A1)”), a poslije priloga rad nastavlja svoj niz. Okviri (teorem i slično) broje se kroz cijeli rad.
 
 ## 3. Oznake teksta koje dodaje v5
 
