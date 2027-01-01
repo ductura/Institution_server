@@ -48,7 +48,7 @@ it("gives the owner the checked package of the published grade and everyone else
     await db.exec(`
       SET LOCAL ROLE ductus_identity;
       INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
-        SELECT id, institution_id, 'Izmišljenko', 'Prezimenić' FROM identity.user_account;
+        SELECT id, institution_id, 'Izmišljenko', 'Prezimenić' FROM person;
       RESET ROLE;
     `);
 
@@ -211,7 +211,10 @@ it("gives the owner the checked package of the published grade and everyone else
         date_trunc('minute', now()) - interval '1 day';
       RESET ROLE;
     `);
-    const submission = await scalar("SELECT id::text AS value FROM evidence.submission");
+    const submission = await scalar(
+      "SELECT id::text AS value FROM evidence.submission WHERE submission_request_id = $1",
+      [request],
+    );
     expect(
       await ask(
         "ana",
