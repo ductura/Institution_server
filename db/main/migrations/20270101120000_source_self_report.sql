@@ -33,10 +33,16 @@ GRANT CREATE ON SCHEMA app TO ductus_identity;
 
 SET LOCAL ROLE ductus_evidence;
 
+-- The mark's key to its note carries the institution (033).
+-- A note is at most 600 characters a student writes after submitting: a small table, a short lock.
+-- squawk-ignore disallowed-unique-constraint, constraint-missing-not-valid
+ALTER TABLE evidence.submission_note ADD CONSTRAINT submission_note_id_institution_key UNIQUE (id, institution_id);
+
 CREATE TABLE evidence.source_self_report (
-  note_id uuid PRIMARY KEY REFERENCES evidence.submission_note (id),
+  note_id uuid PRIMARY KEY,
   institution_id uuid NOT NULL,
   submission_id uuid NOT NULL,
+  FOREIGN KEY (note_id, institution_id) REFERENCES evidence.submission_note (id, institution_id),
   FOREIGN KEY (submission_id, institution_id) REFERENCES evidence.submission (id, institution_id)
 );
 ALTER TABLE evidence.source_self_report ENABLE ROW LEVEL SECURITY;
@@ -220,6 +226,7 @@ $$;
 DROP FUNCTION app.source_self_reports_of(uuid, uuid);
 DROP FUNCTION app.source_self_report_mark(uuid, uuid);
 DROP TABLE evidence.source_self_report;
+ALTER TABLE evidence.submission_note DROP CONSTRAINT submission_note_id_institution_key;
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA evidence, app FROM ductus_evidence;
