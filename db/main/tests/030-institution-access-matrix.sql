@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12293);
+SELECT plan(12305);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -6268,6 +6268,24 @@ SELECT is(coalesce(substr(pg_temp.ask(a.actor, format($q$ SELECT collaboration.a
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
     WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
   format('F4S-PRISTUP: collaboration.add_comment_thread_place, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8d2. 591-comment-state-history.sql (PL-3R02, 20270102080000): when a thread
+-- was resolved and opened again. Forced RLS with the owner's policy alone and
+-- no runtime grant; only a trigger writes it. The read is in 591 and in 502.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'collaboration' AND p.tablename = 'comment_thread_state_change') = ARRAY['comment_thread_state_change_owner']
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND r.rolname <> 'ductus_identity'
+      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'collaboration.comment_thread_state_change: forced RLS, comment_thread_state_change_owner ALL to ductus_identity, no runtime grant')
+  FROM pg_class c WHERE c.oid = 'collaboration.comment_thread_state_change'::regclass;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT (count(*) > 0)::text FROM app.read_replay_comment_states('doc-ana-z1') $$), 1, 40), '-'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' WHEN a.actor IN ('ana', 'vesna') THEN 'true' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: app.read_replay_comment_states, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
