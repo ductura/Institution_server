@@ -70,6 +70,8 @@ type Notes = {
   formulas: WorkBudget;
   /** For the DOCX a converter turns into a PDF (texToOmml). */
   aligns?: "matrix";
+  /** The macros of the work (v5 §2.27). */
+  macros?: ExportModel["macros"];
   headingNumbers?: number;
   index?: IndexWords;
 };
@@ -111,6 +113,9 @@ function run(r: ExportRun): string {
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}${textParts(r.text)}</w:r>`;
 }
 
+const equation = (tex: string, notes: Notes): string | null =>
+  texToOmml(tex, false, { work: notes.formulas }, notes.aligns, notes.macros);
+
 function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = false): string {
   const entryOf = (r: ExportRun | undefined) => r?.index && JSON.stringify(r.index);
   // The XE field follows the last run of a marked occurrence; the edge of a comment ends none.
@@ -127,7 +132,7 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
         if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
         // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
         if (r.formula !== undefined) {
-          return texToOmml(r.formula, false, { work: notes.formulas }, notes.aligns) ?? run(r);
+          return equation(r.formula, notes) ?? run(r);
         }
         if (r.ref !== undefined) return refField(r.ref, run(r));
         if (r.href === undefined) return run(r);
@@ -225,7 +230,7 @@ function block(
           .join("")
       );
     case "formula": {
-      const omml = texToOmml(b.tex, false, { work: notes.formulas }, notes.aligns);
+      const omml = equation(b.tex, notes);
       const label = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
       const number = b.seq
@@ -372,6 +377,7 @@ export function renderDocx(
     styled,
     formulas,
     ...(aligns && { aligns }),
+    macros: model.macros,
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
     ...(model.index ? { index: model.index } : {}),
   };

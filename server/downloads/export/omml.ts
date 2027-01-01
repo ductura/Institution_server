@@ -2,8 +2,10 @@
 // the LaTeX into MathML, and the converter below turns that MathML into `m:oMath`, so Word
 // opens the formula as an editable equation, not as text. The same input gives the same bytes.
 import temml from "temml";
+import type { FormulaMacro } from "../../domain/index.ts";
 import { normalizeUnits } from "./si-units.ts";
 import { limited, type TexLimits } from "./tex-limit.ts";
+import { calledBodies, namesUnit, workMacros } from "./work-macros.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** Namespace of the OMML elements; the writer declares it only when a work has a formula. */
@@ -450,25 +452,28 @@ function wrapNode(tag: string, ...kids: (MathNode | undefined)[]): MathNode {
  * command, past the bound): the caller then prints the LaTeX itself, so the formula is never lost.
  * `block` is a display formula (`m:oMathPara`); otherwise an inline `m:oMath`.
  * `limits` bound what the commands of the formula and of its work may write (tex-limit.ts).
+ * `macros` are those of the work (v5 §2.27); what they write counts towards the same bound.
  */
 export function texToOmml(
   tex: string,
   block: boolean,
   limits?: TexLimits,
   aligns?: "matrix",
+  macros: readonly FormulaMacro[] = [],
 ): string | null {
   if (tex.trim() === "" || tex.length > MAX_TEX_LENGTH) return null;
   try {
-    const source = normalizeUnits(tex);
+    const source = namesUnit(macros) ? tex : normalizeUnits(tex);
+    const written = [source, ...calledBodies(source, macros)];
     const within = limited(source, limits);
     const mathMl = temml.renderToString(within.source, {
       xml: true,
       throwOnError: true,
-      displayMode: block || DISPLAY_ONLY.test(source),
+      displayMode: block || written.some((text) => DISPLAY_ONLY.test(text)),
       trust: false,
       strict: false,
       maxExpand: 500,
-      macros: within.macros,
+      macros: { ...workMacros(macros), ...within.macros },
     });
     const tree = parseMathMl(mathMl);
     alignsAsMatrix = aligns === "matrix";

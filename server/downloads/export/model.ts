@@ -28,6 +28,7 @@ import type {
   HeadingLevel,
   ImageCrop,
   FootnoteNodeV4,
+  FormulaMacro,
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
@@ -286,6 +287,8 @@ export type ExportModel = {
   readonly styles?: readonly ExportStyle[];
   /** ED-POB-58: only in a file asked for with its comments (placeComments). */
   readonly comments?: PlacedComments;
+  /** v5 §2.27: the macros of the work, for a writer that prints real equations (DOCX, OMML). */
+  readonly macros?: readonly FormulaMacro[] | undefined;
   /** The words of the index, when the work has marked terms. */
   readonly index?: IndexWords;
 };
@@ -984,6 +987,7 @@ export function buildExportModel(
     blocks,
     places,
     ...(v5 ? { nativeLists: true } : {}),
+    ...("formulaMacros" in doc && doc.formulaMacros ? { macros: doc.formulaMacros } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
     ...(index.length > 0 ? { index: labels.index! } : {}),
   };
