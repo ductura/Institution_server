@@ -22,6 +22,7 @@ import {
   locatorWord,
   sortBibliography,
 } from "./format.ts";
+import { specEntry, type LektaCitationPackage } from "./lekta/index.ts";
 import { formatNumberedBibliographyEntry } from "./numbered.ts";
 import type { CitationStyle } from "./style.ts";
 import { PRINTED_STYLES, type PrintedStyleId } from "./styles.ts";
@@ -125,6 +126,7 @@ function numbered(
   cited: ReadonlyMap<string, IncompleteSource>,
   style: CitationStyle,
   { incomplete, locators }: CitationWords,
+  spec: LektaCitationPackage | null,
 ): Listed {
   const numbers = new Map<string, number>();
   const entries: string[] = [];
@@ -134,7 +136,7 @@ function numbered(
     );
     if (entry === null) continue;
     numbers.set(id, numbers.size + 1);
-    entries.push(entry);
+    entries.push((spec && specEntry(spec, source, numbers.size)) ?? entry);
   }
   return {
     entries,
@@ -158,6 +160,7 @@ function byAuthor(
   style: CitationStyle,
   letters: boolean,
   { incomplete, locators }: CitationWords,
+  spec: LektaCitationPackage | null,
 ): Listed {
   const entryOf = (source: IncompleteSource) => formatBibliographyEntry(source, style, incomplete);
   // By id first, so that the letters do not depend on the order of the citations (as the sheet).
@@ -171,7 +174,7 @@ function byAuthor(
   );
   const byId = new Map(ordered.map((source) => [source.id, source]));
   return {
-    entries: ordered.map(entryOf),
+    entries: ordered.map((source) => (spec && specEntry(spec, source)) ?? entryOf(source)),
     inText: ({ sourceId, locator, locatorKind, suppressAuthor }) => {
       const source = byId.get(sourceId);
       return source === undefined
@@ -264,16 +267,19 @@ export function printedReferences(
   styleId: PrintedStyleId,
   words: CitationWords,
   uncited: readonly string[] = [],
+  spec: LektaCitationPackage | null = null,
 ): PrintedReferences {
   const style = PRINTED_STYLES[styleId];
   const places = placesOf(document);
   const cited = citedSources(document, places, uncited, words);
   if (styleId === "fusnote") {
-    const { entries } = byAuthor(cited, style, false, words);
+    const { entries } = byAuthor(cited, style, false, words, spec);
     return { citations: inFootnotes(places, cited, style, words), entries };
   }
   const list =
-    style.style === "numeric" ? numbered(cited, style, words) : byAuthor(cited, style, true, words);
+    style.style === "numeric"
+      ? numbered(cited, style, words, spec)
+      : byAuthor(cited, style, true, words, spec);
   const inText = places.filter((place) => place.kind === "citation");
   const texts = joined(
     inText.map(({ node }) => {

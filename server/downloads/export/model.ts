@@ -9,6 +9,7 @@ import {
   LEVEL_LIST_STYLES,
   MAX_LIST_START,
   printedReferences,
+  citationPackageOf,
 } from "../../domain/index.ts";
 import type {
   BoxKind,
@@ -555,7 +556,13 @@ export function buildExportModel(
   const uncited = listedUncited(doc, citations);
   const literature =
     citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
-      ? printedReferences(doc, citations.style, labels.citations, uncited)
+      ? printedReferences(
+          doc,
+          citations.style,
+          labels.citations,
+          uncited,
+          citationPackageOf(citations.spec ?? null),
+        )
       : undefined;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();
