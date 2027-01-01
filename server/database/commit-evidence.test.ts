@@ -833,10 +833,10 @@ describe("statement parameters", () => {
       return seen.find((call) => call.text.includes("commit_evidence_segment"));
     }
 
-    it("calls the 12-argument acceptance with null links for a v2 or v3 segment", async () => {
+    it("calls the 13-argument acceptance with null links for a v2 or v3 segment", async () => {
       const call = await commitValues(INPUT);
-      expect(call?.text).toContain("$9, $10::jsonb, $11::jsonb, $12::boolean)");
-      expect(call?.values).toHaveLength(12);
+      expect(call?.text).toContain("$9, $10::jsonb, $11::jsonb, $12::boolean, $13::text)");
+      expect(call?.values).toHaveLength(13);
       expect(call?.values?.[9]).toBeNull();
     });
 
@@ -855,6 +855,13 @@ describe("statement parameters", () => {
       expect((await commitValues(INPUT))?.values?.[11]).toBe(false);
       expect((await commitValues({ ...INPUT, stepsNotReceived: false }))?.values?.[11]).toBe(false);
       expect((await commitValues({ ...INPUT, stepsNotReceived: true }))?.values?.[11]).toBe(true);
+    });
+
+    it("sends the cause of the interruption, and SQL null for a client that states none (R-143)", async () => {
+      const marked = { ...INPUT, stepsNotReceived: true };
+      expect((await commitValues(marked))?.values?.[12]).toBeNull();
+      const stated = await commitValues({ ...marked, interruptionCause: "offline" });
+      expect(stated?.values?.[12]).toBe("offline");
     });
 
     it("sends the links of a v4 segment as a JSON array, in their order", async () => {

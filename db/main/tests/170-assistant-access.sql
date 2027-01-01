@@ -229,6 +229,8 @@ SELECT bag_eq(
             -- SRV-1809: the transfer record, its helpers and its RPC; 274 tests them.
             ('ai_transfer_canonical ductus_identity false search_path=""'),
             ('refuse_ai_transfer_rewrite ductus_identity false search_path=""'),
+            -- R-9: the trigger that writes the level of a transfer; 570 tests it.
+            ('ai_transfer_level ductus_identity false search_path=""'),
             ('ai_transfer_phase ductus_identity false search_path=""'),
             ('ai_transfer_max ductus_identity false search_path=""'),
             ('create_ai_transfer ductus_identity true search_path=""'),
@@ -243,7 +245,7 @@ SELECT bag_eq(
             ('interview_suggestions_today ductus_identity false search_path=""'),
             ('begin_interview_suggestion ductus_identity true search_path=""'),
             ('finish_interview_suggestion ductus_identity true search_path=""') $$,
-  'the schema has four trigger functions and, since SRV-1203, SRV-1205, SRV-1207, SRV-ASIST-BROJAC, SRV-ASIST-LIMIT-ADMIN and SRV-1809, the RPCs and their helpers');
+  'the schema has five trigger functions and, since SRV-1203, SRV-1205, SRV-1207, SRV-ASIST-BROJAC, SRV-ASIST-LIMIT-ADMIN and SRV-1809, the RPCs and their helpers');
 SELECT bag_eq(
   $$ SELECT r || ' ' || p.oid::regprocedure FROM pg_proc p
       CROSS JOIN unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence',
@@ -336,6 +338,8 @@ SELECT bag_eq(
     ('ai_transfer.phase_id text not null'), ('ai_transfer.text_sha256 text not null'),
     ('ai_transfer.transferred_at timestamp with time zone not null'), ('ai_transfer.record_text text not null'),
     ('ai_transfer.record_sha256 text not null'),
+    -- R-9 (570): the level that applied, NULL when it is not known.
+    ('ai_transfer.level_key text'), ('ai_transfer.level_name_hr text'),
     -- PROC-RAZGOVOR-SRV (326): no text, only the reservation and its end.
     ('interview_suggestion_request.id uuid not null'),
     ('interview_suggestion_request.institution_id uuid not null'),

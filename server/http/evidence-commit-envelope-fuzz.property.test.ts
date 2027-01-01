@@ -106,6 +106,19 @@ describe("P4 parseCommitEnvelope fuzz", () => {
     },
   );
 
+  test.prop([envelope, fc.jsonValue(), fc.boolean()])(
+    "R-143: interruption is read only as a known cause of the client beside the mark",
+    (e, value, marked) => {
+      const mark = marked ? { stepsNotReceived: true } : {};
+      const known = { cause: "offline", statedBy: "client" };
+      const read = parse({ ...body(e), ...mark, interruption: known });
+      if (marked) expect(read?.interruption).toEqual(known);
+      else expect(read).toBeNull();
+      expect(parse({ ...body(e), ...mark, interruption: value })).toBeNull();
+      expect(parse({ ...body(e), ...mark, interruption: { ...known, cause: value } })).toBeNull();
+    },
+  );
+
   test.prop([envelope, fc.constantFrom(...KEYS)])(
     "N-19: a key written twice is refused, whatever its two values",
     (e, key) => {

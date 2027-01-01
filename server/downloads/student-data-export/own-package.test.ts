@@ -41,6 +41,7 @@ import {
   type OwnWorksPackageContents,
   type OwnWorksPackageOptions,
 } from "./index.ts";
+import { OWN_WORKS_FILE_OVERHEAD } from "./own-contents.ts";
 import type { OwnWorksPrint } from "./own-package.ts";
 
 const decoder = new TextDecoder();
@@ -61,6 +62,7 @@ const options: OwnWorksPackageOptions = {
   convertPdf: null,
   readme: "Izmisljeni opis paketa.",
   notPrinted: "Izmisljena oznaka o ispisu.",
+  files: null,
 };
 const fakePdf = async () => Buffer.from("%PDF-izmisljeni");
 
@@ -152,6 +154,10 @@ async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
       },
     ],
     keys: [{ ...RECEIPT_KEY }],
+    pictures: [],
+    drawings: [],
+    researchAttachments: [],
+    versions: [],
   };
 }
 
@@ -161,6 +167,7 @@ async function built(c: OwnWorksPackageContents, o: OwnWorksPackageOptions = opt
   return result;
 }
 
+type ManifestFile = { file: string | null; gap: string | null };
 const manifestOf = (files: Map<string, Uint8Array>) =>
   JSON.parse(decoder.decode(files.get("manifest.json")!)) as {
     format: string;
@@ -172,7 +179,12 @@ const manifestOf = (files: Map<string, Uint8Array>) =>
       latestVersion: { revision: number; files: string[] } | null;
       evidenceFile: string | null;
       gaps: string[];
+      pictures: ManifestFile[];
+      drawings: { title: string; versions: (ManifestFile & { preview: ManifestFile | null })[] }[];
+      researchAttachments: (ManifestFile & { descriptions: { version: number }[] })[];
+      history: { file: string; versions: number; texts: number } | null;
     }[];
+    filesWithoutWork: { folder: string; assignmentId: string; pictures: ManifestFile[] }[];
     files: { name: string; bytes: number; sha256: string }[];
   };
 
@@ -449,7 +461,7 @@ describe("buildOwnWorksPackage", () => {
     expect(shared).toMatchObject({
       sharedWork: true,
       evidenceFile: "evidencija.json",
-      gaps: ["segments_of_other_members"],
+      gaps: ["segments_of_other_members", "history_of_shared_work"],
     });
     expect(shared!.submissions[0]!.gaps).toContain("declaration_of_other_member");
   });
@@ -466,7 +478,7 @@ describe("buildOwnWorksPackage", () => {
       submissions: [],
       latestVersion: null,
       evidenceFile: "evidencija.json",
-      gaps: ["shared_text_not_included"],
+      gaps: ["shared_text_not_included", "history_of_shared_work"],
     });
     expect(result.names.filter((name) => name.startsWith("radovi/002/"))).toEqual([
       "radovi/002/evidencija.json",
@@ -483,7 +495,7 @@ describe("buildOwnWorksPackage", () => {
     expect(work.workId).toBe(WORK_B);
     expect(work.sharedWork).toBe(true);
     expect(work.latestVersion?.revision).toBe(2);
-    expect(work.gaps).toEqual(["submission_without_this_person"]);
+    expect(work.gaps).toEqual(["history_of_shared_work", "submission_without_this_person"]);
   });
 
   it("writes the evidence of individual work only while it is not submitted", async () => {
@@ -504,6 +516,209 @@ describe("buildOwnWorksPackage", () => {
       expect(text).not.toContain("savedAt");
       expect(text).not.toContain(SAVED_AT);
     }
+  });
+});
+
+// TEH-140: the pictures, drawings, research attachments and saved versions.
+describe("buildOwnWorksPackage with the files and the history", () => {
+  const MINUTE = "2026-11-17T08:05:00.000Z";
+  const HERE = "demo-zadatak-2";
+  const fileOf = (data: string, mediaType: string) => ({
+    mediaType,
+    byteSize: Buffer.byteLength(data),
+    sha256: sha(Buffer.from(data)),
+    storageRef: data,
+  });
+  const picture = (id: string, assignmentId = HERE) => ({
+    ...fileOf(`slika-${id}`, "image/png"),
+    assignmentId,
+    attachmentId: id,
+    pixelWidth: 3,
+    pixelHeight: 2,
+  });
+  const drawing = (version: number, over: object = {}) => ({
+    ...fileOf(`crtez-${version}`, "image/png"),
+    assignmentId: HERE,
+    drawingId: "crtez",
+    title: "Izmisljeni presjek",
+    version,
+    summary: version === 1 ? null : "Izmisljena dopuna",
+    savedAt: MINUTE,
+    fileName: "Presjek (konacni).PNG",
+    preview: null,
+    ...over,
+  });
+  const dataset = (version: number) => ({
+    ...fileOf("izmisljeni-skup", "text/csv"),
+    assignmentId: HERE,
+    attachmentId: "skup",
+    kind: "dataset",
+    fileName: "../mjerenja.csv",
+    version,
+    title: "Izmisljena mjerenja",
+    authors: ["Izmisljena Osoba"],
+    year: 2026,
+    versionLabel: null,
+    description: null,
+    license: null,
+    included: true,
+    savedAt: MINUTE,
+  });
+  const version = (revision: number, over: object = {}) => ({
+    documentId: WORK_B,
+    revision,
+    savedAt: MINUTE,
+    contentSha256: sha(Buffer.from(BODY)),
+    name: null,
+    restoredFromRevision: null,
+    submitted: false,
+    body: BODY as string | null,
+    ...over,
+  });
+  /** The bytes of an invented file are its storage reference. */
+  const storage = { read: async (ref: string) => Buffer.from(ref) };
+  const withFiles: OwnWorksPackageOptions = { ...options, files: storage };
+  const full = async (): Promise<OwnWorksPackageContents> => ({
+    ...(await contents()),
+    pictures: [picture("b"), picture("a")],
+    drawings: [
+      drawing(1),
+      drawing(2, {
+        ...fileOf("crtez-dwg", "image/vnd.dwg"),
+        fileName: "presjek.dwg",
+        preview: fileOf("prikaz", "application/pdf"),
+      }),
+    ],
+    researchAttachments: [dataset(2), dataset(1)],
+    versions: [
+      version(2, { restoredFromRevision: 1 }),
+      version(1, { name: "Izmisljena tocka" }),
+      version(3, { body: null }),
+    ],
+  });
+  const workOf = (files: Map<string, Uint8Array>, id = WORK_B) =>
+    manifestOf(files).works.find((work) => work.workId === id)!;
+
+  it("writes every file under a name of its own, with its hash in the manifest", async () => {
+    const result = await built(await full(), withFiles);
+    const files = unzipStored(result.bytes);
+    const text = (name: string) => decoder.decode(files.get(`radovi/002/${name}`)!);
+    expect(
+      result.names.filter((n) => /^radovi\/002\/(slike|crtezi|prilozi|povijest)/.test(n)),
+    ).toEqual([
+      "radovi/002/crtezi/001-v001.png",
+      "radovi/002/crtezi/001-v002-prikaz.pdf",
+      "radovi/002/crtezi/001-v002.dwg",
+      "radovi/002/povijest/000001.json",
+      "radovi/002/povijest/000002.json",
+      "radovi/002/povijest/popis.json",
+      "radovi/002/prilozi/001.csv",
+      "radovi/002/slike/001.png",
+      "radovi/002/slike/002.png",
+    ]);
+    expect(text("slike/001.png")).toBe("slika-a");
+    expect(text("crtezi/001-v002.dwg")).toBe("crtez-dwg");
+    expect(text("crtezi/001-v002-prikaz.pdf")).toBe("prikaz");
+    expect(text("prilozi/001.csv")).toBe("izmisljeni-skup");
+    expect(text("povijest/000001.json")).toBe(BODY);
+    const work = workOf(files);
+    expect(work.drawings[0]!.versions).toMatchObject([
+      { version: 1, fileName: "Presjek (konacni).PNG", gap: null, preview: null },
+      { version: 2, gap: null, preview: { gap: null, sha256: sha(Buffer.from("prikaz")) } },
+    ]);
+    expect(work.researchAttachments).toMatchObject([
+      { fileName: "../mjerenja.csv", descriptions: [{ version: 1 }, { version: 2 }] },
+    ]);
+    for (const entry of manifestOf(files).files)
+      expect(sha(files.get(entry.name)!)).toBe(entry.sha256);
+  });
+
+  it("lists every saved version to the minute, also one without its text", async () => {
+    const files = unzipStored((await built(await full(), withFiles)).bytes);
+    expect(workOf(files).history).toEqual({ file: "povijest/popis.json", versions: 3, texts: 2 });
+    const listed = decoder.decode(files.get("radovi/002/povijest/popis.json")!);
+    const one = { savedAt: MINUTE, sha256: sha(Buffer.from(BODY)), submitted: false };
+    // Exactly these fields: nothing on how much a version changed.
+    expect(JSON.parse(listed)).toEqual({
+      versions: [
+        {
+          ...{ ...one, revision: 1, name: "Izmisljena tocka", restoredFromRevision: null },
+          ...{ file: "000001.json", gap: null },
+        },
+        {
+          ...{ ...one, revision: 2, name: null, restoredFromRevision: 1 },
+          ...{ file: "000002.json", gap: null },
+        },
+        {
+          ...{ ...one, revision: 3, name: null, restoredFromRevision: null },
+          ...{ file: null, gap: "over_limit" },
+        },
+      ],
+    });
+    expect(workOf(files, WORK_A).history).toBeNull();
+  });
+
+  it.each([
+    ["no storage", null, "missing"],
+    [
+      "a storage that fails",
+      {
+        read: async () => {
+          throw new Error("demo");
+        },
+      },
+      "missing",
+    ],
+    ["other bytes of the same length", { read: async () => Buffer.from("SLIKA-a") }, "changed"],
+    ["a shorter file", { read: async () => Buffer.from("s") }, "changed"],
+  ])("names a file it cannot write as a gap: %s", async (_what, files, gap) => {
+    const c = { ...(await contents()), pictures: [picture("a")] };
+    const result = await built(c, { ...options, files });
+    expect(result.names.some((name) => name.includes("/slike/"))).toBe(false);
+    expect(workOf(unzipStored(result.bytes)).pictures).toMatchObject([
+      { attachmentId: "a", file: null, gap },
+    ]);
+  });
+
+  it("leaves out the older version of a drawing first when the limit is reached", async () => {
+    const c = { ...(await contents()), drawings: [drawing(1), drawing(2)] };
+    const maxFileBytes = OWN_WORKS_FILE_OVERHEAD + 10;
+    const result = await built(c, { ...withFiles, maxFileBytes });
+    expect(workOf(unzipStored(result.bytes)).drawings[0]!.versions).toMatchObject([
+      { version: 1, file: null, gap: "over_limit" },
+      { version: 2, gap: null },
+    ]);
+  });
+
+  it("gives the files of an assignment to its first work, and keeps those of no work", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const result = await built(
+      {
+        ...c,
+        works: [workB!, { ...workA!, assignmentId: HERE }],
+        submissions: [{ ...c.submissions[0]!, assignmentId: HERE }],
+        pictures: [picture("a"), picture("c", "demo-zadatak-9")],
+      },
+      withFiles,
+    );
+    const files = unzipStored(result.bytes);
+    expect(workOf(files, WORK_A).pictures).toHaveLength(1);
+    expect(workOf(files, WORK_B).pictures).toEqual([]);
+    expect(manifestOf(files).filesWithoutWork).toMatchObject([
+      { folder: "ostali-prilozi/001", assignmentId: "demo-zadatak-9", pictures: [{ gap: null }] },
+    ]);
+    expect(decoder.decode(files.get("ostali-prilozi/001/slike/001.png")!)).toBe("slika-c");
+  });
+
+  it("refuses a version of an unknown work or of shared work", async () => {
+    const c = await contents();
+    const refused = { status: "refused", reason: "version_without_work" };
+    const unknown = { ...c, versions: [version(1, { documentId: "demo-tudi-rad" })] };
+    expect(await buildOwnWorksPackage(unknown, withFiles)).toEqual(refused);
+    const team = { holder: true, submissionLeftOut: false };
+    const shared = { ...c, works: [{ ...c.works[0]!, team }, c.works[1]!], versions: [version(1)] };
+    expect(await buildOwnWorksPackage(shared, withFiles)).toEqual(refused);
   });
 });
 
