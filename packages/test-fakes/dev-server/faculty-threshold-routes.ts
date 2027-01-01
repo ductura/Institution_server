@@ -12,6 +12,8 @@
 // 204), so none is ever kept here, and both versions compare with the shares of
 // the seven. R-155: a submitted work, also a returned one, is compared with the
 // thresholds that held at its submission; the fake keeps every set with its time.
+// R-122: a teacher of a course narrows which kinds its works are compared for; a
+// submitted work keeps the list of its submission.
 import {
   FAKE_ORIGIN_KINDS_WITH_UNKNOWN,
   FAKE_ORIGIN_SHARES,
@@ -19,7 +21,7 @@ import {
   type FakeOriginKind,
 } from "./origin-routes.ts";
 import type { Handlers } from "./server.ts";
-import { readerOf, type Account, type State } from "./state.ts";
+import { readerOf, teachesCourse, type Account, type State } from "./state.ts";
 
 type Threshold<Kind extends FakeOriginKind = FakeOriginKind> = {
   origin: Kind;
@@ -34,6 +36,25 @@ const past = new WeakMap<State, { at: string; thresholds: Threshold[] }[]>();
 function keep(state: State, thresholds: Threshold[]) {
   kept.set(state, thresholds);
   past.set(state, [...(past.get(state) ?? []), { at: new Date().toISOString(), thresholds }]);
+}
+type CourseKind = Exclude<FakeOriginKind, "typed" | "unknown_input">;
+type CourseKinds = CourseKind[] | null;
+/** Every list of a course so far with its time, oldest first (R-122). */
+const courseLists = new WeakMap<State, { at: string; courseId: string; kinds: CourseKinds }[]>();
+/** The list of the course now, or the one that held at a time; null while it is not narrowed. */
+function courseKindsOf(state: State, courseId: string | undefined, at?: string): CourseKinds {
+  return (
+    courseLists
+      .get(state)
+      ?.findLast((entry) => entry.courseId === courseId && (at === undefined || entry.at <= at))
+      ?.kinds ?? null
+  );
+}
+const narrowed = (thresholds: Threshold[], kinds: CourseKinds): Threshold[] =>
+  thresholds.filter(({ origin }) => kinds === null || kinds.some((kind) => kind === origin));
+function courseTaughtBy(state: State, account: Account, courseId: string): string | null {
+  const course = state.courses.find((entry) => entry.id === courseId);
+  return course !== undefined && teachesCourse(course, account) ? course.id : null;
 }
 const isAdmin = (account: Account | null): boolean =>
   account?.roles.includes("institution_admin") ?? false;
@@ -127,13 +148,17 @@ function compareOf<Kind extends FakeOriginKind>(
     return { error: "not_found" as const };
   }
   const shares = fakeOriginShares(state, work.documentId, false);
-  const now = kept.get(state) ?? [];
+  const courseId = state.assignments.find((entry) => entry.id === work.assignmentId)?.courseId;
+  const now = narrowed(kept.get(state) ?? [], courseKindsOf(state, courseId));
   const submittedAt =
     work.submittedAt ??
     state.workReturns.findLast((entry) => entry.documentId === documentId && !entry.closed)
       ?.submittedAt;
   const then = past.get(state)?.findLast((entry) => entry.at <= (submittedAt ?? ""));
-  const thresholds = submittedAt === undefined ? now : (then?.thresholds ?? []);
+  const thresholds =
+    submittedAt === undefined
+      ? now
+      : narrowed(then?.thresholds ?? [], courseKindsOf(state, courseId, submittedAt));
   const rules =
     submittedAt === undefined
       ? { basis: "current" as const }
@@ -180,4 +205,23 @@ export const FACULTY_THRESHOLD_HANDLERS: Handlers = {
     removeOf(state, account, params.origin, SEVEN),
   "work.origin-thresholds-second.get": ({ state, account, params }) =>
     compareOf(state, account, params.documentId, SEVEN),
+  "teacher.course-origin-threshold-kinds.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const courseId = courseTaughtBy(state, account, params.courseId);
+    if (courseId === null) return { error: "not_found" };
+    return { status: 200, body: { courseId, kinds: courseKindsOf(state, courseId) } };
+  },
+  "teacher.course-origin-threshold-kinds.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const courseId = courseTaughtBy(state, account, params.courseId);
+    if (courseId === null) return { error: "not_found" };
+    // The contract cannot say it in a request: a kind named twice is 422.
+    if (new Set(body.kinds).size !== (body.kinds?.length ?? 0)) return { error: "invalid_input" };
+    const kinds = body.kinds?.toSorted((a, b) => SEVEN.indexOf(a) - SEVEN.indexOf(b)) ?? null;
+    courseLists.set(state, [
+      ...(courseLists.get(state) ?? []),
+      { at: new Date().toISOString(), courseId, kinds },
+    ]);
+    return { status: 200, body: { courseId, kinds } };
+  },
 };

@@ -142164,7 +142164,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it)",
+            "description": "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it); teamMembers are the members of the team at that click, by family name, each with the server time of the confirmation, and submitted marks the one who submitted (absent from a submission of one's own work). A member who left the team since is still listed",
             "headers": {
               "cache-control": {
                 "schema": { "type": "string" }
@@ -142366,6 +142366,41 @@
                                   },
                                   { "type": "null" }
                                 ]
+                              },
+                              "teamMembers": {
+                                "minItems": 1,
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["givenName", "familyName", "submitted", "confirmedAt"],
+                                  "properties": {
+                                    "givenName": {
+                                      "anyOf": [
+                                        {
+                                          "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,255}(?<!\\s)(?![\\s\\S])",
+                                          "type": "string"
+                                        },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "familyName": {
+                                      "anyOf": [
+                                        {
+                                          "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,255}(?<!\\s)(?![\\s\\S])",
+                                          "type": "string"
+                                        },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "submitted": { "type": "boolean" },
+                                    "confirmedAt": {
+                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                      "type": "string"
+                                    }
+                                  }
+                                }
                               }
                             }
                           },
@@ -180212,6 +180247,588 @@
           { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
           { "status": 403, "code": "forbidden", "key": "errors.forbidden" },
           { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
+    "/api/v1/teacher/courses/{courseId}/origin-threshold-kinds": {
+      "get": {
+        "operationId": "teacher.course-origin-threshold-kinds.get",
+        "summary": "A teacher of the course reads which kinds of origin its works are compared for with the thresholds of the faculty. kinds is null while the course has not narrowed them: every kind that has a threshold is then compared. Otherwise it holds the kinds that are compared, in the order of the closed list; an empty list means that none is. It says nothing about the thresholds themselves. A student, a teacher of another course, an unknown or a malformed course returns 404.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/courses/[courseId]/origin-threshold-kinds/route.ts",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the kinds the course compares",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["courseId", "kinds"],
+                  "properties": {
+                    "courseId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "kinds": {
+                      "anyOf": [
+                        {
+                          "maxItems": 5,
+                          "uniqueItems": true,
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              { "const": "assistant_inserted", "type": "string" },
+                              { "const": "assistant_match", "type": "string" },
+                              { "const": "imported_file", "type": "string" },
+                              { "const": "pasted_known", "type": "string" },
+                              { "const": "pasted_unknown", "type": "string" }
+                            ]
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      },
+      "put": {
+        "operationId": "teacher.course-origin-threshold-kinds.put",
+        "summary": "Only a teacher of the course sets which kinds of origin its works are compared for, exactly {kinds}: a list of different kinds of the closed list, an empty list for none, or null for every kind that has a threshold of the faculty. It sets and changes no threshold, and a kind without one is not compared even when it is listed. It holds at once for the works of the course that are not submitted; a submitted work keeps the list of its submission. Answers 200 with the new state, the kinds in the order of the closed list. A change is recorded in the audit trail in the same transaction; the same state again records nothing. typed and unknown_input hold no threshold and are 422, as is a kind named twice or a body that is not exactly this. A student, a teacher of another course, an unknown or a malformed course returns 404.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/courses/[courseId]/origin-threshold-kinds/route.ts",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": ["kinds"],
+                "properties": {
+                  "kinds": {
+                    "anyOf": [
+                      {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            { "const": "assistant_inserted", "type": "string" },
+                            { "const": "assistant_match", "type": "string" },
+                            { "const": "imported_file", "type": "string" },
+                            { "const": "pasted_known", "type": "string" },
+                            { "const": "pasted_unknown", "type": "string" }
+                          ]
+                        }
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "the kinds the course compares now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["courseId", "kinds"],
+                  "properties": {
+                    "courseId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "kinds": {
+                      "anyOf": [
+                        {
+                          "maxItems": 5,
+                          "uniqueItems": true,
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              { "const": "assistant_inserted", "type": "string" },
+                              { "const": "assistant_match", "type": "string" },
+                              { "const": "imported_file", "type": "string" },
+                              { "const": "pasted_known", "type": "string" },
+                              { "const": "pasted_unknown", "type": "string" }
+                            ]
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error, invalid_json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_invalid", "type": "string" },
+                        "code": { "const": "content_length_invalid", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthInvalid", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_mismatch", "type": "string" },
+                        "code": { "const": "content_length_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthMismatch", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "body_stream_error", "type": "string" },
+                        "code": { "const": "body_stream_error", "type": "string" },
+                        "messageKey": { "const": "errors.bodyStreamError", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "invalid_json", "type": "string" },
+                        "code": { "const": "invalid_json", "type": "string" },
+                        "messageKey": { "const": "errors.invalidJson", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_missing", "type": "string" },
+                        "code": { "const": "origin_missing", "type": "string" },
+                        "messageKey": { "const": "errors.originMissing", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_mismatch", "type": "string" },
+                        "code": { "const": "origin_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.originMismatch", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "cross_site", "type": "string" },
+                        "code": { "const": "cross_site", "type": "string" },
+                        "messageKey": { "const": "errors.crossSite", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "forbidden", "type": "string" },
+                        "code": { "const": "forbidden", "type": "string" },
+                        "messageKey": { "const": "errors.forbidden", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                          "anyOf": [
+                            { "const": "second_factor_required", "type": "string" },
+                            { "const": "second_factor_enrolment_required", "type": "string" }
+                          ]
+                        },
+                        "reasonKey": {
+                          "description": "The key of the reason's text in the server's catalogue (locales).",
+                          "anyOf": [
+                            { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                            { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_timeout", "type": "string" },
+                    "code": { "const": "body_timeout", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTimeout", "type": "string" },
+                    "status": { "const": 408, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_too_large", "type": "string" },
+                    "code": { "const": "body_too_large", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTooLarge", "type": "string" },
+                    "status": { "const": 413, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unsupported_media_type", "type": "string" },
+                    "code": { "const": "unsupported_media_type", "type": "string" },
+                    "messageKey": { "const": "errors.unsupportedMediaType", "type": "string" },
+                    "status": { "const": 415, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "origin_missing", "key": "errors.origin_missing" },
+          { "status": 403, "code": "origin_mismatch", "key": "errors.origin_mismatch" },
+          { "status": 403, "code": "cross_site", "key": "errors.cross_site" },
+          { "status": 413, "code": "body_too_large", "key": "errors.body_too_large" },
+          { "status": 408, "code": "body_timeout", "key": "errors.body_timeout" },
+          { "status": 400, "code": "content_length_invalid", "key": "errors.content_length_invalid" },
+          { "status": 400, "code": "content_length_mismatch", "key": "errors.content_length_mismatch" },
+          { "status": 400, "code": "body_stream_error", "key": "errors.body_stream_error" },
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
+          { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
         ]
       }
     },
@@ -279589,7 +280206,7 @@
       "get": {
         "operationId": "work.origin-thresholds-second.get",
         "summary": "The comparison of a work with the thresholds of its faculty, second version: one entry per kind of the seven that HAS a threshold, in the order of the list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold), with measuredPercent (X), the share of the kind as work.origin-composition-second.get answers it, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. An empty list while the faculty has no thresholds. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. Nothing is summed across kinds. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
-        "description": "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid. Since API 1.514.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold. No time is given, as the time of a submission is withheld while the names of an assignment are hidden.",
+        "description": "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid. Since API 1.514.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold. No time is given, as the time of a submission is withheld while the names of an assignment are hidden. Since R-122 a teacher of the course may narrow the kinds that are compared (teacher.course-origin-threshold-kinds.put). A kind outside the list of the course is left out here, for the student and the readers alike, so an empty comparison may also mean that the course compares none of the kinds that have a threshold. A submitted work keeps the list of its submission, as it keeps the thresholds; changedSince counts a change of either that would change what is compared.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/origin-thresholds/v2/route.ts",
         "parameters": [
@@ -279793,7 +280410,7 @@
       "get": {
         "operationId": "work.origin-thresholds.get",
         "summary": "The comparison of a work with the thresholds of its faculty: one entry per kind that HAS a threshold, in the order of the closed list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold). An empty list while the faculty has no thresholds. It holds no share and no number; it is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
-        "description": "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted. Since API 1.514.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold. No time is given, as the time of a submission is withheld while the names of an assignment are hidden.",
+        "description": "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted. Since API 1.514.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold. No time is given, as the time of a submission is withheld while the names of an assignment are hidden. Since R-122 a teacher of the course may narrow the kinds that are compared (teacher.course-origin-threshold-kinds.put). A kind outside the list of the course is left out here, for the student and the readers alike, so an empty comparison may also mean that the course compares none of the kinds that have a threshold. A submitted work keeps the list of its submission, as it keeps the thresholds; changedSince counts a change of either that would change what is compared.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/origin-thresholds/route.ts",
         "parameters": [
@@ -288843,6 +289460,165 @@
           { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
           { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
           { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/rules-at-start": {
+      "get": {
+        "operationId": "work.rules-at-start.get",
+        "summary": "The rules in force when the assignment of a work was created, whatever changed since: the first version of the assignment. rulesVersion is the version of the faculty rules for its kind of work, the versionNo of student.faculty-rules.get, and null when the faculty had none then; it is not the rulesVersion of the configuration of the institution a work is opened with. evidenceProfile is the evidence profile of that first version. documentId is the reference the caller knows the work by. For the student whose work it is and its teacher or mentor. Everyone else, an unknown and a malformed work get one 404.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/works/[documentId]/rules-at-start/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the rules at the start",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["documentId", "rulesVersion", "evidenceProfile"],
+                  "properties": {
+                    "documentId": {
+                      "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "rulesVersion": {
+                      "anyOf": [
+                        { "minimum": 1, "maximum": 2147483647, "type": "integer" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "evidenceProfile": {
+                      "anyOf": [
+                        { "const": "basic", "type": "string" },
+                        { "const": "extended", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
           { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
         ]
       }
