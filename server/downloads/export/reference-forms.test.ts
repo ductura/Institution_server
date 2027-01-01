@@ -87,7 +87,7 @@ function part(bytes: Uint8Array, name: string): string {
 }
 const word = (doc: RichDocument) => part(renderDocx(model(doc), COVER), "word/document.xml");
 const odt = (doc: RichDocument) => part(renderOdt(model(doc), COVER), "content.xml");
-const plain = (xml: string) => xml.replace(/<[^>]+>/gu, "");
+const plain = (xml: string) => xml.split(/<[^>]+>/u).join("");
 
 /** What a writer without fields prints for one reference. */
 function printed(n: number, form: Form, layout?: PageSetup["layout"]): string {
