@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import { canonicalizeJcs, validateVersionedDocument } from "../../domain/index.ts";
@@ -7,6 +7,7 @@ import { v5ReleaseDocument } from "../../../test-support/v5-release/index.ts";
 import { buildExportModel } from "./model.ts";
 import { referencesOf } from "./references-v5.ts";
 import { renderWorkDocx, renderWorkOdt } from "./index.ts";
+import { createSnapshotPdf, freezePdfSource } from "./pdf/index.ts";
 
 const GROUP = "22222222-2222-4222-8222-000000000001";
 const image = (n: number, extra: object = {}) => ({
@@ -68,6 +69,44 @@ describe("a group of images (ED-POB-141-SRV)", () => {
     expect(references.target(image(3).id)).toBe(`${label} 1`);
     expect(references.anchor(image(3).id)).toBe(references.anchor(image(1).id));
     expect(references.target(image(4).id)).toBe(`${label} 2`);
+  });
+
+  it("reaches the PDF converter as the same grid with every caption", async () => {
+    const snapshot = await freezePdfSource({
+      body: input.body,
+      kind: "saved",
+      cover: {
+        institution: "Demo fakultet",
+        unit: "",
+        workType: "Seminarski rad",
+        student: "Izmišljena Studentica",
+        mentor: "",
+      },
+      expiresAt: "2026-12-26T10:00:00.000Z",
+      citations: input.citations,
+    });
+    if (snapshot === null) throw new Error("snapshot refused");
+    const convert = vi.fn(async (_docx: Buffer) => Buffer.from("%PDF-1.7\n%%EOF"));
+    const made = await createSnapshotPdf(snapshot, merlinHr.exportLabels, convert);
+    expect(made.pdf.toString()).toBe("%PDF-1.7\n%%EOF");
+    expect(convert).toHaveBeenCalledTimes(1);
+    const sent = Buffer.from(
+      unzipStored(convert.mock.calls[0]![0]).get("word/document.xml")!,
+    ).toString("utf8");
+    expect(sent.match(/<w:gridCol /g)).toHaveLength(2);
+    expect(sent.match(/<w:tr>/g)).toHaveLength(2);
+    // A caption may stand in several runs; the reader sees the joined text.
+    const text = [...sent.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join("");
+    const captions = [
+      "(a) Sprijeda",
+      "(b) Straga",
+      "(c) Odozgo",
+      `${label} 1. Tri pogleda`,
+      `${label} 2.`,
+    ];
+    const places = captions.map((caption) => text.indexOf(caption));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
   it("is a grid of two columns in Word and in ODT", () => {
