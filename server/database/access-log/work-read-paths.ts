@@ -277,7 +277,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "app.read_replay_drawing_versions",
     why: "no_content",
     note: "R-11: reads the segment hashes of the record only to place the versions of the drawings. Returns the last hash before each version and its title, summary and image description, never the text of the work; the reads of drawings are not logged (work-drawings-v1, Granice).",
-    callers: [],
+    callers: ["server/database/replay-drawing-versions/index.ts"],
   },
   {
     fn: "app.open_student_work",

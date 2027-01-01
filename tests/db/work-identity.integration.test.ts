@@ -342,6 +342,7 @@ const ANSWER_THE_LABEL = [
   "work.page-shape.get",
   "work.prep.get",
   "work.reading-notes.get",
+  "work.replay-drawing-versions.get",
   "work.replay-moments.get",
   "work.report-exclusions.get",
   "work.retention.get",

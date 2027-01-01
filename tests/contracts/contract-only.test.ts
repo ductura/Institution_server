@@ -1548,6 +1548,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.work-drawings.get",
       "work.work-drawing-preview.get",
       "work.work-drawing-file.get",
+      "work.replay-drawing-versions.get",
     ],
     routes: () =>
       createWorkDrawingRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
@@ -2396,6 +2397,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-drawings.get",
       "work.work-drawing-preview.get",
       "work.work-drawing-file.get",
+      "work.replay-drawing-versions.get",
       "push.status.get",
       "push.subscription.put",
       "push.subscription.delete",

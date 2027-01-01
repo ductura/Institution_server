@@ -17,6 +17,8 @@ type Version = {
   summary: string | null;
   authorId: string;
   createdAt: string;
+  /** The last segment of the record when the version was added (R-11). */
+  afterSegmentHash: string | null;
   fileName: string;
   mediaType: FileType;
   bytes: Buffer;
@@ -52,6 +54,11 @@ const storeOf = (state: State) => {
 };
 const idOf = (n: number): string => `00000000-0000-4000-8000-d${String(n).padStart(11, "0")}`;
 const sha = (data: Buffer): string => createHash("sha256").update(data).digest("hex");
+
+const lastSegmentHash = (work: Work): string | null => {
+  const last = work.segments.at(-1);
+  return last === undefined ? null : sha(Buffer.from(last, "utf8"));
+};
 
 const typeOfFileName = (fileName: string): FileType | undefined =>
   BY_EXTENSION[fileName.slice(fileName.lastIndexOf(".") + 1).toLowerCase()];
@@ -168,6 +175,7 @@ export const WORK_DRAWING_HANDLERS: Handlers = {
       summary: body.summary,
       authorId: account.id,
       createdAt: at,
+      afterSegmentHash: lastSegmentHash(work),
       fileName: body.fileName,
       ...upload,
     });
@@ -199,6 +207,7 @@ export const WORK_DRAWING_HANDLERS: Handlers = {
       summary: body.summary,
       authorId: account.id,
       createdAt: now.toISOString(),
+      afterSegmentHash: lastSegmentHash(work),
       fileName: body.fileName,
       ...upload,
     });
@@ -238,5 +247,30 @@ export const WORK_DRAWING_HANDLERS: Handlers = {
       version: shapeVersion(found.version),
       contentBase64: found.version.bytes.toString("base64"),
     });
+  },
+  // R-11: in the order the versions were added; the ids count up across the drawings.
+  "work.replay-drawing-versions.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    const drawingVersions = storeOf(state)
+      .drawings.filter((d) => d.documentId === work.documentId)
+      .flatMap((d) => d.versions.map((v) => ({ d, v })))
+      .sort((a, b) => a.v.id.localeCompare(b.v.id))
+      .map(({ d, v }) => ({
+        afterSegmentHash: v.afterSegmentHash,
+        drawingId: d.id,
+        versionId: v.id,
+        title: d.title,
+        version: v.version,
+        summary: v.summary,
+        preview: {
+          mediaType: v.previewType,
+          byteSize: v.previewBytes.length,
+          sha256: sha(v.previewBytes),
+        },
+      }));
+    return answer({ drawingVersions });
   },
 };

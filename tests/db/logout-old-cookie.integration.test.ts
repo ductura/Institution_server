@@ -2654,6 +2654,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.replay-drawing-versions.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/replay-drawing-versions`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.milestones.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/milestones`,

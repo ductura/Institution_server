@@ -631,6 +631,7 @@ export {
 } from "./research-attachments.ts";
 // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work as versioned attachments.
 export {
+  replayDrawingVersionsGet,
   studentWorkDrawingsGet,
   studentWorkDrawingsPost,
   studentWorkDrawingVersionsPost,

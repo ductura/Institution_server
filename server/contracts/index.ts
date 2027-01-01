@@ -1214,6 +1214,7 @@ export {
   teacherResearchAttachmentsGet,
 } from "./routes/index.ts";
 export {
+  replayDrawingVersionsGet,
   studentWorkDrawingsGet,
   studentWorkDrawingsPost,
   studentWorkDrawingVersionsPost,
