@@ -79,3 +79,20 @@ describe.each([
     expect(textOf(render, "hr:nema")).toBe(textOf(render));
   });
 });
+
+// MEDRI numbers its list "(1)", the Vancouver family "1."; the article lacks what MEDRI requires.
+describe.each([
+  ["Word", renderWorkDocx],
+  ["ODT", renderWorkOdt],
+] as const)("%s, a numbered list with the faculty's marker", (_, render) => {
+  it("marks the entry the spec writes and the family's entry the same way", () => {
+    const file = render({ ...input(), citations: styledCitations("vancouver", "all", "hr:medri") });
+    if (file.status !== "rendered") throw new Error(file.reason);
+    const text = Buffer.from(file.bytes)
+      .toString("utf8")
+      .replace(/<[^>]*>/gu, "");
+    expect(text).toContain("(1) Horvatinčić");
+    expect(text).toContain("(2) Horvatinčić");
+    expect(text).not.toMatch(/[12]\. Horvatinčić/u);
+  });
+});

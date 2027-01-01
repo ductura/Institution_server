@@ -130,13 +130,19 @@ function numbered(
 ): Listed {
   const numbers = new Map<string, number>();
   const entries: string[] = [];
+  // A list of a faculty with its own marker carries it on every line, the family's lines too.
+  const marker = spec?.ishod === "custom-spec" ? spec.numeriranje?.referenceMarker : undefined;
+  const marked = (entry: string, number: number) =>
+    marker === undefined
+      ? entry
+      : `${marker.replace("{n}", String(number))} ${entry.slice(entry.indexOf(" ") + 1)}`;
   for (const [id, source] of cited) {
     const entry = formatted(() =>
       formatNumberedBibliographyEntry(numbers.size + 1, source, style, incomplete),
     );
     if (entry === null) continue;
     numbers.set(id, numbers.size + 1);
-    entries.push((spec && specEntry(spec, source, numbers.size)) ?? entry);
+    entries.push((spec && specEntry(spec, source, numbers.size)) ?? marked(entry, numbers.size));
   }
   return {
     entries,
