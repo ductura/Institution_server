@@ -117,6 +117,7 @@ import {
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
+  createWorkCitationStyleRoutesFor,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
@@ -1258,6 +1259,16 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  "work.imports.review-full.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/review-full`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
+  "work.imports.preview-full.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-full`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.studio.post": {
     path: `/api/v1/works/${randomUUID()}/imports/studio`,
     body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
@@ -1536,6 +1547,19 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/page-shape`,
     body: () => undefined,
+    live: 404,
+  },
+  // FAK-4-SRV: the citation style of a work it may not read is 404, as a missing work.
+  "work.citation-style.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/citation-style`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.citation-style.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/citation-style`,
+    body: () => ({ style: "apa" }),
     live: 404,
   },
   // SRV-V14-SHEET-XLSX: the .xlsx of a work it may not read is 404, as a missing work.
@@ -5842,6 +5866,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.grades.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/grades",
+    body: () => undefined,
+    live: 200,
+  },
   // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
   // an announcement are an empty page.
   "notifications.institution-announcements.list.get": {
@@ -6873,6 +6903,7 @@ const FACTORIES = [
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
   "createWorkPageShapeRouteFor",
+  "createWorkCitationStyleRoutesFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createVerifiedSheetXlsxRouteFor",
@@ -7256,6 +7287,7 @@ const MOUNTED = [
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),
   createWorkPageShapeRouteFor(databases.main),
+  ...createWorkCitationStyleRoutesFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createVerifiedSheetXlsxRouteFor(databases.main),

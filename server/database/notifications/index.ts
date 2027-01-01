@@ -268,6 +268,15 @@ type RubricChangeNotificationRow = {
   readAt: Date | null;
 };
 
+type GradeNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  documentId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -609,6 +618,26 @@ export function createNotifications(withActor: WithActor) {
           `SELECT id, kind, target_id AS "targetId", change_id AS "changeId", to_version AS "toVersion",
                   created_at AS "createdAt", read_at AS "readAt"
              FROM institution.list_rubric_change_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // OC-28 and OC-16: the caller's notifications of a published and of a changed grade. Identifiers
+    // only; institution.list_grade_notifications leaves a row out when the caller is no longer the
+    // student of the work. Up to 51 rows: one more than a page.
+    listGrades: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<GradeNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", document_id AS "documentId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_grade_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
         return withStates(

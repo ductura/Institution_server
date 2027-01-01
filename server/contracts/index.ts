@@ -188,6 +188,7 @@ import {
   workExportTextRoutes,
   workExportRulesRoutes,
   workPageShapeRoutes,
+  workCitationStyleRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -215,6 +216,7 @@ import {
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
+  importV5Routes,
   milestoneVersionRoutes,
   cloudImportRoutes,
   workMilestonesRoutes,
@@ -1061,6 +1063,7 @@ export {
   QuestionnaireInput,
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
+export { WorkCitationStyle, WorkCitationStyleInput, workCitationStylePut } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
 export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
@@ -1076,6 +1079,7 @@ export {
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
   RubricChangeNotificationsPage,
+  GradeNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
@@ -1463,6 +1467,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workExportTextRoutes,
   ...workExportRulesRoutes,
   ...workPageShapeRoutes,
+  ...workCitationStyleRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,
@@ -1490,6 +1495,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,
+  ...importV5Routes,
   ...milestoneVersionRoutes,
   ...cloudImportRoutes,
   ...consultationRecordsRoutes,

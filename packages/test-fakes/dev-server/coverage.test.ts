@@ -4938,6 +4938,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/page-shape`, as: "nastavnik" },
   },
+  // FAK-4-SRV: no style is known for the invented faculty.
+  "work.citation-style.get": {
+    request: { path: `/api/v1/works/${IDS.document}/citation-style`, as: "nastavnik" },
+  },
+  "work.citation-style.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/works/${IDS.document}/citation-style`,
+      as: "student",
+      headers: ORIGIN,
+      body: { style: "apa" },
+    },
+  },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
     prepare: (state) => {
@@ -5197,6 +5210,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.rubric-changes.list.get": {
     request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
   },
+  // OC-28 and OC-16: rows are covered by grade-notification-routes.test.ts.
+  "notifications.grades.list.get": {
+    request: { path: "/api/v1/notifications/grades", as: "student" },
+  },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
     request: {
@@ -5298,6 +5315,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-lists` },
   },
   "work.imports.review.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review` } },
+  "work.imports.review-full.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review-full` } },
+  "work.imports.preview-full.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-full` },
+  },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],
