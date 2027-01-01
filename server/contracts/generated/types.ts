@@ -6707,6 +6707,13 @@ export type Operations = {
     success: { status: 200; body: { "submissionId": string; "revision": number; "acceptedAt": string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "invalid_json" | "forbidden" | "conflict" | "unsupported_media_type" | "invalid_input";
   };
+  "work.submitted-file.get": {
+    params: { "documentId": string; "fileHash": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.submitted-round.get": {
     params: { "documentId": string };
     query: undefined;

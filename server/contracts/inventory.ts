@@ -661,6 +661,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7213112541",
   },
+  // R-94: whether a file is the submitted work, by its SHA-256; Ductus has no such route.
+  "app/api/works/[documentId]/submitted-files/[fileHash]/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github:docs/plan/reprodukcija-i-editor/RED.jsonl#R-94",
+  },
   // SRV-1605 (Ductus#2052 c.7081590679, WEB-2133): the guidance of a teacher on sources (recommendations, required literature, proof requests, the literature mark, the proofs); Ductus has no such route.
   "app/api/teacher/works/[documentId]/source-guidance/route.ts": {
     methods: ["GET"],

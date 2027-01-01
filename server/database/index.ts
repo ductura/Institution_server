@@ -1279,6 +1279,7 @@ export {
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,
 } from "./teacher-submitted-version/index.ts";
+export { createWorkFiles, type SubmittedFileOutcome, type WorkFiles } from "./work-file/index.ts";
 // PROC-RAZGOVOR-SRV: the suggested conversation questions of a submitted work.
 export {
   createInterviewQuestionSuggestions,

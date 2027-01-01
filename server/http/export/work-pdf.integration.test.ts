@@ -523,3 +523,53 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     await running.close();
   }
 });
+
+it("keeps the hash of a PDF issued from the submitted text, and only of that (R-94)", async () => {
+  const found = {
+    status: "found",
+    body: BODY,
+    title: "Demo",
+    institution: "demo",
+    student: "",
+    faculty: null,
+    citationStyle: "fpzg",
+    printVersion: 1,
+  } as const;
+  const read = vi.fn(async (token: string): Promise<PdfSource> => {
+    if (token === STALE) return { ...found, kind: "submitted", hash: sha("drugi tekst") };
+    return { ...found, kind: token === OWNER ? "saved" : "submitted", hash: sha(BODY) };
+  });
+  const issued = vi.fn(async (token: string) => {
+    if (token === ENDED) throw new Error("izmišljeni kvar baze");
+  });
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute, createWorkPdfWithUncitedRoute, createWorkPdfChoiceRoute].map(
+      (create) => create(read, async () => PDF, undefined, issued),
+    ),
+  });
+  const get = (token: string, tail = "") =>
+    fetch(
+      `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf${tail}`,
+      { headers: { cookie: `__Host-ductus_session=${token}` } },
+    );
+  try {
+    expect((await get(OWNER)).status).toBe(200);
+    expect((await get(STALE)).status).toBe(503);
+    expect(issued).not.toHaveBeenCalled();
+    for (const tail of ["", "/with-uncited?uncited=all", "/choice?highlights=none"]) {
+      expect((await get(MENTOR, tail)).status).toBe(200);
+      expect(issued).toHaveBeenLastCalledWith(MENTOR, "demo-work", sha(BODY), sha(PDF));
+    }
+    expect(issued).toHaveBeenCalledTimes(3);
+    // The record is not a condition of the download.
+    const kept = await get(ENDED);
+    expect(kept.status).toBe(200);
+    expect(await kept.json()).toMatchObject({ outputSha256: sha(PDF) });
+  } finally {
+    await running.close();
+  }
+});

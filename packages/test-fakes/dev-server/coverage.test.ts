@@ -42,6 +42,7 @@ import {
   seedReceivedReview,
 } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
+import { issuedPdf } from "./teacher-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
 import { FAKE_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
@@ -821,6 +822,9 @@ const SUBMIT: Step = {
   body: { documentId: IDS.document, revision: 1 },
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
+
+/** R-94: the SHA-256 of the invented PDF the export routes issue. */
+const ISSUED_PDF_SHA256 = createHash("sha256").update(issuedPdf()).digest("hex");
 
 const DELETION_REQUEST_ID = "00000000-0000-4000-8000-0000000000c1";
 function seedPendingDeletion(state: State): void {
@@ -6084,6 +6088,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/teacher/fast-path",
       as: "nastavnik",
       body: { assignmentId: IDS.assignment },
+    },
+  },
+  // R-94: the invented PDF of the export route, once the work is submitted.
+  "work.submitted-file.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/works/${IDS.document}/submitted-files/${ISSUED_PDF_SHA256}`,
+      as: "nastavnik",
     },
   },
   "teacher.work.submitted-version.get": {

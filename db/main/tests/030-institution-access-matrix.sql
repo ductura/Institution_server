@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12365);
+SELECT plan(12373);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2864,6 +2864,19 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.legal_holds()'), 
   format('SRV-1305: %s lists the legal holds: %s', c.actor, c.result))
 FROM (VALUES
   ('iva', '0'), ('lea', '0'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- R-94: the hashes of the PDFs issued from a submission. The table has forced RLS and only its
+-- owner reaches it; the web role runs two RPCs that open with the relation to the work. The rest
+-- is in 579-issued-work-file.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),
+  'R-94: issued_work_file has forced RLS and no privilege outside its owner')
+  FROM pg_class c WHERE c.oid = 'evidence.issued_work_file'::regclass;
+SELECT is(pg_temp.ask(c.actor, $$ SELECT coalesce(app.submitted_file_revision('nema-rada', repeat('a', 64))::text, 'other') $$), c.result,
+  format('R-94: %s asks about a file of an unknown work: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'ZD403: forbidden'), ('lea', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
   ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 SELECT is(pg_temp.ask_as(c.role, 'iva', $$ SELECT app.is_on_legal_hold('work', 'doc-a')::text $$), c.result,
@@ -6956,6 +6969,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.create_mentor_note_with_key(uuid,uuid,text)'),
   ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
   ('institution.record_institution_announcement_emails(uuid,integer)'),
+  -- R-94: which file is the submitted work; 579-issued-work-file.sql.
+  ('app.record_issued_work_file(text,text,text)'), ('app.submitted_file_revision(text,text)'),
   -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
   ('app.place_legal_hold_with_key(uuid,text,text,text)'),
   -- R-152: the withheld items of a legal hold.

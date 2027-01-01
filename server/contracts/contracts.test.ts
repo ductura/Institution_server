@@ -193,6 +193,7 @@ describe("route inventory", () => {
       "teacher.work-citation-style-second.get: app/api/teacher/works/[documentId]/citation-style/v2/route.ts is not in the inventory",
       "teacher.work-submission-citation-styles.get: app/api/teacher/works/[documentId]/submissions/citation-styles/route.ts is not in the inventory",
       "teacher.work.submitted-version.get: app/api/teacher/works/[documentId]/submitted-versions/[revision]/route.ts is not in the inventory",
+      "work.submitted-file.get: app/api/works/[documentId]/submitted-files/[fileHash]/route.ts is not in the inventory",
       "work.origin-composition.get: app/api/works/[documentId]/origin-composition/route.ts is not in the inventory",
       "work.origin-segments.get: app/api/works/[documentId]/origin-segments/route.ts is not in the inventory",
       "work.origin-segments.post: app/api/works/[documentId]/origin-segments/route.ts is not in the inventory",
