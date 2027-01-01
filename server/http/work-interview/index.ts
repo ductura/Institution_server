@@ -41,6 +41,7 @@ const REFUSALS = new Map<string, readonly [number, string]>([
 type Input = {
   paragraphRef?: string | null;
   questionText?: string;
+  atRevision?: number | null;
   consultationSlotId?: string;
   place?: string;
   at?: string;
@@ -93,7 +94,14 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
       [GET.id, () => store.get(token, documentId)],
       [
         ADD_QUESTION.id,
-        () => store.addQuestion(token, documentId, input.paragraphRef ?? null, input.questionText!),
+        () =>
+          store.addQuestion(
+            token,
+            documentId,
+            input.paragraphRef ?? null,
+            input.questionText!,
+            input.atRevision ?? null,
+          ),
       ],
       [
         CLOSE_QUESTION.id,

@@ -12569,7 +12569,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['questionText'] === 'string') &&
       value['questionText'].length <= 2000 &&
       value['questionText'].length >= 1 &&
-      Object.getOwnPropertyNames(value).every(key => ['paragraphRef', 'questionText'].includes(key))
+      (value['atRevision'] !== undefined ? ((((typeof value['atRevision'] === 'number' && Number.isInteger(value['atRevision'])) && value['atRevision'] <= 9007199254740991 && value['atRevision'] >= 1) || ((value['atRevision'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['paragraphRef', 'questionText', 'atRevision'].includes(key))
     )
   }),
   "work.interview.get:params": (() => {

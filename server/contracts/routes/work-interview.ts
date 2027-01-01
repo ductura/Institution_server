@@ -54,6 +54,8 @@ export const Criterion = closed({
   criterionId: CriterionId,
   title: Type.String({ minLength: 1, maxLength: 120 }),
 });
+/** A saved revision of the work: the moment of its record a question is about (EF-172, R-30). */
+const AtRevision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 const Question = closed({
   id: Id,
   /** The paragraph the question is about; null is a general question. */
@@ -66,6 +68,8 @@ const Question = closed({
   closing: Type.Optional(Closing),
   /** Present only on a linked question, and to the student only while the criterion is in the rubric they read. */
   criterion: Type.Optional(Criterion),
+  /** Present only on a question asked at a moment of the record. */
+  atRevision: Type.Optional(AtRevision),
 });
 const Explanation = closed({
   id: Id,
@@ -154,6 +158,8 @@ export const workInterviewRoutes = [
       body: closed({
         paragraphRef: Type.Optional(Type.Union([Text(256), Type.Null()])),
         questionText: Text(2000),
+        // The teacher must be able to see that revision, as for a comment (422); it does not change later.
+        atRevision: Type.Optional(Type.Union([AtRevision, Type.Null()])),
       }),
     },
     responses: [{ status: 201, description: "the question", body: Question }],
