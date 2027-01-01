@@ -19,6 +19,7 @@ import {
   isForbiddenCodePoint,
   type ListLevelV5,
   type BlockLayout,
+  markV5Type,
   type Mark,
   type MarkV5,
   MAX_PARAGRAPH_INDENT,
@@ -385,6 +386,8 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       const align = valOf(childW(rPr, "vertAlign"));
       script = align === "superscript" ? "sup" : align === "subscript" ? "sub" : undefined;
       look = runMarksOf(rPr);
+      // The two underline marks never stand together.
+      if (look.some((mark) => markV5Type(mark) === "underlineStyle")) underline = false;
     }
     if (toggle(childW(rPr, "b"))) marks.push("bold");
     if (toggle(childW(rPr, "i"))) marks.push("italic");
@@ -565,19 +568,10 @@ const ALIGNMENTS: ReadonlyMap<string, ParagraphAlignment> = new Map([
 const INDENT_TWIPS = 360;
 
 /**
- * The alignment and indent set on the paragraph itself, as far as document v5 can say them: a
- * style's are not taken, so the look a file gets from its styles is not frozen into the text.
- * An indent is taken only when it is whole steps of the left side and nothing else.
+ * What is set on the paragraph itself, as far as document v5 can say it: a style's is not taken,
+ * so the look a file gets from its styles is not frozen into the text. An indent is taken only
+ * when it is whole steps of the left side and nothing on the right.
  */
-function directLookOf(pPr: XmlElement | undefined): ParagraphLayout {
-  const { align, indent, layout } = paragraphLookOf(pPr);
-  return {
-    ...(align === undefined ? {} : { align }),
-    ...(indent === undefined ? {} : { indent }),
-    ...(layout === undefined ? {} : { layout }),
-  };
-}
-
 function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
   if (pPr === undefined) return {};
   const align = ALIGNMENTS.get(valOf(childW(pPr, "jc")) ?? "");
@@ -585,17 +579,43 @@ function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
   const twips = (name: string) =>
     ind === undefined ? 0 : Number(attributeOf(ind, W_NS, name) ?? 0);
   const left = twips("left") || twips("start");
-  const others = ["right", "end", "firstLine", "hanging"].some(
-    (name) => twips(name) !== 0 || twips(`${name}Chars`) !== 0,
+  const others = ["right", "end", "leftChars", "startChars", "rightChars", "endChars"].some(
+    (name) => twips(name) !== 0,
   );
-  const indent = left / INDENT_TWIPS;
-  const whole = Number.isInteger(indent) && indent >= 1 && indent <= MAX_PARAGRAPH_INDENT;
+  const steps = left / INDENT_TWIPS;
+  const indent =
+    !others && Number.isInteger(steps) && steps >= 1 && steps <= MAX_PARAGRAPH_INDENT
+      ? (steps as ParagraphIndent)
+      : undefined;
+  let { layout } = paragraphLookOf(pPr);
+  // A hanging first line without its indent would stand outside the margin.
+  if (left !== 0 && indent === undefined && (layout?.firstLineIndent ?? 0) < 0)
+    layout = without(layout, "firstLineIndent");
   return {
     ...(align === undefined ? {} : { align }),
-    ...(whole && !others && twips("leftChars") === 0 && twips("startChars") === 0
-      ? { indent: indent as ParagraphIndent }
-      : {}),
+    ...(indent === undefined ? {} : { indent }),
+    ...(layout === undefined ? {} : { layout }),
   };
+}
+
+/** The layout without one key; undefined when nothing is left. */
+function without(layout: BlockLayout | undefined, key: keyof BlockLayout): BlockLayout | undefined {
+  const rest = Object.entries(layout ?? {}).filter(([name]) => name !== key);
+  return rest.length === 0 ? undefined : (Object.fromEntries(rest) as BlockLayout);
+}
+
+/**
+ * The layout of a heading, a list item or a quote, which have no indent of their own: a first line
+ * set together with a left indent would be measured from a margin the block does not keep.
+ */
+function formatOf(pPr: XmlElement | undefined): ParagraphLayout {
+  let { layout } = paragraphLookOf(pPr);
+  const ind = pPr === undefined ? undefined : childW(pPr, "ind");
+  const left =
+    ind !== undefined &&
+    ["left", "start"].some((name) => Number(attributeOf(ind, W_NS, name) ?? 0) !== 0);
+  if (left) layout = without(layout, "firstLineIndent");
+  return layout === undefined ? {} : { layout };
 }
 
 function readParagraph(paragraph: XmlElement, context: Context): void {
@@ -626,14 +646,16 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   if (kind.kind === "heading") dropOwnNumber(context, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
-    // Only a paragraph of the body keeps its own alignment and indent (document v5).
+    // Only a block of the body keeps its layout, and only a paragraph its alignment and indent.
     // Over a style every key the paragraph sets counts, also one that takes the style's away.
     const layout =
-      context.v4.layout === true && listed.kind === "paragraph"
-        ? own === undefined
-          ? layoutOf(pPr)
-          : { style: own.id, ...directLookOf(pPr) }
-        : undefined;
+      context.v4.layout !== true
+        ? undefined
+        : listed.kind !== "paragraph"
+          ? formatOf(pPr)
+          : own === undefined
+            ? layoutOf(pPr)
+            : { style: own.id, ...paragraphLookOf(pPr) };
     formatting?.paragraph(pPr, runs, layout);
     context.v4.paragraph(listed, runs, layout);
     return;
