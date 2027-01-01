@@ -1,6 +1,6 @@
 -- migrate:up
 -- OC-8: scan the existing publications only after the transaction that replaced the checks
--- (20261231150000) has released the exclusive table lock.
+-- (20261231235100) has released the exclusive table lock.
 SET LOCAL ROLE ductus_identity;
 ALTER TABLE collaboration.assessment_publication VALIDATE CONSTRAINT assessment_publication_content_check;
 ALTER TABLE collaboration.assessment_publication VALIDATE CONSTRAINT assessment_publication_explanations_check;
