@@ -48,7 +48,7 @@ it("gives the owner the checked package of the published grade and everyone else
     await db.exec(`
       SET LOCAL ROLE ductus_identity;
       INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
-        SELECT id, institution_id, 'Izmišljenko', 'Prezimenić' FROM identity.user_account;
+        SELECT id, institution_id, 'Izmišljenko', 'Prezimenić' FROM person;
       RESET ROLE;
     `);
 
