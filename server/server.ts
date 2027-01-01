@@ -93,6 +93,7 @@ import {
   createReplayMomentsRoutesFor,
   createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
+  createEditingPlaceRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
@@ -765,6 +766,7 @@ async function main(): Promise<void> {
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       ...createVersionNotesRoutesFor(databases.main),
+      ...createEditingPlaceRoutesFor(databases.main),
       ...createReplayMomentsRoutesFor(databases.main),
       ...createWorkRulesAtStartRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).

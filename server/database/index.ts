@@ -1552,6 +1552,12 @@ export {
   type VersionNotes,
 } from "./version-notes/index.ts";
 export {
+  createEditingPlaces,
+  type EditingPlace,
+  type EditingPlaceResult,
+  type EditingPlaces,
+} from "./editing-place/index.ts";
+export {
   CHANGE_CRITERIA_LIMIT,
   type ChangeCriteria,
   type ChangeCriterionLink,
