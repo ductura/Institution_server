@@ -407,6 +407,12 @@ export {
   thesisTopicRoutes,
 } from "./thesis-topic.ts";
 export {
+  REPOSITORY_LICENCES,
+  RepositoryDetails,
+  RepositoryDetailsInput,
+  repositoryDetailsRoutes,
+} from "./repository-details.ts";
+export {
   THESIS_COMMITTEE_MAX_MEMBERS,
   THESIS_COMMITTEE_ROLES,
   ThesisCommitteeInput,
@@ -551,6 +557,8 @@ export {
   ownReuseRoutes,
   studentWorkOwnReuseGet,
 } from "./own-reuse.ts";
+export { submissionContentsRoutes } from "./submission-contents.ts";
+export { submissionReflectionRoutes } from "./submission-reflections.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {

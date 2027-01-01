@@ -80,6 +80,18 @@ const PackagedAttachment = closed({
   description: Description,
   citation: Citation,
 });
+/** ED-NOV-02-SRV: a file handed in with a thesis, as the package for the repository lists it; its bytes are read by its id. */
+export const RepositoryAttachment = closed({
+  attachmentId: AttachmentId,
+  kind: Kind,
+  fileName: FileName,
+  mediaType: MediaType,
+  byteSize: Type.Integer({ minimum: 1, maximum: MAX_FILE_BYTES }),
+  sha256: Sha256,
+  title: DESCRIPTION_FIELDS.title,
+  authors: DESCRIPTION_FIELDS.authors,
+  license: DESCRIPTION_FIELDS.license,
+});
 const SubmissionPackage = closed({
   state: Type.Union([Type.Literal("none"), Type.Literal("pending"), Type.Literal("confirmed")]),
   submittedAt: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),

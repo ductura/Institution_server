@@ -864,6 +864,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173074345",
   },
+  // ED-NOV-02-SRV: what a student adds to a thesis for the repository.
+  "app/api/works/[documentId]/repository-details/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // SRV-V16-POVJERENSTVO-ZAPIS (val16-razlika): the committee of a thesis as a list kept with the work.
   "app/api/works/[documentId]/thesis-committee/route.ts": {
     methods: ["GET", "PUT"],
@@ -873,6 +878,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/repository-package/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7605992785",
+  },
+  // ED-NOV-02-SRV: the second version of that package, with the record of the student, read only.
+  "app/api/works/[documentId]/repository-package/v2/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
   },
   // SRV-V16-POPIS-FAKULTET (val16-razlika): the theses of the faculty for the registrar's office, read only.
   "app/api/institution/thesis-overview/route.ts": {
@@ -1221,6 +1231,25 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/late-submissions/route.ts": {
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
+  },
+  // TEH-54: what each submission was made of, with the version and the hash of each element.
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-contents/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
+  "app/api/student/assignments/[assignmentId]/submission-contents/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
+  // EF-14: a student's reflection on one submission, with the comment threads it answers.
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-reflections/route.ts":
+    {
+      methods: ["GET"],
+      source: "ductura/.github@main:docs/plan/PLAN.md",
+    },
+  "app/api/student/assignments/[assignmentId]/submission-reflections/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
   },
   // SRV-IZJAVA-PITANJE (Ductus#2055 c.7114546002, owner decision of 23. 11. 2026): the
   // teacher's optional question with the declaration.

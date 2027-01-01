@@ -17,6 +17,7 @@ import {
   verifyEvidenceLogInclusion,
   verifySignedSubmissionReceiptV2,
   type SignedSubmissionReceiptV2,
+  type SubmissionElement,
 } from "../../domain/index.ts";
 import { writeZip } from "../export/index.ts";
 import { renderReceiptPdf, type ReceiptPdfLabels } from "../receipt-pdf/index.ts";
@@ -89,6 +90,11 @@ export type PortableRecordInput = {
    * bytes student.receipt-pdf.get gives; null only for a receipt without one.
    */
   readonly confirmationCode: string | null;
+  /**
+   * TEH-54: what the submission was made of, so the PDF lists it as
+   * student.receipt-pdf.get does; null when no list is stored.
+   */
+  readonly elements: readonly SubmissionElement[] | null;
   /** R-25: signs the list of files, and the record is v2; absent is v1, whose list is not signed. */
   readonly signList?: PortableListSigner;
 };
@@ -208,7 +214,13 @@ export async function buildPortableRecord(
     [FILES.text, text],
     [
       FILES.pdf,
-      await renderReceiptPdf(receipt, input.origin, input.labels, input.confirmationCode),
+      await renderReceiptPdf(
+        receipt,
+        input.origin,
+        input.labels,
+        input.confirmationCode,
+        input.elements,
+      ),
     ],
   ]);
   if (day.status === "included") {

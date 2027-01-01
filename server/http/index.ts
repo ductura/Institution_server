@@ -44,6 +44,7 @@ export { createPeerReviewRoutesFor } from "./peer-review/index.ts";
 export { createQualitativeCodesRoutesFor } from "./qualitative-codes.ts";
 export { createThesisRoutesFor } from "./thesis/index.ts";
 export { createThesisTopicRoutesFor } from "./thesis-topic/index.ts";
+export { createRepositoryDetailsRoutesFor } from "./repository-details/index.ts";
 export { createThesisCommitteeRoutesFor } from "./thesis-committee/index.ts";
 export { createThesisOverviewRoutesFor } from "./thesis-overview/index.ts";
 export {
@@ -509,6 +510,14 @@ export {
 export { createLateRuleRoutes, createLateRuleRoutesFor } from "./late-rule/index.ts";
 export { createSourceRuleRoutes, createSourceRuleRoutesFor } from "./source-rule/index.ts";
 export { createOwnReuseRoute, createOwnReuseRouteFor } from "./own-reuse/index.ts";
+export {
+  createSubmissionContentsRoutes,
+  createSubmissionContentsRoutesFor,
+} from "./submission-contents/index.ts";
+export {
+  createSubmissionReflectionRoutes,
+  createSubmissionReflectionRoutesFor,
+} from "./submission-reflections/index.ts";
 export { createLateSubmissionRoutes, createLateSubmissionRoutesFor } from "./late-submission.ts";
 export {
   createSubmissionReconstructionRoutes,
@@ -850,6 +859,8 @@ export {
 export {
   createRepositoryPackageRoute,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRoute,
+  createRepositoryPackageSecondRouteFor,
 } from "./work-export/index.ts";
 export {
   createWorkExportSlidesRoute,
@@ -948,12 +959,14 @@ export {
 export { createStudentNoticeRoute, createStudentNoticeRouteFor } from "./student-notice.ts";
 export { createReceiptPdfRoutesFor } from "./receipt-pdf.ts";
 export {
-  codeForRecord,
+  additionsForRecord,
   createSubmissionConfirmationCode,
-  createSubmissionConfirmationCodeFor,
+  createReceiptAdditionsFor,
   showsReceiptOf,
   type SubmissionConfirmationCode,
   type SubmissionConfirmationCodeRefusal,
+  type SubmissionElements,
+  type SubmissionElementsReader,
 } from "./submission-confirmation-code.ts";
 export {
   createStudentConversationsRoute,

@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ELEMENTS,
   PAYLOAD,
   sourceOf,
   SUBMISSION_ID,
@@ -126,6 +127,7 @@ async function start(over: Partial<SubmissionPackageRouteDeps> = {}): Promise<st
       dailyRoot: async () => ({ status: "pending" }),
       origin: ORIGIN,
       code: await fakeCode(),
+      elements: async (_token, _assignmentId, id) => (id === SUBMISSION_ID ? ELEMENTS : null),
       now: () => clock,
       ...over,
     }),
@@ -222,10 +224,12 @@ describe("student.submission-package-link.post and student.submission-package.ge
       payloadDigestSha256: source.payloadDigestSha256,
       signature: source.signature,
     } as Parameters<typeof renderReceiptPdf>[0];
-    const routePdf = Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr, CODE));
+    const routePdf = Buffer.from(
+      await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr, CODE, ELEMENTS),
+    );
     expect(Buffer.from(pdf).equals(routePdf)).toBe(true);
     expect(
-      routePdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr))),
+      routePdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr, CODE))),
     ).toBe(false);
   });
 
@@ -245,7 +249,7 @@ describe("student.submission-package-link.post and student.submission-package.ge
     } as Parameters<typeof renderReceiptPdf>[0];
     expect(
       Buffer.from(await response.arrayBuffer()).equals(
-        Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr)),
+        Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr, null, ELEMENTS)),
       ),
     ).toBe(true);
   });

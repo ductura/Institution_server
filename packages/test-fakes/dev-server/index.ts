@@ -93,6 +93,8 @@ import { ASSIGNMENT_TITLE_PAGE_HANDLERS } from "./assignment-title-page-routes.t
 import { ANONYMOUS_GRADING_HANDLERS } from "./anonymous-grading-routes.ts";
 import { FORMAT_RULES_HANDLERS } from "./format-rules-routes.ts";
 import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
+import { SUBMISSION_CONTENTS_HANDLERS } from "./submission-contents-routes.ts";
+import { SUBMISSION_REFLECTION_HANDLERS } from "./submission-reflections-routes.ts";
 import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
 import { DECLARATION_REQUIRED_HANDLERS } from "./declaration-required-routes.ts";
 import { PROFILE_TOOLS_HANDLERS } from "./profile-tools-routes.ts";
@@ -178,6 +180,7 @@ import { STUDY_CONFIRMATION_HANDLERS } from "./study-confirmation-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { REPOSITORY_DETAILS_HANDLERS } from "./repository-details-routes.ts";
 import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
 import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
 import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
@@ -274,6 +277,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ANALYSIS_HANDLERS,
   ...THESIS_HANDLERS,
   ...THESIS_TOPIC_HANDLERS,
+  ...REPOSITORY_DETAILS_HANDLERS,
   ...THESIS_COMMITTEE_HANDLERS,
   ...REPOSITORY_PACKAGE_HANDLERS,
   ...THESIS_OVERVIEW_HANDLERS,
@@ -366,6 +370,8 @@ export const DEV_HANDLERS: Handlers = {
   ...LATE_RULE_HANDLERS,
   ...SOURCE_RULE_HANDLERS,
   ...OWN_REUSE_HANDLERS,
+  ...SUBMISSION_CONTENTS_HANDLERS,
+  ...SUBMISSION_REFLECTION_HANDLERS,
   // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
   ...DEADLINE_REQUEST_HANDLERS,
   // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.

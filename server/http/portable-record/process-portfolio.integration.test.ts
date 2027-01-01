@@ -8,10 +8,12 @@
 // the whole portfolio. Every token, id and text is invented.
 import { createHash } from "node:crypto";
 
+import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { messagesHr, receiptPdfHr } from "../../../locales/index.ts";
 import {
+  ELEMENTS,
   PAYLOAD,
   sourceOf,
   TEXT,
@@ -20,6 +22,7 @@ import {
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createPortfolioReader } from "../../database/index.ts";
 import {
+  PORTABLE_RECORD_FILES,
   PROCESS_PORTFOLIO_FILES,
   verifyPortableRecord,
   verifyProcessPortfolio,
@@ -135,6 +138,9 @@ async function start(over: Partial<ProcessPortfolioRouteDeps> = {}): Promise<str
         dailyRoot: async () => ({ status: "pending" }),
         origin: ORIGIN,
         code,
+        // TEH-54: only the first submission has a stored list.
+        elements: async (_token, _assignmentId, id) =>
+          id === PAYLOAD.submissionId ? ELEMENTS : null,
         labels: { receiptPdf: receiptPdfHr, portfolio: messagesHr.evidenceExport.portfolio },
         ...over,
       }),
@@ -198,6 +204,11 @@ describe("student.process-portfolio.post", () => {
         ok: true,
         submissionId: expected[i]![0],
       });
+      // The receipt of a submission with a stored list has the page of the list.
+      const pdf = await PDFDocument.load(inner.get(PORTABLE_RECORD_FILES.pdf)!, {
+        updateMetadata: false,
+      });
+      expect(pdf.getPageCount()).toBe(expected[i]![0] === PAYLOAD.submissionId ? 2 : 1);
     }
     const manifest = JSON.parse(text(files.get(PROCESS_PORTFOLIO_FILES.manifest)));
     expect(manifest.works.map((w: Row) => [w.courseName, w.evidenceRecord])).toEqual([
