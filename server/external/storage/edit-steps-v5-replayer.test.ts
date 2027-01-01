@@ -1038,3 +1038,36 @@ describe("class 115: the line break (§2.23)", () => {
     expect(editStepsV4Schema().nodes).not.toHaveProperty("hardBreak");
   });
 });
+
+describe("fields of a code block (v5 §2.26)", () => {
+  const withAttrs = (state: EditStepsV4Document, attrs: Record<string, unknown>) => {
+    const tr = new Transform(state.doc);
+    tr.setNodeMarkup(0, null, { ...tr.doc.nodeAt(0)!.attrs, ...attrs });
+    return { tr, steps: record(tr) };
+  };
+  const codeState = () => {
+    let state = play(zero(), (tr) => tr.insert(1, schema.text("a = 1\nb = 2\nc = 3"))).state;
+    state = play(state, (tr) => {
+      tr.setNodeMarkup(0, schema.nodes.codeBlock, { nodeId: P0, language: "python" });
+    }).state;
+    return replayer.apply(
+      state,
+      event(withAttrs(state, { highlightLines: [{ from: 2, to: 3 }] }).steps),
+    );
+  };
+
+  it("changes the language of a block that has highlighted lines", () => {
+    const next = replayer.apply(
+      codeState(),
+      event(withAttrs(codeState(), { language: "java" }).steps),
+    );
+    expect(replayer.toCanonical(next)).toMatchObject({
+      nodes: [{ language: "java", highlightLines: [{ from: 2, to: 3 }] }],
+    });
+  });
+
+  it("still refuses a line past the text of the block", () => {
+    const { steps } = withAttrs(codeState(), { highlightLines: [{ from: 2, to: 4 }] });
+    expect(() => replayer.toCanonical(replayer.apply(codeState(), event(steps)))).toThrow();
+  });
+});

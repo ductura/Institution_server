@@ -55,6 +55,8 @@ import {
   MARK_V5_ORDER,
   MAX_CITATION_AFFIX_CODE_POINTS,
   MAX_CITATION_ALSO,
+  MAX_CODE_HIGHLIGHT_RANGES,
+  MAX_CODE_ORIGIN_LINE,
   MAX_CITATION_LOCATOR_CODE_POINTS,
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
@@ -1701,7 +1703,23 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   } else if (rule.content !== null) {
     block.children = ((node.content ?? []) as InlineV4[]).map(documentInline);
   }
+  // A code block without text is the wrapper of a `replaceAround` (a change of
+  // its fields): its lines stay in the document, so the step cannot bound
+  // `highlightLines` (§2.26). The resulting document does.
+  if (node.type === "codeBlock" && node.content === undefined) {
+    const lines = highlightedUpTo(block.highlightLines);
+    if (lines > 1) block.children = [{ marks: [], text: "\n".repeat(lines - 1), type: "text" }];
+  }
   return block;
+}
+
+/** The last line the ranges name; their shape is judged by the validator. */
+function highlightedUpTo(ranges: unknown): number {
+  if (!Array.isArray(ranges) || ranges.length > MAX_CODE_HIGHLIGHT_RANGES) return 0;
+  const ends = ranges.map((range: unknown) =>
+    isPlainObject(range) && Number.isInteger(range.to) ? (range.to as number) : 0,
+  );
+  return Math.min(Math.max(0, ...ends), MAX_CODE_ORIGIN_LINE);
 }
 
 /**
