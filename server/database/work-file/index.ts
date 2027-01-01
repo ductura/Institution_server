@@ -1,7 +1,7 @@
 // R-94: which file is the submitted work. The server keeps the SHA-256 of every
 // PDF it issued from a submission and later names the revision such a file
 // shows. The access decision and the live submission are the database's
-// (migration 20270101040000); no file and no text passes here.
+// (migration 20270101012000); no file and no text passes here.
 import type { WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 

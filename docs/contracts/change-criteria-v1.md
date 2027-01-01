@@ -4,7 +4,7 @@
 
 Kod:
 
-- migracija `db/main/migrations/20270101060000_change_criteria.sql`, pgTAP `db/main/tests/581-change-criteria.sql`;
+- migracija `db/main/migrations/20270101013000_change_criteria.sql`, pgTAP `db/main/tests/581-change-criteria.sql`;
 - ugovor `server/contracts/routes/change-criteria.ts`, vektori `server/contracts/vectors/teacher.change-criteria.get.json` i `teacher.change-criterion.put.json`;
 - priključak baze `server/database/change-criteria/`, HTTP rub `server/http/change-criteria/`;
 - lažni dev server `packages/test-fakes/dev-server/change-criteria-routes.ts`.
