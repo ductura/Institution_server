@@ -336,6 +336,10 @@ const EVERY_FORM = [
   text("Eksponent", '<w:vertAlign w:val="superscript"/>'),
   text("Indeks", '<w:vertAlign w:val="subscript"/>'),
   text("Crta", '<w:u w:val="single"/>'),
+  text("Kapitalke", "<w:smallCaps/>"),
+  text("Boja", '<w:color w:val="1849DC"/>'),
+  text("Razmak", '<w:spacing w:val="20"/>'),
+  text("Marker", '<w:highlight w:val="yellow"/>'),
 ].join("");
 const EVERY_LAYOUT = [
   formed('<w:jc w:val="center"/>', EVERY_FORM),
@@ -361,7 +365,9 @@ it.each([
     };
     expect(Value.Check(of.responses[0]!.body!, body)).toBe(true);
     const content = JSON.stringify(body.content);
-    expect(content).not.toMatch(/"(strike|sup|sub)"|"indent"/u);
+    expect(content).not.toMatch(
+      /"(strike|sup|sub|smallCaps|textColor|letterSpacing|highlight)"|"indent"/u,
+    );
     // A picture has an `align` of its own in the contract.
     expect(
       body.content.nodes.filter((node) => node["type"] !== "image" && "align" in node),
@@ -371,6 +377,9 @@ it.each([
       expect(body.formattingOmitted!.map(({ kind }) => kind)).toEqual(
         expect.arrayContaining([
           "alignment",
+          "caps",
+          "color",
+          "highlight",
           "indent",
           "strikethrough",
           "subscript",
@@ -491,12 +500,25 @@ it.each(["review-full", "preview-full", "review-cited", "preview-cited"])(
     const shape = contract.responses[0]!.body!;
     expect([...Value.Errors(shape, body)].map(({ path }) => path)).toEqual([]);
     const text = JSON.stringify(body.content);
-    for (const form of ['"align":"justify"', '"indent":2', '"strike"', '"sup"', '"sub"'])
+    for (const form of [
+      '"align":"justify"',
+      '"indent":2',
+      '"strike"',
+      '"sup"',
+      '"sub"',
+      '"smallCaps"',
+      '"color":"blue"',
+      '"twips":20',
+      '"highlight"',
+    ])
       expect(text).toContain(form);
     // Still left out: double strikethrough (v5 has one line), a table cell (plain text) and
     // the alignment or indent of a heading and a quote. Single strikethrough is kept.
     expect(body.formattingOmitted).toEqual([
       { kind: "alignment", count: 2 },
+      { kind: "caps", count: 1 },
+      { kind: "color", count: 1 },
+      { kind: "highlight", count: 1 },
       { kind: "indent", count: 1 },
       { kind: "strikethrough", count: 5 },
       { kind: "subscript", count: 1 },

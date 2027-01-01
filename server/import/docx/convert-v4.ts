@@ -37,6 +37,9 @@ import {
   isAllowedTrimmedText,
   type MarkV4,
   type MarkV5,
+  MARK_V5_ORDER,
+  marksV4Key,
+  markV5Type,
   MAX_EVIDENCE_SEGMENT_BYTES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_FORMULA_TEX_CODE_POINTS,
@@ -400,13 +403,16 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
     if (clean === "") continue;
     const text = afterTex(lastTex, clean);
     lastTex = ownTex;
-    // `strike`, `sup` and `sub` are read only for document v5 (convert.ts).
+    // `strike`, `sup`, `sub` and the look are read only for document v5 (convert.ts).
     const marks: MarkV5[] = [...run.marks];
     if (run.underline && !reader.basic) marks.push("underline");
     if (run.strike) marks.push("strike");
     if (run.script) marks.push(run.script);
-    marks.push("imported");
-    if (group === undefined || group.marks.join() !== marks.join()) {
+    marks.push(...(run.look ?? []), "imported");
+    marks.sort(
+      (a, b) => MARK_V5_ORDER.indexOf(markV5Type(a)) - MARK_V5_ORDER.indexOf(markV5Type(b)),
+    );
+    if (group === undefined || marksV4Key(group.marks) !== marksV4Key(marks)) {
       flush();
       group = { marks, parts: [] };
     }
@@ -706,7 +712,7 @@ export function convertDocumentV4(
   basic = false,
   /**
    * Only the text marks and paragraph fields the preview-lists and review routes publish: no
-   * `strike`, `sup`, `sub`, `align` or `indent` in the content; they are counted as left out.
+   * `strike`, `sup`, `sub`, look, `align` or `indent` in the content; they are counted as left out.
    */
   narrow = false,
   /** Reads the citations; the id of a source by its record (citations.ts). */
