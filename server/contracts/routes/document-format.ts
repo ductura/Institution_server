@@ -49,6 +49,8 @@ export type DocumentFormatV5 = {
   readonly refusedMacroCommands: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
+  /** `form` of a cross reference; without it the reference is the full name (§2.32). */
+  readonly crossReferenceForms: readonly string[];
   /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
   readonly sourceRequired: readonly string[];
   /** The optional fields of every source, whatever its type. */
@@ -126,6 +128,7 @@ const KEYS = [
   "colors",
   "columnAlignments",
   "columnWidthUnit",
+  "crossReferenceForms",
   "format",
   "gutterTwips",
   "hardBreakBlocks",
@@ -310,6 +313,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxParagraphStyles: count("maxParagraphStyles", 1),
     maxParagraphStyleNameCodePoints: count("maxParagraphStyleNameCodePoints", 1),
     paragraphStyleMarks: names(value.paragraphStyleMarks, "paragraphStyleMarks"),
+    crossReferenceForms: words("crossReferenceForms"),
     sectionPages: words("sectionPages"),
     sectionSlots: words("sectionSlots"),
     sectionFields: names(value.sectionFields, "sectionFields"),

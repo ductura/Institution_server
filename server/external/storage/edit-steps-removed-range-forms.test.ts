@@ -49,6 +49,14 @@ const NEWEST: Group[] = [
   [["heading"], ["section"]],
   [["bulletItem"], ["checked", "marker"]],
 ];
+/** Written by every client only in a range that has a value of it, each apart from the other (v5 §2.32). */
+const WITH_A_VALUE: Record<4 | 5, Group[]> = {
+  4: [],
+  5: [
+    [["crossReference"], ["form"]],
+    [["footnote"], ["id"]],
+  ],
+};
 /** What each client's schema lacked, in the order the forms are tried. */
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
@@ -146,7 +154,12 @@ function byDefinition(version: 4 | 5, range: string): string[] {
     nodesOf(content)
       .filter(({ type, attrs }) => types.includes(type) && fields.every((f) => f in (attrs ?? {})))
       .map(({ attrs }) => attrs!);
-  const forms = LACKED[version].flatMap((groups) => {
+  const unvalued = WITH_A_VALUE[version].filter((group) =>
+    holding(group, read()).every((own) => group[1].every((field) => own[field] === null)),
+  );
+  // Today's client lacks no field, and it too leaves those two out.
+  const forms = [...LACKED[version], []].flatMap((lacked) => {
+    const groups = [...lacked, ...unvalued];
     const copy = read();
     for (const group of groups) {
       for (const own of holding(group, copy)) {
@@ -162,6 +175,11 @@ function byDefinition(version: 4 | 5, range: string): string[] {
   });
   return [...new Set(forms)].filter((form) => form !== range);
 }
+
+const reference = (attrs: Attrs = {}): RangeNode => ({
+  type: "crossReference",
+  attrs: { targetId: "t", form: null, ...attrs },
+});
 
 const RANGES: [string, 4 | 5, string, number][] = [
   ["text alone", 5, canonical(paragraph(text("a"))), 0],
@@ -269,6 +287,42 @@ const RANGES: [string, 4 | 5, string, number][] = [
       table(),
     ),
     27,
+  ],
+  ["a reference without a form", 5, canonical(paragraph(reference(), reference())), 1],
+  [
+    "a form on one of two references",
+    5,
+    canonical(paragraph(reference({ form: "page" }), reference())),
+    0,
+  ],
+  [
+    "a footnote without an id, beside a form",
+    5,
+    canonical(paragraph(reference({ form: "short" }), footnote({ id: null }))),
+    2,
+  ],
+  [
+    "an id on one of two footnotes, beside a reference without a form",
+    5,
+    canonical(paragraph(footnote({ id: "n" }), footnote({ id: null }), reference())),
+    2,
+  ],
+  [
+    "a value of every other field, which leaves only the two",
+    5,
+    canonical(
+      {
+        type: "heading",
+        attrs: { nodeId: "h", layout: null, section: { gutter: 0 }, appendix: true },
+      },
+      paragraph(
+        footnote({ id: null, content: [{ type: "text", text: "Bilješka" }] }),
+        citation({ purpose: "support", prefix: "usp." }),
+        reference(),
+      ),
+      table({ note: "Napomena", verticalAlign: "center", align: "center" }),
+    ),
+    1,
   ],
   [
     "v4",

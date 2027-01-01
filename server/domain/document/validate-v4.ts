@@ -32,6 +32,7 @@ import {
   isHeadingLevel,
   isListLevelOf,
   isListStart,
+  isCrossReferenceForm,
   isNodeId,
   isParagraphAlignment,
   isParagraphIndent,
@@ -45,7 +46,9 @@ import {
   type CodeLanguage,
   type DocumentNodeV5,
   type FootnoteContentNode,
+  type CrossReferenceNodeV5,
   type FootnoteNodeV4,
+  type FootnoteNodeV5,
   type InlineNodeV5,
   type ListLevelV5,
   type MarkV5,
@@ -283,7 +286,14 @@ function validateBlock(
     errors.push({ path: `${path}.children`, code: "CHILDREN_NOT_ARRAY" });
     return null;
   }
-  const children = validateInlineChildren(raw.children, path, type as string, version, errors);
+  const children = validateInlineChildren(
+    raw.children,
+    path,
+    type as string,
+    version,
+    seenIds,
+    errors,
+  );
   if (type === "heading" && !isHeadingLevel(raw.level)) {
     errors.push({ path: `${path}.level`, code: "HEADING_LEVEL_INVALID" });
   }
@@ -499,6 +509,7 @@ function validateInlineChildren(
   path: string,
   blockType: string,
   version: RichSchemaVersion,
+  seenIds: Set<string>,
   errors: ValidationError[],
 ): InlineNodeV5[] {
   const children: InlineNodeV5[] = [];
@@ -511,7 +522,7 @@ function validateInlineChildren(
       previous = null;
       if (blockType === "heading") errors.push({ path: childPath, code: ATOMS.get(atomType)! });
       if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
-      const atom = validateAtom(raw as Raw, childPath, version, errors);
+      const atom = validateAtom(raw as Raw, childPath, version, seenIds, errors);
       if (atom) children.push(atom);
       return;
     }
@@ -545,10 +556,11 @@ function validateAtom(
   raw: Raw,
   path: string,
   version: RichSchemaVersion,
+  seenIds: Set<string>,
   errors: ValidationError[],
 ): InlineNodeV5 | null {
-  if (raw.type === "footnote") return validateFootnoteV4(raw, path, version, errors);
-  if (raw.type === "crossReference") return validateCrossReference(raw, path, errors);
+  if (raw.type === "footnote") return validateFootnoteV5(raw, path, version, seenIds, errors);
+  if (raw.type === "crossReference") return validateCrossReferenceV5(raw, path, version, errors);
   if (raw.type === "citation") return validateCitation(raw, path, version, errors);
   checkUnknownFields(raw, INLINE_FORMULA_FIELDS, path, errors);
   const tex = optionalText(
@@ -592,6 +604,42 @@ function validateText(
   }
   const marks = validateMarksV4(raw.marks, `${path}.marks`, errors, version);
   return ok && marks ? { type: "text", text: raw.text as string, marks } : null;
+}
+
+/** A cross reference of v5 may also say how it reads (§2.32); in v4 `form` is an unknown field. */
+function validateCrossReferenceV5(
+  raw: Raw,
+  path: string,
+  version: RichSchemaVersion,
+  errors: ValidationError[],
+): CrossReferenceNodeV5 | null {
+  if (version !== DOCUMENT_SCHEMA_VERSION_V5 || !Object.hasOwn(raw, "form")) {
+    return validateCrossReference(raw, path, errors);
+  }
+  const { form, ...rest } = raw;
+  const reference = validateCrossReference(rest, path, errors);
+  if (!isCrossReferenceForm(form)) {
+    errors.push({ path: `${path}.form`, code: "CROSS_REFERENCE_FORM_INVALID" });
+    return null;
+  }
+  return reference && { ...reference, form };
+}
+
+/** A footnote of v5 may also have an `id` (§2.32), unique among the ids of blocks and footnotes. */
+function validateFootnoteV5(
+  raw: Raw,
+  path: string,
+  version: RichSchemaVersion,
+  seenIds: Set<string>,
+  errors: ValidationError[],
+): FootnoteNodeV5 | null {
+  if (version !== DOCUMENT_SCHEMA_VERSION_V5 || !Object.hasOwn(raw, "id")) {
+    return validateFootnoteV4(raw, path, version, errors);
+  }
+  const { id: rawId, ...rest } = raw;
+  const note = validateFootnoteV4(rest, path, version, errors);
+  const id = validateId({ id: rawId }, path, seenIds, errors);
+  return note && id !== null ? { ...note, id } : null;
 }
 
 /**

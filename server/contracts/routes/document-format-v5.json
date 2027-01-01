@@ -135,6 +135,7 @@
   "maxParagraphStyles": 50,
   "maxParagraphStyleNameCodePoints": 60,
   "paragraphStyleMarks": ["bold", "italic", "underline", "smallCaps", "textColor", "letterSpacing"],
+  "crossReferenceForms": ["short", "number", "page"],
   "sectionPages": ["default", "first", "even"],
   "sectionSlots": ["left", "center", "right"],
   "sectionFields": ["chapter", "pageNumber", "pageCount"],

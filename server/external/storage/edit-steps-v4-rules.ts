@@ -136,8 +136,12 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
   Object.fromEntries([...required(req), ...optional(["nodeId", ...opt])]);
 
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
-const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
+const ADDED_ATOM_FIELDS_V5: Readonly<
+  Record<"citation" | "crossReference" | "footnote" | "image" | "table", readonly string[]>
+> = {
   citation: CITATION_ADDED_FIELDS_V5,
+  crossReference: ["form"],
+  footnote: ["id"],
   image: ["alt", "chartSource", "group", "wrap"],
   table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
 };
@@ -168,6 +172,18 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
 );
 /** `appendix` of a heading (§2.29) came after all the others. */
 const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
+/**
+ * `form` of a cross reference and `id` of a footnote (§2.32): every client signs
+ * each, apart from the other, only in a range that has a value of it. So they
+ * add no choice to the schemas below: without a value they are in none of the forms.
+ */
+const SIGNED_WITH_A_VALUE: Readonly<Record<RichSchemaVersion, readonly FieldGroup[]>> = {
+  4: [],
+  5: [
+    [["crossReference"], ["form"]],
+    [["footnote"], ["id"]],
+  ],
+};
 
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
@@ -281,7 +297,7 @@ function richSchema(version: RichSchemaVersion): Schema {
   const cached = schemas.get(version);
   if (cached) return cached;
   const v5 = version === 5;
-  const added = (type: "citation" | "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
+  const added = (type: keyof typeof ADDED_ATOM_FIELDS_V5) => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
   const inlineAtom = (name: string) => ({
     group: "inline",
     inline: true,
@@ -289,7 +305,9 @@ function richSchema(version: RichSchemaVersion): Schema {
     attrs: Object.fromEntries([
       ...required(INLINE_ATOMS[name]!.required),
       ...optional(INLINE_ATOMS[name]!.optional),
-      ...optional(name === "citation" ? added(name) : []),
+      ...optional(
+        name === "inlineFormula" ? [] : added(name as "citation" | "crossReference" | "footnote"),
+      ),
     ]),
   });
   // The line break has no attributes and no marks (v5 §2.23).
@@ -532,7 +550,8 @@ export function* olderRemovedRangeForms(
   collect(range.content);
   const absent: FieldGroup[] = [];
   const valued = new Set<FieldGroup>();
-  for (const group of new Set(LACKED_BY_CLIENTS[version].flat())) {
+  const withValue = SIGNED_WITH_A_VALUE[version];
+  for (const group of new Set([...LACKED_BY_CLIENTS[version].flat(), ...withValue])) {
     const attrs = nodes.flatMap((node) => attrsWith(group, node));
     if (attrs.length === 0) continue;
     if (attrs.every((own) => group[1].every((field) => own[field] === null))) absent.push(group);
@@ -544,7 +563,11 @@ export function* olderRemovedRangeForms(
     LACKED_BY_CLIENTS[version]
       .filter((lacked) => !lacked.some((group) => valued.has(group)))
       .map((lacked) =>
-        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
+        absent.reduce(
+          (bits, group, i) =>
+            lacked.includes(group) || withValue.includes(group) ? bits | (1 << i) : bits,
+          0,
+        ),
       ),
   );
   forms.delete(0);

@@ -191,6 +191,8 @@ export const VALIDATION_ERROR_CODES = [
   "IMAGE_GROUP_INVALID",
   // A chapter that is an appendix (§2.29), appended likewise.
   "HEADING_APPENDIX_INVALID",
+  // `form` of a cross reference (v5 §2.32), appended likewise.
+  "CROSS_REFERENCE_FORM_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

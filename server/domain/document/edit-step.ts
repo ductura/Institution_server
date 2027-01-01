@@ -46,6 +46,7 @@ import {
   isHeadingLevel,
   isMark,
   isPlainBlockType,
+  isCrossReferenceForm,
   isCrossReferenceTarget,
   isRequestId,
   isSourceId,
@@ -58,6 +59,7 @@ import {
   MAX_CITATION_LOCATOR_CODE_POINTS,
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
+  type CrossReferenceForm,
   type DocumentCover,
   type FormulaMacro,
   type ParagraphStyle,
@@ -1197,12 +1199,13 @@ export type EditStepInlineFormula = { tex: string; type: "inlineFormula" };
  * written as in the document (text with `marks` as strings and objects, and
  * citations), like every atom of a slice (§9 t. 1).
  */
-export type EditStepFootnoteV4 = EditStepFootnote & { content?: unknown[] };
+export type EditStepFootnoteV4 = EditStepFootnote & { content?: unknown[]; id?: NodeId };
+export type EditStepCrossReferenceV5 = EditStepCrossReference & { form?: CrossReferenceForm };
 export type EditStepInlineV4 =
   | EditStepTextV4
   | EditStepCitationV5
   | EditStepFootnoteV4
-  | EditStepCrossReference
+  | EditStepCrossReferenceV5
   | EditStepInlineFormula;
 /** A block of a v4 slice: `nodeId` and the block's own fields in `attrs`. */
 export type EditStepBlockV4 = {
@@ -1470,6 +1473,20 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     spend(budget, MIN_OBJECT_BYTES, path);
     return { type: "hardBreak" };
   }
+  // What v5 adds to the two atoms (§2.32) is read here; the rest is the atom of v3 or v4.
+  if (type === "crossReference" && budget.version === 5) {
+    const { form, ...rest } = fields(value, path, ["type", "targetId"], ["form"]);
+    const reference = crossReference(rest, path, budget);
+    if (!Object.hasOwn(value as object, "form")) return reference;
+    return isCrossReferenceForm(form)
+      ? { form, ...reference }
+      : reject("invalid_value", `${path}.form`);
+  }
+  if (type === "footnote" && budget.version === 5 && Object.hasOwn(value as object, "id")) {
+    const { id, ...rest } = value as Record<string, unknown>;
+    if (!isStepNodeId(id)) return reject("invalid_node_id", `${path}.id`);
+    return sortKeys({ ...(inlineV4(rest, path, budget) as EditStepFootnoteV4), id });
+  }
   if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
     return footnoteV4(value, path, budget);
   }
@@ -1665,7 +1682,10 @@ function placeholderIds(parsed: SliceV4): () => string {
   const used = new Set<string>();
   const visit = (nodes: readonly (BlockV4 | InlineV4)[]) => {
     for (const node of nodes) {
-      if (isInlineV4(node)) continue;
+      if (isInlineV4(node)) {
+        if (node.type === "footnote" && node.id !== undefined) used.add(node.id);
+        continue;
+      }
       if (node.attrs.nodeId !== null) used.add(node.attrs.nodeId);
       visit(node.content ?? []);
     }

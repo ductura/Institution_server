@@ -23,7 +23,7 @@ type BlockwiseState<TState> = {
 
 type BlockText = {
   readonly bytes: Uint8Array;
-  /** Ids of the block and of the blocks inside it, in lower case. */
+  /** Ids of the block, of the blocks inside it and of their footnotes, in lower case. */
   readonly ids: readonly string[];
 };
 
@@ -58,7 +58,11 @@ function blockwiseCanonical<TState extends object>(
     const node = (alone as { nodes: JcsJsonValue[] }).nodes[0]!;
     const ids = [String(block.attrs.nodeId).toLowerCase()];
     block.descendants((child) => {
-      if (child.isInline) return false;
+      if (child.isInline) {
+        // A footnote of v5 may have an id among those of the blocks (v5 §2.32).
+        if (typeof child.attrs.id === "string") ids.push(child.attrs.id.toLowerCase());
+        return false;
+      }
       ids.push(String(child.attrs.nodeId).toLowerCase());
       return true;
     });

@@ -153,6 +153,7 @@ describe("document/format-v5.json", () => {
         "textColor",
         "letterSpacing",
       ],
+      crossReferenceForms: ["short", "number", "page"],
       sectionPages: ["default", "first", "even"],
       sectionSlots: ["left", "center", "right"],
       sectionFields: ["chapter", "pageNumber", "pageCount"],
