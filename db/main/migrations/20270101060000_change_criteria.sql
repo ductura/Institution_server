@@ -234,4 +234,4 @@ REVOKE CREATE ON SCHEMA collaboration, app FROM ductus_identity;
 
 -- migrate:down
 -- Forward only: a way down would have to delete the teachers' links.
-DO $$ BEGIN RAISE EXCEPTION '20270101020000 is forward only'; END $$;
+DO $$ BEGIN RAISE EXCEPTION '20270101060000 is forward only'; END $$;

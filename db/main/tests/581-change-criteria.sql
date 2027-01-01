@@ -1,5 +1,5 @@
 -- OC-60 (docs/contracts/change-criteria-v1.md): the teacher's links of the changed blocks between
--- two versions of a work to the criteria of the rubric (20270101020000). The access matrix of the
+-- two versions of a work to the criteria of the rubric (20270101060000). The access matrix of the
 -- table: only the author reads a link, only while a teacher of the work and only for two versions
 -- the versions list shows; the student of the work, another teacher of the same work, a stranger,
 -- an administrator and another institution never do. No link is made by itself, nothing here
