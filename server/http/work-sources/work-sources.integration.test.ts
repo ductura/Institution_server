@@ -165,6 +165,45 @@ it("adds an incomplete source and reads it with its mark, and refuses what is no
   expect(await read.json()).toEqual({ sources: [source] });
 });
 
+// ED-FAK-04-SRV: the list with every type of v5.
+it("reads every type with its mark, and takes only the types the web reads", async () => {
+  const added = { id: SOURCE, type: "thesis", title: "Izmišljeni rad", institution: "Fakultet" };
+  let held: object[] = [row({ record: added, undated: true })];
+  const { list, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("institution.work_source_entries(")) return held;
+    if (sql.includes("institution.save_work_source_entry(")) {
+      held = [row({ record: JSON.parse(String(values?.[1])), undated: values?.[4] })];
+      return held;
+    }
+    return [{ touched: true }];
+  });
+  const entries = list.replace(/sources$/u, "source-entries");
+  const one = `${entries}/${SOURCE}`;
+  expect((await fetch(entries)).status).toBe(401);
+  for (const record of [added, { ...RECORD, id: ASSIGNMENT }, { ...RECORD, court: "Sud" }]) {
+    const refused = await put(one, { record });
+    expect(refused.status, JSON.stringify(record)).toBe(422);
+    expect(await refused.json()).toMatchObject({ code: "invalid_input" });
+  }
+  expect(spy).not.toHaveBeenCalled();
+
+  const read = await fetch(entries, { headers: { cookie: COOKIE } });
+  expect(read.headers.get("cache-control")).toBe("no-store");
+  const at = INSTANT.toISOString();
+  const common = { id: SOURCE, requirement: null, createdAt: at, updatedAt: at };
+  expect(await read.json()).toEqual({
+    sources: [{ ...common, record: added, missing: ["authors", "year"], hasStyleRule: false }],
+  });
+  const saved = await put(one, { record: RECORD });
+  expect(saved.status).toBe(200);
+  expect(await saved.json()).toEqual({
+    ...common,
+    record: RECORD,
+    missing: [],
+    hasStyleRule: true,
+  });
+});
+
 it("refuses a bad session, origin, body or record before any SQL", async () => {
   const { list, one, spy } = await fixture(async () => []);
   expect((await fetch(list)).status).toBe(401);
@@ -229,6 +268,8 @@ it("answers one 404 for every refusal of access, and 422 and 503 as the database
     fetch(one, { method: "DELETE", headers: HEADERS }),
     fetch(list.replace(/sources$/u, "source-records"), { headers: { cookie: COOKIE } }),
     put(one.replace("/sources/", "/source-records/"), { record: RECORD }),
+    fetch(list.replace(/sources$/u, "source-entries"), { headers: { cookie: COOKIE } }),
+    put(one.replace("/sources/", "/source-entries/"), { record: RECORD }),
   ];
   for (const response of await Promise.all(calls())) expect(response.status).toBe(404);
   failure = refusal("ZD401");

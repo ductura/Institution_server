@@ -648,15 +648,25 @@ export const MAX_LINK_HREF_LENGTH = 2048;
  * before them never carries them, so it stays valid without migration.
  */
 export const CODE_LANGUAGES = [
+  "assembly",
+  "bash",
   "c",
   "cpp",
+  "csharp",
+  "go",
   "html",
   "java",
   "javascript",
+  "julia",
+  "kotlin",
   "matlab",
+  "php",
   "python",
   "r",
+  "rust",
   "sql",
+  "swift",
+  "typescript",
   "verilog",
   "vhdl",
 ] as const;

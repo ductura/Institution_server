@@ -21,6 +21,7 @@ on:
       - "db/**"
       - "compose.yaml"
       - "infra/postgres/**"
+      - "locales/**"
       - "vitest.config.ts"
       - "tsconfig*.json"
       - "package.json"

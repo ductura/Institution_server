@@ -139,6 +139,12 @@ export async function sourceOf(payload = PAYLOAD, text = TEXT): Promise<Portable
   };
 }
 
+/** TEH-54: an invented list of what a submission was made of. */
+export const ELEMENTS = [
+  { kind: "dataset", name: "anketa.csv", version: 1, sha256: "4".repeat(64) },
+  { kind: "picture", name: null, version: 1, sha256: "5".repeat(64) },
+] as const;
+
 export const LABELS: ReceiptPdfLabels = {
   title: "Potvrda predaje",
   submissionId: "Predaja",
@@ -153,6 +159,17 @@ export const LABELS: ReceiptPdfLabels = {
   artifactSha256: "Otisak rada (SHA-256)",
   verification: "Provjera",
   scan: "scan",
+  contents: "Popis",
+  contentsSha256: "Otisak popisa",
+  elementVersion: "Inacica",
+  elementSha256: "SHA-256",
+  elementKinds: {
+    picture: "Slika",
+    drawing: "Crtez",
+    dataset: "Podaci",
+    questionnaire: "Upitnik",
+    code: "Kod",
+  },
 };
 
 /** The files of a ZIP of stored entries (method 0), by name; throws on anything else. */

@@ -107,6 +107,7 @@ const HISTORY_MAX = 100;
 
 /** Thrown inside the transaction for a row of an unexpected shape; rolls the call back. */
 class Malformed extends Error {}
+export { Malformed as WorkGradeMalformed };
 
 type Row = Record<string, unknown>;
 
@@ -251,6 +252,20 @@ async function readHistory(tx: ActorTransaction, documentId: string) {
   return teacherGradeOf(rows.map(entryOf));
 }
 
+/** The student owner's read within the caller's transaction; also for the grade record (OC-83). */
+export async function readStudentGradeIn(
+  tx: ActorTransaction,
+  workId: string,
+): Promise<StudentWorkGrade> {
+  const { rows } = await tx.query<Row>(
+    `SELECT id, grade, previous_grade AS previous, reason, assessment_publication_id AS justification, published_at AS published, ${POINT_COLUMNS}, ${VERSION_COLUMNS} FROM collaboration.read_work_grade($1)`,
+    [workId],
+  );
+  if (rows.length > HISTORY_MAX) throw new Malformed();
+  const history = rows.map(studentEntryOf);
+  return { official: false, grade: history.at(-1) ?? null, history };
+}
+
 export function createWorkGrade(withActor: WithActor) {
   async function run<T>(
     token: string,
@@ -364,15 +379,7 @@ export function createWorkGrade(withActor: WithActor) {
     },
     /** The student owner: the published entries only, or none before the first publication. */
     read(token: string, documentId: string) {
-      return run(token, documentId, async (tx, workId): Promise<StudentWorkGrade> => {
-        const { rows } = await tx.query<Row>(
-          `SELECT id, grade, previous_grade AS previous, reason, assessment_publication_id AS justification, published_at AS published, ${POINT_COLUMNS}, ${VERSION_COLUMNS} FROM collaboration.read_work_grade($1)`,
-          [workId],
-        );
-        if (rows.length > HISTORY_MAX) throw new Malformed();
-        const history = rows.map(studentEntryOf);
-        return { official: false, grade: history.at(-1) ?? null, history };
-      });
+      return run(token, documentId, readStudentGradeIn);
     },
   };
 }

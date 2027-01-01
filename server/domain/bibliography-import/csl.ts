@@ -1,6 +1,8 @@
 // CSL JSON (Zotero "CSL JSON", Mendeley and Pandoc): reading and writing. Pure: no I/O.
+import { noteLines, readAdded } from "./added-read.ts";
+import { addedFormOf, ownFields } from "./added-types.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
-import { authorResult, cleanText, isoDateOf, pagesOf, personResult } from "./text.ts";
+import { authorResult, cleanText, isoDateOf, pagesOf, personResult, yearOf } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type Built,
@@ -107,6 +109,20 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
   const editorList = peopleOf(item.editor);
   const translatorList = peopleOf(item.translator);
   const isPerson = (p: Neutral["authors"][number]): p is SourcePerson => p.kind === "person";
+  const notes = noteLines((str(item.note) ?? "").split("\n"));
+  const added = readAdded("csl", {
+    type: str(item.type) ?? "",
+    named: notes.get("type"),
+    text: ({ csl, bibtex }) =>
+      csl === "issued"
+        ? dateOf(issued)
+        : clean(csl === null ? notes.get(bibtex) : item[csl]) || undefined,
+    people: ({ csl }) => {
+      const { out, lost } = peopleOf(item[csl ?? ""]);
+      return { persons: out.filter(isPerson), lost: lost || !out.every(isPerson) };
+    },
+    year: () => yearOf(notes.get("year")),
+  });
   return {
     kind,
     title: clean(item.title),
@@ -130,6 +146,7 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
     edition: clean(item.edition),
     translators: translatorList.out.filter(isPerson),
     translatorLost: translatorList.lost || !translatorList.out.every(isPerson),
+    added,
   };
 }
 
@@ -171,16 +188,19 @@ export function toCslJson(sources: readonly ExportableSource[]): string {
   const items = sources.map((source) => {
     const r = source.record;
     const person = (p: { family: string; given: string }) => ({ family: p.family, given: p.given });
+    const dateParts = (iso: string) => ({ "date-parts": [iso.split("-").map(Number)] });
+    const form = addedFormOf(r.type);
     const item: { [key: string]: Json } = {
       id: r.id,
       type:
-        r.type === "article"
+        form?.csl ??
+        (r.type === "article"
           ? "article-journal"
           : r.type === "web"
             ? "webpage"
             : r.type === "book"
               ? "book"
-              : "chapter",
+              : "chapter"),
       title: r.title,
     };
     if (r.authors !== undefined)
@@ -194,17 +214,28 @@ export function toCslJson(sources: readonly ExportableSource[]): string {
       if (r.editors !== undefined) item.editor = r.editors.map(person);
       if (r.bookTitle !== undefined) item["container-title"] = r.bookTitle;
     }
+    // What CSL has no variable for, one "name: value" a line, as Zotero keeps it in Extra.
+    const notes: string[] = form?.named.includes("csl") ? [`type: ${r.type}`] : [];
+    for (const { slot, value } of ownFields(r)) {
+      if (typeof value !== "string") item[slot.csl ?? "note"] = value.map(person);
+      else if (slot.csl === null) notes.push(`${slot.bibtex}: ${value}`);
+      else if (slot.csl === "issued") {
+        // One variable for both: the full date stays there, the year of the source is noted.
+        if (item.issued !== undefined) notes.push(`year: ${r.year}`);
+        item.issued = dateParts(value);
+      } else item[slot.csl] = value;
+    }
+    if (notes.length > 0) item.note = notes.join("\n");
     if (r.pages !== undefined) item.page = r.pages;
     if (r.type === "book" || r.type === "chapter") {
       if (r.place !== undefined && r.place !== NO_PLACE) item["publisher-place"] = r.place;
       if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER) item.publisher = r.publisher;
     }
-    if (r.type === "web" && r.url !== undefined) item.URL = r.url;
+    if ((r.type === "web" || form !== undefined) && r.url !== undefined) item.URL = r.url;
     if (r.edition !== undefined) item.edition = r.edition;
     if (r.series !== undefined) item["collection-title"] = r.series;
     if (r.translator !== undefined) item.translator = r.translator.map(person);
-    if (r.accessed !== undefined)
-      item.accessed = { "date-parts": [r.accessed.split("-").map(Number)] };
+    if (r.accessed !== undefined) item.accessed = dateParts(r.accessed);
     if (source.doi !== null) item.DOI = source.doi;
     if (source.isbn !== null) item.ISBN = source.isbn;
     return item;

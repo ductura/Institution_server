@@ -146,8 +146,10 @@ function asTodaysEditorSigns(range: unknown): string {
   const later = [
     "appendix",
     "cellFormulas",
+    "form",
     "group",
     "highlightLines",
+    "id",
     "license",
     "origin",
     "role",

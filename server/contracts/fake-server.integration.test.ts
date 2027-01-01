@@ -229,6 +229,7 @@ describe("fake server over HTTP", () => {
     // SRV-1809: work.ai-transfer.post five; F4-MEN-R09-SRV: mentorship.working-style.put five.
     // AI-RECORDED-5000: student.declaration-third.put five, as student.declaration-second.put.
     // DIZAJN-27-11 1.1 (3): public.verification-code.post four, as public.verification.post.
+    // TEH-135: public.drawing-verification.post four, as public.verification.post.
     // FUN-PLANER-SRV: teacher.assignment-milestones.put five.
     // F4-PM2-R21-SRV: work.cloud-imports.connect.post, work.cloud-imports.versions.post and cloud-imports.disconnect.post five each.
     // FUN-ASISTENT-POVRATNA-SRV: student.practice-feedback.post five.
@@ -274,6 +275,7 @@ describe("fake server over HTTP", () => {
     // PROC-DRIVE-SRV: work.cloud-imports.milestone-versions.post five.
     // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
     // SRV-LEKTA-REFERENCA-RUTA: student.work-sources.existence.post five.
+    // R-8: work.source-checks.post five.
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
@@ -375,6 +377,7 @@ describe("fake server over HTTP", () => {
     // STE-UPI-1-SRV: teacher.questionnaire-results.post and .delete five each.
     // IDN-1-SRV: institution.study-status.post five.
     // ED-POB-26-SRV: student.work-source-records.put and .import.post five each.
+    // ED-FAK-04-SRV: student.work-source-entries.put and .import.post five each.
     // OC-55: work.interview-question-close.post two (the two wrong lengths); OC-54: work.interview-question-criterion.put two.
     // PODUDARNOST-SRV: work.similarity.post five; PODUDARNOST-IZUZIMANJE-SRV: the exclusion and its restoration five each;
     // PODUDARNOST-POSTAVKE-SRV: teacher.assignment-similarity.put five.
@@ -383,10 +386,16 @@ describe("fake server over HTTP", () => {
     // UVOZ-PREGLED-BEZ-SLIKA-SRV: work.imports.review.post five.
     // FAK-4-SRV: work.citation-style.put five.
     // ED-POB-120-SRV: work.imports.review-full.post and .preview-full.post five each.
+    // ED-POB-34-SRV: work.imports.review-cited.post and .preview-cited.post five each.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
     // R-122: teacher.course-origin-threshold-kinds.put five.
-    expect(VECTORS.length - overHttp.length).toBe(2243);
+    // EF-14: student.submission-reflection.post five.
+    // ED-NOV-02-SRV: work.repository-details.put five.
+    // institution.withheld-items.post: five framing vectors.
+    // OC-60: teacher.change-criterion.put five.
+    // TEH-135: public.drawing-verification.post four framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(2292);
     expect(
       VECTORS.filter(
         (v) =>

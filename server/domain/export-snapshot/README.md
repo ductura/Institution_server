@@ -14,6 +14,8 @@ Karta obuhvaća sve vrste čvorova V4 prema mogućnostima postojećeg DOCX pisca
 
 Ono što paket dokazuje dolazi iz zapisa: svaki nosi potvrdu potpisanu ključem ustanove i provjerava se s `scripts/evidence-verify --record`. Manifest veže datoteke otiscima (D-173); to je studentov odabir i ustanova ga ne potpisuje. `verifyProcessPortfolio` provjerava manifest prema datotekama bez mreže i baze (zatvoreni razlozi: `manifest_missing`, `manifest_malformed`, `file_missing`, `file_mismatch`, `file_unlisted`, `record_unlisted`).
 
+`buildGradeRecordFiles` (`grade-record.ts`, OC-83) gradi datoteke zapisa jedne objavljene ocjene, uvijek istim redom: `manifest.json` (JCS, format `ductura.grade-record.v1`: rad, ocjena, verzija rubrike i popis svih ostalih datoteka s veličinom i SHA-256), `zapis-ocjene.txt` (sve riječima), `ocjena.json`, `rubrika.json`, `komentari.json`, `izjava.json`, `rad.json` (samo uz važeću predaju) i `procitaj-me.txt`. Što nedostaje piše riječima. Bez objavljene ocjene vraća `no_grade`, a kad tekst nije onaj iz potvrde predaje `text_mismatch`. `verifyGradeRecord` provjerava popis i otiske bez mreže. Manifest nije potpisan; potpisana potvrda je u prenosivom zapisu. Popis datoteka i otiske dijeli s portfeljem (`package-files.ts`).
+
 ## Tko ga zove
 
 Pozivatelj koji je odabrao spremljenu (`saved`) ili predanu (`submitted`) reviziju predaje njezin dokument i identifikator te zadaje `expiresAt` kao ISO 8601 niz u UTC-u. Pozivatelj utvrđuje je li artefakt istekao.
@@ -24,7 +26,7 @@ Samo predani JSON. Preuzimanje revizije, spajanje naslovnice s podacima ustanove
 
 ## Što izvozi
 
-`freezeExportSnapshot`, `ExportSnapshot`, `buildProcessPortfolioFiles`, `verifyProcessPortfolio`, konstante portfelja i pripadne tipove kroz `index.ts`.
+`freezeExportSnapshot`, `ExportSnapshot`, `buildProcessPortfolioFiles`, `verifyProcessPortfolio`, `buildGradeRecordFiles`, `verifyGradeRecord`, konstante portfelja i zapisa ocjene i pripadne tipove kroz `index.ts`.
 
 ## Što ne smije uvoziti
 

@@ -130,6 +130,7 @@ const POISONS: Readonly<Record<string, (text: string) => string>> = {
 // never reads it as a date, so the year 0000 there is stored like any text.
 const KEPT_AS_TEXT = new Set([
   "student.work-sources.put: year 0000",
+  "student.work-source-entries.put: year 0000",
   "student.work-source-records.put: year 0000",
 ]);
 

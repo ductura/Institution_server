@@ -15,6 +15,7 @@ import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { createReceiptPdfRoutes } from "./receipt-pdf.ts";
 import { type Running, startServer } from "./start.ts";
+import type { SubmissionElementsReader } from "./submission-confirmation-code.ts";
 
 type AnswerBody = Extract<StudentSubmissionAnswer, { status: 200 }>["body"];
 type Confirmed = Extract<AnswerBody, { state: "potvrdeno" }>;
@@ -35,6 +36,10 @@ const SESSION = { cookie: `__Host-ductus_session=${TOKEN}` };
 
 type Read = Parameters<typeof createReceiptPdfRoutes>[0];
 type ReadCode = Parameters<typeof createReceiptPdfRoutes>[1];
+/** An invented list of what the submission was made of (TEH-54). */
+const ELEMENTS = [
+  { kind: "dataset", name: "anketa.csv", version: 1, sha256: "4".repeat(64) },
+] as const;
 /** An invented confirmation code (Crockford, uppercase). */
 const CODE = "DK7M-4Q9P-X2HT-R8VN";
 let running: Running | undefined;
@@ -62,13 +67,14 @@ async function start(
   read: Read,
   origin: string | null = ORIGIN,
   readCode: ReadCode = vi.fn<ReadCode>().mockResolvedValue({ ok: true, value: null }),
+  readElements: SubmissionElementsReader = async () => null,
 ): Promise<string> {
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createReceiptPdfRoutes(read, readCode, origin),
+    routes: createReceiptPdfRoutes(read, readCode, readElements, origin),
   });
   return `http://127.0.0.1:${running.port}`;
 }
@@ -121,6 +127,39 @@ describe("receipt PDF downloads", () => {
     expect(bytes).not.toEqual(
       Buffer.from(await renderReceiptPdf(CONFIRMED.receipt, ORIGIN, receiptPdfHr)),
     );
+  });
+
+  it("lists what the submission was made of for both readers, read by its id (TEH-54)", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const readElements = vi.fn<SubmissionElementsReader>().mockResolvedValue(ELEMENTS);
+    const host = await start(read, ORIGIN, undefined, readElements);
+    const { submissionId } = CONFIRMED.receipt.payload;
+    const expected = Buffer.from(
+      await renderReceiptPdf(CONFIRMED.receipt, ORIGIN, receiptPdfHr, null, ELEMENTS),
+    ).toString("base64");
+    for (const path of [STUDENT, TEACHER]) {
+      const answer = await fetch(host + path, { headers: SESSION });
+      expect(((await answer.json()) as { pdfBase64: string }).pdfBase64).toBe(expected);
+    }
+    expect(readElements.mock.calls).toEqual([
+      [TOKEN, assignmentId, submissionId, undefined],
+      [TOKEN, assignmentId, submissionId, principalId],
+    ]);
+  });
+
+  it("answers 503 without PDF data when the list cannot be read (TEH-54)", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const host = await start(read, ORIGIN, undefined, async () =>
+        Promise.reject(new Error("down")),
+      );
+      const response = await fetch(host + STUDENT, { headers: SESSION });
+      expect(response.status).toBe(503);
+      expect(await response.json()).not.toHaveProperty("pdfBase64");
+    } finally {
+      error.mockRestore();
+    }
   });
 
   const other = {

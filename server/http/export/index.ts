@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
+
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
+import { createWorkFiles, type WorkFiles } from "../../database/index.ts";
 import {
   createSnapshotPdf,
   freezePdfSource,
@@ -12,7 +15,14 @@ import {
 } from "../../downloads/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
-import { sendJson, sendProblem, type Databases, type Route } from "../index.ts";
+import {
+  reportServerError,
+  requestIdOf,
+  sendJson,
+  sendProblem,
+  type Databases,
+  type Route,
+} from "../index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
 import { createWorkImageLoaderFor, type ScopedImageLoader } from "../work-export/index.ts";
 import { readPdfSource, type ReadPdfSource } from "./read-source.ts";
@@ -29,6 +39,8 @@ type PdfDeps = readonly [
   read: ReadPdfSource,
   convert: ConvertDocx | undefined,
   images?: ScopedImageLoader | undefined,
+  /** R-94: keeps the hash of a PDF issued from the submitted text. */
+  issued?: WorkFiles["issued"] | undefined,
 ];
 
 export const createWorkPdfRoute = (...deps: PdfDeps): Route =>
@@ -71,7 +83,7 @@ type PdfChoice = {
 function pdfRoute(
   id: "work.export-pdf.get" | "work.export-pdf-with-uncited.get" | "work.export-pdf-choice.get",
   listed: (url: string | undefined) => PdfChoice | "invalid",
-  ...[read, convert, images]: PdfDeps
+  ...[read, convert, images, issued]: PdfDeps
 ): Route {
   const contract = ROUTES.find((route) => route.id === id);
   if (contract === undefined) throw new Error(`Missing ${id} contract`);
@@ -102,7 +114,7 @@ function pdfRoute(
       try {
         const snapshot = await freezePdfSource({
           ...source,
-          citations: styledCitations(source.citationStyle, uncited),
+          citations: styledCitations(source.citationStyle, uncited, source.citationSpec),
           ...(highlights && { highlights }),
           expiresAt: new Date(Date.now() + DAY_MS).toISOString(),
           cover: {
@@ -121,6 +133,15 @@ function pdfRoute(
           undefined,
           images?.(token, document),
         );
+        if (source.kind === "submitted" && issued !== undefined) {
+          const content = source.hash ?? createHash("sha256").update(source.body).digest("hex");
+          try {
+            await issued(token, document, content, outputSha256);
+          } catch (error) {
+            // The file is still handed out; it only stays unknown to work.submitted-file.get.
+            reportServerError("route", error, requestIdOf(response), id);
+          }
+        }
         return sendJson(response, 200, {
           filename: "rad.pdf",
           pdfBase64: pdf.toString("base64"),
@@ -150,6 +171,7 @@ const pdfDepsFor = (...[main, rendererOrigin, storage]: PdfFactoryArguments): Pd
   readPdfSource(main.withActor),
   localPdfConverter(rendererOrigin),
   storage && createWorkImageLoaderFor(main, storage),
+  createWorkFiles(main.withActor).issued,
 ];
 
 export function createWorkPdfRouteFor(...all: PdfFactoryArguments): Route {

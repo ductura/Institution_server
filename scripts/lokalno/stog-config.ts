@@ -3,7 +3,7 @@
 // development only (D-09): the login is the fake OIDC provider of `pnpm lokalno`.
 import { join, resolve } from "node:path";
 
-import { LOCAL_OIDC_CLIENT, PORTS } from "./config.ts";
+import { baseEnv, localSwitches, LOCAL_OIDC_CLIENT, PORTS } from "./config.ts";
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
@@ -89,6 +89,16 @@ export function frontEnv(
 }
 
 /** The database the server stack gets: compose's, or the caller's `DATABASE_URL`. */
+/**
+ * The environment of the server stack (`lokalno`): the caller's without what steers a deployment,
+ * with the local switches `lokalno` takes, such as the PDF renderer, and the stack's database.
+ */
+export const stackEnv = (env: Env, databaseUrl: string): Record<string, string> => ({
+  ...baseEnv(env),
+  ...localSwitches(env),
+  DATABASE_URL: databaseUrl,
+});
+
 export function databaseFor(options: StogOptions, env: Env): string | undefined {
   return options.composeDatabase ? COMPOSE_DATABASE_URL : env.DATABASE_URL;
 }

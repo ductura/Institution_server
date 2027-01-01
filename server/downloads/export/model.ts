@@ -1,5 +1,6 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
 import { appendixNumberer } from "./appendix.ts";
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
@@ -27,12 +28,14 @@ import type {
   HeadingLevel,
   ImageCrop,
   FootnoteNodeV4,
+  FormulaMacro,
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
   OrderedListStyle,
   ParagraphStyle,
   BlockLayout,
+  DocumentSection,
   DocumentColor,
   UnderlineStyleMark,
   PageSetup,
@@ -50,6 +53,8 @@ export type ExportLabels = {
   readonly codeLines: string;
   /** ED-POB-129-SRV: the titles of the lists of captions. */
   readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
+  /** ED-POB-51-SRV: the title of the list of abbreviations. */
+  readonly abbreviations?: string;
   /** "Prilog", before the letter of an appendix. */
   readonly appendix?: string;
   /** The title and words of the index of terms. */
@@ -106,6 +111,8 @@ export type ExportRun = {
   readonly ref?: string;
   /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
   readonly lineBreak?: true;
+  /** ED-POB-58: where these comments of the file begin or end; the run has no text. */
+  readonly comments?: { readonly at: "start" | "end"; readonly ids: readonly number[] };
 };
 
 /** The runs as text on one line, a line break as a space: a title, a heading to compare. */
@@ -149,7 +156,11 @@ export const justifiedBlocks = (
         b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
       );
 
-export type ExportBlock = BlockShape & Anchored;
+export type ExportBlock = BlockShape &
+  Anchored & {
+    /** ED-POB-58: the comments of the file on the whole block. */
+    readonly comments?: readonly number[];
+  };
 
 type BlockShape =
   | ({
@@ -160,6 +171,8 @@ type BlockShape =
       readonly unnumbered?: true;
       /** The number of an appendix or of a heading in one; no numbering replaces it. */
       readonly appendix?: true;
+      /** v5 §2.22: the section of the work that begins here. */
+      readonly section?: DocumentSection;
       readonly runs: readonly ExportRun[];
     } & Formatted)
   | ({
@@ -261,13 +274,26 @@ type BlockShape =
 
 export type ExportImageBlock = Extract<ExportBlock, { kind: "image" }>;
 
+/** Where a node of the document stands in the model; `item` is its place in a group of images. */
+export type NodePlace = { readonly block: ExportBlock; readonly item?: number };
+
 export type ExportModel = {
+  /**
+   * The place of every node, by its id in lower case. A block may hold several nodes, and the
+   * literature may stand between blocks of the document, so a place is never
+   * counted. Only a model made by hand has none.
+   */
+  readonly places?: ReadonlyMap<string, NodePlace>;
   readonly nativeLists?: boolean;
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
+  /** ED-POB-58: only in a file asked for with its comments (placeComments). */
+  readonly comments?: PlacedComments;
+  /** v5 §2.27: the macros of the work, for a writer that prints real equations (DOCX, OMML). */
+  readonly macros?: readonly FormulaMacro[] | undefined;
   /** The words of the index, when the work has marked terms. */
   readonly index?: IndexWords;
 };
@@ -741,6 +767,7 @@ export function buildExportModel(
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
+  const places = new Map<string, NodePlace>();
   for (const [index, node] of doc.nodes.entries()) {
     const previous = doc.nodes[index - 1];
     // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
@@ -763,6 +790,7 @@ export function buildExportModel(
           level: node.level,
           number: appendix ?? counters.slice(0, node.level).join("."),
           ...(appendix === undefined ? {} : { appendix: true as const }),
+          ...("section" in node && node.section ? { section: node.section } : {}),
           runs,
           ...formatOf(node),
           ...anchored(node.id),
@@ -940,6 +968,11 @@ export function buildExportModel(
         blocks.push({ kind: "pageBreak" });
         break;
     }
+    const block = blocks.at(-1)!;
+    places.set(node.id.toLowerCase(), {
+      block,
+      ...(block.kind === "imageGroup" ? { item: block.items.length - 1 } : {}),
+    });
   }
   // The literature ends the work, before the appendices.
   const first = blocks.findIndex((block) => block.kind === "heading" && block.appendix);
@@ -958,7 +991,9 @@ export function buildExportModel(
   return {
     title,
     blocks,
+    places,
     ...(v5 ? { nativeLists: true } : {}),
+    ...("formulaMacros" in doc && doc.formulaMacros ? { macros: doc.formulaMacros } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
     ...(index.length > 0 ? { index: labels.index! } : {}),
   };
