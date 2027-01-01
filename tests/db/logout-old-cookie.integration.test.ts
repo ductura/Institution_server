@@ -112,6 +112,7 @@ import {
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
+  createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
@@ -1489,6 +1490,13 @@ const SESSION_ROUTES = {
   "work.replay-moments.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/replay-moments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // R-155: the rules at the start of a work it may not read are 404, as a missing work.
+  "work.rules-at-start.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/rules-at-start`,
     body: () => undefined,
     live: 404,
   },
@@ -3409,6 +3417,12 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "work.ai-transfers.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/ai-transfers",
+    body: () => undefined,
+    live: 404,
+  },
   // PIL-P1-RITAM-SRV: a live session that has no such work or assignment gets 404 on each rhythm route.
   "work.input-rhythm.post": {
     method: "POST",
@@ -3463,6 +3477,19 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: `/api/v1/teacher/courses/${randomUUID()}/input-rhythm`,
     body: () => ({ enabled: false }),
+    live: 404,
+  },
+  // R-122: a live session that teaches no such course gets 404 and changes nothing.
+  "teacher.course-origin-threshold-kinds.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/origin-threshold-kinds`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-origin-threshold-kinds.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/origin-threshold-kinds`,
+    body: () => ({ kinds: [] }),
     live: 404,
   },
   // PIL-K-IZJAVA-SRV: a live session that teaches no such assignment gets 404 and changes nothing.
@@ -6812,6 +6839,7 @@ const FACTORIES = [
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
   "createReplayMomentsRoutesFor",
+  "createWorkRulesAtStartRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
   "createAiLevelRoutesFor",
@@ -7299,6 +7327,7 @@ const MOUNTED = [
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
   ...createReplayMomentsRoutesFor(databases.main),
+  ...createWorkRulesAtStartRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportChoiceRouteFor(databases.main),

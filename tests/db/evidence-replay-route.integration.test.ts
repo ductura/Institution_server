@@ -825,12 +825,14 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
         segments: [Buffer.from(marked, "utf8").toString("base64")],
         document: Buffer.from(after, "utf8").toString("base64"),
         stepsNotReceived: true,
+        interruption: { cause: "offline", statedBy: "client" },
       },
       tokens.ana,
     );
     expect(committed).toMatchObject({ status: 200, body: { status: "committed" } });
 
-    const statement = { [sha256(marked)]: { statedBy: "client" } };
+    const interruption = { cause: "offline", statedBy: "client" };
+    const statement = { [sha256(marked)]: { statedBy: "client", interruption } };
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
     expect(owner.body.stepsNotReceived).toEqual(statement);

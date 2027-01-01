@@ -23,10 +23,14 @@ const Uuid = `[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}`;
 const Id = Type.String({ pattern: `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}${END}` });
 /** A path or body id: the same shape, either case; a malformed one is the same 404. */
 const IdParam = Type.String({ pattern: `^${Uuid}${END}` });
+const nameOf = (max: number) =>
+  Type.String({
+    pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,${max}}(?<!\\s)${END}`,
+  });
 /** A name of a person, one line. */
-const PersonName = Type.String({
-  pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,100}(?<!\\s)${END}`,
-});
+const PersonName = nameOf(100);
+/** The same, as long as identity.person_name stores one. */
+export const StoredPersonName = nameOf(255);
 
 /** The fewest and the most members a team may be set to. */
 export const WORK_TEAM_SIZE_MIN = 2;
