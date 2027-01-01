@@ -107,6 +107,7 @@ import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts"
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
 import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
 import { RUBRIC_CHANGE_NOTIFICATION_HANDLERS } from "./rubric-change-notification-routes.ts";
+import { GRADE_NOTIFICATION_HANDLERS } from "./grade-notification-routes.ts";
 import { INSTITUTION_ANNOUNCEMENT_HANDLERS } from "./institution-announcement-routes.ts";
 import { NOTIFICATION_DIGEST_HANDLERS } from "./notification-digest-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
@@ -115,6 +116,8 @@ import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts"
 import { DEADLINE_REQUEST_HANDLERS } from "./deadline-request-routes.ts";
 import { TEACHER_BULK_HANDLERS } from "./teacher-bulk-routes.ts";
 import { LATE_RULE_HANDLERS } from "./late-rule-routes.ts";
+import { OWN_REUSE_HANDLERS } from "./own-reuse-routes.ts";
+import { SOURCE_RULE_HANDLERS } from "./source-rule-routes.ts";
 import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
 import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
@@ -353,6 +356,7 @@ export const DEV_HANDLERS: Handlers = {
   ...RETENTION_WARNING_HANDLERS,
   ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
   ...RUBRIC_CHANGE_NOTIFICATION_HANDLERS,
+  ...GRADE_NOTIFICATION_HANDLERS,
   ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
   ...NOTIFICATION_DIGEST_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
@@ -360,6 +364,8 @@ export const DEV_HANDLERS: Handlers = {
   ...DECLARATION_QUESTION_HANDLERS,
   ...LATE_SUBMISSION_HANDLERS,
   ...LATE_RULE_HANDLERS,
+  ...SOURCE_RULE_HANDLERS,
+  ...OWN_REUSE_HANDLERS,
   // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
   ...DEADLINE_REQUEST_HANDLERS,
   // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.

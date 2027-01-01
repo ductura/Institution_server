@@ -3085,6 +3085,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // ED-NOV-05-SRV: a second own work of the student against the submitted one.
+  "student.work-own-reuse.get": {
+    before: SUBMIT_STEPS,
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.works.push({
+        ...work,
+        documentId: "rad-demo-drugi",
+        state: "in_progress",
+        submittedAt: null,
+        submissionReceipt: null,
+        submittedDocument: null,
+      });
+    },
+    request: {
+      path: `/api/v1/student/works/rad-demo-drugi/own-reuse/${IDS.document}`,
+      as: "student",
+    },
+  },
   // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
   "student.process-portfolio.post": {
     before: SUBMIT_STEPS,
@@ -3919,6 +3938,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
+  },
+  // OC-4: the weights and points beside the criteria.
+  "teacher.assignment-rubric-scale.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/scale`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-scale.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/scale`, as: "student" },
   },
   // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
   "teacher.assignment-rubric-stats.get": {
@@ -5168,6 +5197,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.rubric-changes.list.get": {
     request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
   },
+  // OC-28 and OC-16: rows are covered by grade-notification-routes.test.ts.
+  "notifications.grades.list.get": {
+    request: { path: "/api/v1/notifications/grades", as: "student" },
+  },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
     request: {
@@ -5269,6 +5302,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-lists` },
   },
   "work.imports.review.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review` } },
+  "work.imports.review-full.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review-full` } },
+  "work.imports.preview-full.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-full` },
+  },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],
@@ -7321,6 +7358,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/submission-reconstruction`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.assignment-source-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { allowedTypes: ["web", "book"], note: "Izmišljena napomena." },
+    },
+  },
+  "teacher.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/source-rule`,
       as: "student",
       method: "GET",
     },

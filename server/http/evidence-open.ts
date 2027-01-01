@@ -113,9 +113,9 @@ export function createEvidenceOpenRoute(options: EvidenceOpenOptions): Route {
       const assignmentId = body?.assignmentId;
       // Only a literal true starts a work; a missing key and false open an existing one.
       const start = body !== null && "start" in body ? body.start : false;
-      // A client that does not send it cannot write v5, so its new work begins as v4.
+      // Every new text work begins as v5; only a client that names 4 still gets a v4 one.
       const maxVersion =
-        body !== null && "maxWorkSchemaVersion" in body ? body.maxWorkSchemaVersion : 4;
+        body !== null && "maxWorkSchemaVersion" in body ? body.maxWorkSchemaVersion : 5;
       if (
         typeof assignmentId !== "string" ||
         !UUID.test(assignmentId) ||

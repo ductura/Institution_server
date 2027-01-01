@@ -248,7 +248,7 @@ SELECT bag_eq(
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
-        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_late_rule_change', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
+        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_late_rule_change', 'assignment_source_rule_change', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
         'course_required_source', 'source_proof_request', 'work_literature_seen',
         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
@@ -489,6 +489,7 @@ SELECT bag_eq(
     'assignment_similarity_setting: assignment_similarity_setting_owner ALL to ductus_identity',
     'assignment_rubric_change: assignment_rubric_change_owner ALL to ductus_identity',
     'assignment_late_rule_change: assignment_late_rule_change_owner ALL to ductus_identity',
+    'assignment_source_rule_change: assignment_source_rule_change_owner ALL to ductus_identity',
     'work_template_version: work_template_version_owner ALL to ductus_identity',
     'assignment_template_pin: assignment_template_pin_owner ALL to ductus_identity',
     'assignment_template_pin_change: assignment_template_pin_change_owner ALL to ductus_identity',
@@ -629,6 +630,7 @@ SELECT bag_eq(
         'assignment_rubric_change: assignment_rubric_change_immutable 27 O', 'assignment_rubric_change: assignment_rubric_change_no_truncate 34 O',
         'assignment: assignment_late_rule_recorded 21 O',
         'assignment_late_rule_change: assignment_late_rule_change_immutable 27 O', 'assignment_late_rule_change: assignment_late_rule_change_no_truncate 34 O',
+        'assignment_source_rule_change: assignment_source_rule_change_immutable 27 O', 'assignment_source_rule_change: assignment_source_rule_change_no_truncate 34 O',
         'work_template_version: work_template_version_immutable 27 O', 'work_template_version: work_template_version_no_truncate 34 O',
         'assignment_template_pin: assignment_template_pin_frozen 19 O',
         'assignment_template_pin: assignment_template_pin_recorded 13 O',
@@ -1220,6 +1222,9 @@ SELECT bag_eq(
     'set_late_submission_allowed(p_assignment_id uuid, p_allowed boolean) definer app',
     'record_assignment_late_rule()', 'reject_assignment_late_rule_change()',
     'set_assignment_late_rule(p_assignment_id uuid, p_allowed boolean, p_consequence text) definer app',
+    'is_source_type_list(p_types text[])', 'reject_assignment_source_rule_change()',
+    'assignment_source_rule_in_force(p_assignment_id uuid)',
+    'set_assignment_source_rule(p_assignment_id uuid, p_allowed_types text[], p_note text) definer app',
     'reject_work_milestone_event_change()',
     'is_thesis_text(p_text text, p_max integer)',
     'reject_thesis_record_change()',
@@ -1293,6 +1298,7 @@ SELECT bag_eq(
     'is_rubric_text(p_value jsonb, p_min integer, p_max integer, p_lines boolean)',
     'is_rubric_criteria(p_list jsonb)',
     'assignment_rubric_role(p_assignment_id uuid) definer',
+    'is_rubric_scale(p_scale jsonb, p_criteria jsonb)',
     'reject_work_template_change()',
     'reject_assignment_template_pin_update()',
     'reject_assignment_template_pin_change()',
@@ -1397,6 +1403,9 @@ SELECT bag_eq(
     'notify_deadline_request() definer',
     'list_deadline_request_notifications(p_before uuid) definer app',
     'list_rubric_change_notifications(p_before uuid) definer app',
+    -- OC-28 and OC-16: a published and a changed grade (560-grade-notifications.sql).
+    'notify_work_grade() definer',
+    'list_grade_notifications(p_before uuid) definer app',
     -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
     'list_assessment_objection_notifications(p_before uuid) definer app',
     'assessment_objection_trail(p_before uuid) definer app',
@@ -5069,6 +5078,7 @@ SELECT is_empty(
        'app.apply_milestone_template_to_work(text)',
        'app.read_assignment_milestones(uuid)', 'app.replace_assignment_milestones(uuid,jsonb)',
        'app.read_assignment_rubric_teacher(uuid)', 'app.read_assignment_rubric_student(uuid)',
+       'app.publish_scaled_assignment_rubric(uuid,integer,jsonb,jsonb)', 'app.read_assignment_rubric_scale(uuid,text)',
        'app.publish_assignment_rubric(uuid,integer,jsonb)', 'app.assignment_rubric_stats(uuid)', 'app.list_assignment_rubric_changes(uuid,text)',
        'app.read_work_template(text)', 'app.publish_work_template(text,integer,jsonb,jsonb,text)',
        'app.read_styled_work_template(text)', 'app.publish_styled_work_template(text,integer,jsonb,jsonb,text)',
@@ -6570,6 +6580,11 @@ INSERT INTO rpc_elsewhere VALUES
   -- 5-M21-SRV: every actor and case is in 556-assignment-late-rule.sql.
   ('institution.set_assignment_late_rule(uuid,boolean,text)'),
   ('app.my_assignment_late_rule(uuid)'), ('app.teacher_assignment_late_rule(uuid)'),
+  -- ED-NOV-16-SRV: every actor and case is in 558-assignment-source-rule.sql.
+  ('institution.set_assignment_source_rule(uuid,text[],text)'),
+  ('app.my_assignment_source_rule(uuid)'), ('app.teacher_assignment_source_rule(uuid)'),
+  -- ED-NOV-05-SRV: every actor and case is in 564-own-reuse-sources.sql.
+  ('app.read_own_reuse_sources(text,text)'),
   -- 5-M21-SRV: every actor and case is in 557-late-submissions.sql.
   ('app.my_late_submissions(uuid)'), ('app.teacher_late_submissions(uuid,uuid)'),
   -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
@@ -6606,6 +6621,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),
   ('app.practice_signoffs(uuid)'), ('app.prepare_submission_receipt(uuid,text,text)'),
   ('app.public_receipt_verification(uuid,text)'), ('app.publish_assignment_rubric(uuid,integer,jsonb)'),
+  ('app.publish_scaled_assignment_rubric(uuid,integer,jsonb,jsonb)'), ('app.read_assignment_rubric_scale(uuid,text)'),
   ('app.assignment_rubric_stats(uuid)'), ('app.list_assignment_rubric_changes(uuid,text)'),
   ('app.publish_institution_config(integer,jsonb)'), ('app.publish_milestone_template(integer,boolean,jsonb)'),
   ('app.publish_thesis_form(text,text,text[],boolean)'),
@@ -7044,6 +7060,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-S-PRODULJ-OBAV: every actor and case is in 365-notification-deadline-requests.sql.
   ('institution.list_deadline_request_notifications(uuid)'),
   ('institution.list_rubric_change_notifications(uuid)'),
+  ('institution.list_grade_notifications(uuid)'),
   -- NF-A-OBAVIJEST-SRV: every actor and case is in 358-institution-announcement.sql.
   ('institution.post_institution_announcement(text,integer,uuid,text,text)'),
   ('institution.list_institution_announcement_notifications(uuid)'),

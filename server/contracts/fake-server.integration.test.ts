@@ -208,7 +208,7 @@ describe("fake server over HTTP", () => {
     // SRV-V19-RECENZIJA-UGOVOR: peer-review.round.put, peer-review.allocate.post, peer-review.review-withdrawal.post and student.peer-review.post five each.
     // Moderation and the author response add two writes, five each.
     // SRV-V19-GRUPA-UGOVOR: four mutating team routes five each.
-    // SRV-NF4-KASNA-POLJE: institution.assignment-late-submission.put five; 5-M21-SRV: teacher.assignment-late-rule.put five.
+    // SRV-NF4-KASNA-POLJE: institution.assignment-late-submission.put five; 5-M21-SRV: teacher.assignment-late-rule.put five; ED-NOV-16-SRV: teacher.assignment-source-rule.put five.
     // SRV-ASIST-PREKIDAC: teacher.course-assistant.put five.
     // SRV-NF4-IZNIMKA-ZAPIS: teacher.late-exception.post five.
     // TIM-ROK-IZNIMKA-SRV: teacher.team-deadline-grant.post five.
@@ -381,9 +381,10 @@ describe("fake server over HTTP", () => {
     // ED-POB-54: work.version-note.put five.
     // ED-POB-120-SRV: work.imports.preview-lists.post five.
     // UVOZ-PREGLED-BEZ-SLIKA-SRV: work.imports.review.post five.
+    // ED-POB-120-SRV: work.imports.review-full.post and .preview-full.post five each.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2218);
+    expect(VECTORS.length - overHttp.length).toBe(2233);
     expect(
       VECTORS.filter(
         (v) =>

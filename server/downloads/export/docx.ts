@@ -5,6 +5,7 @@ import { createNumbering } from "./numbering-v5.ts";
 import {
   definitionStyles,
   formatOnly,
+  ownStyles,
   paragraphProperties,
   runFormat,
   underlineOf,
@@ -55,6 +56,8 @@ type Notes = {
   links: Links;
   styled: boolean;
   formulas: WorkBudget;
+  /** For the DOCX a converter turns into a PDF (texToOmml). */
+  aligns?: "matrix";
   headingNumbers?: number;
 };
 
@@ -101,7 +104,7 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
       if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
       // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
       if (r.formula !== undefined) {
-        return texToOmml(r.formula, false, { work: notes.formulas }) ?? run(r);
+        return texToOmml(r.formula, false, { work: notes.formulas }, notes.aligns) ?? run(r);
       }
       if (r.ref !== undefined) return refField(r.ref, run(r));
       if (r.href === undefined) return run(r);
@@ -186,7 +189,7 @@ function block(
           .join("")
       );
     case "formula": {
-      const omml = texToOmml(b.tex, false, { work: notes.formulas });
+      const omml = texToOmml(b.tex, false, { work: notes.formulas }, notes.aligns);
       const label = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
       const number = b.seq
@@ -319,6 +322,7 @@ export function renderDocx(
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
   formulas: WorkBudget = workBudget(),
+  aligns?: "matrix",
 ): Uint8Array {
   const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
@@ -329,6 +333,7 @@ export function renderDocx(
     links: [],
     styled,
     formulas,
+    ...(aligns && { aligns }),
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
   };
   const parts: ImagePart[] = [];
@@ -398,7 +403,7 @@ export function renderDocx(
     : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${styled ? '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' : ""}${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) : ""}</w:styles>`;
+  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) + ownStyles(model.styles) : ""}</w:styles>`;
   const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")

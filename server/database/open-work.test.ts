@@ -206,7 +206,7 @@ describe("createWorkOpener", () => {
       },
     });
     expect(seen.map((s) => s.values)).toEqual([
-      [ASSIGNMENT, true, 4],
+      [ASSIGNMENT, true, 5],
       [ASSIGNMENT],
       ["dokument-izmisljeni-1"],
       ["dokument-izmisljeni-1"],
@@ -218,8 +218,8 @@ describe("createWorkOpener", () => {
 
   it("passes the version the caller can write on to the database", async () => {
     const { open, seen } = opener({ open: [{ outcome: "not_started" }] });
-    await open.openWork(TOKEN, ASSIGNMENT, true, 5);
-    expect(seen[0]?.values).toEqual([ASSIGNMENT, true, 5]);
+    await open.openWork(TOKEN, ASSIGNMENT, true, 4);
+    expect(seen[0]?.values).toEqual([ASSIGNMENT, true, 4]);
   });
 
   it.each([

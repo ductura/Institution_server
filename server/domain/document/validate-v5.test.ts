@@ -101,7 +101,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-35)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-40)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -137,6 +137,11 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "CITATION_PURPOSE_INVALID",
       "SOURCE_DATE_INVALID",
       "SOURCE_INTERVIEWER_INVALID",
+      "PARAGRAPH_STYLES_INVALID",
+      "PARAGRAPH_STYLE_ID_INVALID",
+      "PARAGRAPH_STYLE_NAME_INVALID",
+      "PARAGRAPH_STYLE_MARKS_INVALID",
+      "PARAGRAPH_STYLE_INVALID",
     ]);
   });
 });
@@ -1785,5 +1790,138 @@ describe("the line break of v5 (§2.23)", () => {
     expect([documentWordCount(a!), documentWordCount(b!)]).toEqual([2, 1]);
     expect(normalizeDocument(a!)).toEqual(broken);
     expect(contentEqual(a!, b!)).toBe(false);
+  });
+});
+
+describe("the paragraph styles of the student (§2.24)", () => {
+  const PATH = "$.paragraphStyles";
+  const styleId = (n: number) => `77777777-7777-4777-8777-${String(n).padStart(12, "0")}`;
+  const style = (fields: object = {}) => ({ id: styleId(1), name: "Istaknuto", ...fields });
+  const withStyles = (paragraphStyles: unknown, own: object = {}) => ({
+    ...doc(paragraph(own)),
+    paragraphStyles,
+  });
+  const refusesField = (fields: object, field: string, code: string) =>
+    expect(errorsOf(withStyles([style(fields)])), JSON.stringify(fields)).toEqual([
+      [`${PATH}[0].${field}`, code],
+    ]);
+
+  it("takes 1 to 50 styles and returns them as they are, in their order", () => {
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, n) => style({ id: styleId(count - n), name: `Stil ${n}` }));
+    accepts(withStyles(many(50)));
+    for (const bad of [[], many(51), {}, null, "x", 1]) {
+      expect(errorsOf(withStyles(bad))).toEqual([[PATH, "PARAGRAPH_STYLES_INVALID"]]);
+    }
+    for (const item of [null, "x", [style()]]) {
+      expect(errorsOf(withStyles([item]))).toEqual([[`${PATH}[0]`, "PARAGRAPH_STYLES_INVALID"]]);
+    }
+  });
+
+  it("takes every formatting it may give, and refuses the rest by its own rule", () => {
+    accepts(
+      withStyles([
+        style({
+          align: "justify",
+          indent: 5,
+          layout: { spaceAfter: 120, shading: "yellow" },
+          marks: [
+            "bold",
+            "italic",
+            "underline",
+            "smallCaps",
+            { type: "textColor", color: "red" },
+            { type: "letterSpacing", twips: 20 },
+          ],
+        }),
+      ]),
+    );
+    refusesField({ align: "start" }, "align", "PARAGRAPH_ALIGN_INVALID");
+    refusesField({ indent: 6 }, "indent", "PARAGRAPH_INDENT_INVALID");
+    refusesField({ layout: {} }, "layout", "LAYOUT_INVALID");
+    for (const field of ["font", "size", "basedOn", "definition"]) {
+      refusesField({ [field]: "x" }, field, "UNKNOWN_FIELD");
+    }
+    for (const marks of [[], null, "bold"]) {
+      refusesField({ marks }, "marks", "PARAGRAPH_STYLE_MARKS_INVALID");
+    }
+    for (const mark of ["strike", "sup", { type: "link", href: "https://example.org/" }]) {
+      refusesField({ marks: ["bold", mark] }, "marks[1]", "PARAGRAPH_STYLE_MARKS_INVALID");
+    }
+    refusesField({ marks: ["bold", "bold"] }, "marks[1]", "MARKS_DUPLICATE");
+  });
+
+  it("takes a lowercase UUID v4 as the id, each once", () => {
+    for (const bad of ["Istaknuto", styleId(1).replace("-4", "-1"), "", null, 1]) {
+      refusesField({ id: bad }, "id", "PARAGRAPH_STYLE_ID_INVALID");
+    }
+    expect(errorsOf(withStyles([style(), style({ name: "Drugi" })]))).toEqual([
+      [`${PATH}[1].id`, "PARAGRAPH_STYLE_ID_INVALID"],
+    ]);
+  });
+
+  it("takes a name of 1 to 60 code points that Word can hold, each once however it is typed", () => {
+    for (const name of ["a", "\u{1F600}".repeat(60), "Čista crta (2)"]) {
+      accepts(withStyles([style({ name })]));
+    }
+    for (const name of [
+      "",
+      " a",
+      "a ",
+      "x".repeat(61),
+      "a\nb",
+      "a,b",
+      "a;b",
+      "a\\b",
+      "{a}",
+      "a\u2028b",
+      "\ud800",
+      null,
+      1,
+    ]) {
+      refusesField({ name }, "name", "PARAGRAPH_STYLE_NAME_INVALID");
+    }
+    for (const [first, second] of [
+      ["Isticak", "ISTICAK"],
+      ["\u010d", "c\u030c"],
+    ]) {
+      expect(
+        errorsOf(withStyles([style({ name: first }), style({ id: styleId(2), name: second })])),
+      ).toEqual([[`${PATH}[1].name`, "PARAGRAPH_STYLE_NAME_INVALID"]]);
+    }
+  });
+
+  it("lets a paragraph, also in a box, name a style, also one that is gone", () => {
+    accepts(withStyles([style()], { style: styleId(1), align: "left", indent: 0 }));
+    accepts(doc(paragraph({ style: styleId(9) })));
+    accepts(
+      doc({ type: "box", id: Q, kind: "remark", children: [paragraph({ style: styleId(9) })] }),
+    );
+    for (const bad of ["Istaknuto", "", null, 1]) {
+      expect(errorsOf(doc(paragraph({ style: bad })))).toEqual([
+        ["$.nodes[0].style", "PARAGRAPH_STYLE_INVALID"],
+      ]);
+    }
+    expect(errorsOf(doc(paragraph({ style: styleId(1), definition: "term" })))).toEqual([
+      ["$.nodes[0].style", "PARAGRAPH_STYLE_INVALID"],
+    ]);
+    expect(errorsOf(doc({ type: "quote", id: P, style: styleId(1), children: [] }))).toEqual([
+      ["$.nodes[0].style", "UNKNOWN_FIELD"],
+    ]);
+  });
+
+  it("is part of the content: kept by normalizing, seen by equality, unknown to v4", () => {
+    const value = withStyles([style()], { style: styleId(1) });
+    const outcome = validateDocumentV5(value);
+    const plain = validateDocumentV5(doc(paragraph()));
+    if (!outcome.ok || !plain.ok) throw new Error("the documents are valid");
+    expect(normalizeDocument(outcome.doc)).toEqual(value);
+    expect(normalizeDocument(plain.doc)).not.toHaveProperty("paragraphStyles");
+    expect(documentsEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(contentEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
+      [PATH, "UNKNOWN_FIELD"],
+      ["$.nodes[0].style", "UNKNOWN_FIELD"],
+    ]);
   });
 });

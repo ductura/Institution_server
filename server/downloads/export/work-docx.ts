@@ -37,6 +37,8 @@ export type WorkDocx =
   | {
       readonly status: "rendered";
       readonly bytes: Uint8Array;
+      /** The DOCX for the PDF converter, when asked for. */
+      converterBytes?: Uint8Array;
       readonly snapshotSha256: string;
     }
   /** The stored text is not a document the export reads; the reason is a closed code. */
@@ -120,6 +122,7 @@ export async function renderSnapshotDocx(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   load?: WorkImageLoader,
+  aligns?: "matrix",
 ): Promise<Extract<WorkDocx, { status: "rendered" }>> {
   const bindings = snapshot.document.nodes.flatMap((n) =>
     n.type === "image" && n.attachmentId && n.attachmentSha256
@@ -127,13 +130,17 @@ export async function renderSnapshotDocx(
       : [],
   );
   const images = bindings.length ? await load?.(bindings) : undefined;
-  return renderFrozen(snapshot, labels, images);
+  const rendered = renderFrozen(snapshot, labels, images);
+  if (!aligns) return rendered;
+  // The same images and snapshot; only how aligned formulas are written differs.
+  return { ...rendered, converterBytes: renderFrozen(snapshot, labels, images, aligns).bytes };
 }
 
 function renderFrozen(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   images?: ExportImages,
+  aligns?: "matrix",
 ): Extract<WorkDocx, { status: "rendered" }> {
   const stored = snapshot.document as RichDocument;
   const document = snapshot.highlights === "none" ? withoutHighlights(stored) : stored;
@@ -145,7 +152,7 @@ function renderFrozen(
   );
   return {
     status: "rendered",
-    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
+    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images, undefined, aligns),
     snapshotSha256: snapshot.sha256,
   };
 }
