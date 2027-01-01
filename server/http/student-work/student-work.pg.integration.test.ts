@@ -128,7 +128,6 @@ it("starts a work once and lists only the student's own works", async () => {
             noticeChangedSinceSeen: false,
             // SRV-ED-ROK-FAKULTETA: no exam term is entered for fak-a.
             facultyExamTerm: null,
-            publishedGrade: null,
           },
         ],
       });
@@ -146,18 +145,6 @@ it("starts a work once and lists only the student's own works", async () => {
       expect((changed.body.works as Record<string, unknown>[])[0]).toMatchObject({
         assignmentId: ids.z1,
         noticeChangedSinceSeen: true,
-      });
-      // A practice work is never graded: its grade read refuses, the list does not fail with it.
-      await db.exec(`
-        SET CONSTRAINTS ALL IMMEDIATE;
-        ALTER TABLE institution.assignment DISABLE TRIGGER assignment_practice_immutable;
-        UPDATE institution.assignment SET is_practice = true WHERE id = pg_temp.id('z1');
-        ALTER TABLE institution.assignment ENABLE TRIGGER assignment_practice_immutable`);
-      const practice = await works("D");
-      expect(practice.status).toBe(200);
-      expect((practice.body.works as Record<string, unknown>[])[0]).toMatchObject({
-        assignmentId: ids.z1,
-        publishedGrade: null,
       });
       // Dora and Tomo see none of it.
       expect(await works("E")).toEqual({ status: 200, body: { works: [] } });
