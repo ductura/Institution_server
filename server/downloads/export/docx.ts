@@ -32,7 +32,6 @@ import {
   numberedText,
   refField,
   seqField,
-  sequenceText,
   v5Styles,
   withoutDanglingRefs,
 } from "./docx-fields.ts";

@@ -70,7 +70,7 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
       case "box":
         return [block.label, ...block.paragraphs.map(textOf)].join("\n");
       case "formula":
-        return `${block.tex} (${block.number})`;
+        return `${block.tex} (${block.letter ?? ""}${block.number})`;
       case "table":
         return [
           block.caption,

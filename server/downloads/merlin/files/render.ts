@@ -159,7 +159,11 @@ function blockText(block: ExportBlock): BlockText {
         layouts: [undefined, ...(block.layouts ?? [])],
       };
     case "formula":
-      return { size: BODY_SIZE, lines: [plain(`${block.tex} (${block.number})`)], indent: 24 };
+      return {
+        size: BODY_SIZE,
+        lines: [plain(`${block.tex} (${block.letter ?? ""}${block.number})`)],
+        indent: 24,
+      };
     case "pageBreak":
       return { size: BODY_SIZE, lines: [], indent: 0 };
     case "imageGroup":
