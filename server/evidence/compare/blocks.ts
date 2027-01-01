@@ -152,7 +152,7 @@ function plainBlockOf(value: unknown): CompareBlock | null {
       const texts = value.children.map((child) =>
         isRecord(child) ? textOf(child.children) : null,
       );
-      return texts.includes(null) ? null : linesOf(...texts);
+      return texts.includes(null) ? null : linesOf(value.title, ...texts);
     }
     case "table": {
       const { rows } = value;

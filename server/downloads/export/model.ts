@@ -1,5 +1,6 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import { boxCounter } from "./box-numbers.ts";
 import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
 import { appendixNumberer, captionCounter, type CaptionNumber } from "./appendix.ts";
@@ -139,7 +140,9 @@ export type ExportRun = {
    * v5 §2.32: a number only the finished file knows; `text` is what is printed until the
    * program that opens it counts again. Every other field is plain text.
    */
-  readonly field?: "pageCount" | "wordCount";
+  readonly field?: FieldKind;
+  /** Of a chapter field: the bookmark around the name of that chapter. */
+  readonly fieldAnchor?: string;
 };
 
 /** What the fields of a work (v5 §2.32) print, as far as the writer knows it. */
@@ -158,13 +161,21 @@ function printedDate(savedAt: string | undefined): string {
   return date === null ? "" : `${date.day}. ${date.month}. ${date.year}.`;
 }
 
+/** The name of a work property a field of the file reads (DOCX, DOCPROPERTY). */
+export const FIELD_PROPERTIES = { title: "Naslov rada", mentor: "Mentor" } as const;
+
 function fieldRun(field: FieldKind, notes: Notes): ExportRun {
-  if (field === "date") return runOf(notes.fields.date, []);
-  if (field === "chapter") return runOf(notes.fields.chapter, []);
-  if (field === "title") return runOf(notes.fields.title, []);
-  if (field === "mentor") return runOf(notes.fields.mentor, []);
-  const count = field === "wordCount" ? notes.fields.wordCount() : notes.fields.pageCount;
-  return { ...runOf(count === undefined ? "" : String(count), []), field };
+  if (field === "pageCount" || field === "wordCount") {
+    const count = field === "wordCount" ? notes.fields.wordCount() : notes.fields.pageCount;
+    return { ...runOf(count === undefined ? "" : String(count), []), field };
+  }
+  const value = notes.fields[field];
+  // A value that is not known prints nothing, and a file has no field for it.
+  if (value === "") return runOf("", []);
+  notes.used.add(field);
+  if (field !== "chapter") return { ...runOf(value, []), field };
+  const anchor = notes.chapterAnchor();
+  return anchor ? { ...runOf(value, []), field, fieldAnchor: anchor } : runOf(value, []);
 }
 
 /** The runs as text on one line, a line break as a space: a title, a heading to compare. */
@@ -178,6 +189,8 @@ type Anchored = {
   /** Of a heading: the bookmark of the letter of an appendix, and that of the whole heading. */
   readonly numberAnchor?: string;
   readonly headingAnchor?: string;
+  /** Of a level 1 heading: the bookmark of its name, that a chapter field reads. */
+  readonly chapterAnchor?: string;
 };
 
 /** v5 §2.18: the `layout` of a text block, as the document has it. */
@@ -343,7 +356,7 @@ type BlockShape =
       readonly landscape: boolean;
     }
   | { readonly kind: "pageBreak" }
-  /** v5 §2.35: a line across the text. */
+  /** v5 §2.36: a line across the text. */
   | { readonly kind: "horizontalRule" };
 
 export type ExportImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -359,6 +372,10 @@ export type ExportModel = {
    */
   readonly places?: ReadonlyMap<string, NodePlace>;
   readonly nativeLists?: boolean;
+  /** v5 §2.32: the values the DOCX keeps as properties, for the fields that read them. */
+  readonly properties?: readonly (readonly [name: string, value: string])[];
+  /** Of a work with a date field: when the printed version was saved. */
+  readonly createdAt?: string;
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
@@ -448,6 +465,10 @@ function runOf(text: string, marks: readonly MarkV5[], stretch = text): ExportRu
 
 /** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
 type Notes = {
+  /** The fields with a value the work prints. */
+  readonly used: Set<FieldKind>;
+  /** The bookmark of the name of the chapter above, made when the first field asks for it. */
+  readonly chapterAnchor: () => string | undefined;
   /** What a field prints where the walk stands (v5 §2.32). */
   readonly fields: {
     readonly date: string;
@@ -868,7 +889,7 @@ function modelOf(
       : undefined;
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
-  const boxCounts = new Map<BoxKind, number>();
+  const boxNumber = boxCounter(labels.boxes);
   const captions = captionCounter();
   // The number of the figure at hand: the images of a group share it.
   let image: CaptionNumber | undefined;
@@ -889,7 +910,20 @@ function modelOf(
         0,
       )),
   };
+  // The level 1 heading the walk stands under, by its place in `blocks`.
+  let chapterAt: number | undefined;
+  const used = new Set<FieldKind>();
+  let chapters = 0;
   const notes: Notes = {
+    used,
+    chapterAnchor: () => {
+      const heading = chapterAt === undefined ? undefined : blocks[chapterAt];
+      if (heading?.kind !== "heading") return undefined;
+      if (heading.chapterAnchor) return heading.chapterAnchor;
+      const name = `_Chapter${++chapters}`;
+      blocks[chapterAt!] = { ...heading, chapterAnchor: name };
+      return name;
+    },
     fields,
     count: 0,
     references: v5 ? referencesOf(doc, labels, layout, noteNumbers) : undefined,
@@ -939,6 +973,8 @@ function modelOf(
           // A heading's own fields are not part of its name, and "chapter" reads the one above.
           const name = lineOf(runs.filter((_, i) => node.children[i]?.type !== "field"));
           fields.chapter = name;
+          // A heading with a field of its own has no name a bookmark could mark alone.
+          chapterAt = node.children.some((c) => c.type === "field") ? undefined : blocks.length;
           if (!titleSeen) {
             titleSeen = true;
             title = name;
@@ -1025,16 +1061,15 @@ function modelOf(
         break;
       }
       case "box": {
-        const count = (boxCounts.get(node.kind) ?? 0) + 1;
-        if (node.kind !== "proof") boxCounts.set(node.kind, count);
-        const label =
-          node.kind === "proof" ? labels.boxes.proof : `${labels.boxes[node.kind]} ${count}.`;
+        const box = boxNumber(node);
+        const place = node.kind === "proof" ? {} : anchored(node.id, box.word, box.number);
         blocks.push({
           kind: "box",
-          label,
+          label: box.label,
           paragraphs: node.children.map((p) => runsOf(p.children, notes)),
           ...(v5 ? { layouts: node.children.map((child) => layoutOf(child, styles)) } : {}),
-          ...(node.kind === "proof" ? {} : anchored(node.id, labels.boxes[node.kind], count)),
+          ...place,
+          ...(place.seq ? { seq: { ...place.seq, ...box.sequence } } : {}),
         });
         break;
       }
@@ -1161,10 +1196,15 @@ function modelOf(
   }
   const index = indexBlocks(blocks, labels.index);
   blocks.push(...index);
+  const properties = (["title", "mentor"] as const)
+    .filter((field) => used.has(field))
+    .map((field) => [FIELD_PROPERTIES[field], fields[field]] as const);
   return {
     title,
     blocks,
     places,
+    ...(properties.length > 0 ? { properties } : {}),
+    ...(used.has("date") && facts.savedAt !== undefined ? { createdAt: facts.savedAt } : {}),
     ...(v5 ? { nativeLists: true } : {}),
     ...("formulaMacros" in doc && doc.formulaMacros ? { macros: doc.formulaMacros } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),

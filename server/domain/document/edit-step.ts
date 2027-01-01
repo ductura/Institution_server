@@ -1331,7 +1331,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 ]);
 
 /**
- * Every block of v5 (§2): those of v4, `music` (§2.28) and `horizontalRule` (§2.35), a paragraph also with `align` and
+ * Every block of v5 (§2): those of v4, `music` (§2.28) and `horizontalRule` (§2.36), a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
@@ -1348,6 +1348,7 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
   ["codeBlock", withOptional("codeBlock", ["highlightLines", "origin", "role"])],
+  ["box", withOptional("box", ["title", "numbering"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   [
     "image",
@@ -1400,7 +1401,7 @@ export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
   "pageBreak",
 ]);
 
-/** Those of v5: also a music block (v5 §2.28) and a horizontal rule (§2.35). */
+/** Those of v5: also a music block (v5 §2.28) and a horizontal rule (§2.36). */
 export const BLOCK_ATOM_TYPES_V5: ReadonlySet<string> = new Set([
   ...BLOCK_ATOM_TYPES_V4,
   "music",
@@ -1577,6 +1578,11 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
     if (nodeAttrs.caption === null) delete nodeAttrs.caption;
     if (nodeAttrs.language === null) delete nodeAttrs.language;
     for (const field of ["highlightLines", "origin", "role"]) {
+      if (nodeAttrs[field] === null) delete nodeAttrs[field];
+    }
+  }
+  if (type === "box") {
+    for (const field of ["title", "numbering"]) {
       if (nodeAttrs[field] === null) delete nodeAttrs[field];
     }
   }

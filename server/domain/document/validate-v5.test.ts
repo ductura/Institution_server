@@ -103,7 +103,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-61)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-63)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -164,6 +164,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "FIELD_KIND_INVALID",
       "TABLE_DECIMAL_COLUMNS_INVALID",
       "CROSS_REFERENCE_FORM_INVALID",
+      "BOX_TITLE_INVALID",
+      "BOX_NUMBERING_INVALID",
       "LAYOUT_TAB_STOPS_INVALID",
     ]);
   });
@@ -1236,11 +1238,10 @@ describe("the source types only v5 has (§2.12.1)", () => {
     }
   });
 
-  it("none is written into a work until the web reads it", () => {
+  it("every one is written into a work, without the fields still closed", () => {
     for (const type of SOURCE_TYPES_V5) {
-      const written = (SOURCE_TYPES as readonly string[]).includes(type);
-      expect(isWrittenSourceType(type)).toBe(written);
-      expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [{ type }] })).toBe(written);
+      expect(isWrittenSourceType(type)).toBe(true);
+      expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [{ type }] })).toBe(true);
       for (const field of SOURCE_FIELDS_NOT_WRITTEN) {
         const source = { type, [field]: "https://arhiva.invalid/a" };
         expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [source] })).toBe(false);
@@ -2197,5 +2198,35 @@ describe("a cross reference and a footnote that may be its target (§2.33)", () 
       [FORM, "UNKNOWN_FIELD"],
       ["$.nodes[0].children[1].id", "UNKNOWN_FIELD"],
     ]);
+  });
+});
+
+const ITEM_ID = "22222222-2222-4222-8222-222222222222";
+
+describe("title and numbering of a box (§2.35)", () => {
+  const box = (kind: string, more: object = {}) => ({
+    type: "box",
+    id: ITEM_ID,
+    kind,
+    children: [{ type: "paragraph", id: P, children: [text("Tvrdnja")] }],
+    ...more,
+  });
+
+  it("keeps both where they are set and adds neither where they are not", () => {
+    const set = validateDocumentV5(doc(box("theorem", { title: "Pitagora", numbering: "shared" })));
+    expect(set.ok && set.doc.nodes[0]).toMatchObject({ title: "Pitagora", numbering: "shared" });
+    const bare = validateDocumentV5(doc(box("theorem")));
+    expect(bare.ok && Object.keys(bare.doc.nodes[0]!)).toEqual(["type", "id", "kind", "children"]);
+  });
+
+  it("refuses an untrimmed or long title, an unknown choice and a numbered proof", () => {
+    for (const title of ["", " a", "a".repeat(201), 1]) {
+      expect(errorsOf(doc(box("lemma", { title })))).toEqual([
+        ["$.nodes[0].title", "BOX_TITLE_INVALID"],
+      ]);
+    }
+    for (const node of [box("lemma", { numbering: "own" }), box("proof", { numbering: "none" })]) {
+      expect(errorsOf(doc(node))).toEqual([["$.nodes[0].numbering", "BOX_NUMBERING_INVALID"]]);
+    }
   });
 });

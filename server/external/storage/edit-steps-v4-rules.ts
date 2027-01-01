@@ -197,6 +197,7 @@ const SIGNED_WITH_A_VALUE: Readonly<Record<RichSchemaVersion, readonly FieldGrou
   5: [
     [["crossReference"], ["form"]],
     [["footnote"], ["id"]],
+    [["box"], ["numbering", "title"]],
   ],
 };
 
@@ -373,7 +374,7 @@ function richSchema(version: RichSchemaVersion): Schema {
     atom: true,
     attrs: attrsOf(req, opt),
   });
-  // The blocks only v5 has (v5 §2.28 and §2.35).
+  // The blocks only v5 has (v5 §2.28 and §2.36).
   const atomsV5: Record<string, NodeSpec> = v5
     ? { music: blockAtom(["notation", "source"], ["caption"]), horizontalRule: blockAtom([]) }
     : {};
@@ -410,7 +411,11 @@ function richSchema(version: RichSchemaVersion): Schema {
         code: true,
         marks: "paste imported",
       },
-      box: { group: "block", content: "paragraph+", attrs: attrsOf(["kind"], []) },
+      box: {
+        group: "block",
+        content: "paragraph+",
+        attrs: attrsOf(["kind"], v5 ? ["title", "numbering"] : []),
+      },
       formula: blockAtom(["tex"]),
       pageBreak: blockAtom([]),
       table: blockAtom(

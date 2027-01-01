@@ -1,5 +1,5 @@
 // ED-POB-121-SRV: the tab stops of a layout (document-schema-v5.md §2.18) and the horizontal rule
-// (§2.35). Invented text and ids only.
+// (§2.36). Invented text and ids only.
 import { describe, expect, it } from "vitest";
 
 import { parseEditStepsV4, parseEditStepsV5 } from "./edit-step.ts";

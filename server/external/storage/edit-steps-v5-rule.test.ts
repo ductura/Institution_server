@@ -15,7 +15,7 @@ import { createEditStepsV5Replayer } from "./edit-steps-v4-replayer.ts";
 import { editStepJsonV4, editStepsV4Schema, editStepsV5Schema } from "./edit-steps-v4-rules.ts";
 
 /**
- * The horizontal rule in the replay of v5 (document-schema-v5.md §2.35 and §9, class 126). Invented ids only.
+ * The horizontal rule in the replay of v5 (document-schema-v5.md §2.36 and §9, class 126). Invented ids only.
  */
 const P1 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000001";
 const R1 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000002";
