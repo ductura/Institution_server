@@ -55,6 +55,10 @@ function switchOf(state: State, assignmentId: string): Switch {
   );
 }
 
+/** Whether the rhythm of the assignment is recorded (EF-217 lists it for the student). */
+export const rhythmOn = (state: State, assignmentId: string): boolean =>
+  switchOf(state, assignmentId).enabled;
+
 function taughtCourse(state: State, account: Account | null, courseId: string): string | null {
   const course = state.courses.find((c) => c.id === courseId);
   return course !== undefined && account !== null && teachesCourse(course, account)

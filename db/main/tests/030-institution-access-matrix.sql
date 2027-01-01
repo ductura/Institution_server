@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12425);
+SELECT plan(12427);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -276,7 +276,7 @@ SELECT bag_eq(
         -- SRV-V21-KOD-TESTOVI-DB: the code tests of an assignment; cells in 254-assignment-code-tests.sql.
         'assignment_code_tests',
         -- SRV-ASIST-PREKIDAC: the assistant switch per course; cells in 255-assistant-course-switch.sql.
-        'course_assistant_setting',
+        'course_assistant_setting', 'course_analytics_setting',
         -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
         -- KOL-SILABUS-SRV: the syllabus of a course; cells in this file and 333-course-syllabus.sql.
@@ -550,6 +550,7 @@ SELECT bag_eq(
     'qual_segment: qual_segment_owner ALL to ductus_identity',
     'assignment_code_tests: assignment_code_tests_owner ALL to ductus_identity',
     'course_assistant_setting: course_assistant_setting_owner ALL to ductus_identity',
+    'course_analytics_setting: course_analytics_setting_owner ALL to ductus_identity',
     'course_profile: course_profile_owner ALL to ductus_identity',
     'course_teaching_hours: course_teaching_hours_owner ALL to ductus_identity',
     'course_assessment: course_assessment_owner ALL to ductus_identity',
@@ -1003,6 +1004,9 @@ SELECT bag_eq(
     'course_rollouts() definer app',
     'set_course_rollout(p_course_id uuid, p_starts_on date, p_ends_on date, p_exam_term_id uuid) definer app',
     'clear_course_rollout(p_course_id uuid) definer app',
+    'course_analytics_view(p_course_id uuid)',
+    'assignment_analytics_shown(p_assignment_id uuid, p_kind text)',
+    'require_analytics_shown(p_assignment_id uuid, p_kind text)',
     -- SRV-ROK-PRIJEDLOZI: proposals loaded from a calendar document and confirmed or rejected (317).
     'is_exam_term_tool(p_tool text)',
     'guard_exam_term_proposal_change()',
@@ -1819,6 +1823,15 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
     AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'PIL-P1-RITAM-PREDMET-SRV: audit.input_rhythm_course_switch_event has forced RLS, the identity owner and no privilege for another role')
   FROM pg_class c WHERE c.oid = 'audit.input_rhythm_course_switch_event'::regclass;
+-- EF-217: the switches of a course's analytics and their trail only through the RPCs.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_identity'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'EF-217: ' || t.name || ' has forced RLS, the identity owner and no privilege for another role')
+  FROM (VALUES ('institution.course_analytics_setting'), ('audit.course_analytics_switch_event')) AS t (name)
+  JOIN pg_class c ON c.oid = t.name::regclass;
 -- The trail of the assistant switch per course (audit.assistant_course_switch_event), SRV-ASIST-PREKIDAC.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (
@@ -6795,6 +6808,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.delete_qual_material(uuid)'), ('app.delete_qual_segment(uuid)'), ('app.delete_work_milestone(text,uuid)'),
   ('app.evidence_commit_context(text,text)'), ('app.fast_path_works(uuid)'),
   ('app.input_rhythm_course_switch(uuid,boolean)'), ('app.input_rhythm_course_switch_read(uuid)'),
+  -- EF-217: every actor and case is in 587-course-analytics-switch.sql.
+  ('app.course_analytics_read(uuid)'), ('app.course_analytics_switch(uuid,text,boolean)'),
+  ('app.student_assignment_analytics(uuid)'), ('app.work_analytics_shown(text,text)'),
   ('app.input_rhythm_read(text)'), ('app.input_rhythm_record(text,integer[])'),
   ('app.input_rhythm_state(text)'), ('app.input_rhythm_switch(uuid,boolean)'),
   ('app.input_rhythm_switch_clear(uuid)'), ('app.input_rhythm_switch_read(uuid)'),
