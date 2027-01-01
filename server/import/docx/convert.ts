@@ -18,6 +18,7 @@ import {
   isForbiddenCodePoint,
   type ListLevelV5,
   type Mark,
+  type MarkV5,
   MAX_PARAGRAPH_INDENT,
   type ParagraphAlignment,
   type ParagraphIndent,
@@ -29,6 +30,7 @@ import type { ImportTraceV1 } from "../../contracts/index.ts";
 
 import type { CommentTracker } from "./comments.ts";
 import type { Formatting, FormattingKind } from "./formatting.ts";
+import { runMarksOf } from "./run-marks.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -50,6 +52,8 @@ export type TextRun = {
   /** Only with `V4Sink.formatting` and without `V4Sink.narrow`. */
   strike?: boolean;
   script?: "sup" | "sub";
+  /** Small capitals, colour, letter spacing and marker (run-marks.ts); under the same two conditions. */
+  look?: MarkV5[];
   /** The formatting it shows in Word, carried or not; only with `V4Sink.formatting`. */
   formatting?: readonly FormattingKind[];
 };
@@ -203,7 +207,7 @@ export type V4Sink = {
   readonly formatting?: Formatting;
   /** The paragraphs of this sink keep `align` and `indent` (the body of document v5). */
   readonly layout?: boolean;
-  /** For a published answer that has no `strike`, `sup` or `sub`: they are counted instead. */
+  /** For a published answer that has no `strike`, `sup`, `sub` or `look`: they are counted instead. */
   readonly narrow?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
   readonly footnote?: boolean;
@@ -309,6 +313,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   let underline = false;
   let strike = false;
   let script: TextRun["script"];
+  let look: MarkV5[] = [];
   if (rPr !== undefined) {
     if (context.v4 !== undefined) {
       const u = childW(rPr, "u");
@@ -318,6 +323,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       strike = toggle(childW(rPr, "strike"));
       const align = valOf(childW(rPr, "vertAlign"));
       script = align === "superscript" ? "sup" : align === "subscript" ? "sub" : undefined;
+      look = runMarksOf(rPr);
     }
     if (toggle(childW(rPr, "b"))) marks.push("bold");
     if (toggle(childW(rPr, "i"))) marks.push("italic");
@@ -337,6 +343,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       ...(underline ? { underline } : {}),
       ...(strike ? { strike } : {}),
       ...(script === undefined ? {} : { script }),
+      ...(look.length === 0 ? {} : { look }),
       ...(formatting === undefined ? {} : { formatting }),
     });
     text = "";
