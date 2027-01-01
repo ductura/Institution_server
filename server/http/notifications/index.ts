@@ -17,6 +17,7 @@ import {
   notificationsDigestGet,
   DeadlineRequestNotificationsPage,
   RubricChangeNotificationsPage,
+  GradeNotificationsPage,
   AssessmentObjectionNotificationsPage,
   notificationsAssessmentObjectionsGet,
   notificationsRoutes,
@@ -52,6 +53,7 @@ const DEADLINE_REQUESTS = notificationsRoutes.find(
 const RUBRIC_CHANGES = notificationsRoutes.find(
   (route) => route.id === "notifications.rubric-changes.list.get",
 )!;
+const GRADES = notificationsRoutes.find((route) => route.id === "notifications.grades.list.get")!;
 // NF-A-OBAVIJEST-SRV: the administrator's announcements have their own list; the post is served by
 // ../institution-announcements.
 const INSTITUTION_ANNOUNCEMENTS = notificationsRoutes.find(
@@ -97,6 +99,9 @@ const OWN_LIST_KINDS = new Set([
   "notification_digest",
   // RUBRIKA-STATISTIKA-SRV: rubric_changed has one too (RUBRIC_CHANGES).
   "rubric_changed",
+  // OC-28 and OC-16: grade_published and grade_changed have one too (GRADES).
+  "grade_published",
+  "grade_changed",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;
@@ -375,6 +380,31 @@ export function createNotificationsRoutesFor(
           return sendJson(response, 200, body);
         } catch (error) {
           return databaseFailure(response, error, RUBRIC_CHANGES.id);
+        }
+      },
+    },
+    {
+      contract: GRADES,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
+        const before = query.get("before");
+        if (
+          query.size > Number(before !== null) ||
+          (before !== null && !Value.Check(NotificationId, before))
+        )
+          return sendProblem(response, 422, "invalid_input");
+        try {
+          const rows = await notifications.listGrades(token, before);
+          const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
+          const nextBefore = rows.length > page.length ? page.at(-1)?.id : null;
+          const body = { notifications: page, nextBefore };
+          if (!Value.Check(GradeNotificationsPage, body))
+            throw new Error("grade inbox response outside its contract");
+          return sendJson(response, 200, body);
+        } catch (error) {
+          return databaseFailure(response, error, GRADES.id);
         }
       },
     },
