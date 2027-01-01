@@ -211,6 +211,11 @@ describe("listRecords and saveRecord", () => {
         status: "invalid_input",
       });
     }
+    const archived = { ...INCOMPLETE, type: "web", archiveUrl: "https://arhiva.invalid/a" };
+    const input = { assignmentId: ASSIGNMENT, record: archived };
+    expect(await port.saveEntry(TOKEN, input)).toEqual({ status: "invalid_input" });
+    expect(await port.saveRecord(TOKEN, input)).toEqual({ status: "invalid_input" });
+    expect(await port.importEntry(TOKEN, input)).toEqual({ status: "invalid_input" });
     expect(seen).toHaveLength(1);
   });
 

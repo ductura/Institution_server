@@ -707,7 +707,8 @@ export const STUDENT_HANDLERS: Handlers = {
     const { record } = body;
     if (!Value.Check(WorkSourceEntryRecord, record) || record.id !== params.sourceId)
       return { error: "invalid_input" };
-    if (!isWrittenSourceType(record.type)) return { error: "invalid_input" };
+    if (!isWrittenSourceType(record.type) || hasUnwrittenSourceField(record))
+      return { error: "invalid_input" };
     const mine = sourceEntries(state, assignment.id, account.id);
     const old = mine.find((s) => s.id === params.sourceId);
     if (old !== undefined && old.requirement !== null) return { error: "not_found" };

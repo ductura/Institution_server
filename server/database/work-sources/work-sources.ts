@@ -461,7 +461,12 @@ export function createWorkSources(withActor: WithActor) {
       input: { readonly assignmentId: string; readonly record: unknown },
     ): Promise<WorkSourceEntryImport> {
       const record = entryOf(input.record);
-      if (record === undefined || !isWrittenSourceType(record.type) || !isId(input.assignmentId))
+      if (
+        record === undefined ||
+        !isWrittenSourceType(record.type) ||
+        hasUnwrittenSourceField(record) ||
+        !isId(input.assignmentId)
+      )
         return { status: "invalid_input" };
       return importOne(
         token,
@@ -521,7 +526,12 @@ export function createWorkSources(withActor: WithActor) {
       input: { readonly assignmentId: string; readonly record: unknown },
     ): Promise<WorkSourceEntrySave> {
       const checked = entryOf(input.record);
-      if (checked === undefined || !isWrittenSourceType(checked.type) || !isId(input.assignmentId))
+      if (
+        checked === undefined ||
+        !isWrittenSourceType(checked.type) ||
+        hasUnwrittenSourceField(checked) ||
+        !isId(input.assignmentId)
+      )
         return { status: "invalid_input" };
       return save(
         token,

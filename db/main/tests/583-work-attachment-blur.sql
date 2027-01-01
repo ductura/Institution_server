@@ -1,4 +1,4 @@
--- ED-POB-142-SRV (20270101110000): a picture its author has marked as blurred. Who is not the author gets
+-- ED-POB-142-SRV (20270102110000): a picture its author has marked as blurred. Who is not the author gets
 -- the newest copy in place of the original, by id, in the list and so in every export; the author keeps
 -- reading the original. A submission made before the copy is never changed, so the picture in it stays as
 -- submitted; what is submitted after the copy shows the copy.
