@@ -6,6 +6,7 @@ import type { Sequence } from "./docx-fields.ts";
 import {
   appendixNumberer,
   captionCounter,
+  topChapterLevel,
   unnumberedChapters,
   type CaptionNumber,
 } from "./appendix.ts";
@@ -895,6 +896,7 @@ function modelOf(
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
   const unnumberedOf = unnumberedChapters();
+  const top = topChapterLevel(doc.nodes);
   const boxNumber = boxCounter(labels.boxes);
   const captions = captionCounter();
   // The number of the figure at hand: the images of a group share it.
@@ -982,7 +984,9 @@ function modelOf(
           fields.chapter = name;
           // A heading with a field of its own has no name a bookmark could mark alone.
           chapterAt = node.children.some((c) => c.type === "field") ? undefined : blocks.length;
-          if (!titleSeen) {
+          // An appendix or a chapter without a number may be the only level 1 heading of a work
+          // whose chapters are level 2: its name is not the title.
+          if (!titleSeen && appendix === undefined && !unnumbered) {
             titleSeen = true;
             title = name;
           }
@@ -990,7 +994,7 @@ function modelOf(
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: unnumbered ? "" : (appendix ?? counters.slice(0, node.level).join(".")),
+          number: unnumbered ? "" : (appendix ?? counters.slice(top - 1, node.level).join(".")),
           ...(appendix === undefined ? {} : { appendix: true as const }),
           ...(unnumbered ? { unnumbered: true as const } : {}),
           ...("section" in node && node.section ? { section: node.section } : {}),
@@ -1208,7 +1212,8 @@ function modelOf(
     .filter((field) => used.has(field))
     .map((field) => [FIELD_PROPERTIES[field], fields[field]] as const);
   return {
-    title,
+    // Without a level 1 heading the cover has the title of the work, never an empty first page.
+    title: title || fields.title,
     blocks,
     places,
     ...(properties.length > 0 ? { properties } : {}),

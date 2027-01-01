@@ -26,6 +26,32 @@ export function unnumberedChapters() {
   };
 }
 
+/**
+ * The highest level any numbered chapter of the work has. As the editor counts (EDF-3): a work
+ * whose chapters are level 2 is numbered "1", "2", not "0.1", "0.2". Appendices have their own
+ * letters and chapters without a number have none.
+ */
+export function topChapterLevel(
+  nodes: readonly {
+    readonly type: string;
+    readonly level?: unknown;
+    readonly appendix?: unknown;
+    readonly unnumbered?: unknown;
+  }[],
+): number {
+  const appendixOf = appendixNumberer("");
+  const unnumberedOf = unnumberedChapters();
+  let top = 3;
+  for (const node of nodes) {
+    if (node.type !== "heading") continue;
+    const level = node.level as 1 | 2 | 3;
+    const appendix = appendixOf(level, node.appendix === true);
+    const unnumbered = unnumberedOf(level, node.unnumbered === true);
+    if (appendix === undefined && !unnumbered) top = Math.min(top, level);
+  }
+  return top;
+}
+
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /** A, B, … Z, AA, AB, …: as the columns of a sheet. */

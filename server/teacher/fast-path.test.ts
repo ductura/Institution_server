@@ -519,6 +519,7 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     ["a pending row with a body", pending(2, { body: BODY })],
     ["a revision that is no number", work(1, [], { revision: "-1" })],
     ["an institution that is no UUID", work(1, [], { institution_id: "fak-a" })],
+    ["a package without its segments", work(1, [], { segment_hashes: null })],
     ["a package id outside the format", work(1, [], { evidence_package_id: "../pkg" })],
     ["a hash outside the format", work(1, ["AB"], { head_segment_hash: "AB" })],
     ["no submission flag", work(1, [], { submitted: null })],
@@ -581,22 +582,94 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     expect(lines).toStrictEqual([["fast path read failed", "text_malformed"]]);
   });
 
-  it("gives unavailable when the record cannot be read, with the reader's closed code", async () => {
+  it("gives unavailable when storage does not answer, with the reader's closed code", async () => {
     const { hashes } = await record("doc-1");
     const { lines, log } = logger();
     const read = await readFastPath(
       VESNA,
       ASSIGNMENT,
       database([work(1, hashes, { document_id: "doc-1" })]).withActor,
-      {
-        payloads: new InMemoryEvidencePayloadStore(),
-        thresholds: THRESHOLDS,
-        log,
-      },
+      { payloads: STORAGE_NOT_CONFIGURED, thresholds: THRESHOLDS, log },
     );
     expect(read).toStrictEqual({ kind: "unavailable" });
-    expect(lines).toHaveLength(1);
-    expect(lines[0]![1]).toMatch(/^[a-z_]+$/);
+    expect(lines).toStrictEqual([["fast path read failed", "payload_unavailable"]]);
+  });
+
+  const WITHHELD = { evidence_package_id: null, head_segment_hash: null, segment_hashes: null };
+  it.each<[string, string, (hashes: string[], foreign: string[]) => Row]>([
+    ["a record the database does not name", "record_withheld", () => WITHHELD],
+    [
+      "a segment that is not in storage",
+      "payload_missing",
+      (hashes) => ({
+        segment_hashes: ["a".repeat(64), ...hashes.slice(1)],
+      }),
+    ],
+    [
+      "a segment left out",
+      "predecessor_mismatch",
+      (hashes) => ({ segment_hashes: hashes.slice(1) }),
+    ],
+    [
+      "the record of another work",
+      "document_mismatch",
+      (_, foreign) => ({ head_segment_hash: foreign.at(-1), segment_hashes: foreign }),
+    ],
+  ])(
+    "takes nothing from the other students for %s, and shows only the text (R-203)",
+    async (_, code, over) => {
+      const one = await record("doc-1");
+      const two = await record("doc-2", one.store);
+      const { lines, log } = logger();
+      const db = database([
+        work(2, two.hashes, { given_name: "Čedo", family_name: "Izmišljeni" }),
+        work(1, one.hashes, { submitted: true, ...over(one.hashes, two.hashes) }),
+        pending(3),
+      ]);
+      const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+        payloads: one.store,
+        thresholds: THRESHOLDS,
+        log,
+      });
+      expect(db.queries).toHaveLength(1);
+      expect(read.kind === "ok" && read.students.map((s) => [s.id, s.record !== null])).toEqual([
+        [STUDENT(2), true],
+        [STUDENT(3), false],
+      ]);
+      expect(read.kind === "ok" && read.unreadable).toStrictEqual([
+        {
+          id: STUDENT(1),
+          givenName: "Ana",
+          surname: "Testić",
+          documentId: "doc-1",
+          work: "submitted",
+          blocks: [
+            { kind: "heading", text: "Uvod" },
+            { kind: "paragraph", text: "Lorem ipsum dolor" },
+          ],
+        },
+      ]);
+      expect(lines).toStrictEqual([["fast path record unreadable", code]]);
+    },
+  );
+
+  it("orders works without a readable record as the others, the unnamed last (R-203)", async () => {
+    const read = await readFastPath(
+      VESNA,
+      ASSIGNMENT,
+      database([
+        work(1, [], { ...WITHHELD, given_name: null, family_name: null }),
+        work(2, [], { ...WITHHELD, family_name: "Žic" }),
+        work(3, [], { ...WITHHELD, family_name: "Čović" }),
+      ]).withActor,
+      { payloads: STORAGE_NOT_CONFIGURED, thresholds: THRESHOLDS, log: () => undefined },
+    );
+    expect(read).toMatchObject({ kind: "ok", students: [] });
+    expect(read.kind === "ok" && read.unreadable?.map((s) => s.id)).toEqual([
+      STUDENT(3),
+      STUDENT(2),
+      STUDENT(1),
+    ]);
   });
 
   it("gives unauthorized for no open session and logs nothing", async () => {
