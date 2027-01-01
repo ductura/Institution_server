@@ -67,7 +67,7 @@ const DOCUMENT = {
     block(2, "heading", [text("Uvod "), field("date")], { level: 1 }),
     block(3, "paragraph", [text("Dan "), field("date"), text(" u "), field("chapter")]),
     block(4, "paragraph", [field("wordCount"), text(" od "), field("pageCount")]),
-    block(5, "paragraph", [field("title"), text("; "), field("mentor")]),
+    block(5, "paragraph", [field("title"), text(" "), field("mentor")]),
   ],
 } as unknown as Parameters<typeof buildExportModel>[0];
 
@@ -120,9 +120,9 @@ describe("fields in an export (§2.24)", () => {
   });
 
   it("prints the title and the mentor, and nothing for a value that is not known", () => {
-    expect(runsOfBlock(4)).toEqual(["Ogledna tema <1>", "; ", "Demo Mentor"]);
+    expect(runsOfBlock(4)).toEqual(["Ogledna tema <1>", " ", "Demo Mentor"]);
     const without = buildExportModel(DOCUMENT, LABELS, { kind: "legacy" }).blocks[4]!;
-    expect("runs" in without && without.runs.map((run) => run.text)).toEqual(["", "; ", ""]);
+    expect("runs" in without && without.runs.map((run) => run.text)).toEqual(["", " ", ""]);
   });
 
   // The whole way of an export of the work, from the reader's values to the file.

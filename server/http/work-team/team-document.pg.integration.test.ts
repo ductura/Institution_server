@@ -194,8 +194,8 @@ it("two members write the team's one document at once; the chain rebuilds it exa
 
     // Both open the same document: the work of the member who starts it becomes the team's.
     const opener = createWorkOpener(withActor);
-    const anaWork = await opener.openWork(ana, ASSIGNMENT, true);
-    const doraWork = await opener.openWork(dora, ASSIGNMENT, true);
+    const anaWork = await opener.openWork(ana, ASSIGNMENT, true, 4);
+    const doraWork = await opener.openWork(dora, ASSIGNMENT, true, 4);
     if (!anaWork.ok || !doraWork.ok) throw new Error("open failed");
     expect(doraWork.value.documentId).toBe(anaWork.value.documentId);
     const { documentId, documentHash, evidenceProfileId } = anaWork.value;

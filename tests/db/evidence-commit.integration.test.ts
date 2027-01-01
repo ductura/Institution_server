@@ -183,7 +183,7 @@ const sha256 = (text: string) => createHash("sha256").update(text, "utf8").diges
 
 type Work = { documentId: string; documentHash: string };
 async function openWork(who: Student): Promise<Work> {
-  const opened = await createWorkOpener(withActor).openWork(token[who], id.z1, true);
+  const opened = await createWorkOpener(withActor).openWork(token[who], id.z1, true, 4);
   if (!opened.ok) throw new Error(`open: ${opened.error.code}`);
   return opened.value;
 }

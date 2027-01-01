@@ -435,7 +435,7 @@ export async function renderWorkPdf(
   };
   const write = (pieces: readonly Piece[], size: number, base: number, layout?: Layout) => {
     const shown = pieces.map((piece) => ({ ...piece, text: printable(known, piece.text) }));
-    const indent = base + INDENT_STEP * (layout?.indent ?? 0);
+    const indent = base + INDENT_STEP * (layout?.indent ?? layout?.style?.layout.indent ?? 0);
     const room = width - 2 * MARGIN - indent;
     const lines = partsOf(shown).flatMap((part) =>
       wrap(font, part, size, room).map((line, i, all) => ({ line, last: i === all.length - 1 })),
@@ -443,7 +443,7 @@ export async function renderWorkPdf(
     for (const { line, last } of lines) {
       if (y - size < MARGIN) newPage();
       const free = room - line.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
-      const { start, gap } = placed(line, layout?.align, free, last);
+      const { start, gap } = placed(line, layout?.align ?? layout?.style?.layout.align, free, last);
       let x = MARGIN + indent + start;
       for (const piece of line) {
         const { text, raised } = piece;

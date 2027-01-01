@@ -1,0 +1,20 @@
+{
+  "labelBefore": {
+    "pages": "(?:str|pp?)\\.",
+    "volume": "(?:vol\\.|sv\\.|ažurirano)",
+    "issue": "(?:br|no)\\.",
+    "year": "iz",
+    "url": "(?:dostupno(?: na(?: adresi)?)?:|raspoloživo na:|url:|online:|preuzeto s|sa|u:)",
+    "accessed": "(?:pristupljeno:?|pristup:|citirano|datum pristupa:|pribavljeno|postavljeno)",
+    "doi": "doi:",
+    "editor": "(?:(?:ur|ed)\\.|urednik:)"
+  },
+  "editorLabelAfter": "(?:\\((?:ur|eds?)\\.?\\)|(?:ur|eds?|urednici)\\.)",
+  "accessedBeforeUrl": "(Postavljeno|Pribavljeno)",
+  "workKind": "(neobjavljen[ia]? )?(završni rad|diplomski rad|doktorska disertacija)",
+  "dissertation": "disertacija$",
+  "unpublishedFeminine": "neobjavljena ",
+  "unpublishedMasculine": "neobjavljen ",
+  "fieldMarks": "\ue000\ue001\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009\ue00a\ue00b\ue00c\ue00d\ue00e\ue00f\ue010\ue011\ue012",
+  "emptyMarks": "\ue100\ue101\ue102\ue103\ue104\ue105\ue106\ue107\ue108\ue109\ue10a\ue10b\ue10c\ue10d\ue10e\ue10f\ue110\ue111\ue112"
+}

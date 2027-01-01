@@ -1,0 +1,603 @@
+{
+  "lekta": "4694d3c",
+  "sources": {
+    "book": {
+      "type": "book",
+      "authors": [
+        {
+          "kind": "person",
+          "family": "Probni",
+          "given": "Ana Marija"
+        }
+      ],
+      "year": 2021,
+      "title": "Izmišljena knjiga",
+      "place": "Zagreb",
+      "publisher": "Probna naklada",
+      "pages": "15"
+    },
+    "chapter": {
+      "type": "chapter",
+      "authors": [
+        {
+          "kind": "person",
+          "family": "Probni",
+          "given": "Ana Marija"
+        },
+        {
+          "kind": "person",
+          "family": "Izmišljeni",
+          "given": "Ivo"
+        }
+      ],
+      "year": 2020,
+      "title": "Probno poglavlje",
+      "bookTitle": "Zbornik primjera",
+      "editors": [
+        {
+          "kind": "person",
+          "family": "Urednik",
+          "given": "Petar"
+        }
+      ],
+      "place": "Split",
+      "publisher": "Probna naklada",
+      "pages": "10-20"
+    },
+    "article": {
+      "type": "article",
+      "authors": [
+        {
+          "kind": "person",
+          "family": "Probni",
+          "given": "Ana Marija"
+        },
+        {
+          "kind": "person",
+          "family": "Izmišljeni",
+          "given": "Ivo"
+        },
+        {
+          "kind": "person",
+          "family": "Treća",
+          "given": "Ena-Lu"
+        }
+      ],
+      "year": 2019,
+      "title": "Je li ovo primjer?",
+      "journal": "Časopis za probu",
+      "volume": "12",
+      "issue": "3",
+      "pages": "1-9",
+      "url": "https://primjer.example/clanak",
+      "accessed": "2026-07-02",
+      "doi": "10.1234/proba"
+    },
+    "bare": {
+      "type": "article",
+      "authors": [
+        {
+          "kind": "person",
+          "family": "Probni",
+          "given": "Ana Marija"
+        }
+      ],
+      "year": 2018,
+      "title": "Članak bez dodataka",
+      "journal": "Časopis za probu",
+      "volume": "4",
+      "pages": "7"
+    },
+    "web": {
+      "type": "web",
+      "authors": [
+        {
+          "kind": "organization",
+          "name": "Zavod za izmišljene podatke"
+        }
+      ],
+      "year": 2025,
+      "title": "Probna stranica",
+      "url": "https://primjer.example",
+      "accessed": "2026-01-15"
+    },
+    "thesis": {
+      "type": "thesis",
+      "authors": [
+        {
+          "kind": "person",
+          "family": "Probni",
+          "given": "Ana Marija"
+        }
+      ],
+      "year": 2022,
+      "title": "Probni rad",
+      "institution": "Izmišljeni fakultet",
+      "place": "Rijeka",
+      "kindWord": "diplomski rad"
+    },
+    "legislation": {
+      "type": "legislation",
+      "authors": [
+        {
+          "kind": "organization",
+          "name": "Probno tijelo"
+        }
+      ],
+      "year": 2024,
+      "title": "Zakon o primjeru",
+      "gazette": "Probne novine",
+      "gazetteIssue": "5/24"
+    }
+  },
+  "specs": {
+    "biotech": {
+      "book": "Probni AM. Izmišljena knjiga. Zagreb: Probna naklada; 2021.",
+      "chapter": "Probni AM, Izmišljeni I. Probno poglavlje. U: P. Urednik, ur. Zbornik primjera. Split: Probna naklada; 2020. str. 10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL. Je li ovo primjer? Časopis za probu 2019; 12: 1-9.",
+      "bare": "Probni AM. Članak bez dodataka. Časopis za probu 2018; 4: 7.",
+      "web": "Zavod za izmišljene podatke. Probna stranica. Dostupno na: https://primjer.example (pristupljeno 15. 1. 2026.).",
+      "thesis": "Probni AM. Probni rad (diplomski rad). Rijeka: Izmišljeni fakultet; 2022.",
+      "legislation": "Zakon o primjeru. Probne novine 5/24."
+    },
+    "efos": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M. and Izmišljeni, I. (2020). Probno poglavlje. Zbornik primjera. P. Urednik (ur.). Split: Probna naklada. str. 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I. and Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu. 12(3). str. 1-9. doi:10.1234/proba. Raspoloživo na: https://primjer.example/clanak. [pristupljeno: 2. 7. 2026.].",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu. 4. str. 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. [Online] Raspoloživo na: https://primjer.example. [pristupljeno: 15. 1. 2026.].",
+      "thesis": "Probni, A. M. (2022). Probni rad. Diplomski rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": "Probno tijelo (2024). Zakon o primjeru. Probne novine 5/24."
+    },
+    "erf": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Probna naklada.",
+      "chapter": "Probni, A. M., & Izmišljeni, I. (2020). Probno poglavlje. In P. Urednik (Eds.), Zbornik primjera (pp. 10-20). Probna naklada.",
+      "article": "Probni, A. M., Izmišljeni, I., & Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu, 12(3), 1-9. https://doi.org/10.1234/proba",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. https://primjer.example",
+      "thesis": "Probni, A. M. (2022). Probni rad [Diplomski rad, Izmišljeni fakultet].",
+      "legislation": "Zakon o primjeru (2024). Probne novine, 5/24."
+    },
+    "fbf": {
+      "book": "Probni AM. Izmišljena knjiga. Zagreb: Probna naklada, 2021.",
+      "chapter": "Probni AM, Izmišljeni I. Probno poglavlje. U: P. Urednik, ur. Zbornik primjera. Probna naklada, 2020;10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL. Je li ovo primjer? Časopis za probu 2019;12:1-9.",
+      "bare": "Probni AM. Članak bez dodataka. Časopis za probu 2018;4:7.",
+      "web": "Zavod za izmišljene podatke. Probna stranica. Dostupno na: https://primjer.example (pristupljeno 15. 1. 2026.).",
+      "thesis": "Probni AM. Probni rad (diplomski rad). Rijeka: Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru. Probne novine 5/24."
+    },
+    "fer": {
+      "book": "Ana Marija Probni, Izmišljena knjiga, Probna naklada, 2021.",
+      "chapter": "Ana Marija Probni, Ivo Izmišljeni, Probno poglavlje, Zbornik primjera, Probna naklada, str. 10-20, 2020.",
+      "article": "Ana Marija Probni, Ivo Izmišljeni, Ena-Lu Treća, Je li ovo primjer?, Časopis za probu, str. 1-9, 2019.",
+      "bare": "Ana Marija Probni, Članak bez dodataka, Časopis za probu, str. 7, 2018.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, https://primjer.example, 15. 1. 2026.",
+      "thesis": "Ana Marija Probni, Probni rad, Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, 5/24, 2024."
+    },
+    "ferit": {
+      "book": "A. M. Probni, Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "A. M. Probni, I. Izmišljeni, Probno poglavlje, Zbornik primjera, str. 10-20, Split, 2020.",
+      "article": "A. M. Probni, I. Izmišljeni, E.-L. Treća, Je li ovo primjer?, Časopis za probu, br. 3, sv. 12, str. 1-9, 2019.",
+      "bare": "A. M. Probni, Članak bez dodataka, Časopis za probu, sv. 4, str. 7, 2018.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, https://primjer.example, pristupljeno 15. 1. 2026.",
+      "thesis": "A. M. Probni, Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine br. 5/24 iz 2024."
+    },
+    "ffrz": {
+      "book": "Probni, Ana Marija (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, Ana Marija i Izmišljeni, Ivo (2020). Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera. Split: Probna naklada, 10-20.",
+      "article": "Probni, Ana Marija, Izmišljeni, Ivo i Treća, Ena-Lu (2019). Je li ovo primjer? Časopis za probu, 12(3), 1-9. DOI:10.1234/proba",
+      "bare": "Probni, Ana Marija (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. URL: https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, Ana Marija (2022). Probni rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": "Probno tijelo (2024). Zakon o primjeru. Probne novine, 5/24."
+    },
+    "ffzg-filoz-fusnote": {
+      "book": "Probni, Ana Marija, Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, Ana Marija; Izmišljeni, Ivo, „Probno poglavlje”, u: P. Urednik (ur.), Zbornik primjera, Probna naklada, Split, 2020, str. 10-20.",
+      "article": "Probni, Ana Marija; Izmišljeni, Ivo; Treća, Ena-Lu, „Je li ovo primjer?”, Časopis za probu, 12 (3), 2019, str. 1-9.",
+      "bare": "Probni, Ana Marija, „Članak bez dodataka”, Časopis za probu, 4, 2018, str. 7.",
+      "web": "Zavod za izmišljene podatke, „Probna stranica”, https://primjer.example (pristup: 15. 1. 2026.).",
+      "thesis": "Probni, Ana Marija, Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, 5/24, 2024."
+    },
+    "fhs": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M. i Izmišljeni, I. (2020). Probno poglavlje. U P. Urednik (ur.), Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, A. M., Izmišljeni, I. i Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu, 12(3), 1-9.",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. https://primjer.example",
+      "thesis": "Probni, A. M. (2022). Probni rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru. Probne novine, br. 5/24."
+    },
+    "fpzg": {
+      "book": "Probni, Ana Marija (2021) Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, Ana Marija i Izmišljeni, Ivo (2020) Probno poglavlje. U: P. Urednik (ur) Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, Ana Marija i dr. (2019) Je li ovo primjer? Časopis za probu 12(3): 1-9. https://primjer.example/clanak Pristupljeno 2. 7. 2026.",
+      "bare": "Probni, Ana Marija (2018) Članak bez dodataka. Časopis za probu 4: 7.",
+      "web": "Zavod za izmišljene podatke (2025) Probna stranica. https://primjer.example Pristupljeno 15. 1. 2026.",
+      "thesis": "Probni, Ana Marija (2022) Probni rad (neobjavljen diplomski rad). Rijeka: Izmišljeni fakultet.",
+      "legislation": "Probno tijelo (2024) Zakon o primjeru. Probne novine 5/24."
+    },
+    "geof": {
+      "book": "Probni, A. M. (2021): Izmišljena knjiga, Probna naklada, Zagreb.",
+      "chapter": "Probni, A. M., Izmišljeni, I. (2020): Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Probna naklada, Split, 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L. (2019): Je li ovo primjer?, Časopis za probu 12, 1-9.",
+      "bare": "Probni, A. M. (2018): Članak bez dodataka, Časopis za probu 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025): Probna stranica, https://primjer.example, pristupljeno 15. 1. 2026.",
+      "thesis": "Probni, A. M. (2022): Probni rad, Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru (2024): Probne novine 5/24."
+    },
+    "grad": {
+      "book": "Probni, A. M.: Izmišljena knjiga, Probna naklada, 2021.",
+      "chapter": "Probni, A. M., Izmišljeni, I.: Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Probna naklada, 10-20, 2020.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L.: Je li ovo primjer?, Časopis za probu, Vol. 12, 3, 1-9, 2019.",
+      "bare": "Probni, A. M.: Članak bez dodataka, Časopis za probu, Vol. 4, 7, 2018.",
+      "web": "Zavod za izmišljene podatke: Probna stranica, https://primjer.example (pristupljeno 15. 1. 2026.).",
+      "thesis": "Probni, A. M.: Probni rad, Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, 5/24."
+    },
+    "grafos": {
+      "book": "Probni, A. M., Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, A. M., Izmišljeni, I., Probno poglavlje, Zbornik primjera, str. 10-20, Split, 2020.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L., Je li ovo primjer?, Časopis za probu, br. 3, sv. 12, str. 1-9, 2019.",
+      "bare": "Probni, A. M., Članak bez dodataka, Časopis za probu, sv. 4, str. 7, 2018.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, https://primjer.example, 15. 1. 2026.",
+      "thesis": "Probni, A. M., Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru (Probne novine 5/24)."
+    },
+    "grf": {
+      "book": "A.M. Probni, Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "A.M. Probni, I. Izmišljeni, Probno poglavlje, u Zbornik primjera, (P. Urednik, ur.), Split, 2020. 10-20.",
+      "article": "A.M. Probni, I. Izmišljeni, E.L. Treća, Časopis za probu, 12 (2019), 1-9.",
+      "bare": "A.M. Probni, Časopis za probu, 4 (2018), 7.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, https://primjer.example, 15. 1. 2026.",
+      "thesis": "A.M. Probni, Probni rad, diplomski rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, 5/24."
+    },
+    "kbf": {
+      "book": "Ana Marija Probni, Izmišljena knjiga, Zagreb, 2021.",
+      "chapter": "Ana Marija Probni – Ivo Izmišljeni, Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Split, 2020.",
+      "article": "Ana Marija Probni – Ivo Izmišljeni – Ena-Lu Treća, Je li ovo primjer?, u: Časopis za probu, 2019.",
+      "bare": "Ana Marija Probni, Članak bez dodataka, u: Časopis za probu, 2018.",
+      "web": "Zavod za izmišljene podatke, Probna stranica (2025), u: https://primjer.example (15. 1. 2026.).",
+      "thesis": "Ana Marija Probni, Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, u: Probne novine, br. 5/24, 2024."
+    },
+    "kemos": {
+      "book": "A. M. Probni, Izmišljena knjiga, Probna naklada, Zagreb, 2021, p. 15.",
+      "chapter": "A. M. Probni, I. Izmišljeni, Probno poglavlje, u: Zbornik primjera, Probna naklada, Split, 2020, p. 10-20.",
+      "article": "A. M. Probni, I. Izmišljeni, E.-L. Treća, Je li ovo primjer? Časopis za probu 2019, 12, 1-9.",
+      "bare": "A. M. Probni, Članak bez dodataka. Časopis za probu 2018, 4, 7.",
+      "web": "Probna stranica. URL: https://primjer.example (15. 1. 2026.)",
+      "thesis": "A. M. Probni, Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24."
+    },
+    "kif": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M. i Izmišljeni, I. (2020). Probno poglavlje. U P. Urednik (ur.), Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, A. M., Izmišljeni, I. i Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu, 12(3), 1-9. https://doi.org/10.1234/proba",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. https://primjer.example",
+      "thesis": "Probni, A. M. (2022). Probni rad (diplomski rad). Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru (2024). Probne novine, 5/24."
+    },
+    "kifst": {
+      "book": "Probni, A.M. (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A.M., Izmišljeni, I. (2020). Probno poglavlje. U P. Urednik (ur.), Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, A.M., Izmišljeni, I., Treća, E.L. (2019). Je li ovo primjer? Časopis za probu, 12 (3), 1-9.",
+      "bare": "Probni, A.M. (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. Postavljeno 15. 1. 2026. sa https://primjer.example.",
+      "thesis": "Probni, A.M. (2022). Probni rad (diplomski rad). Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru (2024). Probne novine, 5/24."
+    },
+    "medri": {
+      "book": "Probni AM. Izmišljena knjiga. Zagreb: Probna naklada; 2021.",
+      "chapter": "Probni AM, Izmišljeni I. Probno poglavlje. U: P. Urednik, eds. Zbornik primjera. Split: Probna naklada; 2020. p. 10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL. Je li ovo primjer? Časopis za probu. 2019; 12(3): 1-9.",
+      "bare": "Probni AM. Članak bez dodataka. Časopis za probu. 2018; 4: 7.",
+      "web": "Zavod za izmišljene podatke. Probna stranica [Internet]. 2025 [citirano 15. 1. 2026.]. Dostupno na: https://primjer.example",
+      "thesis": "Probni AM. Probni rad [diplomski rad]. Rijeka: Izmišljeni fakultet; 2022.",
+      "legislation": "Zakon o primjeru. Probne novine 5/24."
+    },
+    "mef": {
+      "book": "Probni AM (2021) Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni AM, Izmišljeni I (2020) Probno poglavlje. U: P. Urednik (Ur.) Zbornik primjera. Split: Probna naklada, str. 10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL (2019) Je li ovo primjer? Časopis za probu 12:1-9 doi:10.1234/proba",
+      "bare": "Probni AM (2018) Članak bez dodataka. Časopis za probu 4:7",
+      "web": "Zavod za izmišljene podatke (2025) Probna stranica. https://primjer.example",
+      "thesis": "Probni AM (2022) Probni rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": "Probno tijelo (2024) Zakon o primjeru. Probne novine 5/24."
+    },
+    "mefos": {
+      "book": "Probni AM. Izmišljena knjiga. Zagreb: Probna naklada; 2021.",
+      "chapter": "Probni AM, Izmišljeni I. Probno poglavlje. U: P. Urednik, ur. Zbornik primjera. Split: Probna naklada; 2020. str. 10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL. Je li ovo primjer? Časopis za probu. 2019;12(3):1-9. doi: 10.1234/proba.",
+      "bare": "Probni AM. Članak bez dodataka. Časopis za probu. 2018;4:7.",
+      "web": "Zavod za izmišljene podatke. Probna stranica. Dostupno na adresi: https://primjer.example. Datum pristupa: 15. 1. 2026.",
+      "thesis": "Probni AM. Probni rad [diplomski rad]. Rijeka: Izmišljeni fakultet; 2022.",
+      "legislation": "Zakon o primjeru. Probne novine 5/24."
+    },
+    "mefst": {
+      "book": "Probni AM. Izmišljena knjiga. Zagreb: Probna naklada; 2021.",
+      "chapter": "Probni AM, Izmišljeni I. Probno poglavlje. U: P. Urednik, urednici. Zbornik primjera. Split: Probna naklada; 2020. str. 10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL. Je li ovo primjer? Časopis za probu. 2019;12:1-9.",
+      "bare": "Probni AM. Članak bez dodataka. Časopis za probu. 2018;4:7.",
+      "web": null,
+      "thesis": "Probni AM. Probni rad [diplomski rad]. Rijeka: Izmišljeni fakultet; 2022.",
+      "legislation": "Zakon o primjeru. Probne novine 5/24."
+    },
+    "mev-harvard": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb, Probna naklada.",
+      "chapter": "Probni, A. M.; Izmišljeni, I. (2020). Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera. Split, Probna naklada. 10-20.",
+      "article": "Probni, A. M.; Izmišljeni, I.; Treća, E.-L. (2019). \"Je li ovo primjer?\", Časopis za probu, vol. 12(3), 1-9.",
+      "bare": "Probni, A. M. (2018). \"Članak bez dodataka\", Časopis za probu, vol. 4, 7.",
+      "web": "Zavod za izmišljene podatke Probna stranica. https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M. (2022). Probni rad. Diplomski rad. Rijeka, Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru (2024). Probne novine, 5/24."
+    },
+    "mev-vancouver": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb, Probna naklada.",
+      "chapter": "Probni, A. M.; Izmišljeni, I. (2020). Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera. Split, Probna naklada. 10-20.",
+      "article": "Probni, A. M.; Izmišljeni, I.; Treća, E.-L. (2019). \"Je li ovo primjer?\", Časopis za probu, vol. 12(3), 1-9.",
+      "bare": "Probni, A. M. (2018). \"Članak bez dodataka\", Časopis za probu, vol. 4, 7.",
+      "web": "Zavod za izmišljene podatke Probna stranica. https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M. (2022). Probni rad. Diplomski rad. Rijeka, Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru (2024). Probne novine, 5/24."
+    },
+    "pbf": {
+      "book": "Probni, A. M. (2021) Izmišljena knjiga, Probna naklada, Zagreb.",
+      "chapter": "Probni, A. M., Izmišljeni, I. (2020) Probno poglavlje. U: P. Urednik (ur.) Zbornik primjera, Probna naklada, Split, str. 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L. (2019) Je li ovo primjer? Časopis za probu 12, 1-9. doi:10.1234/proba",
+      "bare": "Probni, A. M. (2018) Članak bez dodataka. Časopis za probu 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025) Probna stranica, <https://primjer.example>. Pristupljeno 15. 1. 2026.",
+      "thesis": "Probni, A. M. (2022) Probni rad, diplomski rad, Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru (2024) Probne novine 5/24."
+    },
+    "pfri-europski-fusnote": {
+      "book": "Probni, A. M.: Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, A. M., Izmišljeni, I.: Probno poglavlje, u: Zbornik primjera, Probna naklada, Split, 2020.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L.: Je li ovo primjer?, Časopis za probu, 12, 3, 2019, p. 1-9.",
+      "bare": "Probni, A. M.: Članak bez dodataka, Časopis za probu, 4, 2018, p. 7.",
+      "web": "Zavod za izmišljene podatke: Probna stranica, 2025, online: https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M.: Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, 5/24, 2024."
+    },
+    "pfri-harvardski-brojcani": {
+      "book": "Probni, A. M. 2021, Izmišljena knjiga, Probna naklada, Zagreb.",
+      "chapter": "Probni, A. M. & Izmišljeni, I. 2020, Probno poglavlje in Zbornik primjera, ed. P. Urednik, Probna naklada, Split.",
+      "article": "Probni, A. M., Izmišljeni, I. & Treća, E.-L. 2019, 'Je li ovo primjer?', Časopis za probu, vol. 12, no. 3, p. 1-9, online: https://primjer.example/clanak (2. 7. 2026.).",
+      "bare": "Probni, A. M. 2018, 'Članak bez dodataka', Časopis za probu, vol. 4, p. 7.",
+      "web": "Zavod za izmišljene podatke Probna stranica, 2025, online: https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M. 2022, Probni rad, Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru, 2024, Probne novine, 5/24."
+    },
+    "pfst": {
+      "book": "Probni, A. M.: Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, A. M.; Izmišljeni, I.: Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Probna naklada, Split, 2020, str. 10-20.",
+      "article": "Probni, A. M.; Izmišljeni, I.; Treća, E.-L.: Je li ovo primjer?, Časopis za probu, 12, 3, 2019, str. 1-9.",
+      "bare": "Probni, A. M.: Članak bez dodataka, Časopis za probu, 4, 2018, str. 7.",
+      "web": "Zavod za izmišljene podatke: Probna stranica. 2025. https://primjer.example, (pristupljeno 15. 1. 2026.).",
+      "thesis": "Probni, A. M.: Probni rad, diplomski rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru (Probne novine, br. 5/24)."
+    },
+    "pmf": {
+      "book": "Probni, A. M., 2021: Izmišljena knjiga, Probna naklada, Zagreb.",
+      "chapter": "Probni, A. M., Izmišljeni, I., 2020: Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Probna naklada, Split, 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L., 2019: Je li ovo primjer?, Časopis za probu 12 (3), 1-9, DOI: 10.1234/proba.",
+      "bare": "Probni, A. M., 2018: Članak bez dodataka, Časopis za probu 4, 7.",
+      "web": "Zavod za izmišljene podatke, 2025: Probna stranica, https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M., 2022: Probni rad, Izmišljeni fakultet, Rijeka.",
+      "legislation": "Probno tijelo, 2024: Zakon o primjeru, Probne novine 5/24."
+    },
+    "pmfst": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Probna naklada, Zagreb.",
+      "chapter": "Probni, A. M., Izmišljeni, I. (2020). Probno poglavlje. U: P. Urednik (ur.) Zbornik primjera. Split, Probna naklada, str. 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu 12: 1-9.",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu 4: 7.",
+      "web": "Zavod za izmišljene podatke (2025) Probna stranica. https://primjer.example Pristupljeno 15. 1. 2026.",
+      "thesis": "Probni, A. M. (2022). Probni rad. Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru (2024). Probne novine 5/24."
+    },
+    "pravo": {
+      "book": "Probni, A. M., Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, A. M.; Izmišljeni, I., Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Probna naklada, Split, 2020., str. 10-20.",
+      "article": "Probni, A. M.; Izmišljeni, I.; Treća, E.-L., Je li ovo primjer?, Časopis za probu, vol. 12, br. 3, 2019., str. 1-9.",
+      "bare": "Probni, A. M., Članak bez dodataka, Časopis za probu, vol. 4, 2018., str. 7.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, 2025., dostupno na: https://primjer.example (15. 1. 2026.).",
+      "thesis": "Probni, A. M., Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24."
+    },
+    "pravri": {
+      "book": "Probni, Ana Marija, Izmišljena knjiga, Zagreb, Probna naklada, 2021.",
+      "chapter": "Probni, Ana Marija, Izmišljeni, Ivo, Probno poglavlje, u: P. Urednik (eds.), Zbornik primjera, Split, Probna naklada, 2020., str. 10-20.",
+      "article": "Probni, Ana Marija, Izmišljeni, Ivo, Treća, Ena-Lu, Je li ovo primjer?, Časopis za probu, vol. 12, br. 3(2019), str. 1-9",
+      "bare": null,
+      "web": "Zavod za izmišljene podatke, Probna stranica, 2025, https://primjer.example (15. 1. 2026.).",
+      "thesis": "Probni, Ana Marija, Probni rad, Rijeka, Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24."
+    },
+    "ptfos": {
+      "book": "Probni AM: Izmišljena knjiga. Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni AM, Izmišljeni I: Probno poglavlje. U Zbornik primjera, str. 10-20. Probna naklada, Split, 2020.",
+      "article": "Probni AM, Izmišljeni I, Treća EL: Je li ovo primjer? Časopis za probu 12:1-9, 2019.",
+      "bare": "Probni AM: Članak bez dodataka. Časopis za probu 4:7, 2018.",
+      "web": "Zavod za izmišljene podatke: Probna stranica. https://primjer.example (15. 1. 2026.), 2025.",
+      "thesis": "Probni AM: Probni rad. Diplomski rad. Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Probno tijelo: Zakon o primjeru. Probne novine 5/24, 2024."
+    },
+    "rgnf": {
+      "book": "Probni, A. M. 2021. Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M., Izmišljeni, I. 2020. Probno poglavlje. U: P. Urednik (ur.) Zbornik primjera. Split: Probna naklada, str. 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L. 2019. Je li ovo primjer? Časopis za probu, 12(3), str. 1-9.",
+      "bare": "Probni, A. M. 2018. Članak bez dodataka. Časopis za probu, 4, str. 7.",
+      "web": "Zavod za izmišljene podatke 2025. Probna stranica. URL: https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M. 2022. Probni rad. diplomski rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": null
+    },
+    "riteh": {
+      "book": "Probni, A. M.: \"Izmišljena knjiga\", Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, A. M.; Izmišljeni, I.: \"Probno poglavlje\", u: P. Urednik (ur.), Zbornik primjera, Probna naklada, Split, 2020.",
+      "article": "Probni, A. M.; Izmišljeni, I.; Treća, E.-L.: \"Je li ovo primjer?\", Časopis za probu, Vol. 12, No. 3, pp. 1-9, 2019.",
+      "bare": "Probni, A. M.: \"Članak bez dodataka\", Časopis za probu, Vol. 4, pp. 7, 2018.",
+      "web": "Zavod za izmišljene podatke: \"Probna stranica\", s Interneta, https://primjer.example, 15. 1. 2026.",
+      "thesis": "Probni, A. M.: \"Probni rad\", diplomski rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24, 2024."
+    },
+    "sumfak": {
+      "book": "Probni, A. M., 2021: Izmišljena knjiga, Probna naklada, Zagreb, 15.",
+      "chapter": "Probni, A. M., Izmišljeni, I., 2020: Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera. Probna naklada, Split, 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L., 2019: Je li ovo primjer? Časopis za probu, 12: 1-9. https://primjer.example/clanak.",
+      "bare": "Probni, A. M., 2018: Članak bez dodataka. Časopis za probu, 4: 7.",
+      "web": "Zavod za izmišljene podatke 2025: Probna stranica. https://primjer.example (Pristupljeno 15. 1. 2026.)",
+      "thesis": "Probni, A. M., 2022: Probni rad. Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru. Probne novine, 5/24."
+    },
+    "ufri": {
+      "book": "Probni, A.M. (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A.M. i Izmišljeni, I. (2020). Probno poglavlje. U P. Urednik (ur.), Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, A.M., Izmišljeni, I. i Treća, E.L. (2019). Je li ovo primjer? Časopis za probu. Pribavljeno 2. 7. 2026., sa https://primjer.example/clanak",
+      "bare": "Probni, A.M. (2018). Članak bez dodataka. Časopis za probu.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. Pribavljeno 15. 1. 2026., sa https://primjer.example",
+      "thesis": "Probni, A.M. (2022). Probni rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru (2024). Probne novine, 5/24."
+    },
+    "unidu-povijest-fusnote": {
+      "book": "Probni, Ana Marija. Izmišljena knjiga. Zagreb: Probna naklada, 2021.",
+      "chapter": "Probni, Ana Marija i Izmišljeni, Ivo. „Probno poglavlje.“ u: Zbornik primjera, ur. P. Urednik. Split: Probna naklada, 2020: 10-20.",
+      "article": "Probni, Ana Marija, Izmišljeni, Ivo i Treća, Ena-Lu. „Je li ovo primjer?“ Časopis za probu 12 (2019): 1-9.",
+      "bare": "Probni, Ana Marija. „Članak bez dodataka.“ Časopis za probu 4 (2018): 7.",
+      "web": null,
+      "thesis": "Probni, Ana Marija. Probni rad. Rijeka: Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine br. 5/24."
+    },
+    "unin-apa7": {
+      "book": "Probni, A.M. (2021). Izmišljena knjiga. Zagreb, Probna naklada.",
+      "chapter": "Probni, A.M., Izmišljeni, I. (2020). Probno poglavlje. V P. Urednik (ur.), Zbornik primjera (str. 10-20). Probna naklada.",
+      "article": "Probni, A.M., Izmišljeni, I., Treća, E.L. (2019). Je li ovo primjer? Časopis za probu, 12(3), 1-9. doi: 10.1234/proba",
+      "bare": "Probni, A.M. (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. Dostupno: https://primjer.example Pristupljeno: 15. 1. 2026.",
+      "thesis": "Probni, A.M. (2022). Probni rad [Diplomski rad, Izmišljeni fakultet]",
+      "legislation": "Zakon o primjeru. (2024). Probne novine 5/24."
+    },
+    "unipu-chicago-notes": {
+      "book": "Probni, A.M., Izmišljena knjiga, Zagreb, Probna naklada, 2021.",
+      "chapter": "Probni, A.M. i I. Izmišljeni, Probno poglavlje, Split, Probna naklada, 2020.",
+      "article": "Probni, A.M., I. Izmišljeni i E.L. Treća, Je li ovo primjer?, Časopis za probu, 12 (3), 2019, str. 1-9.",
+      "bare": "Probni, A.M., Članak bez dodataka, Časopis za probu, 4, 2018, str. 7.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, 2025, https://primjer.example, (pristupljeno 15. 1. 2026.).",
+      "thesis": "Probni, A.M., Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24, 2024."
+    },
+    "unipu-harvard": {
+      "book": "PROBNI, A. M. (2021.) Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "PROBNI, A. M. i IZMIŠLJENI, I. (2020.) Probno poglavlje. U: P. Urednik (ur.) Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "PROBNI, A. M., IZMIŠLJENI, I. i TREĆA, E.-L. (2019.) Je li ovo primjer? Časopis za probu. 12 (3). str. 1-9.",
+      "bare": "PROBNI, A. M. (2018.) Članak bez dodataka. Časopis za probu. 4. str. 7.",
+      "web": "Zavod za izmišljene podatke (2025.) Probna stranica. Dostupno na: https://primjer.example. [Pristupljeno: 15. 1. 2026.]",
+      "thesis": "PROBNI, A. M. (2022.) Probni rad. Diplomski rad. Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru (2024.) Probne novine 5/24."
+    },
+    "unizd-fusnote": {
+      "book": "Probni, A. M. Izmišljena knjiga. Zagreb: Probna naklada, 2021., str. 15.",
+      "chapter": "Probni, A. M., Izmišljeni, I. Probno poglavlje. // Zbornik primjera / P. Urednik. Split: Probna naklada, 2020. str. 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L. Je li ovo primjer? Časopis za probu. 3, 2019, 1-9.",
+      "bare": "Probni, A. M. Članak bez dodataka. Časopis za probu. 2018, 7.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, 2025, https://primjer.example, 15. 1. 2026.",
+      "thesis": "Probni, A. M. Probni rad. Rijeka: Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24."
+    },
+    "vef": {
+      "book": "Probni, A. M. (2021): Izmišljena knjiga. Probna naklada, Zagreb, str. 15.",
+      "chapter": "Probni, A. M., I. Izmišljeni (2020): Probno poglavlje. U: Zbornik primjera (P. Urednik, Ur.), Probna naklada, Split, str. 10-20.",
+      "article": "Probni, A. M., I. Izmišljeni, E.-L. Treća (2019): Je li ovo primjer? Časopis za probu 12(3), 1-9.",
+      "bare": "Probni, A. M. (2018): Članak bez dodataka. Časopis za probu 4, 7.",
+      "web": "Zavod za izmišljene podatke (2025): Probna stranica. https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M. (2022): Probni rad (diplomski rad). Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru (Probne novine, br. 5/24)."
+    },
+    "veleknin": {
+      "book": "Probni, A. M. (2021): Izmišljena knjiga. Probna naklada, Zagreb.",
+      "chapter": "Probni, A. M., Izmišljeni, I. (2020): Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera. Probna naklada, Split.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L. (2019): Je li ovo primjer? Časopis za probu, 12(3): 1-9.",
+      "bare": "Probni, A. M. (2018): Članak bez dodataka. Časopis za probu, 4: 7.",
+      "web": "Zavod za izmišljene podatke (2025): Probna stranica. Dostupno na: https://primjer.example (pristupljeno 15. 1. 2026.).",
+      "thesis": "Probni, A. M. (2022): Probni rad. Diplomski rad. Izmišljeni fakultet, Rijeka.",
+      "legislation": "Zakon o primjeru (2024): Probne novine, 5/24."
+    },
+    "veleri": {
+      "book": "Probni, A. M., Izmišljena knjiga, Probna naklada, Zagreb, 2021.",
+      "chapter": "Probni, A. M., Izmišljeni, I., Probno poglavlje, Zbornik primjera, Probna naklada, Split, 2020., str. 10-20.",
+      "article": "Probni, A. M., Izmišljeni, I., Treća, E.-L., Je li ovo primjer?, Časopis za probu, vol. 12, 2019., br. 3, str. 1-9.",
+      "bare": "Probni, A. M., Članak bez dodataka, Časopis za probu, vol. 4, 2018., str. 7.",
+      "web": "Zavod za izmišljene podatke, Probna stranica, 2025., Dostupno na: https://primjer.example (15. 1. 2026.)",
+      "thesis": "Probni, A. M., Probni rad, Izmišljeni fakultet, Rijeka, 2022.",
+      "legislation": "Zakon o primjeru (Probne novine, 5/24)."
+    },
+    "vevu": {
+      "book": "Probni, A. M. (2021) Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M. et al (2020) Probno poglavlje. U: P. Urednik (ur.) Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, A. M. et al (2019) Je li ovo primjer? Časopis za probu 12(3): 1-9.",
+      "bare": "Probni, A. M. (2018) Članak bez dodataka. Časopis za probu 4: 7.",
+      "web": "Zavod za izmišljene podatke (2025) Probna stranica. https://primjer.example Pristupljeno 15. 1. 2026.",
+      "thesis": "Probni, A. M. (2022) Probni rad (diplomski rad). Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru. Probne novine 5/24."
+    },
+    "vhzk": {
+      "book": "Probni, A. M., (2021), Izmišljena knjiga, Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M. i Izmišljeni, I., (2020), Probno poglavlje, u: P. Urednik (ur.), Zbornik primjera, Split: Probna naklada.",
+      "article": "Probni, A. M., Izmišljeni, I. i Treća, E.-L., (2019), Je li ovo primjer?, Časopis za probu, 12(3), str. 1-9.",
+      "bare": "Probni, A. M., (2018), Članak bez dodataka, Časopis za probu, 4, str. 7.",
+      "web": "Zavod za izmišljene podatke, (2025), Probna stranica, dostupno na: https://primjer.example (pristupljeno: 15. 1. 2026.).",
+      "thesis": "Probni, A. M., (2022), Probni rad (diplomski rad), Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24."
+    },
+    "vkjs": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb: Probna naklada.",
+      "chapter": "Probni, A. M., & Izmišljeni, I. (2020). Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera (str. 10-20). Split: Probna naklada.",
+      "article": "Probni, A. M., Izmišljeni, I., & Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu, 12(3), 1-9.",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu, 4, 7.",
+      "web": "Zavod za izmišljene podatke. (2025). Probna stranica. Preuzeto s https://primjer.example",
+      "thesis": "Probni, A. M. (2022). Probni rad (diplomski rad). Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru, Probne novine 5/24"
+    },
+    "vuv": {
+      "book": "Probni, A. M. (2021). Izmišljena knjiga. Zagreb, Probna naklada.",
+      "chapter": "Probni, A. M. i Izmišljeni, I. (2020). Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera (str. 10-20). Split, Probna naklada.",
+      "article": "Probni, A. M., Izmišljeni, I. i Treća, E.-L. (2019). Je li ovo primjer? Časopis za probu, 12(3), str. 1-9.",
+      "bare": "Probni, A. M. (2018). Članak bez dodataka. Časopis za probu, 4, str. 7.",
+      "web": "Zavod za izmišljene podatke (2025). Probna stranica. Dostupno na: https://primjer.example (15. 1. 2026.).",
+      "thesis": "Probni, A. M. (2022). Probni rad, Izmišljeni fakultet, neobjavljeni diplomski rad.",
+      "legislation": "Zakon o primjeru, Probne novine 5/24."
+    },
+    "vvg": {
+      "book": "Probni, Ana Marija: Izmišljena knjiga, Probna naklada, 2021.",
+      "chapter": "Probni, Ana Marija; Izmišljeni, Ivo: Probno poglavlje, U: P. Urednik (ur.), Zbornik primjera, Probna naklada, 2020.",
+      "article": "Probni, Ana Marija; Izmišljeni, Ivo; Treća, Ena-Lu: Je li ovo primjer? Časopis za probu 2019;12(3):1-9.",
+      "bare": "Probni, Ana Marija: Članak bez dodataka. Časopis za probu 2018;4:7.",
+      "web": "URL: https://primjer.example, 15. 1. 2026.",
+      "thesis": "Probni, Ana Marija: Probni rad, Izmišljeni fakultet, 2022.",
+      "legislation": "Zakon o primjeru, Probne novine, br. 5/24, 2024."
+    },
+    "zsem": {
+      "book": "Probni, Ana Marija, (2021), Izmišljena knjiga, Zagreb: Probna naklada.",
+      "chapter": "Probni, Ana Marija, Izmišljeni, Ivo, (2020), Probno poglavlje. U: P. Urednik (ur.), Zbornik primjera, Split: Probna naklada.",
+      "article": "Probni, Ana Marija, Izmišljeni, Ivo, Treća, Ena-Lu, (2019), \"Je li ovo primjer?\", Časopis za probu; 3, 12, 1-9.",
+      "bare": "Probni, Ana Marija, (2018), \"Članak bez dodataka\", Časopis za probu; 4, 7.",
+      "web": "Zavod za izmišljene podatke, (2025), \"Probna stranica\", https://primjer.example, 15. 1. 2026.",
+      "thesis": "Probni, Ana Marija, (2022), Probni rad (neobjavljen diplomski rad), Rijeka: Izmišljeni fakultet.",
+      "legislation": "Zakon o primjeru (2024), Probne novine, br. 5/24."
+    },
+    "zvu": {
+      "book": "Probni AM. Izmišljena knjiga. Zagreb: Probna naklada; 2021.",
+      "chapter": "Probni AM, Izmišljeni I. Probno poglavlje. U: P. Urednik, ur. Zbornik primjera. Split: Probna naklada; 2020. 10-20.",
+      "article": "Probni AM, Izmišljeni I, Treća EL. Je li ovo primjer? Časopis za probu. 2019;12(3):1-9.",
+      "bare": "Probni AM. Članak bez dodataka. Časopis za probu. 2018;4:7.",
+      "web": "Zavod za izmišljene podatke. Probna stranica. Dostupno na: https://primjer.example (15. 1. 2026.).",
+      "thesis": "Probni AM. Probni rad [diplomski rad]. Rijeka: Izmišljeni fakultet; 2022.",
+      "legislation": "Zakon o primjeru. Probne novine, 5/24."
+    }
+  }
+}

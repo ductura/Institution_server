@@ -115,7 +115,7 @@ const problem = async (response: Response) => [
 ];
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
 const SUBMISSION = "00000000-0000-4000-8000-0000000000d1";
-/** The submission of the text, the version it is printed under, then its style as the student who submitted it reads it. */
+/** The submission of the text, the version it is printed under, then its style as the student who submitted it reads it, then its title and mentor. */
 const styled = (style: string | null, printVersion = 1): Answer[] => [
   [
     {
@@ -130,6 +130,7 @@ const styled = (style: string | null, printVersion = 1): Answer[] => [
   [],
   [{ assignmentId: "00000000-0000-4000-8000-0000000000a1" }],
   [{ submissionId: SUBMISSION, style, printVersion }],
+  [{ title: "Izmišljena tema", mentor: "Marko Izmišljenić" }],
 ];
 const STYLE = styled("fpzg");
 const full = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT, ...STYLE];
@@ -182,6 +183,10 @@ it("answers the package of a defended thesis and it matches the contract", async
   // The style is asked for the submission of the very revision that is printed.
   expect(spy.mock.calls[5]![0]).toContain("app.work_export_rules");
   expect(spy.mock.calls[5]![1]).toEqual([DOCUMENT, 3]);
+  // The title and the mentor are those of that submission, read once and last.
+  const reads = spy.mock.calls.filter(([sql]) => sql.includes("app.work_export_print_fields"));
+  expect(reads.map(([, values]) => values)).toEqual([[DOCUMENT, SUBMISSION]]);
+  expect(spy).toHaveBeenCalledTimes(full.length);
 });
 
 it.each([0, 3])(
@@ -341,6 +346,13 @@ it("is 503 for half a mentor name", async () => {
   const half = [{ ...OWNER[0], mentorGivenName: "Marko", mentorFamilyName: null }];
   const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
   const { url } = await serve([DEFENDED, half, TOPIC, COMMITTEE, EXPORT]);
+  expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
+  quiet.mockRestore();
+});
+
+it("is 503 when the title of the submission is not known", async () => {
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const { url } = await serve([...full.slice(0, -1), [{ title: null, mentor: null }]]);
   expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
   quiet.mockRestore();
 });

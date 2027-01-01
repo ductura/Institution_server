@@ -268,7 +268,7 @@ describe("the citation style of an export", () => {
     expect(await styleWith(held(), member)).toBe("apa");
     const r = reader(now, "demo-profil", [[held()]], member);
     await r.read();
-    expect(r.query.mock.calls.at(-1)).toEqual([
+    expect(r.query.mock.calls).toContainEqual([
       expect.stringContaining("app.my_submission_citation_styles("),
       ["a1"],
     ]);
