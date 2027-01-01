@@ -353,7 +353,7 @@ export async function execute(
         // ED-OGL-18-MJESTO-SRV (20261227280000): the title or the node the
         // thread stands on, on the opening comment; its anchor is then null.
         place: row.place ?? null,
-        // OC-22 (20261231220000): the linked rubric criterion, on the opening
+        // OC-22 (20261231235300): the linked rubric criterion, on the opening
         // comment; null for a student who does not read it in the rubric.
         criterion: row.criterion ?? null,
         // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the

@@ -71,6 +71,6 @@ Neobvezni `requestKey` (ARH-S9b) čini ponovljeno slanje sigurnim: isti ključ i
 
 ## Kriterij uz komentar (OC-22)
 
-`criterion.ts` postavlja rutu `POST /api/v1/comment-criteria` (`collaboration.comment-criterion.post`). Tijelo `{criterion, documentId, threadId}`: nastavnik rada veže nit, i svoj nacrt, uz jedan kriterij važeće rubrike ili vezu uklanja (`criterion` je `null`). Odgovor 204. Odnos, kriterij i stanje niti odlučuje `collaboration.set_comment_thread_criterion` (migracija `20261231220000_comment_thread_criterion.sql`). `list` vraća `criterion` na prvom komentaru niti. Ugovor: `docs/contracts/comment-criterion-v1.md`.
+`criterion.ts` postavlja rutu `POST /api/v1/comment-criteria` (`collaboration.comment-criterion.post`). Tijelo `{criterion, documentId, threadId}`: nastavnik rada veže nit, i svoj nacrt, uz jedan kriterij važeće rubrike ili vezu uklanja (`criterion` je `null`). Odgovor 204. Odnos, kriterij i stanje niti odlučuje `collaboration.set_comment_thread_criterion` (migracija `20261231235300_comment_thread_criterion.sql`). `list` vraća `criterion` na prvom komentaru niti. Ugovor: `docs/contracts/comment-criterion-v1.md`.
 
 Rub za `place.ts` i `criterion.ts` je zajednički, u `thread-write.ts`.

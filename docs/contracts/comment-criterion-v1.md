@@ -33,4 +33,4 @@ Ostale greške: 400 `invalid_json`, 401 `unauthorized`, 403 zaštita mutacije, 4
 
 ## Baza
 
-Migracije `20261231220000_comment_thread_criterion.sql` (stupci `rubric_version` i `criterion_id` na `collaboration.comment_thread`, funkcije `set_comment_thread_criterion`, `list_comments_v4` i `list_comment_drafts_v2`) i `20261231220100_validate_comment_thread_criterion.sql`. pgTAP: `db/main/tests/574-comment-thread-criterion.sql` i retci u `030`, `050` i `051`.
+Migracije `20261231235300_comment_thread_criterion.sql` (stupci `rubric_version` i `criterion_id` na `collaboration.comment_thread`, funkcije `set_comment_thread_criterion`, `list_comments_v4` i `list_comment_drafts_v2`) i `20261231235400_validate_comment_thread_criterion.sql`. pgTAP: `db/main/tests/574-comment-thread-criterion.sql` i retci u `030`, `050` i `051`.
