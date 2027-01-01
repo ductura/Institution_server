@@ -27,6 +27,7 @@ import {
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
+import type { CommentTracker } from "./comments.ts";
 import type { Formatting, FormattingKind } from "./formatting.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
@@ -224,6 +225,8 @@ export type Context = {
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
   readonly v4?: V4Sink;
+  /** Follows the comments of the file to their place (comments.ts); without it none is read. */
+  readonly comments?: CommentTracker;
   /** The runs of the paragraph under the bookmark of our own heading number. */
   ownNumber?: { readonly id: string | undefined; readonly from: number; to?: number };
 };
@@ -294,6 +297,7 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
         break;
       }
       default:
+        context.comments?.marker(child);
         break;
     }
   }
@@ -359,6 +363,9 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         if (!inInstruction()) {
           const typed = child.children.filter((c): c is string => typeof c === "string").join("");
           lost?.typed(typed);
+          // The number our own export put before a heading is not text of the work.
+          if (context.ownNumber === undefined || context.ownNumber.to !== undefined)
+            context.comments?.typed(typed);
           text += typed;
         }
         break;
@@ -367,6 +374,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       case "cr":
         if (inInstruction()) break;
         text += " ";
+        context.comments?.typed(" ");
         if (child.local === "tab") lost?.lose("tab");
         else {
           const type = attributeOf(child, W_NS, "type");
@@ -381,7 +389,10 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         if (!inInstruction()) text += "­"; // U+00AD
         break;
       case "noBreakHyphen":
-        if (!inInstruction()) text += "‑"; // U+2011
+        if (!inInstruction()) {
+          text += "‑"; // U+2011
+          context.comments?.typed("‑");
+        }
         break;
       case "footnoteReference": {
         const id = attributeOf(child, W_NS, "id");
@@ -399,6 +410,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         context.v4?.other(child);
         break;
       default:
+        context.comments?.marker(child);
         break;
     }
   }
@@ -489,6 +501,7 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   formatting?.open(pPr, kind, context.v4?.footnote);
   delete context.ownNumber;
   collectRuns(paragraph, context, runs);
+  context.comments?.typed(" ");
   if (kind.kind === "heading") dropOwnNumber(context, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
@@ -501,6 +514,8 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   }
   const children = inlineOf(runs);
   const id = newNodeId(context.uuid);
+  // An empty paragraph says nothing to a reader: its comments go on to the next block with text.
+  if (children.length > 0) context.comments?.placed(id);
   // An empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 && kind.kind !== "paragraph") {
     context.blocks.push({ type: "paragraph", id, children });
@@ -531,6 +546,7 @@ export function readBlocks(container: XmlElement, context: Context): void {
       context.traces.insertion += 1;
       readBlocks(child, context);
     } else if (child.local === "del") context.traces.deletion += 1;
+    else context.comments?.marker(child);
   }
 }
 
@@ -557,6 +573,7 @@ export function walkDocument(
   parts: MainParts,
   uuid: (() => string) | undefined,
   v4?: V4Sink,
+  comments?: CommentTracker,
 ): { context: Context; traces: ImportTraceV1[] } | null {
   const { document } = parts;
   if (!isW(document, "document")) return null;
@@ -569,11 +586,12 @@ export function walkDocument(
     blocks: [],
     uuid,
     ...(v4 === undefined ? {} : { v4 }),
+    ...(comments === undefined ? {} : { comments }),
   };
   readBlocks(body, context);
-  const comments = commentCount(parts.comments);
+  const commented = commentCount(parts.comments);
   const counts: [ImportTraceV1["traceKind"], number][] = [
-    ["comment", comments],
+    ["comment", commented],
     ["deletion", context.traces.deletion],
     ["insertion", context.traces.insertion],
   ];
@@ -586,8 +604,12 @@ export function walkDocument(
 }
 
 /** null when the main part is not a WordprocessingML document (Strict OOXML included). */
-export function convertDocument(parts: MainParts, uuid?: () => string): Converted | null {
-  const walked = walkDocument(parts, uuid);
+export function convertDocument(
+  parts: MainParts,
+  uuid?: () => string,
+  comments?: CommentTracker,
+): Converted | null {
+  const walked = walkDocument(parts, uuid, undefined, comments);
   if (walked === null) return null;
   const { context, traces } = walked;
   if (context.blocks.length === 0) {

@@ -17,6 +17,7 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
+import { commentsOf, NO_COMMENTS, type ImportComments } from "./comments.ts";
 import { convertDocument } from "./convert.ts";
 import { readPackage } from "./package.ts";
 import { openZip } from "./zip.ts";
@@ -28,6 +29,8 @@ export type DocxRead =
       /** JCS of the content: the text whose SHA-256 is `contentSha256`. */
       readonly contentCanonical: string;
       readonly traces: ImportTraceV1[];
+      /** The comments as points for the student; only read when asked for, else empty. */
+      readonly comments: ImportComments;
     }
   | { readonly ok: false; readonly code: ImportReadRejectCode };
 
@@ -37,6 +40,7 @@ export function readDocx(
   bytes: Uint8Array,
   limits: ImportReadLimitsV1,
   uuid?: () => string,
+  withComments = false,
 ): DocxRead {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -45,11 +49,12 @@ export function readDocx(
   }
   const zip = openZip(bytes, limits);
   if (!zip.ok) return zip;
-  const pkg = readPackage(zip.archive, limits);
+  const pkg = readPackage(zip.archive, limits, { commentsExtended: withComments });
   if (!pkg.ok) return pkg;
+  const comments = withComments ? commentsOf(pkg.parts) : undefined;
   let converted;
   try {
-    converted = convertDocument(pkg.parts, uuid);
+    converted = convertDocument(pkg.parts, uuid, comments);
   } catch (thrown) {
     if (thrown instanceof TextOutOfBounds) return { ok: false, code: "CONTENT_TOO_LARGE" };
     throw thrown;
@@ -63,5 +68,11 @@ export function readDocx(
   if (Buffer.byteLength(contentCanonical, "utf8") > MAX_EVIDENCE_SEGMENT_BYTES) {
     return { ok: false, code: "CONTENT_TOO_LARGE" };
   }
-  return { ok: true, content, contentCanonical, traces: converted.traces };
+  return {
+    ok: true,
+    content,
+    contentCanonical,
+    traces: converted.traces,
+    comments: comments?.result() ?? NO_COMMENTS,
+  };
 }
