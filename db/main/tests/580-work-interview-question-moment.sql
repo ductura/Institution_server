@@ -54,7 +54,9 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 
 -- 2. Before a submission: any saved revision up to the current one, and a question without a moment as before.
-SELECT is(pg_temp.question('vesna', r), r::text, 'Vesna asks at revision ' || r) FROM (VALUES (3), (1)) v (r);
+-- Separate statements: questions of one statement share the time the order goes by.
+SELECT is(pg_temp.question('vesna', 3), '3', 'Vesna asks at revision 3');
+SELECT is(pg_temp.question('vesna', 1), '1', 'Vesna asks at revision 1');
 SELECT is(pg_temp.question('vesna', NULL), '-', 'a question without a moment carries none');
 SELECT is(pg_temp.ask('vesna', $$ SELECT (institution.add_work_interview_question('doc-a', NULL, 'Opće pitanje?') ? 'atRevision')::text $$),
   'false', 'the earlier form of the RPC still asks, without a moment');
