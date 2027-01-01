@@ -1,9 +1,8 @@
 # CodeQL (code scanning). It replaces GitHub's default setup, which scanned every
 # push of every pull request, drafts too, and held runners of the shared limit of
 # 60 concurrent jobs. Every push to main and a weekly run scan the whole
-# repository. A pull request is scanned only when it changes sign-in, sessions,
-# access rights, the edge or .github/, and only outside draft; any other finding
-# shows up after the merge. Not in ci-ok, as the default setup was not.
+# repository. A pull request is scanned only outside draft and only when it
+# changes code: whole folders, so that a new one cannot drop out of the scan. Not in ci-ok, as the default setup was not.
 #
 # GitHub refuses these results while the default setup is on: turn it off in
 # Settings > Advanced Security > CodeQL analysis when this is merged.
@@ -15,18 +14,10 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "server/server.ts"
-      - "server/index.ts"
-      - "server/app.ts"
-      - "server/access.ts"
-      - "server/http/**"
-      - "server/session/**"
-      - "server/identity/**"
-      - "server/roles/**"
-      - "server/external/srce-auth/**"
-      - "server/contracts/authz-matrix*"
-      - "server/database/**"
-      - "server/traffic/**"
+      - "server/**"
+      - "scripts/**"
+      - "infra/**"
+      - "db/main/local/**"
       - ".github/**"
   schedule:
     - cron: "23 3 * * 1"
