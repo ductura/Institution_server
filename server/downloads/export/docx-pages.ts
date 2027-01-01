@@ -1,36 +1,70 @@
-import type { PageSetup } from "../../domain/index.ts";
+import type { DocumentSection, PageSetup } from "../../domain/index.ts";
+import type { SectionParts, SectionPlan } from "./docx-sections.ts";
 import { lineOf, type ExportBlock } from "./model.ts";
 import { xmlEscape } from "./xml.ts";
 
 type Layout = NonNullable<PageSetup["layout"]> & { margins: NonNullable<PageSetup["margins"]> };
-type Counter = "decimal" | "upperRoman" | null;
-type Section = { landscape: boolean; counter: Counter; start?: number };
+type Counter = "decimal" | "lowerRoman" | "upperRoman" | null;
+type Section = {
+  landscape: boolean;
+  counter: Counter;
+  start?: number | undefined;
+  /** What the sections of the student say here (§2.22), and whether one of them opens here. */
+  state?: DocumentSection;
+  opens?: boolean;
+};
+/** The sections of the student and the files of their headers and footers. */
+export type StudentSections = { readonly plan: SectionPlan; readonly parts: SectionParts };
 
 export function footerXml(layout: NonNullable<PageSetup["layout"]>): string {
   return `<w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:jc w:val="${layout.numberPosition}"/></w:pPr><w:fldSimple w:instr="PAGE"/></w:p>`;
 }
 
-function sectionXml(
+/** A turned page is bound at its top, so the extra margin for binding stands there. */
+const guttersOf = (landscape: boolean, state: DocumentSection | undefined) => {
+  const gutter = state?.gutter ?? 0;
+  return landscape ? { top: gutter, side: 0 } : { top: 0, side: gutter };
+};
+
+export function textWidth(
   page: PageSetup,
-  layout: Layout,
-  { landscape, counter, start }: Section,
+  m: Layout["margins"],
+  landscape: boolean,
+  state?: DocumentSection,
+): number {
+  return landscape
+    ? page.heightTwips - m.top - m.bottom
+    : page.widthTwips - m.left - m.right - guttersOf(false, state).side;
+}
+
+export function sectionXml(
+  page: PageSetup,
+  { margins: m }: Pick<Layout, "margins">,
+  { landscape, counter, start, state = {}, opens = false }: Section,
+  parts?: SectionParts,
+  /** The footer of the faculty's profile; null where the page has no profile. */
+  profile: string | null = "rIdPage",
 ): string {
   const w = landscape ? page.heightTwips : page.widthTwips;
   const h = landscape ? page.widthTwips : page.heightTwips;
-  const m = layout.margins;
+  const gutter = guttersOf(landscape, state);
   const [top, right, bottom, left] = landscape
-    ? [m.left, m.top, m.right, m.bottom]
+    ? [m.left + gutter.top, m.top, m.right, m.bottom]
     : [m.top, m.right, m.bottom, m.left];
-  const footer = counter ? '<w:footerReference w:type="default" r:id="rIdPage"/>' : "";
+  const own = counter ? profile : null;
+  const running = parts?.references(state, textWidth(page, m, landscape, state), opens, own) ?? {
+    xml: own ? `<w:footerReference w:type="default" r:id="${own}"/>` : "",
+    titlePage: "",
+  };
   const number = counter
     ? `<w:pgNumType w:fmt="${counter}"${start ? ` w:start="${start}"` : ""}/>`
     : "";
-  return `<w:sectPr>${footer}<w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="${Math.min(709, Math.round(top / 2))}" w:footer="${Math.min(709, Math.round(bottom / 2))}" w:gutter="0"/>${number}</w:sectPr>`;
+  return `<w:sectPr>${running.xml}<w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="${Math.min(709, Math.round(top / 2))}" w:footer="${Math.min(709, Math.round(bottom / 2))}" w:gutter="${gutter.side}"/>${number}${running.titlePage}</w:sectPr>`;
 }
 
 // Attach the boundary to the existing paragraph. A full preceding page must not
 // acquire an extra blank paragraph (and therefore an extra printed page).
-function closeSection(xml: string, sect: string): string {
+export function closeSection(xml: string, sect: string): string {
   const at = xml.lastIndexOf("<w:p>");
   if (at < 0 || !xml.endsWith("</w:p>")) {
     return xml + `<w:p><w:pPr><w:spacing w:line="1" w:lineRule="exact"/>${sect}</w:pPr></w:p>`;
@@ -127,12 +161,18 @@ const tocEnd = wordContents('<w:r><w:fldChar w:fldCharType="end"/></w:r>');
 /** The contents and the body must use exactly the same chapter labels. Page references
  * resolve at layout time, after text has wrapped and section numbering has restarted.
  * Where numbering starts at the introduction, list the main chapters only. */
-function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: PageSetup) {
+function printHeadings(
+  blocks: readonly ExportBlock[],
+  layout: Layout,
+  page: PageSetup,
+  sections?: SectionPlan,
+) {
   const title = contentsTitle(blocks);
   const headings = new Map<ExportBlock, Heading>();
   const targets = new Map<ExportBlock, number>();
   const entries: string[] = [];
-  const width = page.widthTwips - layout.margins.left - layout.margins.right;
+  const state = title ? sections?.at(title) : undefined;
+  const width = textWidth(page, layout.margins, state?.orientation === "landscape", state);
   const numberOf = printHeadingNumberer(layout.numberStart);
   for (const b of blocks) {
     if (b.kind !== "heading") continue;
@@ -172,10 +212,13 @@ export function pagedBody(
   render: (block: ExportBlock, width: number) => string,
   /** ED-POB-129-SRV: the lists, each under its own heading of the student or together. */
   lists: ListsPlan = NO_LISTS,
+  /** ED-POB-123-SRV: the sections of the student; without them the file is as before. */
+  sections?: StudentSections,
 ) {
-  const plan = printHeadings(blocks, layout, page);
+  const plan = printHeadings(blocks, layout, page, sections?.plan);
   const body = [cover];
   let section: Section = { landscape: false, counter: null };
+  let state: DocumentSection = {};
   let beforeIntro = layout.numberStart === "intro";
   let hasFooter = false;
   let first = true;
@@ -188,22 +231,27 @@ export function pagedBody(
     const intro =
       beforeIntro && b.kind === "heading" && b.level <= 2 && isIntroduction(lineOf(b.runs));
     if (intro) beforeIntro = false;
+    const opened = sections?.plan.opened.get(b);
+    state = opened ?? state;
     const landscape =
-      (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
-    const counter = beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal";
-    if (first || intro || landscape !== section.landscape) {
+      state.orientation === "landscape" ||
+      ((b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape);
+    // Numbers the student has set hold from there on, also over the change at the introduction.
+    const set = state.pageNumbering;
+    const counter =
+      set?.format ?? (beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal");
+    if (first || intro || opened || landscape !== section.landscape) {
       body[body.length - 1] = closeSection(
         body[body.length - 1]!,
-        sectionXml(page, layout, section),
+        sectionXml(page, layout, section, sections?.parts),
       );
-      section = { landscape, counter };
-      if (first || intro) section.start = layout.numberStart === "all" ? 2 : 1;
-      if (counter) hasFooter = true;
+      section = { landscape, counter, state, opens: opened !== undefined };
+      if (first || (intro && !set)) section.start = layout.numberStart === "all" ? 2 : 1;
+      if (b.kind === "heading") section.start = b.section?.pageNumbering?.start ?? section.start;
+      if (counter && !state.footers) hasFooter = true;
       if (breaks > 0) breaks--;
     }
-    const width = landscape
-      ? page.heightTwips - layout.margins.top - layout.margins.bottom
-      : page.widthTwips - layout.margins.left - layout.margins.right;
+    const width = textWidth(page, layout.margins, landscape, state);
     let xml = render(plan.headings.get(b) ?? b, width);
     const target = plan.targets.get(b);
     // TOC \u reads outline levels. Keep the contents title and any excluded
@@ -231,5 +279,5 @@ export function pagedBody(
     first = false;
   }
   // A separator without following content must not create a blank final sheet.
-  return { xml: body.join("") + sectionXml(page, layout, section), hasFooter };
+  return { xml: body.join("") + sectionXml(page, layout, section, sections?.parts), hasFooter };
 }

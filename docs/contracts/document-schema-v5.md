@@ -585,7 +585,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Crte i bilješka tablice (2.25 i 2.26).** Izvoz u Word, ODT i PDF i datoteke za Merlin pišu oboje, tekst rada nosi bilješku prije izvora, a replay v5 zna oba polja. Usporedba verzija čita bilješku kao redak teksta tablice, a odgovor rute `work.changes-since-review-structured.get` nosi oba polja kao neobavezna (ugovor API-ja 1.525.0). Tablica bez ovih polja izvozi se s istim bajtovima kao prije. Uvoz ih ne čita.
 
-**Popisi i odjeljci (2.19 do 2.22).** Isto kao u prethodnom odlomku: polja su u hashu, ne mijenjaju tekst ni broj riječi, replay ih zna, a usporedba i uvoz još ne. Izvoz piše `marker`, `checked` (☒ i ☐) i `definition`; `section` još ne. U izvozu `checked` ima prednost pred `marker`, a `marker` pred `listStyle`. U paketu za Merlin DOCX nosi sve isto, a PDF nosi znak stavke bez `definition`: obavljenu stavku piše kao ☑, jer njegovo pismo nema ☒, a `marker` kojeg to pismo nema ispisuje kao „?”.
+**Popisi i odjeljci (2.19 do 2.22).** Isto kao u prethodnom odlomku: polja su u hashu, ne mijenjaju tekst ni broj riječi, replay ih zna, a usporedba i uvoz još ne. Izvoz piše `marker`, `checked` (☒ i ☐) i `definition`, a Word i PDF iz njega i `section`; ODT i PDF u paketu za Merlin `section` još ne. U izvozu `checked` ima prednost pred `marker`, a `marker` pred `listStyle`. U paketu za Merlin DOCX nosi sve isto, a PDF nosi znak stavke bez `definition`: obavljenu stavku piše kao ☑, jer njegovo pismo nema ☒, a `marker` kojeg to pismo nema ispisuje kao „?”.
 
 **Prijelom retka (2.23).** `textBlocksOf` i usporedba verzija čitaju ga kao znak novog retka, broj riječi kao granicu riječi, a naslov poglavlja (`deriveChapters`), sadržaj i naslov izvezene datoteke kao razmak. Izvoz piše `<w:br/>` u Word, `<text:line-break/>` u ODT i novi redak u PDF; obostrano poravnat redak ispred prijeloma u PDF-u se ne razvlači. Snimka izvoza navodi `hardBreak: "exported"` samo za rad koji ga ima, pa ranije snimke imaju iste bajtove i hash.
 
@@ -781,7 +781,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Brisanje ili kopiranje tablice pod novim `id` ostavlja `chartSource` bez cilja; to je valjan dokument.
 - Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 45), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
 - Oznaka 1.1 čije više razine u Wordu treba ispisati doslovno (viša razina ima drugi oblik), a s njima je dulja od 31 znaka, u Wordu prikazuje brojeve koje Word sam broji. Za to trebaju vrlo veliki brojevi na više razina. Word sam nije isproban ni za jedan oblik 1.1; provjeren je LibreOffice.
-- `layout`, polja iz 2.19 do 2.22 i nove oznake iz odjeljka 3 usporedba verzija još ne prikazuje, a uvoz ih još ne čita; izvoz još ne nosi `section` (odjeljak 11.4).
+- `layout`, polja iz 2.19 do 2.22 i nove oznake iz odjeljka 3 usporedba verzija još ne prikazuje, a uvoz ih još ne čita; `section` nose Word i PDF iz njega, a ODT i PDF u paketu za Merlin još ne (odjeljak 11.4).
 - Vlastiti znak jednak ugrađenom, npr. `marker: "•"`, u Wordu se ne razlikuje od oblika iz `listStyle`.
 - PDF u paketu za Merlin ima ugrađeno pismo s ograničenim skupom znakova, pa `marker` kojeg nema ispisuje kao „?”. DOCX u istom paketu nosi pravi znak.
 - Dvostruki obrub u ODT-u ukupno je širok koliko je zadano, a u Wordu je toliko široka svaka crta, pa je u ODT-u tanji.
