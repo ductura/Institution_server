@@ -34,8 +34,16 @@ import {
   type SourceProof,
   type State,
   type WorkSource,
+  type SubmissionNote,
 } from "./state.ts";
 import { fakeConfirmationCode } from "./work.ts";
+
+const noteBody = ({ id, text, createdAt, selfReport }: SubmissionNote) => ({
+  id,
+  text,
+  createdAt,
+  ...(selfReport === undefined ? {} : { selfReport }),
+});
 
 /** Assignments of the courses the account is a student in. */
 export function studentAssignments(state: State, account: Account): Assignment[] {
@@ -461,7 +469,7 @@ export const STUDENT_HANDLERS: Handlers = {
     const notes = state.submissionNotes
       .filter((note) => note.assignmentId === assignment.id && note.studentId === account.id)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
-      .map(({ id, text, createdAt }) => ({ id, text, createdAt }));
+      .map(noteBody);
     return { status: 200, body: { notes } };
   },
   // SRV-F4-NAS-R11: a teacher reads the notes of a student they may see; another's, an
@@ -481,7 +489,7 @@ export const STUDENT_HANDLERS: Handlers = {
     const notes = state.submissionNotes
       .filter((note) => note.assignmentId === assignment.id && note.studentId === studentId)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
-      .map(({ id, text, createdAt }) => ({ id, text, createdAt }));
+      .map(noteBody);
     return { status: 200, body: { notes } };
   },
   "student.submission-notes.post": ({ state, account, body, now }) => {
@@ -497,6 +505,36 @@ export const STUDENT_HANDLERS: Handlers = {
     if (kept !== undefined)
       return { status: 201, body: { id: kept.id, text: kept.text, createdAt: kept.createdAt } };
     const note = { id: randomUUID(), text: body.text, createdAt: now.toISOString() };
+    state.submissionNotes.push({ ...note, assignmentId: assignment.id, studentId: account.id });
+    key.remember(note.id);
+    return { status: 201, body: note };
+  },
+  // R-146: a note that says which submitted revision a source was left out of.
+  "student.source-self-reports.post": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, body.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "student.source-self-reports.post",
+      body.requestKey,
+      [assignment.id, body.text],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    const kept = state.submissionNotes.find((n) => n.id === key.outcomeId);
+    if (kept?.selfReport !== undefined)
+      return { status: 201, body: { ...noteBody(kept), selfReport: kept.selfReport } };
+    const work = state.works.find(
+      (item) => item.assignmentId === assignment.id && item.studentId === account.id,
+    );
+    if (work === undefined || work.submittedAt === null) return { error: "work_not_submitted" };
+    const note = {
+      id: randomUUID(),
+      text: body.text,
+      createdAt: now.toISOString(),
+      selfReport: { revision: work.revision },
+    };
     state.submissionNotes.push({ ...note, assignmentId: assignment.id, studentId: account.id });
     key.remember(note.id);
     return { status: 201, body: note };

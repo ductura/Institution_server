@@ -3480,6 +3480,13 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "page": string; "note": string | null; "imagePath": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_input";
   };
+  "student.source-self-reports.post": {
+    params: undefined;
+    query: undefined;
+    body: { "assignmentId": string; "text": string; "requestKey"?: string };
+    success: { status: 201; body: { "id": string; "text": string; "createdAt": string; "selfReport": { "revision": number } }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "work_not_submitted" | "conflict";
+  };
   "student.studio.get": {
     params: { "documentId": string };
     query: undefined;
@@ -3512,7 +3519,7 @@ export type Operations = {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "notes": ({ "id": string; "text": string; "createdAt": string })[] }; headers: {  } };
+    success: { status: 200; body: { "notes": ({ "id": string; "text": string; "createdAt": string; "selfReport"?: { "revision": number } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.submission-notes.post": {
@@ -5010,7 +5017,7 @@ export type Operations = {
     params: { "assignmentId": string; "studentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "notes": ({ "id": string; "text": string; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "notes": ({ "id": string; "text": string; "createdAt": string; "selfReport"?: { "revision": number } })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
   };
   "teacher.submission-receipt-second.get": {

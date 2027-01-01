@@ -297,6 +297,8 @@ ALTER TABLE audit.access_log DISABLE TRIGGER access_log_no_truncate;
 ALTER TABLE institution.notice_read DISABLE TRIGGER notice_read_no_truncate;
 -- A student's note (SRV-21) references the assignment and is append-only.
 ALTER TABLE evidence.submission_note DISABLE TRIGGER submission_note_no_truncate;
+-- The marks of the notes (R-146) reference them and the submission.
+ALTER TABLE evidence.source_self_report DISABLE TRIGGER source_self_report_no_truncate;
 ALTER TABLE evidence.submission_reconstruction DISABLE TRIGGER submission_reconstruction_no_truncate;
 -- A student's amendment or dispute of an event (SRV-1314) references the assignment and is append-only.
 ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
@@ -511,6 +513,7 @@ ALTER TABLE evidence.submission_request_message ENABLE TRIGGER submission_reques
 ALTER TABLE evidence.submission_request_retention ENABLE TRIGGER submission_request_retention_no_truncate;
 ALTER TABLE evidence.submission_request_origin_rules ENABLE TRIGGER submission_request_origin_rules_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
+ALTER TABLE evidence.source_self_report ENABLE TRIGGER source_self_report_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation ENABLE TRIGGER event_explanation_no_truncate;
