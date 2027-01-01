@@ -28,6 +28,18 @@ export const merlinHr = {
     },
     abbreviations: "Popis kratica",
     appendix: "Prilog",
+    // The forms of a cross reference (document v5 §2.34): "sl. 3", "bilješka 4", "na str. 12".
+    references: {
+      footnote: "bilješka",
+      page: "na str.",
+      short: {
+        heading: "pogl.",
+        image: "sl.",
+        table: "tab.",
+        listing: "isp.",
+        footnote: "bilj.",
+      },
+    },
     index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",

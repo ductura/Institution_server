@@ -66,9 +66,13 @@ describe("a group of images (ED-POB-141-SRV)", () => {
     ]);
     expect(after.caption).toBe(`${label} 2.`);
     const references = referencesOf(doc as never, merlinHr.exportLabels, undefined as never);
-    expect(references.target(image(3).id)).toBe(`${label} 1`);
+    expect(
+      references.reference({ type: "crossReference", targetId: image(3).id as never }).text,
+    ).toBe(`${label} 1`);
     expect(references.anchor(image(3).id)).toBe(references.anchor(image(1).id));
-    expect(references.target(image(4).id)).toBe(`${label} 2`);
+    expect(
+      references.reference({ type: "crossReference", targetId: image(4).id as never }).text,
+    ).toBe(`${label} 2`);
   });
 
   it("reaches the PDF converter as the same grid with every caption", async () => {

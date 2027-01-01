@@ -7,6 +7,8 @@ import { xmlEscape } from "./xml.ts";
 export type Sequence = {
   readonly label: string;
   readonly number: number;
+  /** The bookmark of the number alone, when a cross reference shows only that. */
+  readonly anchor?: string;
   /** The letter of the appendix the number is counted in, printed before the field. */
   readonly letter?: string;
   /** The field is set to `number` here instead of counting on. */
@@ -24,11 +26,15 @@ const textRun = (text: string, bold = false): string =>
 /** A SEQ identifier is one word: letters, digits and underscores. */
 export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
 
-export function seqField({ label, number, letter, restart }: Sequence, bold = false): string {
+export function seqField(
+  { label, number, anchor, letter, restart }: Sequence,
+  bold = false,
+): string {
   const reset = restart ? ` \\r ${number}` : "";
-  return (
+  return bookmark(
+    anchor,
     (letter ? textRun(letter, bold) : "") +
-    `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`
+      `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
   );
 }
 
@@ -64,6 +70,16 @@ export function numberedText(
 
 export function refField(anchor: string, run: string): string {
   return `<w:fldSimple w:instr="REF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/** The number of a footnote, by the bookmark over its reference in the text. */
+export function noteField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="NOTEREF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/** The page of a target. Only a layout knows it, so the field asks to be renewed on opening. */
+export function pageField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="PAGEREF ${anchor} \\h" w:dirty="true">${run}</w:fldSimple>`;
 }
 
 /**

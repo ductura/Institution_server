@@ -102,7 +102,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-59)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-60)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -162,6 +162,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "MUSIC_CAPTION_INVALID",
       "FIELD_KIND_INVALID",
       "TABLE_DECIMAL_COLUMNS_INVALID",
+      "CROSS_REFERENCE_FORM_INVALID",
     ]);
   });
 });
@@ -2124,5 +2125,69 @@ describe("index entry text", () => {
 
   it("accepts an ordinary entry", () => {
     expect(validateDocumentV5(marked({ term: "Šume", sub: "bukove 🌳" })).ok).toBe(true);
+  });
+});
+
+describe("a cross reference and a footnote that may be its target (§2.33)", () => {
+  const N1 = "aaaaaaaa-aaaa-4aaa-8aaa-0000000000f1";
+  const reference = (extra: object = {}) => ({ type: "crossReference", targetId: N1, ...extra });
+  const note = (extra: object = {}) => ({ type: "footnote", text: "Bilješka.", ...extra });
+  const holding = (...children: object[]) => doc({ type: "paragraph", id: P, children });
+  const FORM = "$.nodes[0].children[0].form";
+  const ID = "$.nodes[0].children[0].id";
+
+  it("takes each form, and a footnote with an id, with and without content", () => {
+    const content = [{ type: "text", text: "Bilješka.", marks: ["italic"] }];
+    for (const child of [
+      reference(),
+      ...["short", "number", "page"].map((form) => reference({ form })),
+      note(),
+      note({ id: N1 }),
+      note({ id: N1, content }),
+    ]) {
+      const result = validateDocumentV5(holding(child));
+      expect(result.ok && result.doc.nodes[0]).toEqual({
+        type: "paragraph",
+        id: P,
+        children: [child],
+      });
+    }
+  });
+
+  it("refuses every other form, also the word for the absent one", () => {
+    for (const form of ["full", "", "Short", null, 1, ["page"]]) {
+      expect(errorsOf(holding(reference({ form })))).toEqual([
+        [FORM, "CROSS_REFERENCE_FORM_INVALID"],
+      ]);
+    }
+    expect(errorsOf(holding(reference({ id: N1 })))).toEqual([[ID, "UNKNOWN_FIELD"]]);
+  });
+
+  it("refuses an id that is not one, and one another block or footnote has", () => {
+    for (const id of ["", null, 7, "f1"]) {
+      expect(errorsOf(holding(note({ id })))).toEqual([[ID, "NODE_ID_INVALID"]]);
+    }
+    expect(errorsOf(holding(note({ id: P })))).toEqual([[ID, "NODE_ID_DUPLICATE"]]);
+    expect(errorsOf(holding(note({ id: N1 }), note({ id: N1.toUpperCase() })))).toEqual([
+      ["$.nodes[0].children[1].id", "NODE_ID_DUPLICATE"],
+    ]);
+    expect(
+      errorsOf(
+        doc(
+          { type: "paragraph", id: P, children: [note({ id: N1 })] },
+          { type: "pageBreak", id: N1 },
+        ),
+      ),
+    ).toEqual([["$.nodes[1].id", "NODE_ID_DUPLICATE"]]);
+  });
+
+  it("does not ask for the target, and v4 knows neither field", () => {
+    expect(errorsOf(holding(reference({ form: "page" })))).toEqual([]);
+    const as4 = { ...holding(reference({ form: "page" }), note({ id: N1 })), schemaVersion: 4 };
+    const result = validateDocumentV4(as4);
+    expect(!result.ok && result.errors.map(({ path, code }) => [path, code])).toEqual([
+      [FORM, "UNKNOWN_FIELD"],
+      ["$.nodes[0].children[1].id", "UNKNOWN_FIELD"],
+    ]);
   });
 });
