@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 
 import { type Node as PmNode } from "@tiptap/pm/model";
-import { Transform } from "@tiptap/pm/transform";
+import { Step, Transform } from "@tiptap/pm/transform";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -1174,5 +1174,63 @@ describe("the macros of the work (§9, point 11)", () => {
     const v4 = createEditStepsV4Replayer();
     const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
     expect(() => v4.apply(state, event([set(macros("x"))]))).toThrow(/unknown_step_type/);
+  });
+});
+
+describe("fields of a code block (v5 §2.29)", () => {
+  const withAttrs = (state: EditStepsV4Document, attrs: Record<string, unknown>) => {
+    const tr = new Transform(state.doc);
+    tr.setNodeMarkup(0, null, { ...tr.doc.nodeAt(0)!.attrs, ...attrs });
+    return { tr, steps: record(tr) };
+  };
+  const codeState = () => {
+    let state = play(zero(), (tr) => tr.insert(1, schema.text("a = 1\nb = 2\nc = 3"))).state;
+    state = play(state, (tr) => {
+      tr.setNodeMarkup(0, schema.nodes.codeBlock, { nodeId: P0, language: "python" });
+    }).state;
+    return replayer.apply(
+      state,
+      event(withAttrs(state, { highlightLines: [{ from: 2, to: 3 }] }).steps),
+    );
+  };
+
+  it("changes the language of a block that has highlighted lines", () => {
+    const next = replayer.apply(
+      codeState(),
+      event(withAttrs(codeState(), { language: "java" }).steps),
+    );
+    expect(replayer.toCanonical(next)).toMatchObject({
+      nodes: [{ language: "java", highlightLines: [{ from: 2, to: 3 }] }],
+    });
+  });
+
+  it("undoes a deletion from inside a highlighted block into the next paragraph", () => {
+    const before = play(codeState(), (tr) => {
+      const end = tr.doc.content.size;
+      tr.insert(end, schema.nodes.paragraph!.create({ nodeId: null }, schema.text("iza")));
+      tr.setNodeAttribute(end, "nodeId", P1);
+    }).state;
+    const tr = new Transform(before.doc);
+    tr.delete(9, tr.doc.content.size - 2);
+    markup(tr, P0, { highlightLines: [{ from: 2, to: 2 }] });
+    const deleted = replayer.apply(before, event(record(tr)));
+    const undo = new Transform(tr.doc);
+    undo.step(tr.steps[1]!.invert(tr.docs[1]!));
+    // The deletion is undone as a client does: the divided paragraph comes
+    // back without its id, which is set again afterwards. A copy, since the
+    // JSON of a step shares the attributes of the document's nodes.
+    const inserted = structuredClone(tr.steps[0]!.invert(tr.docs[0]!).toJSON()) as {
+      slice: { content: { attrs: { nodeId: string | null } }[] };
+    };
+    inserted.slice.content.at(-1)!.attrs.nodeId = null;
+    undo.step(Step.fromJSON(schema, inserted));
+    undo.setNodeAttribute(tr.docs[0]!.child(0).nodeSize, "nodeId", P1);
+    const restored = replayer.apply(deleted, event(record(undo)));
+    expect(replayer.toCanonical(restored)).toEqual(replayer.toCanonical(before));
+  });
+
+  it("still refuses a line past the text of the block", () => {
+    const { steps } = withAttrs(codeState(), { highlightLines: [{ from: 2, to: 4 }] });
+    expect(() => replayer.toCanonical(replayer.apply(codeState(), event(steps)))).toThrow();
   });
 });

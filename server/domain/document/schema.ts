@@ -774,6 +774,21 @@ export type CodeBlockNode = {
   language?: CodeLanguage;
   caption?: string;
 };
+/** v5 §2.29: what a code block says about itself besides its text. All optional. */
+export const CODE_ROLES = ["output", "before", "after"] as const;
+export type CodeRole = (typeof CODE_ROLES)[number];
+export const MAX_CODE_HIGHLIGHT_RANGES = 50;
+export const MAX_CODE_FILE_NAME_CODE_POINTS = 255;
+export const MAX_CODE_ORIGIN_LINE = 1_000_000;
+/** Lines of the block, from 1, both included. */
+export type CodeLineRange = { from: number; to: number };
+/** The lines of the student's file the block was taken from. */
+export type CodeOrigin = { fileName?: string; fromLine: number; toLine: number };
+export type CodeBlockNodeV5 = CodeBlockNode & {
+  highlightLines?: CodeLineRange[];
+  origin?: CodeOrigin;
+  role?: CodeRole;
+};
 /** The only nesting of v4: one or more paragraphs (§4.3). */
 export type BoxNode = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV4[] };
 export type FormulaNode = { type: "formula"; id: NodeId; tex: string };
@@ -1284,7 +1299,7 @@ export type DocumentNodeV5 =
   | BulletItemNodeV5
   | OrderedItemNodeV5
   | QuoteNodeV5
-  | CodeBlockNode
+  | CodeBlockNodeV5
   | BoxNodeV5
   | FormulaNode
   | PageBreakNode

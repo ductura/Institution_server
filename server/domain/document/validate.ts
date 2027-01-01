@@ -189,6 +189,10 @@ export const VALIDATION_ERROR_CODES = [
   "FORMULA_MACRO_ARGS_INVALID",
   "FORMULA_MACRO_BODY_INVALID",
   "TABLE_CELL_FORMULAS_INVALID",
+  // ED-POB-46 and ED-POB-148: the further fields of a code block (v5 §2.29).
+  "CODE_HIGHLIGHT_INVALID",
+  "CODE_ORIGIN_INVALID",
+  "CODE_ROLE_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

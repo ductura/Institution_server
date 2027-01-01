@@ -174,6 +174,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
   ([block, fields]) => [[block], fields],
 );
 
+const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
+
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
  * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
@@ -225,6 +227,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     )
     // On their own: the formulas of a table.
     .flatMap((lacked) => [[...lacked, TABLE_FORMULA], lacked])
+    // And the further fields of a code block (§2.29).
+    .flatMap((lacked) => [[...lacked, CODE_EXTRAS], lacked])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
@@ -325,7 +329,11 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       quote: textBlock("inline*", layout),
       codeBlock: {
-        ...textBlock("text*", ["caption", "language"]),
+        ...textBlock("text*", [
+          "caption",
+          "language",
+          ...(v5 ? ["highlightLines", "origin", "role"] : []),
+        ]),
         code: true,
         marks: "paste imported",
       },

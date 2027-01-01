@@ -115,6 +115,8 @@ describe("the printed PDF of a work", () => {
     imageUnavailable: "Image unavailable.",
     citations: merlinHr.exportLabels.citations,
     literature: merlinHr.exportLabels.literature,
+    codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+    codeLines: "redci",
     boxes: {
       definition: "",
       theorem: "",

@@ -7,6 +7,8 @@ import { MATH_NS, MAX_TEX_LENGTH, texToOmml } from "./omml.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",

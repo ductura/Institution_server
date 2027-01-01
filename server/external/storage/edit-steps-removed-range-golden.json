@@ -1,0 +1,127 @@
+{
+  "about": "Removed ranges of ductus-edit-steps-v5 as the editor signs them: `removedRange` is the slice JSON, `removedSha256` the SHA-256 of its JCS (RFC 8785) UTF-8 bytes. Derived outside the repository code (Python json.dumps with sorted keys and hashlib); never regenerate from the code under test. Invented data.",
+  "vectors": [
+    {
+      "name": "code-block-with-fields-and-paragraph",
+      "document": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000061",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "codeBlock",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000062",
+            "children": [
+              {
+                "type": "text",
+                "text": "a = 1\nb = 2",
+                "marks": []
+              }
+            ],
+            "language": "python",
+            "highlightLines": [
+              {
+                "from": 1,
+                "to": 1
+              }
+            ],
+            "origin": {
+              "fileName": "zbroj.py",
+              "fromLine": 10,
+              "toLine": 11
+            },
+            "role": "after"
+          },
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000063",
+            "children": [
+              {
+                "type": "text",
+                "text": "Poslije koda.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "from": 8,
+      "to": 36,
+      "removedRange": {
+        "content": [
+          {
+            "type": "codeBlock",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000062",
+              "caption": null,
+              "language": "python",
+              "highlightLines": [
+                {
+                  "from": 1,
+                  "to": 1
+                }
+              ],
+              "origin": {
+                "fileName": "zbroj.py",
+                "fromLine": 10,
+                "toLine": 11
+              },
+              "role": "after"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "a = 1\nb = 2"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000063",
+              "align": null,
+              "indent": null,
+              "variantGroup": null,
+              "layout": null,
+              "definition": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Poslije koda."
+              }
+            ]
+          }
+        ]
+      },
+      "removedSha256": "45932375b4dd7d27779bf37d31b24bb2b4bc68aad3762d473de162126a4968a2",
+      "documentAfter": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000061",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
