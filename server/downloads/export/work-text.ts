@@ -67,6 +67,8 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
         return `${"  ".repeat(block.level)}${block.marker} ${textOf(block.runs)}`;
       case "code":
         return [block.caption, ...block.lines].join("\n");
+      case "music":
+        return [block.label, ...block.lines].join("\n");
       case "box":
         return [block.label, ...block.paragraphs.map(textOf)].join("\n");
       case "formula":

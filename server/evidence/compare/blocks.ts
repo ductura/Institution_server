@@ -161,6 +161,12 @@ function plainBlockOf(value: unknown): CompareBlock | null {
     }
     case "formula":
       return typeof value.tex === "string" ? linesOf(value.tex) : null;
+    case "music": {
+      const { caption, notation, source } = value;
+      return typeof notation === "string" && typeof source === "string"
+        ? linesOf(caption, notation, source)
+        : null;
+    }
     case "image": {
       const block = linesOf(value.title, value.alt, value.source);
       const { attachmentSha256, usageRight, license } = value;
