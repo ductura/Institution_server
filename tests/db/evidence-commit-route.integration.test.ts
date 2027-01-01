@@ -390,7 +390,11 @@ function post(
 
 describe("evidence/commit through a real server over real PostgreSQL", () => {
   it("D1, D2, G3: commits a segment with a receipt that verifies under open's keys; a retry is the same bytes; open reports the revision", async () => {
-    const opened = await post("/api/v1/evidence/open", { assignmentId: id.z1, start: true });
+    const opened = await post("/api/v1/evidence/open", {
+      assignmentId: id.z1,
+      start: true,
+      maxWorkSchemaVersion: 4,
+    });
     expect(opened.status).toBe(200);
     const { documentId, documentHash, evidenceProfileId, receiptKeys } = opened.body as {
       documentId: string;
@@ -484,7 +488,11 @@ describe("evidence/commit through a real server over real PostgreSQL", () => {
 // named no slides kind, so a slides commit was a 503 before any check.
 describe("evidence/commit of a slides work through a real server over real PostgreSQL", () => {
   it("commits a slide step segment on the slides revision 0, signed, and open reports the revision", async () => {
-    const opened = await post("/api/v1/evidence/open", { assignmentId: id.z2, start: true });
+    const opened = await post("/api/v1/evidence/open", {
+      assignmentId: id.z2,
+      start: true,
+      maxWorkSchemaVersion: 4,
+    });
     expect(opened.status).toBe(200);
     expect(opened.body).toMatchObject({ workKind: "slides", slidesSchemaVersion: 1 });
     const { documentId, documentHash, evidenceProfileId, receiptKeys } = opened.body as {
@@ -590,7 +598,7 @@ describe("evidence/commit under protocol 2 through a real server over real Postg
   it("202 pending until the worker signs, then 200 with the worker's signature", async () => {
     const opened = await post(
       "/api/v1/evidence/open",
-      { assignmentId: id.z1, start: true },
+      { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
       ivaToken,
       deferred.port,
     );
@@ -780,7 +788,7 @@ describe("the entry point mounts evidence/commit over its own environment", () =
   async function commitAt(port: number, who: string) {
     const opened = await post(
       "/api/v1/evidence/open",
-      { assignmentId: id.z1, start: true },
+      { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
       who,
       port,
     );

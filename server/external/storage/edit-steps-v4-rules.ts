@@ -24,6 +24,7 @@ import {
   MAX_DOCUMENT_SOURCES,
   parseEditSteps,
   validateVersionedDocument,
+  type CanonicalDocumentV5,
   type DocumentCover,
   type DocumentNodeV5,
   type DocumentSourceV5,
@@ -33,6 +34,7 @@ import {
   type EditStepSliceV5,
   type EditStepV5,
   type EvidenceEventV5,
+  type ParagraphStyle,
   type InlineNodeV5,
   type JcsJsonValue,
   type MarkV5,
@@ -87,16 +89,19 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  *      v4, every block has an id and no id repeats (`toCanonical`).
  *
  * The cover changes only by `coverSet` (§9 t. 7), whose old cover is a claim
- * like a removed range; sources change by `sourceSet` and `sourceRemove` as in
- * v2. Marks never stay on an atom (v2 and v3 §3.1), and a code block takes
- * only `paste` and `imported` (§4.2), which ProseMirror itself enforces.
+ * like a removed range, and the paragraph styles of v5 only by
+ * `paragraphStylesSet` alike; sources change by `sourceSet`
+ * and `sourceRemove` as in v2. Marks never stay on an atom (v2 and v3 §3.1),
+ * and a code block takes only `paste` and `imported` (§4.2), which ProseMirror
+ * itself enforces.
  */
 
-/** The state a v4 replay carries: the ProseMirror document, the sources and the cover. */
+/** The state a v4 replay carries: the ProseMirror document, the sources, the cover and the paragraph styles of v5. */
 export type EditStepsV4Document = {
   readonly doc: PmNode;
   readonly sources: readonly DocumentSourceV5[];
   readonly cover: DocumentCover | null;
+  readonly paragraphStyles: readonly ParagraphStyle[] | null;
 };
 
 /**
@@ -148,6 +153,7 @@ const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
+const PARAGRAPH_STYLE: FieldGroup = [["paragraph"], ["style"]];
 /** The five fields a citation had before `purpose`. */
 const CITATION_SOURCES: FieldGroup = [
   ["citation"],
@@ -169,8 +175,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * together) with it or after it: a schema that has them lacks nothing but
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
- * fields of lists and sections. A field added to v5 gets its own entries here, not a choice with
- * every other one.
+ * fields of lists and sections. The `style` of a paragraph comes after all of these but
+ * `purpose`. A field added to v5 gets its own entries here, not a choice with every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -189,6 +195,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .concat([[...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, CITATION_PURPOSE])
     .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
+    .map((lacked) => [...lacked, PARAGRAPH_STYLE])
+    .concat([[CITATION_PURPOSE], []])
     // `usageRight` of an image came after all of these; a schema that has it lacks none of them.
     .map((lacked) => [...lacked, IMAGE_USAGE])
     .concat([[]])
@@ -276,7 +284,9 @@ function richSchema(version: RichSchemaVersion): Schema {
       doc: { content: "block+" },
       paragraph: textBlock(
         "inline*",
-        v5 ? ["align", "indent", "variantGroup", ...layout, ...own("paragraph")] : ["variantGroup"],
+        v5
+          ? ["align", "indent", "variantGroup", ...layout, ...own("paragraph"), "style"]
+          : ["variantGroup"],
       ),
       heading: {
         group: "block",
@@ -386,7 +396,10 @@ function sliceToPm(schema: Schema, slice: EditStepSliceV5): Record<string, unkno
   };
 }
 
-type ContentStep = Exclude<EditStepV5, { stepType: "sourceSet" | "sourceRemove" | "coverSet" }>;
+type ContentStep = Exclude<
+  EditStepV5,
+  { stepType: "sourceSet" | "sourceRemove" | "coverSet" | "paragraphStylesSet" }
+>;
 
 /** The step in ProseMirror's JSON: without `removedSha256`, every attribute written. */
 function stepToPm(schema: Schema, step: ContentStep): Record<string, unknown> {
@@ -779,7 +792,8 @@ function normalizeSliceParagraphVariant(
   node: EditStepBlockV5 | EditStepInlineV5,
 ): EditStepBlockV5 | EditStepInlineV5 {
   if (!("attrs" in node)) return node;
-  const { variantGroup, level, listStyle, start, align, indent, layout, ...attrs } = node.attrs;
+  const { variantGroup, level, listStyle, start, align, indent, layout, style, ...attrs } =
+    node.attrs;
   const paragraph = node.type === "paragraph";
   const dropVariant = paragraph && variantGroup === null;
   // The optional list level (§2.3) comes back the same way.
@@ -789,6 +803,8 @@ function normalizeSliceParagraphVariant(
   // And so do a v5 paragraph's alignment and indent (v5 §9 t. 1).
   const dropAlign = paragraph && align === null;
   const dropIndent = paragraph && indent === null;
+  // And its `style` (v5 §2.24).
+  const dropStyle = paragraph && style === null;
   // And the `layout` of a text block (v5 §2.18).
   const dropLayout = LAYOUT_BLOCK_TYPES.has(node.type) && layout === null;
   // And its fields of §2.19 to §2.22.
@@ -806,6 +822,7 @@ function normalizeSliceParagraphVariant(
       ...(dropAlign || align === undefined ? {} : { align }),
       ...(dropIndent || indent === undefined ? {} : { indent }),
       ...(dropLayout || layout === undefined ? {} : { layout }),
+      ...(dropStyle || style === undefined ? {} : { style }),
     },
     ...(node.content && { content: node.content.map(normalizeSliceParagraphVariant) }),
   };
@@ -870,21 +887,22 @@ function* applySourceStep(
 }
 
 /**
- * §9 t. 7: the old cover is a claim over its JCS, like a replaced source; a
- * step that changes nothing (the same cover, or no cover removed) is refused.
+ * §9 t. 7, and v5 §9 for the paragraph styles: the old value (a cover, a list of
+ * paragraph styles) is a claim over its JCS, like a replaced source; a step that changes
+ * nothing (the same value, or none removed) is refused.
  */
-function* applyCoverStep(
-  cover: DocumentCover | null,
-  step: Extract<EditStepV5, { stepType: "coverSet" }>,
-): Generator<RemovedRangeClaim, DocumentCover | null, void> {
-  const next = step.cover ?? null;
-  if (cover === null) {
+function* applyWholeValueStep<TValue extends object>(
+  current: TValue | null,
+  next: TValue | null,
+  step: Extract<EditStepV5, { stepType: "coverSet" | "paragraphStylesSet" }>,
+): Generator<RemovedRangeClaim, TValue | null, void> {
+  if (current === null) {
     if ("removedSha256" in step) refuse("removed_range_record");
     if (next === null) refuse("not_canonical");
     return next;
   }
   if (!("removedSha256" in step)) refuse("removed_range_record");
-  const old = jcs(cover);
+  const old = jcs(current);
   yield { canonical: old, recorded: step.removedSha256 };
   if (next !== null && jcs(next) === old) refuse("not_canonical");
   return next;
@@ -914,7 +932,7 @@ const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 /**
  * As in v1 to v3 (F-150): true when the refused steps name a node or mark type
  * this replayer knows nowhere, so the event uses content of a later format.
- * Attribute values, a source record and a cover are skipped.
+ * Attribute values, a source record, a cover and the paragraph styles are skipped.
  */
 function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
   const pending: unknown[] = [steps];
@@ -928,6 +946,7 @@ function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
         key === "value" ||
         key === "source" ||
         key === "cover" ||
+        key === "paragraphStyles" ||
         own === undefined ||
         !("value" in own)
       )
@@ -973,20 +992,26 @@ function* runRichEditSteps(
   if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
     refuse("lekta_range");
   }
-  let { doc, sources, cover } = state;
+  let { doc, sources, cover, paragraphStyles } = state;
   for (const step of parsed.steps) {
     yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
       sources = yield* applySourceStep(sources, step);
     } else if (step.stepType === "coverSet") {
-      cover = yield* applyCoverStep(cover, step);
+      cover = yield* applyWholeValueStep(cover, step.cover ?? null, step);
+    } else if (step.stepType === "paragraphStylesSet") {
+      paragraphStyles = yield* applyWholeValueStep(
+        paragraphStyles,
+        step.paragraphStyles ?? null,
+        step,
+      );
     } else {
       const before = doc;
       doc = yield* applyContentStep(schema, before, step);
       yield stepWork(before, doc, step.stepType);
     }
   }
-  return { doc, sources, cover };
+  return { doc, sources, cover, paragraphStyles };
 }
 
 // --- the document and ProseMirror's document --------------------------------
@@ -1049,8 +1074,8 @@ function loadRichDocument(version: RichSchemaVersion, canonical: JcsJsonValue) {
     content: (valid.doc.nodes as DocumentNodeV5[]).map((node) => documentBlockToPm(schema, node)),
   });
   doc.check();
-  const { sources, cover } = valid.doc as { sources: DocumentSourceV5[]; cover?: DocumentCover };
-  return { doc, sources, cover: cover ?? null };
+  const { sources, cover, paragraphStyles } = valid.doc as CanonicalDocumentV5;
+  return { doc, sources, cover: cover ?? null, paragraphStyles: paragraphStyles ?? null };
 }
 
 /** A node's attributes in the document form: every `null` left out, keys sorted. */
@@ -1119,6 +1144,7 @@ function richCanonical(version: RichSchemaVersion, state: EditStepsV4Document): 
     nodes,
     sources: state.sources,
     ...(state.cover === null ? {} : { cover: state.cover }),
+    ...(state.paragraphStyles === null ? {} : { paragraphStyles: state.paragraphStyles }),
   });
   if (!valid.ok || valid.doc.schemaVersion !== version) {
     refuse("invalid_document");

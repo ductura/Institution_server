@@ -425,7 +425,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     for (const one of [holder, member]) {
       const answer = await post(
         "/api/v1/evidence/open",
-        { assignmentId: assignment, start: true },
+        { assignmentId: assignment, start: true, maxWorkSchemaVersion: 4 },
         one.token,
       );
       expect(answer.status).toBe(200);
@@ -494,7 +494,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     );
     const opening = await post(
       "/api/v1/evidence/open",
-      { assignmentId: assignment, start: true },
+      { assignmentId: assignment, start: true, maxWorkSchemaVersion: 4 },
       leaving.token,
     );
     expect(opening.status).toBe(200);
@@ -688,7 +688,11 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     const owner = otherTeam[0]!;
     const clicker = otherTeam[1]!;
     const open = (one: Person) =>
-      post("/api/v1/evidence/open", { assignmentId: assignment, start: true }, one.token);
+      post(
+        "/api/v1/evidence/open",
+        { assignmentId: assignment, start: true, maxWorkSchemaVersion: 4 },
+        one.token,
+      );
     const opened = await open(owner);
     expect(opened.status).toBe(200);
     const teamWork = opened.body as Opened;

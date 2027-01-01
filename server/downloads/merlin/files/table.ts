@@ -4,7 +4,7 @@
 // file, also of one merged over several rows, so a program that reads the file gets it whole.
 import { rgb, type PDFFont, type PDFPage, type RGB } from "@cantoo/pdf-lib";
 
-import { gridOf, STRIPE_FILL, type ExportBlock } from "../../export/index.ts";
+import { cellPlacesOf, gridOf, STRIPE_FILL, type ExportBlock } from "../../export/index.ts";
 
 export type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 
@@ -36,6 +36,7 @@ type Cell = {
   readonly lines: readonly string[];
   readonly fill?: string;
   readonly align?: "center" | "right";
+  readonly valign?: "center" | "bottom";
   /** The area begins, or ends, in this row. */
   readonly begins: boolean;
   readonly ends: boolean;
@@ -102,6 +103,7 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
       for (let c = m.column; c < m.column + m.columnSpan; c += 1)
         if (r !== m.row || c !== m.column) covered.add(`${r},${c}`);
 
+  const placeOf = cellPlacesOf(block);
   const cells = block.rows.flatMap((row, r) =>
     row.flatMap((text, c) => {
       const at = `${r},${c}`;
@@ -115,8 +117,8 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
         (striped ? STRIPE_FILL : undefined);
       const wide = edges[c + columnSpan]! - edges[c]!;
       const room = Math.max(1, wide - 2 * padOf(wide));
-      const align = block.columnAligns?.[c];
-      return [{ r, rowSpan, x: edges[c]!, wide, room, fill, align, text: writer.printable(text) }];
+      const place = placeOf(r, c);
+      return [{ r, rowSpan, x: edges[c]!, wide, room, fill, place, text: writer.printable(text) }];
     }),
   );
   const size = sizeOf(writer.font, cells);
@@ -150,7 +152,8 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
         width: cell.wide,
         lines: cell.lines.slice(from, to),
         ...(cell.fill === undefined ? {} : { fill: cell.fill }),
-        ...(cell.align && cell.align !== "left" ? { align: cell.align } : {}),
+        ...(cell.place.horizontal === "left" ? {} : { align: cell.place.horizontal }),
+        ...(cell.place.vertical === "top" ? {} : { valign: cell.place.vertical }),
         begins: r === cell.r,
         ends: r === cell.r + cell.rowSpan - 1,
       });
@@ -248,13 +251,20 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
     if (cell.x === 0) stroke(0, top, 0, bottom);
     stroke(right, top, right, bottom);
   }
-  const written = new Map<number, { cell: Cell; top: number; lines: string[] }>();
-  for (const { cell, top, lines } of placed) {
+  const written = new Map<number, { cell: Cell; top: number; bottom: number; lines: string[] }>();
+  for (const { cell, top, bottom, lines } of placed) {
     const known = written.get(cell.area);
-    if (known === undefined) written.set(cell.area, { cell, top, lines: [...lines] });
-    else known.lines.push(...lines);
+    if (known === undefined) written.set(cell.area, { cell, top, bottom, lines: [...lines] });
+    else {
+      known.lines.push(...lines);
+      known.bottom = bottom;
+    }
   }
-  for (const { cell, top, lines } of written.values()) {
+  for (const { cell, top: edge, bottom, lines } of written.values()) {
+    // The height the text leaves free in the part of the area that stands on this page.
+    const spare = Math.max(0, edge - bottom - 2 * PAD - lines.length * line);
+    const top =
+      cell.valign === undefined ? edge : edge - spare * (cell.valign === "center" ? 0.5 : 1);
     // One text of all its lines: drawn one by one they would make the file many times larger.
     const text = lines.join("\n");
     if (cell.align) {

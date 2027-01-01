@@ -187,7 +187,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
         Reflect.deleteProperty(attrs, "listStyle");
         Reflect.deleteProperty(attrs, "start");
         // Every schema without these two came before these as well.
-        for (const field of ["layout", "definition", "section", "checked", "marker"]) {
+        for (const field of ["layout", "definition", "section", "checked", "marker", "style"]) {
           Reflect.deleteProperty(attrs, field);
         }
       }
@@ -284,7 +284,9 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       };
       if (without) {
         for (const { attrs } of range.content) {
-          for (const field of ["layout", "definition"]) Reflect.deleteProperty(attrs, field);
+          for (const field of ["layout", "definition", "style"]) {
+            Reflect.deleteProperty(attrs, field);
+          }
         }
       }
       const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
@@ -344,7 +346,8 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
           content: { attrs: object }[];
         };
         for (const { attrs } of range.content) {
-          for (const key of Object.keys(fields)) Reflect.deleteProperty(attrs, key);
+          // Every schema without these fields is also one without `style`.
+          for (const key of [...Object.keys(fields), "style"]) Reflect.deleteProperty(attrs, key);
         }
         const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
         return event([{ stepType: "replace", from, to, removedSha256 }]);
@@ -1046,5 +1049,84 @@ describe("class 115: the line break (§2.23)", () => {
 
   it("is no node of the replay of v4", () => {
     expect(editStepsV4Schema().nodes).not.toHaveProperty("hardBreak");
+  });
+});
+
+describe("the paragraph styles of the student (§9, point 10)", () => {
+  const STYLE = "77777777-7777-4777-8777-000000000001";
+  const styles = (name: string) => [{ align: "center", id: STYLE, name }];
+  const set = (paragraphStyles: unknown, old?: unknown) => ({
+    ...(paragraphStyles === null ? {} : { paragraphStyles }),
+    ...(old === undefined ? {} : { removedSha256: sha256(canonicalizeJcs(old as JcsJsonValue)) }),
+    stepType: "paragraphStylesSet",
+  });
+  const apply = (state: EditStepsV4Document, step: unknown) => replayer.apply(state, event([step]));
+
+  it("sets, replaces and removes the list with the old list's hash", () => {
+    const first = styles("Istaknuto");
+    const second = styles("Naglašeno");
+    const one = apply(zero(), set(first));
+    expect(replayer.toCanonical(one)).toMatchObject({ paragraphStyles: first });
+    expect(() => apply(one, set(second))).toThrow(/removed_range_record/);
+    expect(() => apply(one, set(second, second))).toThrow(/removed_range_hash/);
+    expect(() => apply(one, set(first, first))).toThrow(/not_canonical/);
+    const two = apply(one, set(second, first));
+    expect(replayer.toCanonical(two)).toMatchObject({ paragraphStyles: second });
+    const none = apply(two, set(null, second));
+    // Back to the bytes of a work that never had one.
+    expect(canonicalizeJcs(replayer.toCanonical(none))).toBe(REVISION_ZERO_V5_JCS);
+    expect(() => apply(none, set(null))).toThrow(/not_canonical/);
+    expect(() => apply(none, set(null, second))).toThrow(/removed_range_record/);
+  });
+
+  it("hashes the document in parts as it hashes it whole, and reads it back", () => {
+    const list = styles("Istaknuto");
+    let state = apply(zero(), set(list));
+    state = play(state, (tr) => tr.insert(1, schema.text("abc"))).state;
+    const canonical = replayer.toCanonical(state);
+    expect(replayer.digest(state).sha256).toBe(sha256(canonicalizeJcs(canonical)));
+    expect(replayer.toCanonical(replayer.load(canonical))).toEqual(canonical);
+    // The first block stays, so only the list tells the two texts apart.
+    const without = apply(state, set(null, list));
+    expect(replayer.digest(without).sha256).toBe(
+      sha256(canonicalizeJcs(replayer.toCanonical(without))),
+    );
+    expect(replayer.digest(without).sha256).not.toBe(replayer.digest(state).sha256);
+  });
+
+  it("a paragraph takes a style and loses it, and a schema without it signs its range", () => {
+    const plain = withSecond("Odlomak.");
+    const styled = play(plain, (tr) => markup(tr, P1, { style: STYLE })).state;
+    const saved = replayer.toCanonical(styled);
+    expect(canonicalOf(styled).nodes[1]).toMatchObject({ style: STYLE });
+    expect(validateDocumentV5(saved).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(saved))).toEqual(saved);
+    const back = play(styled, (tr) => markup(tr, P1, { style: null })).state;
+    expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(plain));
+
+    const removal = (state: EditStepsV4Document, without: boolean) => {
+      const from = at(state.doc, P1);
+      const to = from + state.doc.nodeAt(from)!.nodeSize;
+      const range = structuredClone(state.doc.slice(from, to).toJSON()) as {
+        content: { attrs: object }[];
+      };
+      if (without) {
+        for (const { attrs } of range.content) Reflect.deleteProperty(attrs, "style");
+      }
+      const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
+      return event([{ stepType: "replace", from, to, removedSha256 }]);
+    };
+    for (const without of [true, false]) {
+      expect(canonicalOf(replayer.apply(plain, removal(plain, without))).nodes).toHaveLength(1);
+    }
+    expect(canonicalOf(replayer.apply(styled, removal(styled, false))).nodes).toHaveLength(1);
+    // A value is never left out.
+    expect(() => replayer.apply(styled, removal(styled, true))).toThrow(/removed_range_hash/);
+  });
+
+  it("is no step of a work v4", () => {
+    const v4 = createEditStepsV4Replayer();
+    const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+    expect(() => v4.apply(state, event([set(styles("x"))]))).toThrow(/unknown_step_type/);
   });
 });
