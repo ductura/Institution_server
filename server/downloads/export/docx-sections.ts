@@ -9,6 +9,7 @@ import {
   type RunningPart,
 } from "../../domain/index.ts";
 import { lineOf, type ExportBlock } from "./model.ts";
+import { FONT_LINE, linesOf } from "./text-lines.ts";
 import { xmlEscape } from "./xml.ts";
 
 export type SectionPlan = {
@@ -19,6 +20,8 @@ export type SectionPlan = {
   /** Word keeps one switch for the whole file, so then every section names its even pages. */
   readonly evens: boolean;
   readonly chapters: boolean;
+  /** The longest text a running header can print as the chapter. */
+  readonly longestChapter: string;
 };
 
 /** Null for a work without sections, which is written as before them. */
@@ -32,11 +35,15 @@ export function sectionPlan(blocks: readonly ExportBlock[]): SectionPlan | null 
     at.set(b, state);
   }
   if (opened.size === 0) return null;
+  const chapters = blocks.flatMap((b) =>
+    b.kind === "heading" && b.level === 1 ? lineOf(b.runs).trim() || [] : [],
+  );
   return {
     opened,
     at: (block) => at.get(block) ?? {},
     evens: [...opened.values()].some((s) => s.headers?.even ?? s.footers?.even),
-    chapters: blocks.some((b) => b.kind === "heading" && b.level === 1 && lineOf(b.runs).trim()),
+    chapters: chapters.length > 0,
+    longestChapter: chapters.reduce((a, b) => (b.length > a.length ? b : a), ""),
   };
 }
 
@@ -77,6 +84,23 @@ function runningXml(line: RunningLine, width: number, chapters: boolean): string
     "",
     text("left") + stops.map((slot) => `<w:r><w:tab/></w:r>${text(slot)}`).join(""),
   );
+}
+
+/** The height of the tallest header or footer, estimated from above as the rows of a table are. */
+export function runningHeight(
+  running: RunningPages | undefined,
+  width: number,
+  size: number,
+  longestChapter: string,
+): number {
+  const textOf = (p: RunningPart) =>
+    p.type === "text" ? p.text : p.type === "chapter" ? longestChapter : "00000";
+  const lines = Object.values(running ?? {}).map((line: RunningLine) => {
+    const texts = RUNNING_SLOTS.flatMap((slot) => line[slot]?.map(textOf).join("") ?? []);
+    // A text past the next tab can move it to a line of its own.
+    return texts.reduce((all, text) => all + linesOf(text, width / size), 0);
+  });
+  return Math.max(0, ...lines) * size * FONT_LINE;
 }
 
 export type SectionParts = ReturnType<typeof sectionParts>;
