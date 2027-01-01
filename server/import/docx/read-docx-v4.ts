@@ -94,7 +94,14 @@ export function readDocxV4(
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
   const schemaVersion = withLists ? 5 : 4;
   const checked = validateRichDocument(
-    { schemaVersion, nodes: converted.nodes, sources: [] },
+    {
+      schemaVersion,
+      nodes: converted.nodes,
+      ...(converted.paragraphStyles.length === 0
+        ? {}
+        : { paragraphStyles: converted.paragraphStyles }),
+      sources: [],
+    },
     schemaVersion,
   );
   // The converter only builds what the document version takes; a refusal here is a bug, read as a broken package.
