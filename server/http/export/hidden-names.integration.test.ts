@@ -84,6 +84,8 @@ function database(withheld: boolean): WithActor {
     if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: "s1", style: "apa", printVersion: 1 }];
+    if (sql.includes("app.work_chosen_citation_style("))
+      return [{ outcome: "found", style: null, own: null }];
     if (sql.includes("app.work_citation_style(")) return [{ style: "apa" }];
     expect(sql).toContain("app.work_export_format(");
     return [{ outcome: "found", mode: "free", profileId: null }];
