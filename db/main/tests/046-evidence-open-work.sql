@@ -124,6 +124,8 @@ SELECT bag_eq(
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,text)'),
             ('app.attach_receipt_signature(uuid,text,jsonb)'),
             ('app.request_submission(text,bigint)'), ('app.record_submission(uuid,text)'),
+            -- R-203: the same submission, recorded from the text the database keeps.
+            ('app.record_requested_submission(uuid)'),
             -- ED-OGL-6-SRV: the click with the student's message to the mentor (410).
             ('app.request_submission(text,bigint,text)'),
             ('app.open_student_work(uuid,boolean,integer)'), ('app.evidence_commit_context(text,text)'),

@@ -2,10 +2,11 @@
 // Ductus#2059). The submission route stays synchronous and unchanged; this
 // worker, on its own login (ductus_worker), lists the submissions of its
 // evidence domain that have no verdict, reconstructs each with the same checks
-// as the route and asks the database to keep the verdict. Passes run every
-// `intervalMs`; one structured log line per pass carries counts only, never an
-// id, text or hash. A submission whose reconstruction could not run keeps no
-// verdict and is tried again in a later pass.
+// as the route and asks the database to keep the state of its record (R-203:
+// complete, incomplete or unreadable). Passes run every `intervalMs`; one
+// structured log line per pass carries counts only, never an id, text or hash,
+// and is a warning when a record was found unreadable or a check could not run;
+// such a submission is tried again in a later pass.
 import {
   runSubmissionVerdictPass,
   type SubmissionVerdictDeps,
@@ -69,7 +70,8 @@ export function createSubmissionVerdictWorker(
     try {
       const { pass: done, next } = await runSubmissionVerdictPass(deps.verdict, cursor);
       cursor = next;
-      deps.log(done.unavailable === 0 ? "info" : "warn", SUBMISSION_VERDICT_PASS_EVENT, {
+      const fault = done.unavailable > 0 || done.unreadable > 0;
+      deps.log(fault ? "warn" : "info", SUBMISSION_VERDICT_PASS_EVENT, {
         ...done,
       });
       return done;

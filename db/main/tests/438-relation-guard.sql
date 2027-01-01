@@ -178,7 +178,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.student_late_exception_until app.student_withdrawal_terms app.request_work_deletion app.read_assignment_rubric_student
     app.read_assignment_title_page app.trash_draft app.trashed_drafts app.restore_draft
     app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*5 app.read_own_reconstruction_checkpoint
-    app.request_submission*2 app.record_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
+    app.request_submission*2 app.record_submission app.record_requested_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
     app.attach_submission_receipt app.attach_withdrawal_receipt app.read_submission_receipt app.read_submission_record
     app.read_submission_word_source app.read_own_reuse_sources app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
     app.qual_codes app.qual_export_segments app.qual_material app.qual_materials app.qual_segments app.move_qual_code app.update_qual_code

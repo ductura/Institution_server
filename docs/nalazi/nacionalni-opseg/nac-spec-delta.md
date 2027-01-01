@@ -85,7 +85,7 @@ Uživo je predmemorija zadnjeg stanja, ne dokaz, pa je tu sloboda veća, ali ist
 ## 6. Predaja i završno stanje
 
 - `submission.submit.post` i `submission.submit-second.post` ostaju `{documentId, revision}`. Server rekonstruira reviziju iz zapisa i uspoređuje s `content_hash`; jedino što se mijenja je izvor `content_hash` revizije: to je i dalje snimka koju je server upisao u istoj transakciji kao potvrdu.
-- Predana revizija mora imati potpisanu potvrdu zadnjeg segmenta; delta to ne ublažava. Segment bez potvrde (202 `pending_signature`) i dalje blokira predaju (`blocked: segment_unsigned`).
+- Predana revizija mora imati potpisanu potvrdu zadnjeg segmenta; delta to ne ublažava. Segment bez potvrde (202 `pending_signature`) od R-203 ne odbija predaju: predaja se bilježi, a potvrda predaje čeka dok segment nije potpisan.
 - Završno stanje: tekst predane revizije identičan je onom koji bi nastao slanjem cijelih snimaka. To je glavni kriterij prihvaćanja (6.1).
 
 ### 6.1 Kriteriji prihvaćanja (za izgradnju, kad Daniel odobri)
