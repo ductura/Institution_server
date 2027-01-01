@@ -108,50 +108,47 @@ describe("document/format-v5.json", () => {
           complete: ["authors", "year", "title", "editors", "bookTitle", "place", "publisher"],
           other: [],
         },
-        web: { complete: ["authors", "year", "title", "url", "accessed"], other: ["archiveUrl"] },
+        web: { complete: ["authors", "year", "title", "url", "accessed"], other: [] },
         thesis: {
           complete: ["authors", "year", "title", "institution"],
-          other: ["place", "thesisKind", "url", "archiveUrl"],
+          other: ["place", "thesisKind", "url"],
         },
         legislation: {
           complete: ["title", "gazette"],
-          other: ["authors", "year", "gazetteIssue", "celex", "eli", "url", "archiveUrl"],
+          other: ["authors", "year", "gazetteIssue", "celex", "eli", "url"],
         },
         caseLaw: {
           complete: ["title", "court", "caseNumber", "decisionDate"],
-          other: ["authors", "year", "ecli", "url", "archiveUrl"],
+          other: ["authors", "year", "ecli", "url"],
         },
         archival: {
           complete: ["title"],
-          other: ["authors", "year", "archive", "collection", "signature", "url", "archiveUrl"],
+          other: ["authors", "year", "archive", "collection", "signature", "url"],
         },
         standard: {
           complete: ["title"],
-          other: ["authors", "year", "standardNumber", "publisher", "url", "archiveUrl"],
+          other: ["authors", "year", "standardNumber", "publisher", "url"],
         },
         patent: {
           complete: ["title"],
-          other: ["authors", "year", "patentNumber", "office", "url", "archiveUrl"],
+          other: ["authors", "year", "patentNumber", "office", "url"],
         },
         dataset: {
           complete: ["title"],
-          other: ["authors", "year", "repository", "version", "url", "archiveUrl"],
+          other: ["authors", "year", "repository", "version", "url"],
         },
         software: {
           complete: ["title"],
-          other: ["authors", "year", "publisher", "version", "url", "archiveUrl"],
+          other: ["authors", "year", "publisher", "version", "url"],
         },
         interview: {
           complete: ["title"],
-          other: ["authors", "year", "interviewer", "interviewDate", "url", "archiveUrl"],
+          other: ["authors", "year", "interviewer", "interviewDate", "url"],
         },
-        artwork: {
-          complete: ["title"],
-          other: ["authors", "year", "medium", "holder", "url", "archiveUrl"],
-        },
+        artwork: { complete: ["title"], other: ["authors", "year", "medium", "holder", "url"] },
         audiovisual: {
           complete: ["title"],
-          other: ["authors", "year", "medium", "publisher", "duration", "url", "archiveUrl"],
+          other: ["authors", "year", "medium", "publisher", "duration", "url"],
         },
       },
       sourceTypesNotWritten: [
