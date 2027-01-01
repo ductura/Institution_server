@@ -2033,6 +2033,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7217617528",
   },
+  // TEH-135 (ductura/.github docs/plan/PLAN.md): the check of a printed drawing by its QR; Ductus has no such route.
+  "app/api/public/verification/drawing/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // SRV-9A (Ductus#2028 c.7041078855, wave 9): the versions of a work; Ductus has no such route.
   "app/api/works/[documentId]/versions/route.ts": {
     methods: ["GET"],

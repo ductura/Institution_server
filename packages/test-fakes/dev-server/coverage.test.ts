@@ -1952,6 +1952,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: example("public.verification-code.post", "match").body,
     },
   },
+  "public.drawing-verification.post": {
+    request: {
+      path: "/api/v1/public/verification/drawing",
+      body: example("public.drawing-verification.post", "match").body,
+    },
+  },
   "client.context.post": {
     request: {
       path: "/api/v1/client-context",

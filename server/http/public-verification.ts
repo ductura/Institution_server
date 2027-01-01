@@ -6,14 +6,21 @@
 // class default) it has its own, per address only: the check is cheap to ask
 // and must not be a way to probe many receipts. POST
 // /api/v1/public/verification/code (DIZAJN-27-11 1.1, step 3) asks the same by
-// the receipt's confirmation code and shares that one limiter.
+// the receipt's confirmation code and shares that one limiter, as does POST
+// /api/v1/public/verification/drawing (TEH-135), the check of a printed drawing.
 import type { TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 
-import { publicVerificationCodePost, publicVerificationPost } from "../contracts/index.ts";
 import {
+  publicDrawingVerificationPost,
+  publicVerificationCodePost,
+  publicVerificationPost,
+} from "../contracts/index.ts";
+import {
+  createPublicDrawingVerification,
   createPublicVerification,
   createPublicVerificationByCode,
+  type PublicDrawingVerificationResult,
   type PublicVerificationResult,
 } from "../public-verification/index.ts";
 import { createRateLimiter, type RateLimiter, type RateLimits } from "../traffic/index.ts";
@@ -66,13 +73,16 @@ export function parseCheckBody(schema: TSchema, bytes: Uint8Array): Parsed {
     : { ok: false, status: 422 };
 }
 
-type Contract = typeof publicVerificationPost | typeof publicVerificationCodePost;
+type Contract =
+  | typeof publicVerificationPost
+  | typeof publicVerificationCodePost
+  | typeof publicDrawingVerificationPost;
 
 /** One route of the check: the limiter first, then media type, body and the read. */
 function checkRoute(
   contract: Contract,
   limiter: RateLimiter,
-  run: (value: unknown) => Promise<PublicVerificationResult>,
+  run: (value: unknown) => Promise<PublicVerificationResult | PublicDrawingVerificationResult>,
 ): Route {
   return {
     contract,
@@ -123,7 +133,18 @@ function createPublicVerificationCodeRouteFor(
   );
 }
 
-/** Both routes over one limiter: checks by pair and by code count together per address. */
+function createPublicDrawingVerificationRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  limiter: RateLimiter,
+): Route {
+  const verify = createPublicDrawingVerification(main.withActor);
+  return checkRoute(publicDrawingVerificationPost, limiter, (value) => {
+    const body = value as { versionId: string; sha256: string };
+    return verify(body.versionId, body.sha256);
+  });
+}
+
+/** All three routes over one limiter: every public check counts together per address. */
 export function createPublicVerificationRoutesFor(
   main: Pick<Databases["main"], "withActor">,
   limiter: RateLimiter = publicVerificationLimiter(),
@@ -131,5 +152,6 @@ export function createPublicVerificationRoutesFor(
   return [
     createPublicVerificationRouteFor(main, limiter),
     createPublicVerificationCodeRouteFor(main, limiter),
+    createPublicDrawingVerificationRouteFor(main, limiter),
   ];
 }

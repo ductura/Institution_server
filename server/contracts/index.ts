@@ -70,6 +70,7 @@ import {
   isvuSyncRoutes,
   projectionRoutes,
   publicVerificationCodePost,
+  publicDrawingVerificationPost,
   publicVerificationPost,
   publicVerificationRoutes,
   receiptPdfRoutes,
@@ -1208,6 +1209,7 @@ export {
 } from "./routes/index.ts";
 export {
   publicVerificationCodePost,
+  publicDrawingVerificationPost,
   publicVerificationPost,
   sourceLookupPost,
   sourceLookupUrlPost,

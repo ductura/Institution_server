@@ -486,6 +486,7 @@ export {
 } from "./citation-check.ts";
 export {
   publicVerificationCodePost,
+  publicDrawingVerificationPost,
   publicVerificationPost,
   publicVerificationRoutes,
 } from "./public-verification.ts";

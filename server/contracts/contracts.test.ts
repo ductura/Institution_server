@@ -633,6 +633,7 @@ describe("route inventory", () => {
       "citations.enrich.get: app/api/citations/enrich/route.ts is not in the inventory",
       "public.verification.post: app/api/public/verification/route.ts is not in the inventory",
       "public.verification-code.post: app/api/public/verification/code/route.ts is not in the inventory",
+      "public.drawing-verification.post: app/api/public/verification/drawing/route.ts is not in the inventory",
       "work.versions.get: app/api/works/[documentId]/versions/route.ts is not in the inventory",
       "work.versions-second.get: app/api/works/[documentId]/versions-v2/route.ts is not in the inventory",
       "work.restore.post: app/api/works/[documentId]/restores/route.ts is not in the inventory",

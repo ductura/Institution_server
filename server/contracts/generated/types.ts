@@ -2493,6 +2493,13 @@ export type Operations = {
     success: { status: 200; body: Blob; headers: { "cache-control"?: string } };
     errorCode: "not_found" | "unavailable";
   };
+  "public.drawing-verification.post": {
+    params: undefined;
+    query: undefined;
+    body: { "versionId": string; "sha256": string };
+    success: { status: 200; body: { "match": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "public.verification-code.post": {
     params: undefined;
     query: undefined;
