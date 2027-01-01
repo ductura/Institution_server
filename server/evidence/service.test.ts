@@ -947,14 +947,14 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
     sources: [ADDED],
   });
 
-  it("takes a source of the four types in a step, and refuses an added type or field", async () => {
+  it("takes a source of any type in a step, and refuses a field not written yet", async () => {
     for (const text of [ADDED_TYPE_DOCUMENT, ARCHIVED_DOCUMENT]) {
       const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(text));
       expect(verified.ok).toBe(true);
     }
     for (const [label, source, status] of [
       ["book", { ...ADDED, type: "book" }, "stale_base"],
-      ["dataset", ADDED, "invalid"],
+      ["dataset", ADDED, "stale_base"],
       ["web with an archive link", ARCHIVED, "invalid"],
     ] as const) {
       const { document } = ending(V5_DOCUMENT, V5_STEPS);
@@ -1007,13 +1007,18 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
     ["v4 steps and a v5 snapshot on a v5 work", 5, V5_DOCUMENT, V4_STEPS],
     ["v5 steps and a v4 snapshot on a v5 work", 5, V4_DOCUMENT, V5_STEPS],
     ["v5 steps on a work of version 6", 6, V5_DOCUMENT, V5_STEPS],
-    ["a source of a type not written yet on a v5 work", 5, ADDED_TYPE_DOCUMENT, V5_STEPS],
     ["a source with an archive link on a v5 work", 5, ARCHIVED_DOCUMENT, V5_STEPS],
   ])("refuses %s as invalid before anything is stored", async (_, version, text, format) => {
     const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, version);
     expect(await run(ending(text, format))).toEqual({ status: "invalid" });
     expect(payloads.putImmutable).not.toHaveBeenCalled();
     expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+
+  it("takes a v5 work with a source of an added type", async () => {
+    const { run, queries } = setup(CONTEXT_ROW, V1_ZERO, 5);
+    expect((await run(ending(ADDED_TYPE_DOCUMENT, V5_STEPS))).status).toBe("stale_base");
+    expect(queries.find((q) => q.kind === "commit")?.values[8]).toBe(ADDED_TYPE_DOCUMENT);
   });
 });
 

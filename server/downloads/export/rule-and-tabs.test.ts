@@ -1,4 +1,4 @@
-// ED-POB-121-SRV: the tab stops (document-schema-v5.md §2.18) and the horizontal rule (§2.35) in
+// ED-POB-121-SRV: the tab stops (document-schema-v5.md §2.18) and the horizontal rule (§2.36) in
 // every file of a work. Invented text only.
 import { strFromU8, unzipSync } from "fflate";
 import { PDFPage } from "pdf-lib";

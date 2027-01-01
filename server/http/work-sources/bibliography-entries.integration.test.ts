@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 
 import { Value } from "@sinclair/typebox/value";
 
@@ -8,12 +8,7 @@ import { createDatabases, createLayers, startServer, type Running } from "../ind
 
 import { createWorkSourceBibliographyRoutesFor } from "./bibliography.ts";
 
-// ED-FAK-04-SRV: the import once the added types may be written. Here none is held back, as it will
-// be when the web reads them all; bibliography.integration.test.ts has the state of today.
-vi.mock("../../domain/document/schema.ts", async (original) => ({
-  ...(await original<Record<string, unknown>>()),
-  ...Object.fromEntries([["SOURCE_TYPES_NOT_WRITTEN", []]]),
-}));
+// ED-FAK-04-SRV: the import of the added types through the route.
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "D".repeat(43);

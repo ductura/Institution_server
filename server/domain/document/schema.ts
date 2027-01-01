@@ -206,7 +206,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "pageBreak",
     ]),
   ],
-  // v5 has the blocks of v4, `music` and `horizontalRule` (contract v5 §1, §2.28 and §2.35).
+  // v5 has the blocks of v4, `music` and `horizontalRule` (contract v5 §1, §2.28 and §2.36).
   [
     DOCUMENT_SCHEMA_VERSION_V5,
     new Set<string>([
@@ -422,10 +422,11 @@ export const SOURCE_TYPES_V5 = [...SOURCE_TYPES, ...ADDED_SOURCE_TYPES] as const
 export type SourceTypeV5 = (typeof SOURCE_TYPES_V5)[number];
 
 /**
- * The types of v5 the server reads and prints but does not take in a new state of a work yet. A
- * type leaves the list once the web reads it, and never comes back: stored works then hold it.
+ * The types of v5 the server reads and prints but does not take in a new state of a work yet. It is
+ * empty since the web reads every type (ED-FAK-05-SRV); a type that left it never comes back, as
+ * stored works may hold it. A type added later waits here until the web reads it.
  */
-export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = ADDED_SOURCE_TYPES;
+export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = [];
 
 /**
  * The fields of a source the server reads but does not take in a new state of a work or in the
@@ -1425,7 +1426,19 @@ export type QuoteNodeV5 = {
   children: InlineNodeV5[];
 };
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
-export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
+export const BOX_NUMBERINGS = ["shared", "none"] as const;
+export type BoxNumbering = (typeof BOX_NUMBERINGS)[number];
+export const BOX_TITLE_MAX = 200;
+export type BoxNodeV5 = {
+  type: "box";
+  id: NodeId;
+  kind: BoxKind;
+  children: ParagraphNodeV5[];
+  /** The name of the statement, printed in parentheses after its number. */
+  title?: string;
+  /** Absent: counted per kind. "shared": one counter of the work. "none": no number. */
+  numbering?: BoxNumbering;
+};
 
 /** The notations a music block is written in (§2.28). */
 export const MUSIC_NOTATIONS = ["abc", "musicxml"] as const;
@@ -1441,7 +1454,7 @@ export type MusicNode = {
   caption?: string;
 };
 
-/** A line across the text (§2.35), only on the top level of the document; its look is the export's. */
+/** A line across the text (§2.36), only on the top level of the document; its look is the export's. */
 export type HorizontalRuleNode = { type: "horizontalRule"; id: NodeId };
 
 export type DocumentNodeV5 =

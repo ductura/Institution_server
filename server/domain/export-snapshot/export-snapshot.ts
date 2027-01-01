@@ -149,7 +149,7 @@ const DOCX_CAPABILITIES = {
   horizontalRule: "exported",
 } satisfies Record<ExportNode["type"], ExportCapability>;
 
-// `orderedItem` (v4 §2.2), `hardBreak` (v5 §2.23), `music` (v5 §2.28), `field` (v5 §2.32) and `horizontalRule` (v5 §2.35) are listed only for a document that has one,
+// `orderedItem` (v4 §2.2), `hardBreak` (v5 §2.23), `music` (v5 §2.28), `field` (v5 §2.32) and `horizontalRule` (v5 §2.36) are listed only for a document that has one,
 // so the frozen bytes and hash of every other export stay as they were.
 const {
   orderedItem: ORDERED_ITEM_CAPABILITY,

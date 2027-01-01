@@ -208,6 +208,9 @@ export const VALIDATION_ERROR_CODES = [
   "TABLE_DECIMAL_COLUMNS_INVALID",
   // `form` of a cross reference (v5 §2.34), appended likewise.
   "CROSS_REFERENCE_FORM_INVALID",
+  // `title` and `numbering` of a box (v5 §2.35), appended likewise.
+  "BOX_TITLE_INVALID",
+  "BOX_NUMBERING_INVALID",
   // `tabStops` of a layout (v5 §2.18), appended likewise.
   "LAYOUT_TAB_STOPS_INVALID",
 ] as const;

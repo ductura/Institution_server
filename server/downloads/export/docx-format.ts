@@ -145,7 +145,7 @@ export const ownStyles = (styles: readonly ExportStyle[] = []): string =>
     })
     .join("");
 
-/** The paragraph a horizontal rule is (v5 §2.35), named as LibreOffice names its own. */
+/** The paragraph a horizontal rule is (v5 §2.36), named as LibreOffice names its own. */
 export const RULE_STYLE = "HorizontalLine";
 
 /** That style, only for a body that has a rule. */

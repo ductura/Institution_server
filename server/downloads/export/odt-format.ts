@@ -114,7 +114,7 @@ export const tabStopsXml = (stops: BlockLayout["tabStops"], left = 0): string =>
         )
         .join("")}</style:tab-stops>`;
 
-/** The paragraph a horizontal rule is (v5 §2.35): the name LibreOffice gives its own. */
+/** The paragraph a horizontal rule is (v5 §2.36): the name LibreOffice gives its own. */
 export const RULE_PARENT = "Horizontal_20_Line";
 
 /** That style, only for a work that has a rule. */

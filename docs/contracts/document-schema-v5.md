@@ -19,7 +19,7 @@ Izvori:
 - ED-POB-153 (31. 12. 2026.): tablica bez okomitih crta i bilješka ispod tablice (odjeljci 2.25 i 2.26);
 - ED-POB-44 (31. 12. 2026.): makroi formula cijelog rada, neobavezno polje `formulaMacros` na vrhu dokumenta (odjeljak 2.27);
 - ED-POB-159 (1. 1. 2027.): notni zapis, novi blok `music` (odjeljak 2.28);
-- ED-POB-121-SRV (1. 1. 2027.): tabulatori odlomka i vodoravna crta (odjeljci 2.18 i 2.35);
+- ED-POB-121-SRV (1. 1. 2027.): tabulatori odlomka i vodoravna crta (odjeljci 2.18 i 2.36);
 - ugovor v4 u cijelosti, osobito odjeljci 2.3 (razina stavke), 3 (oznake), 9 (koraci) i 10 (revizija nula);
 - postojeći kod: `server/domain/document/{schema,validate,validate-v4,validate-marks-v4,edit-step,revision-zero,equality,normalize,text-blocks,word-count,consumers-v4}.ts`.
 
@@ -32,7 +32,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 ## 1. Gornja razina
 
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12. Uz njih smije stajati `formulaMacros` (odjeljak 2.27).
-- `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` sa skupom blokova kao `4` te blokovima `music` (odjeljak 2.28) i `horizontalRule` (odjeljak 2.35). Taj `Map` ostaje jedini popis prihvaćenih verzija.
+- `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` sa skupom blokova kao `4` te blokovima `music` (odjeljak 2.28) i `horizontalRule` (odjeljak 2.36). Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
 - Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`, a za `purpose` iz 2.13 `CITATION_PURPOSE_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`, a za 2.24 `PARAGRAPH_STYLES_INVALID`, `PARAGRAPH_STYLE_ID_INVALID`, `PARAGRAPH_STYLE_NAME_INVALID`, `PARAGRAPH_STYLE_MARKS_INVALID`, `PARAGRAPH_STYLE_INVALID`, a za 2.25 i 2.26 `TABLE_LINE_STYLE_INVALID`, `TABLE_NOTE_INVALID`, a za 2.27 `FORMULA_MACROS_INVALID`, `FORMULA_MACRO_NAME_INVALID`, `FORMULA_MACRO_ARGS_INVALID`, `FORMULA_MACRO_BODY_INVALID`, a za 2.28 `IMAGE_GROUP_INVALID`, a za 2.29 `HEADING_APPENDIX_INVALID`, a za 2.30 `TABLE_CELL_FORMULAS_INVALID`, a za 2.31 `CODE_HIGHLIGHT_INVALID`, `CODE_ORIGIN_INVALID`, `CODE_ROLE_INVALID`, a za 2.7.1 `IMAGE_USAGE_RIGHT_INVALID`, a za 2.7.2 `IMAGE_LICENSE_INVALID`, a za tabulatore iz 2.18 `LAYOUT_TAB_STOPS_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
@@ -208,7 +208,7 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 | `translator` | 1 do 20 osoba u obliku `editors`; ustanova nije prevoditelj         | `SOURCE_TRANSLATOR_INVALID` |
 
 - **Arhivska poveznica.** `archiveUrl` je adresa sačuvane kopije u mrežnoj arhivi. Imaju je vrste koje imaju `url`: `web` i dodane vrste iz 2.12.1; na `book`, `article` i `chapter` je `UNKNOWN_FIELD`. Vrijednost počinje s `https://`, zatim ide ime poslužitelja malim slovima s barem jednom točkom, bez korisnika, porta i IP adrese, pa ništa ili `/` i ispisivi ASCII, ukupno do 2048 znakova; inače `SOURCE_ARCHIVE_URL_INVALID`. Nije obavezna i ne mijenja potpunost. Poslužitelj provjerava samo zapis i adresu nikad ne otvara. Ne ispisuje se u popisu literature ni u izvezenoj datoteci izvora.
-- **Upis arhivske poveznice je zatvoren** dok je WEB validator ne čita (`SOURCE_FIELDS_NOT_WRITTEN`), po istom pravilu kao dodane vrste u 2.12.1. Poslužitelj je čita, provjerava i ponavlja. U novom stanju rada odbija je 422 `invalid_document`, odnosno ishod `invalid`, a popis izvora rada 422. Zato je nijedan odgovor još ne sadrži.
+- **Upis arhivske poveznice je zatvoren** dok je WEB validator ne čita (`SOURCE_FIELDS_NOT_WRITTEN`), po istom pravilu koje vrijedi i za novu vrstu u 2.12.1. Poslužitelj je čita, provjerava i ponavlja. U novom stanju rada odbija je 422 `invalid_document`, odnosno ishod `invalid`, a popis izvora rada 422. Zato je nijedan odgovor još ne sadrži.
 - DOI i ISBN imaju isti zapis kao u biblioteci izvora. `url` ostaje polje mrežne stranice, a polje druge vrste je `UNKNOWN_FIELD`.
 - Izvor koji vrijedi u v4 vrijedi u v5 s istim bajtovima. Radovi, pravila i hashovi v2 do v4 se ne mijenjaju: ondje je nepotpun izvor i dalje `SOURCE_FIELD_MISSING`, a novo polje `UNKNOWN_FIELD`.
 - **Ispis (izbor ugovora).** Nepotpun izvor ostaje u tekstu i u popisu. Dio kojeg nema izostavlja se, ništa se ne izmišlja, a na kraju stavke stoji `[nepotpuno]`. Bez autora stavka počinje naslovom, a naslov stoji i u navodu. Bez godine u navodu stoji oznaka na mjestu godine, a slovo uz godinu (a, b) se ne dodjeljuje.
@@ -256,7 +256,7 @@ Uz `book`, `article`, `chapter` i `web` izvor v5 smije imati još jedanaest vrst
 
 - `caseNumber` je samo oznaka predmeta. Imena stranaka u izvor ne idu, a validator ih ne može prepoznati.
 - Četiri stare vrste, njihovi bajtovi, hash i replay ostaju isti. U v2 do v4 dodana vrsta je `SOURCE_TYPE_INVALID`.
-- **Upis je zatvoren.** Poslužitelj dodane vrste čita, provjerava, ponavlja i ispisuje, ali ih u rad ne prima dok ih WEB validator ne čita (`SOURCE_TYPES_NOT_WRITTEN`): `PUT /api/v1/live/{documentId}` vraća 422 `invalid_document`, a zapis evidencije ishod `invalid`, i kad vrsta postoji samo u nekom od koraka. Vrsta s popisa izlazi kad je WEB pročita i natrag se ne vraća.
+- **Upis je otvoren (ED-FAK-05-SRV).** Dodane vrste idu u rad kao i četiri stare, jer ih WEB validator čita. `SOURCE_TYPES_NOT_WRITTEN` je prazan; vrsta dodana kasnije ondje čeka dok je WEB ne pročita (`PUT /api/v1/live/{documentId}` 422 `invalid_document`, zapis evidencije ishod `invalid`). Vrsta koja je izašla s popisa natrag se ne vraća.
 - **Ispis (izbor ugovora).** Nijedan stil u kodu nema pravilo za dodane vrste. Zato svi ispisuju iste dijelove istim redom, redom iz stupaca tablice, a `thesis` i `interview` počinju riječju vrste („diplomski rad”, „razgovor”). `SOURCE_TYPES_WITHOUT_STYLE_RULE` to javlja prikazu: ispis se ne smije nazvati ispisom po pravilu fakulteta ni stila. Vrsta koja godinu ne traži u navodu je nema i ne dobiva oznaku nepotpunog.
 
 ### 2.13 Navod više izvora
@@ -639,7 +639,15 @@ Neobavezno polje na `table`, od ugovora API-ja 1.528.0: stupci u kojima brojevi 
 
 Cilj kojeg nema u svakom je obliku „[?]”.
 
-### 2.35 Vodoravna crta (`horizontalRule`)
+### 2.35 Naslov i brojanje kutije (`title`, `numbering`)
+
+- Oba polja su neobavezna na `box`. Bez njih se dokument, sažetak i ispis ne mijenjaju.
+- `title` je ime tvrdnje (npr. „Pitagora”): obrezan tekst bez upravljačkih i zabranjenih znakova, najviše 200 kodnih točaka. Inače `BOX_TITLE_INVALID`.
+- `numbering` je `"shared"` (jedan zajednički brojač rada za sve takve kutije) ili `"none"` (bez broja). Bez polja se broji po vrsti, kao dosad. Druga vrijednost, i svaka vrijednost na dokazu (`proof`), daje `BOX_NUMBERING_INVALID`.
+- Ispis: „Teorem 2 (Pitagora).”, bez broja „Teorem (Pitagora).”, dokaz „Dokaz (Skica)”. U Wordu zajednički brojač ima polje `SEQ DucturaBox`.
+- Upućivanje na kutiju s naslovom ispisuje i naslov („Teorem 2 (Pitagora)”), a oblik `number` samo broj. Kutija bez broja u svakom se obliku zove vrstom i naslovom.
+
+### 2.36 Vodoravna crta (`horizontalRule`)
 
 `{ "type": "horizontalRule", "id": "…" }` je crta od margine do margine između dva bloka.
 
@@ -730,7 +738,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Komentari u Wordu (ED-POB-58).** Samo na zahtjev, kroz `work.export-comments.get` (upit kao `work.export-choice.get`), Word nosi komentare rada kao prave Wordove komentare na mjestu. Čita ih isti popis kao uređivač (`collaboration.list_comments_v3`), pa u datoteku ulaze samo objavljeni komentari koje ta osoba ionako vidi; nacrti i privatne bilješke nikad. Komentar stoji točno na označenom tekstu. Ako tog teksta više nema, stoji na odlomku i navodi ga, a opći komentar i komentar na nestali odlomak stoje na naslovu rada. Autor je uloga („Student”, „Nastavnik”), bez imena. Dokument i snimka se ne mijenjaju: otisak imenuje samo tekst.
 
-**Tabulatori i vodoravna crta (2.18, 2.35).** Broj riječi i podjela na tekstne blokove crtu ne čitaju. Word i ODT pišu mjesta tabulatora kao svoja, a mjesto iz stila kojeg odlomak nema u Wordu poništavaju (`clear`); ODT ih mjeri od uvlake odlomka. Crta je u oba prazan odlomak sa stilom „Horizontal Line” i donjim okvirom, a u PDF-u paketa za Merlin nacrtana crta. Snimka izvoza navodi `horizontalRule: "exported"` samo za rad koji ju ima.
+**Tabulatori i vodoravna crta (2.18, 2.36).** Broj riječi i podjela na tekstne blokove crtu ne čitaju. Word i ODT pišu mjesta tabulatora kao svoja, a mjesto iz stila kojeg odlomak nema u Wordu poništavaju (`clear`); ODT ih mjeri od uvlake odlomka. Crta je u oba prazan odlomak sa stilom „Horizontal Line” i donjim okvirom, a u PDF-u paketa za Merlin nacrtana crta. Snimka izvoza navodi `horizontalRule: "exported"` samo za rad koji ju ima.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 

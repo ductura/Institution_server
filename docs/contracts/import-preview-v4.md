@@ -157,5 +157,5 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 
 - **Prijelom retka** (`w:br`, `w:cr`) u odlomku, naslovu, stavci popisa i citatu je `hardBreak` (§2.23). Prijelom stranice i stupca i dalje je razmak i broji se kao `pageBreak`, a prijelom retka u ćeliji i fusnoti kao `lineBreak`.
 - **Tabulator** je `\t` u tekstu, a njegova mjesta `layout.tabStops` (§2.18), iz odlomka i iz stila. Mjesto izvan granica ugovora, okomita crta (`bar`) i sve iza dvadesetog mjesta se izostavlja.
-- **Vodoravna crta** je `horizontalRule` (§2.35): prazan odlomak sa stilom „Horizontal Line” ili crta koju Word nacrta nakon tri crtice (`o:hr`).
+- **Vodoravna crta** je `horizontalRule` (§2.36): prazan odlomak sa stilom „Horizontal Line” ili crta koju Word nacrta nakon tri crtice (`o:hr`).
 - **Redoslijed za WEB**: rute zvati tek kad editor ta tri oblika prima i čuva; do tada ostati na `review-cited` i `preview-cited`.

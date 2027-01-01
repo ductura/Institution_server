@@ -358,7 +358,7 @@ export const workImportsPreviewCitedPost = defineRoute({
 });
 
 // ED-POB-101-SRV and ED-POB-121-SRV: the same with the line breaks, tabs, tab stops and horizontal
-// rules of the file (document-schema-v5.md §2.1, §2.18 and §2.35).
+// rules of the file (document-schema-v5.md §2.1, §2.18 and §2.36).
 
 const HardBreak = closed({ type: Type.Literal("hardBreak") });
 const tabStops = Type.Optional(
