@@ -285,6 +285,17 @@ describe("the forms of a removed range signed by an older schema", () => {
     expect(forms).toContain(range({}, {}));
   });
 
+  it("take a schema with `style` but without `group` and `appendix`", () => {
+    const range = (heading: Attrs, picture: Attrs) =>
+      canonical(
+        { type: "heading", attrs: { nodeId: "h", level: 1, ...heading } },
+        { type: "paragraph", attrs: { nodeId: "p", style: null } },
+        { type: "image", attrs: { nodeId: "i", ...picture } },
+      );
+    const forms = [...olderRemovedRangeForms(5, range({ appendix: null }, { group: null }))];
+    expect(forms).toContain(range({}, {}));
+  });
+
   it("write the range once, however many forms it has", () => {
     const range = canonical(
       ...Array.from({ length: 50 }, () => [
