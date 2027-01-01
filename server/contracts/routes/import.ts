@@ -133,7 +133,7 @@ export const importComments = {
       {
         maxItems: MAX_IMPORT_COMMENTS,
         description:
-          "Since API 1.591.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
+          "Since API 1.594.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
       },
     ),
   ),
@@ -146,7 +146,7 @@ export const importComments = {
       {
         maxItems: IMPORT_COMMENT_UNREAD.length,
         description:
-          "Since API 1.591.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
+          "Since API 1.594.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
       },
     ),
   ),
