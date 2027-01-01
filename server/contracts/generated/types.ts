@@ -6609,6 +6609,20 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "page": number; "paragraph": number | null; "textStart": number | null; "textEnd": number | null; "quote": string; "note": string | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
   };
+  "work.source-checks.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "documentId": string; "checks": ({ "sourceId": string; "checkedAt": string; "outcome": "found" | "weak" | "not_found" | "not_indexed" | "unavailable"; "retraction": "retracted" | "partial" | "concern" | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.source-checks.post": {
+    params: { "documentId": string; "sourceId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 201; body: { "sourceId": string; "checkedAt": string; "outcome": "found" | "weak" | "not_found" | "not_indexed" | "unavailable"; "retraction": "retracted" | "partial" | "concern" | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "forbidden" | "invalid_input";
+  };
   "work.source-notes.delete": {
     params: { "id": string; "sourceId": string };
     query: { "noteId": string };

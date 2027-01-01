@@ -1359,6 +1359,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
   },
+  // R-8 (docs/contracts/source-checks-v1.md): the recorded checks of the sources of a work.
+  "app/api/works/[documentId]/sources/[sourceId]/checks/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/source-checks.ts",
+  },
+  "app/api/works/[documentId]/source-checks/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/source-checks.ts",
+  },
   // STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md): the student's private notebook.
   "app/api/works/[documentId]/studio/route.ts": {
     methods: ["GET", "PUT"],

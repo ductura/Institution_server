@@ -634,6 +634,12 @@ const ADD_NOTE: Step = {
   headers: ORIGIN,
   body: { note: "Bilješka." },
 };
+const CHECK_SOURCE: Step = {
+  path: `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/checks`,
+  as: "student",
+  method: "POST",
+  headers: ORIGIN,
+};
 const SOURCE_ANNOTATIONS = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/annotations`;
 const ADD_ANNOTATION: Step = {
   path: SOURCE_ANNOTATIONS,
@@ -3265,6 +3271,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: SOURCE_NOTES, as: "student", method: "GET" },
   },
   "work.source-notes.post": { before: [SAVE_SOURCE], request: ADD_NOTE },
+  "work.source-checks.post": { before: [SAVE_SOURCE], request: CHECK_SOURCE },
+  "work.source-checks.get": {
+    before: [SAVE_SOURCE, CHECK_SOURCE],
+    request: { path: `/api/v1/works/${IDS.document}/source-checks`, as: "nastavnik" },
+  },
   "work.source-annotations.get": {
     before: [SAVE_SOURCE, ADD_ANNOTATION],
     request: { path: SOURCE_ANNOTATIONS, as: "student", method: "GET" },

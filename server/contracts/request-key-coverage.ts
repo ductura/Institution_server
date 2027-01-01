@@ -348,6 +348,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     ["institution.admin-ai-record-check.post"],
   ],
   [
+    "a second check of the same source is a true record of its own, with its own time, and changes no earlier one",
+    ["work.source-checks.post"],
+  ],
+  [
     "a count or a log of a run that no person's record depends on",
     ["support.network-tool-runs.post", "teacher.comment-bank-use.post"],
   ],
