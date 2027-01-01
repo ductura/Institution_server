@@ -20,6 +20,8 @@ import {
 } from "../../../server/domain/index.ts";
 import {
   A4_PAGE,
+  abbreviationList,
+  type Abbreviation,
   buildExportModel,
   captionLists,
   captionListsOf,
@@ -39,6 +41,7 @@ import {
   slidesBodyKind,
   XLSX_TYPE,
 } from "../../../server/downloads/index.ts";
+import { WORK_PLAN_HANDLERS } from "./work-plan-routes.ts";
 import { pinsOf } from "./assignment-template-routes.ts";
 import type { Context, Handlers, Reply } from "./server.ts";
 import { readerOf } from "./state.ts";
@@ -73,6 +76,7 @@ function docxOf(
   uncited: UncitedSources | undefined | "invalid",
   highlights?: "none",
   lists: readonly CaptionListKind[] = [],
+  abbreviations: readonly Abbreviation[] = [],
 ) {
   if (account === null) return { error: "unauthorized" as const };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -119,6 +123,8 @@ function docxOf(
           undefined,
           undefined,
           captionLists(model.blocks, lists, merlinHr.exportLabels.lists),
+          undefined,
+          abbreviationList(abbreviations, merlinHr.exportLabels.abbreviations),
         ),
       ],
       { type: DOCX_TYPE },
@@ -344,6 +350,31 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       return { error: "invalid_input" };
     if (asked.query.format !== "docx") return odtOf(asked, asked.query.versionId, lists);
     const file = docxOf(asked, asked.query.versionId, uncited, undefined, lists);
+    if (!("status" in file)) return file;
+    return {
+      ...file,
+      headers: { ...file.headers, "content-disposition": 'attachment; filename="rad.docx"' },
+    };
+  },
+  // ED-POB-51-SRV: the DOCX with the abbreviations of the plan, which the owner alone reads.
+  "work.export-with-abbreviations.get": (asked) => {
+    const query = new URLSearchParams(asked.query);
+    const lists = captionListsOf(query);
+    const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+    if (lists === "invalid" || asked.query.format !== "docx") return { error: "invalid_input" };
+    const plan = WORK_PLAN_HANDLERS["work.plan.get"]!(
+      asked as unknown as Parameters<NonNullable<Handlers["work.plan.get"]>>[0],
+    );
+    const terms =
+      "body" in plan ? (plan.body as { terms: (Abbreviation & { kind: string })[] }).terms : [];
+    const file = docxOf(
+      asked,
+      asked.query.versionId,
+      uncited,
+      undefined,
+      lists,
+      terms.filter((t) => t.kind === "abbreviation"),
+    );
     if (!("status" in file)) return file;
     return {
       ...file,

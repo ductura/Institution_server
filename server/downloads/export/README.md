@@ -66,6 +66,8 @@ ED-FAK-01: u DOCX-u rada v5 brojevi tablica, slika, ispisa koda, okvira i formul
 
 ED-POB-129-SRV: ruta `work.export-with-lists.get` (`format=docx|odt`, `lists=tables,figures,listings,formulas`) ispisuje popise kao prava polja (Word `TOC \c` nad `SEQ`, ODT indeks nad `text:sequence`; `caption-lists.ts`), pod studentovim praznim naslovom istog imena, inače iza sadržaja ili prije teksta. Popisi ne ulaze u izvozni zapis, pa se otisak ne mijenja; postojeće rute daju iste bajtove kao prije. Prazan popis i rad prije v5 nemaju ispisa. PDF, Merlin i paketi ih nemaju.
 
+ED-POB-51-SRV: ruta `work.export-with-abbreviations.get` (`format=docx`) dodaje popis kratica (parovi vrste `abbreviation` iz plana rada, abecedno) kao tablicu pod studentovim praznim naslovom „Popis kratica”, inače na vlastitoj stranici (`abbreviation-list.ts`). Plan čita samo vlasnik, pa ga drugi čitatelj nema. Popis ne ulazi u izvozni zapis.
+
 V5-IZVOZ: ODT piše rad v5 kao i Word: poravnanje i uvlaku odlomka (i u okviru), precrtano, popis do devet razina, širine stupaca i opis slike. Oba formata, i PDF za Merlin, pišu širinu i položaj tablice, najmanju visinu redaka i poravnanje stupaca; spojena ćelija uzima poravnanje prvog stupca. Unakrsna poveznica je polje na skrivenu oznaku ispisanog broja; poveznica na cilj kojeg nema ostaje tekst. Stavke popisa i brojevi natpisa u ODT-u su običan tekst, ne ODF popis ni polje. Radovi v1 do v4 daju iste bajtove kao prije.
 
 ## Tko ga zove

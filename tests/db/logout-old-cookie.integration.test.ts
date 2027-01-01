@@ -122,6 +122,7 @@ import {
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
   createWorkExportWithListsRouteFor,
+  createWorkExportWithAbbreviationsRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createVerifiedSheetXlsxRouteFor,
@@ -1528,6 +1529,13 @@ const SESSION_ROUTES = {
   "work.export-with-lists.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/with-lists?format=odt&lists=tables`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-POB-51-SRV: the export with abbreviations of a work it may not read is 404 too.
+  "work.export-with-abbreviations.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/with-abbreviations?format=docx`,
     body: () => undefined,
     live: 404,
   },
@@ -6908,6 +6916,7 @@ const FACTORIES = [
   "createWorkExportWithUncitedRouteFor",
   "createWorkExportChoiceRouteFor",
   "createWorkExportWithListsRouteFor",
+  "createWorkExportWithAbbreviationsRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -7293,6 +7302,7 @@ const MOUNTED = [
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportChoiceRouteFor(databases.main),
   createWorkExportWithListsRouteFor(databases.main),
+  createWorkExportWithAbbreviationsRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),

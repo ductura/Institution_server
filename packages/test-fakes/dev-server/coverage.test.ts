@@ -4904,6 +4904,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  "work.export-with-abbreviations.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/with-abbreviations?format=docx`,
+      as: "nastavnik",
+    },
+  },
   "work.export-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {

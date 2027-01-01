@@ -44,6 +44,8 @@ export type ExportLabels = {
   readonly listing: string;
   /** ED-POB-129-SRV: the titles of the lists of captions. */
   readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
+  /** ED-POB-51-SRV: the title of the list of abbreviations. */
+  readonly abbreviations?: string;
   /** "Prilog", before the letter of an appendix. */
   readonly appendix?: string;
   /** The title and words of the index of terms. */

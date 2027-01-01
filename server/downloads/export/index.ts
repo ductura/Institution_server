@@ -32,6 +32,7 @@ export { gridOf, STRIPE_FILL, textsUnder } from "./docx-table.ts";
 export { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 export { renderOdt, ODT_TYPE } from "./odt.ts";
 export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
+export { abbreviationList, type Abbreviation } from "./abbreviation-list.ts";
 export { captionLists, captionListsOf, type CaptionListKind } from "./caption-lists.ts";
 export { renderWorkText, type SavedTextLabels, type WorkText } from "./work-text.ts";
 export {

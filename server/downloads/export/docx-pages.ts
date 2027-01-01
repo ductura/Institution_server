@@ -159,6 +159,8 @@ function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: Pag
 export type ListsPlan = {
   readonly together: string;
   readonly under: ReadonlyMap<ExportBlock, string>;
+  /** ED-POB-51-SRV: a list with pages of its own, after the others. */
+  readonly page?: string;
 };
 export const NO_LISTS: ListsPlan = { together: "", under: new Map() };
 
@@ -180,10 +182,16 @@ export function pagedBody(
   let hasFooter = false;
   let first = true;
   let breaks = 0;
+  /** What follows the page of a list starts a new one. */
+  let afterPage = false;
   for (const b of blocks) {
     if (b.kind === "pageBreak") {
       breaks++;
       continue;
+    }
+    if (afterPage) {
+      breaks = Math.max(breaks, 1);
+      afterPage = false;
     }
     const intro =
       beforeIntro && b.kind === "heading" && b.level <= 2 && isIntroduction(lineOf(b.runs));
@@ -213,7 +221,10 @@ export function pagedBody(
       const outline = wordContents(`<w:outlineLvl w:val="${level}"/>`);
       xml = xml.replace("</w:pPr>", outline + "</w:pPr>");
     }
-    if (b === plan.title) xml += plan.xml + lists.together;
+    if (b === plan.title) {
+      xml += plan.xml + lists.together + (lists.page ?? "");
+      afterPage = Boolean(lists.page);
+    }
     xml += lists.under.get(b) ?? "";
     if (target !== undefined) {
       xml = xml
@@ -225,7 +236,8 @@ export function pagedBody(
     }
     if (breaks > 1) body.push("<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>".repeat(breaks - 1));
     // Without a contents heading the lists open the work, on pages of their own.
-    if (first && !plan.title && lists.together) body.push(lists.together + breakBefore(xml));
+    const front = lists.together + (lists.page ?? "");
+    if (first && !plan.title && front) body.push(front + breakBefore(xml));
     else body.push(breaks ? breakBefore(xml) : xml);
     breaks = 0;
     first = false;

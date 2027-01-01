@@ -17,6 +17,8 @@ import {
   createWorkAttachments,
   createWorkExportFormatReader,
   createWorkExportReader,
+  createWorkPlanStore,
+  type WorkPlanStore,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -50,7 +52,8 @@ function contractOf(
     | "work.export.get"
     | "work.export-with-uncited.get"
     | "work.export-choice.get"
-    | "work.export-with-lists.get",
+    | "work.export-with-lists.get"
+    | "work.export-with-abbreviations.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
   if (found === undefined) throw new Error(`no contract ${id}`);
@@ -135,6 +138,19 @@ function withListsOf(url: string | undefined): Asked {
   return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
 }
 
+/** ED-POB-51-SRV: format is required, as for the lists; the DOCX is the only one. */
+function withAbbreviationsOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  const known = ["format", "lists", "uncited", "versionId"];
+  if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
+  if (query.getAll("format").length !== 1 || query.get("format") !== "docx") return "invalid";
+  const lists = captionListsOf(query);
+  const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+  if (lists === "invalid" || uncited === "invalid") return "invalid";
+  const asked = revisionOf(query);
+  return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
+}
+
 function revisionOf(query: URLSearchParams): Asked {
   if (query.getAll("versionId").length > 1) return "invalid";
   const version = query.get("versionId");
@@ -173,10 +189,19 @@ export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
   };
 }
 
+/** ED-POB-51-SRV: the DOCX with the list of the abbreviations the plan of the work keeps. */
+export function createWorkExportWithAbbreviationsRoute(
+  plan: Pick<WorkPlanStore, "read">,
+  ...deps: ExportDeps
+): Route {
+  const contract = contractOf("work.export-with-abbreviations.get");
+  return exportRoute(contract, withAbbreviationsOf, deps[0], deps[1], deps[2], plan);
+}
+
 function exportRoute(
   contract: Route["contract"],
   askedOf: (url: string | undefined) => Asked,
-  ...[read, format, images]: ExportDeps
+  ...[read, format, images, plan]: readonly [...ExportDeps, plan?: Pick<WorkPlanStore, "read">]
 ): Route {
   return {
     contract,
@@ -206,12 +231,21 @@ function exportRoute(
         // Read after the text: app.read_work_export has decided access and logged the read.
         const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "word", printVersion);
+        // The plan is the owner's alone: another reader's export has no list.
+        const kept = await plan?.read(token, documentId);
+        if (kept && kept.status !== "ok" && kept.status !== "not_found") {
+          if (kept.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+          return sendProblem(response, 503, "unavailable");
+        }
+        const abbreviations =
+          kept?.status === "ok" ? kept.plan.terms.filter((t) => t.kind === "abbreviation") : [];
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
             revision: source.revision,
             savedAt: source.savedAt,
             ...(asked.lists && { lists: asked.lists }),
+            ...(abbreviations.length > 0 && { abbreviations }),
             labels: merlinHr.exportLabels,
             pageSetup,
             citations: styledCitations(citationStyle, asked.uncited),
@@ -271,6 +305,17 @@ export function createWorkExportWithListsRouteFor(
   storage?: ImageStorage,
 ): Route {
   return createWorkExportWithListsRoute(...exportDepsFor(main, storage));
+}
+
+/** ED-POB-51-SRV: the route with the abbreviations, over the same readers and the plan. */
+export function createWorkExportWithAbbreviationsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithAbbreviationsRoute(
+    createWorkPlanStore(main.withActor),
+    ...exportDepsFor(main, storage),
+  );
 }
 
 /** The route over main's application withActor. */

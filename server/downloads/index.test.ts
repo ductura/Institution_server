@@ -31,6 +31,7 @@ describe("server/downloads public interface", () => {
       "STUDENT_DATA_EXPORT_PACKAGE_TTL_MS",
       "STUDENT_DATA_EXPORT_PASS_EVENT",
       "XLSX_TYPE",
+      "abbreviationList",
       "buildExportModel",
       "buildMerlinPackageZip",
       "buildPortableRecord",

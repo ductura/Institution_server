@@ -27,6 +27,8 @@ export {
   renderWorkDocxWithImages,
   type WorkImageLoader,
   renderWorkOdt,
+  abbreviationList,
+  type Abbreviation,
   captionLists,
   captionListsOf,
   type CaptionListKind,

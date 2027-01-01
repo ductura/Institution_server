@@ -150,9 +150,35 @@ export const workExportWithListsGet = defineRoute({
   errors: workExportGet.errors,
 });
 
+/**
+ * ED-POB-51-SRV: the DOCX with the list of abbreviations. A route of its own, as
+ * work.export-with-lists.get: the closed queries and the pattern of lists stay as published.
+ */
+export const workExportWithAbbreviationsGet = defineRoute({
+  id: "work.export-with-abbreviations.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/with-abbreviations",
+  inventory: "app/api/works/[documentId]/export/with-abbreviations/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export.get, for the same readers and versions, with the list of abbreviations as a table: the pairs of kind abbreviation of work.plan.get as they are now, in alphabetical order, under the student's own empty heading of the list, otherwise on a page of its own after the contents or before the text. Only the owner reads the plan, so for another reader, and for a work with no abbreviation, there is no list. The list does not enter the export snapshot, so X-Export-Snapshot-Sha256 is that of the same export without it. lists is that of work.export-with-lists.get and uncited that of work.export-with-uncited.get.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      format: Type.Literal("docx"),
+      lists: Type.Optional(workExportWithListsGet.request.query.properties.lists),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
 export const workExportDocxRoutes = [
   workExportGet,
   workExportWithUncitedGet,
   workExportChoiceGet,
   workExportWithListsGet,
+  workExportWithAbbreviationsGet,
 ] as const;

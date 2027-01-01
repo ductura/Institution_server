@@ -23,6 +23,7 @@ export const merlinHr = {
       listings: "Popis ispisa",
       formulas: "Popis jednadžbi",
     },
+    abbreviations: "Popis kratica",
     appendix: "Prilog",
     index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
