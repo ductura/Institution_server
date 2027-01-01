@@ -1,5 +1,5 @@
--- OC-8, OC-133: the published text for a single criterion (migrations 20261231235100 and
--- 20261231235200). "Not applicable" always has its reason and never a level; a criterion with neither
+-- OC-8, OC-133: the published text for a single criterion (migrations 20270102010000 and
+-- 20270102020000). "Not applicable" always has its reason and never a level; a criterion with neither
 -- is not assessed, which is refused until the teacher confirms it and is never the lowest level. Only
 -- the relation gives access (C-23). All data is invented.
 BEGIN;

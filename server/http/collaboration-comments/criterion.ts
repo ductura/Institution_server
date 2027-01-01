@@ -2,7 +2,7 @@
 // (collaboration.comment-criterion.post). The teacher of the work links a
 // thread a teacher opened, a draft of their own too, to one criterion of the
 // rubric in force, or removes the link (criterion null). The edge is
-// thread-write.ts; the RPC of migration 20261231235300 decides the relation
+// thread-write.ts; the RPC of migration 20270102030000 decides the relation
 // (404, the student owner 403), the criterion (422) and the state (409). It
 // writes no level, points or grade.
 import type { WithActor } from "../../database/index.ts";

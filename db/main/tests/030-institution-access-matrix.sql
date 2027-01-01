@@ -6340,7 +6340,7 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
 ORDER BY a.k;
 
 -- A criterion on a comment thread and the two lists with it (OC-22,
--- 20261231235300): the teacher of the work alone links; the two sides of the
+-- 20270102030000): the teacher of the work alone links; the two sides of the
 -- work read the comments, the teacher alone their drafts. The details are in 574.
 SELECT is(coalesce(substr(pg_temp.ask(a.actor,
     $$ SELECT collaboration.set_comment_thread_criterion('doc-ana-z1', {mjesta}::uuid, NULL, NULL)::text $$), 1, 40), '-'),

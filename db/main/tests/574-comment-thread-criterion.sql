@@ -1,4 +1,4 @@
--- OC-22 (20261231235300): a teacher of the work links a comment thread to a
+-- OC-22 (20270102030000): a teacher of the work links a comment thread to a
 -- criterion of the assignment's rubric by hand; the student reads the criterion
 -- only while it is in the rubric they read. Personas of institution.inc and
 -- evidence-acceptance.inc, all invented: Ana writes doc-a in Vesna's course K1.

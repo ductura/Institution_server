@@ -562,7 +562,7 @@ export const commentPlacePost = defineRoute({
 // OC-22: a teacher links a comment thread to one criterion of the assignment's
 // rubric. A route of its own, because a new field of a comment body would
 // change that route's existing schemas (contracts:breaking). Database:
-// collaboration.set_comment_thread_criterion (20261231235300).
+// collaboration.set_comment_thread_criterion (20270102030000).
 export const commentCriterionPost = defineRoute({
   id: "collaboration.comment-criterion.post",
   method: "POST",
