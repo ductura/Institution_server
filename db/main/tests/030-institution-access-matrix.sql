@@ -6582,6 +6582,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_submitted_rules_origin(uuid)'),
   -- RITAM-ROK-SRV C3: each reader and transition is in 513-read-work-retention.sql.
   ('app.read_work_retention(text)'),
+  -- R-9: every relation and refusal is in 570-ai-transfer-level.sql.
+  ('app.read_work_ai_transfers(text)'),
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
   ('app.work_export_rules_state(text,bigint)'),
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.

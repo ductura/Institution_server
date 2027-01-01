@@ -118744,7 +118744,7 @@
       "contentType": "application/json",
       "body": {
         "status": "ok",
-        "version": "1.595.0"
+        "version": "1.2.0"
       }
     }
   },
