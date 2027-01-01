@@ -24,6 +24,8 @@
 -- * the large course "Uvod u gradske studije" with 86 students in
 --   four seminar groups, each with its own teacher;
 -- * one or two assignments with deadlines per course and four exam terms;
+-- * a rubric of three criteria, with the points of each level, on the
+--   seminar paper of the large course (OC-1);
 -- * eleven mentorships of four mentors (opened, or asked for and approved),
 --   two open requests, and thesis topics, committees and stages.
 --
@@ -222,6 +224,28 @@ BEGIN
     'Opiši kako bi Ductura mogla izgledati i što bi mogla nuditi za deset godina.',
     'seminar_paper', '2026-11-02 08:00:00+01', '2027-01-29 23:59:00+01', 'partially_allowed',
     ARRAY['proofreading'], 'basic', false, 2000, 3000, 1);
+  -- OC-1: the seminar paper of the large course has a rubric; the points stand
+  -- beside each level, the product neither adds them nor proposes a grade.
+  IF NOT EXISTS (SELECT 1 FROM app.read_assignment_rubric_teacher(v_assignments[1])) THEN
+    PERFORM app.publish_scaled_assignment_rubric(v_assignments[1], 0, $rubric$[
+      {"id": "teza", "title": "Teza i argumentacija", "levels": [
+        {"label": "Početno", "descriptor": "Teza nije jasna ili se u radu gubi."},
+        {"label": "Dobro", "descriptor": "Teza je jasna, a većina tvrdnji ima obrazloženje."},
+        {"label": "Izvrsno", "descriptor": "Teza je jasna, a svaka tvrdnja vodi prema zaključku."}]},
+      {"id": "izvori", "title": "Izvori i citiranje", "levels": [
+        {"label": "Početno", "descriptor": "Manje od dva izvora ili navodi bez izvora."},
+        {"label": "Dobro", "descriptor": "Najmanje dva izvora, uz manje pogreške u citiranju."},
+        {"label": "Izvrsno", "descriptor": "Izvori su dobro odabrani i dosljedno citirani."}]},
+      {"id": "jezik", "title": "Jezik i struktura", "levels": [
+        {"label": "Početno", "descriptor": "Odlomci nisu povezani, a pogreške otežavaju čitanje."},
+        {"label": "Dobro", "descriptor": "Rad ima jasne dijelove i malo pogrešaka."},
+        {"label": "Izvrsno", "descriptor": "Rad se čita lako, a dijelovi se prirodno nastavljaju."}]}
+    ]$rubric$::jsonb, $scale$[
+      {"id": "teza", "weight": null, "points": [2, 6, 10]},
+      {"id": "izvori", "weight": null, "points": [1, 3, 5]},
+      {"id": "jezik", "weight": null, "points": [1, 3, 5]}
+    ]$scale$::jsonb);
+  END IF;
 
   -- 4. Enrolment with a code, as a student does: the holder makes a code only
   -- when someone is missing, every missing student enrols with it and the

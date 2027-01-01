@@ -39,6 +39,9 @@ const LABELS: ExportLabels = {
     heading: "Literatura",
     ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
   },
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
+  license: "License:",
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",

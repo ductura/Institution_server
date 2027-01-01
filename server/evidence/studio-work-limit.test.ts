@@ -140,3 +140,95 @@ describe.each([
     60_000,
   );
 });
+
+/** The removed range as today's editor signs it: no `content` of a footnote, no unused later field. */
+function asTodaysEditorSigns(range: unknown): string {
+  const later = [
+    "appendix",
+    "cellFormulas",
+    "group",
+    "highlightLines",
+    "license",
+    "origin",
+    "role",
+    "usageRight",
+  ];
+  const strip = (node: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {
+    if (node.attrs) {
+      for (const field of later) if (node.attrs[field] === null) delete node.attrs[field];
+      if (node.type === "footnote") delete node.attrs.content;
+    }
+    node.content?.forEach((child) => strip(child as typeof node));
+  };
+  // A copy: `toJSON` hands out the attributes of the document's own nodes.
+  const copy = structuredClone(range) as Parameters<typeof strip>[0];
+  strip(copy);
+  return canonicalizeJcs(copy as JcsJsonValue);
+}
+
+describe("the work limit of a Studio import, v5, deleting a mixed range", () => {
+  it("takes the removed range as today's editor signs it", () => {
+    const replayer = createEditStepsV5Replayer();
+    let n = 0;
+    const nodeId = () => id("b", (n += 1));
+    const text = { type: "text", text: "Izmisljena recenica govori o moru i kamenu.", marks: [] };
+    const paragraphs = Array.from({ length: 300 }, () => ({
+      type: "paragraph",
+      id: nodeId(),
+      children: [
+        text,
+        { type: "citation", sourceId: id("e", 0), locator: "3" },
+        { type: "footnote", text: "Izmisljena biljeska." },
+      ],
+    }));
+    let state = replayer.load({
+      schemaVersion: 5,
+      nodes: [
+        { type: "paragraph", id: id("a", 0), children: [text] },
+        ...paragraphs,
+        { type: "bulletItem", id: nodeId(), children: [text] },
+        { type: "orderedItem", id: nodeId(), children: [text] },
+        { type: "codeBlock", id: nodeId(), language: "python", children: [text] },
+        { type: "image", id: nodeId(), align: "left", landscape: false, widthPercent: 60 },
+        {
+          type: "table",
+          id: nodeId(),
+          header: true,
+          landscape: false,
+          rows: [["a", "b"]],
+          stripes: false,
+        },
+      ],
+      sources: [
+        {
+          id: id("e", 0),
+          type: "book",
+          title: "Izmisljena knjiga o moru",
+          authors: [{ kind: "person", family: "Izmisljeni", given: "Autor" }],
+          year: 2020,
+          place: "Izmisljeno mjesto",
+          publisher: "Izmisljena naklada",
+        },
+      ],
+    });
+
+    const from = state.doc.child(0).nodeSize;
+    const to = state.doc.content.size;
+    const signed = asTodaysEditorSigns(state.doc.slice(from, to).toJSON());
+    expect(signed).not.toContain("cellFormulas");
+    const removedSha256 = sha256(signed);
+    const hash = "0".repeat(64);
+    const event = {
+      steps: [{ stepType: "replace", from, to, removedSha256 }],
+      beforeDocumentHash: hash,
+      afterDocumentHash: hash,
+    };
+    const run = replayer.applyInParts(state, event as unknown as EvidenceEventV5);
+    let work = 0;
+    let next = run.next();
+    for (; !next.done; next = run.next()) work += next.value ?? 0;
+    state = next.value;
+    expect(state.doc.content.size).toBe(from);
+    expect(work * 5).toBeLessThan(studioStepCheckWorkLimit(5));
+  });
+});

@@ -7,6 +7,8 @@ import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } fro
 
 const LABELS: ExportLabels = {
   listing: "Ispis koda",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",
@@ -20,6 +22,7 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
 };
