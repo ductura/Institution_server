@@ -21,6 +21,7 @@ export const merlinHr = {
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",

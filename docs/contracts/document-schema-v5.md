@@ -1,4 +1,4 @@
-# Dokument v5: precrtano, poravnanje i uvlaka odlomka, popis do devet razina, oblik i početni broj popisa, neobavezna polja tablice i slike, nepotpun izvor, navod više izvora, oblikovanje odlomka i teksta, odjeljci rada, prijelom retka, stilovi odlomka, makroi formula
+# Dokument v5: precrtano, poravnanje i uvlaka odlomka, popis do devet razina, oblik i početni broj popisa, neobavezna polja tablice i slike, nepotpun izvor, navod više izvora, oblikovanje odlomka i teksta, odjeljci rada, prijelom retka, stilovi odlomka, makroi formula, notni zapis
 
 ED-OGL-POPISI-SRV, `Risk: critical`. Ovaj ugovor je nasljednik [`document-schema-v4.md`](document-schema-v4.md) (dalje „ugovor v4”) i opisuje samo razliku prema njemu. Sve što ovdje nije rečeno vrijedi kako piše u ugovoru v4, a preko njega u ugovoru v3 i Ductusovu ugovoru v2. Određuje dokument v5, format koraka `ductus-edit-steps-v5`, v5 reviziju nula i datoteku konstanti za klijenta. Kod dolazi u tri PR-a iz odjeljka 11, a četiri neobavezna polja tablice i slike (odjeljci 2.4 do 2.7) u dva PR-a iz odjeljka 11.1.
 
@@ -18,6 +18,7 @@ Izvori:
 - ED-POB-117-SRV (isti popis): vlastiti stilovi odlomka s imenom (odjeljak 2.24);
 - ED-POB-153 (31. 12. 2026.): tablica bez okomitih crta i bilješka ispod tablice (odjeljci 2.25 i 2.26);
 - ED-POB-44 (31. 12. 2026.): makroi formula cijelog rada, neobavezno polje `formulaMacros` na vrhu dokumenta (odjeljak 2.27);
+- ED-POB-159 (1. 1. 2027.): notni zapis, novi blok `music` (odjeljak 2.28);
 - ugovor v4 u cijelosti, osobito odjeljci 2.3 (razina stavke), 3 (oznake), 9 (koraci) i 10 (revizija nula);
 - postojeći kod: `server/domain/document/{schema,validate,validate-v4,validate-marks-v4,edit-step,revision-zero,equality,normalize,text-blocks,word-count,consumers-v4}.ts`.
 
@@ -30,7 +31,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 ## 1. Gornja razina
 
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12. Uz njih smije stajati `formulaMacros` (odjeljak 2.27).
-- `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
+- `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` sa skupom blokova kao `4` i blokom `music` (odjeljak 2.28). Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
 - Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`, a za `purpose` iz 2.13 `CITATION_PURPOSE_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`, a za 2.24 `PARAGRAPH_STYLES_INVALID`, `PARAGRAPH_STYLE_ID_INVALID`, `PARAGRAPH_STYLE_NAME_INVALID`, `PARAGRAPH_STYLE_MARKS_INVALID`, `PARAGRAPH_STYLE_INVALID`, a za 2.25 i 2.26 `TABLE_LINE_STYLE_INVALID`, `TABLE_NOTE_INVALID`, a za 2.27 `FORMULA_MACROS_INVALID`, `FORMULA_MACRO_NAME_INVALID`, `FORMULA_MACRO_ARGS_INVALID`, `FORMULA_MACRO_BODY_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
@@ -511,6 +512,27 @@ Kratice za formule cijelog rada, uz `nodes`, `sources` i `cover` na vrhu dokumen
 - **Poslužitelj makroe ne izvršava i ne razvija.** Čuva popis kako je zapisan. `tex` formule ostaje kako ga je student napisao, s pozivom makroa, i provjerava se kao prije; poziv makroa kojeg na popisu nema je valjan dokument.
 - Granice i popis odbijenih naredbi su izbor ugovora.
 
+### 2.28 Notni zapis (`music`)
+
+Blok s notama zapisanima kao tekst, jedini blok koji v4 nema:
+
+```json
+{
+  "caption": "Ljestvica",
+  "id": "…",
+  "notation": "abc",
+  "source": "X:1\nK:C\nCDEF|",
+  "type": "music"
+}
+```
+
+- Stoji samo na vrhu dokumenta: ne u okviru ni u ćeliji tablice. Ima točno polja `type`, `id`, `notation`, `source` i neobavezno `caption`; drugo polje je `UNKNOWN_FIELD`.
+- `notation` je `abc` ili `musicxml` (`MUSIC_NOTATIONS`). Inače `MUSIC_NOTATION_INVALID`.
+- `source` ima 1 do 20 000 kodnih točaka (`MAX_MUSIC_SOURCE_CODE_POINTS`). Smije sadržavati tabulator, LF i CR i ne smije biti samo od praznina; ostali upravljački i zabranjeni znakovi su kao u tekstu. Inače `MUSIC_SOURCE_INVALID`. **Čuva se kako je zapisan**: razmaci na rubu i vrsta novog retka ostaju.
+- `caption` je običan tekst jednog retka, 1 do 500 kodnih točaka (`MAX_MUSIC_CAPTION_CODE_POINTS`), bez razmaka na rubu. Sve drugo, i `null`, daje `MUSIC_CAPTION_INVALID`. Blok nema broj u popisima slika, tablica ni ispisa.
+- **Poslužitelj zapis ne čita, ne izvršava i ne crta.** Ne provjerava je li valjan ABC ili MusicXML i ne dohvaća ništa na što zapis upućuje.
+- U dokumentu v4 i ranije blok je nepoznat (`NODE_TYPE_INVALID`). Granice su izbor ugovora.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                       |
@@ -569,6 +591,8 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Makroi formula (2.27).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju polje; tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 ga zna (odjeljak 9, točka 11). `rad.json` ga nosi jer je bajt po bajt spremljeni tekst. Izvoz u Word, ODT i PDF ga još ne primjenjuje, usporedba verzija promjenu popisa ne javlja, a uvoz ga ne čita.
 
+**Notni zapis (2.28).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju blok; broj riječi i podjela na tekstne blokove ga ne čitaju. Replay v5 ga zna (odjeljak 9, točka 12). Usporedba verzija uspoređuje opis, vrstu i zapis po redcima, kao tekst. Izvoz u Word, ODT i PDF, datoteke za Merlin i `rad.txt` pišu redak „Notni zapis (ABC)” ili „Notni zapis (MusicXML)” s opisom iza dvotočke, a ispod njega zapis redak po redak; snimka izvoza zato navodi `music: "degraded"`, samo za rad koji ga ima. Komentar na bloku u popisu navodi opis, a bez njega zapis. Uvoz ga ne stvara.
+
 **Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora nije dio dokumenta. Zapis iz ovog odjeljka prima i vraća kroz `student.work-source-records.get` i `.put` (ugovor API-ja 1.486.0), a stare rute popisa i nastavnikova pregleda (`teacher.source-guidance.get`) vraćaju samo zapise koje i v2 može držati. Od ugovora 1.490.0 nastavnik sve izvore rada, s popisom polja koja nedostaju, čita kroz `teacher.source-guidance-records.get`. Uvoz datoteke kroz `student.work-source-records.import.post` prima i nepotpun unos i nova polja, a dovoljni su naslov i poznata vrsta: ništa se ne dopunjuje, pa web izvor bez datuma pristupa ostaje bez njega. Stari uvoz (`student.work-sources.import.post`) i dalje odbija nepotpun unos. Izvoz literature sadrži sve izvore, a polje kojeg nema izostavlja.
 
 **Navod više izvora (2.13).** Popis literature, ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin, tekstni izvoz i brzi put nastavnika čitaju sve izvore navoda. Stari brojčani izvoz bez odabranog stila piše ih u jednoj uglatoj zagradi. `normalizeDocument` i usporedba verzija prenose polja kako su zapisana, a broj riječi ih ne čita, kao ni `locator`. Uvoz ih ne stvara.
@@ -592,6 +616,7 @@ Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
 9. **Prijelom retka.** `hardBreak` je u sliceu `{ "type": "hardBreak" }`, bez `attrs` i `marks` (`unknown_field`). U bloku koda i u fusnoti daje `invalid_node`, a tako i u formatu v4. `addMark` preko njega na njemu ne ostavlja oznaku. Brisanje prijeloma je uklonjeni raspon i traži `removedSha256`; raspon s prijelomom ima u hashu isti zapis `{ "type": "hardBreak" }`.
 10. **Stilovi odlomka.** Korak `{ "stepType": "paragraphStylesSet", "paragraphStyles": […], "removedSha256": "…" }` postavlja cijeli popis. Bez `paragraphStyles` ga uklanja. `removedSha256` je hash kanonskog zapisa popisa koji se zamjenjuje i mora postojati točno kad rad već ima popis. Korak koji ništa ne mijenja je `not_canonical`, nevaljan popis `invalid_value` s putem polja, a u formatu v4 korak je `unknown_step_type`. `style` je atribut čvora `paragraph`, zadano `null`, i mijenja se kao `align`; u formatu v4 je `unknown_field`.
 11. **Makroi formula.** `{"stepType": "formulaMacrosSet", "formulaMacros": [...], "removedSha256": "..."}` postavlja cijeli popis, a bez `formulaMacros` ga uklanja, kao `coverSet` naslovnicu. `removedSha256` je SHA-256 bajtova JCS zapisa prijašnjeg popisa: obavezan kad ga rad ima, a zabranjen kad ga nema (`removed_range_record`). Korak koji ništa ne mijenja daje `not_canonical`, nevaljan popis `invalid_value` s putem polja (npr. `$[0].formulaMacros[1].body`). U formatu v4 takav korak je `unknown_step_type`.
+12. **Notni zapis.** `music` je atom bloka s atributima `notation`, `source` i `caption`, kao ostali atomi bloka. Odsutan `caption` se u koraku izostavlja, a `null` i nevaljana vrijednost daju `invalid_value`; drugo polje je `unknown_field`. Promjena zapisa je zamjena cijelog atoma. U hashu uklonjenog raspona odsutan `caption` je `null`. U formatu v4 blok je `invalid_node`.
 
 ## 10. v5 revizija nula i otvaranje rada kao v5
 
@@ -659,6 +684,10 @@ WEB polja i oznake prvo čita i čuva, a šalje ih tek kad je spojen izvoz tog p
 
 Odjeljak 2.27 dodaje neobavezno polje i korak, pa svaki ranije valjan dokument v5 i svaki zapis ostaju valjani s istim bajtovima, hashem i potpisom. Baza se ne mijenja. Klijent polje i korak šalje tek kad ih poslužitelj prima (ugovor API-ja 1.594.0), a rad s poljem koje ne poznaje ne otvara za uređivanje (odjeljak 11.1, točka 7).
 
+### 11.6 Notni zapis: v5, bez v6
+
+Odjeljak 2.28 dodaje blok, pa svaki ranije valjan dokument v5 i svaki zapis ostaju valjani s istim bajtovima, hashem i potpisom. Baza se ne mijenja. Klijent blok šalje tek kad ga poslužitelj prima (ugovor API-ja 1.606.0), a rad s blokom koji ne poznaje ne otvara za uređivanje (odjeljak 11.1, točka 7).
+
 ## 12. Klase ulaza i obavezni testovi
 
 Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni vektori v4 preimenovani u verziju 5 daju isti ishod, osim razine 3 i polja `start` na `orderedItem`, koji su u v5 valjani). Novo:
@@ -721,12 +750,13 @@ Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni ve
 | 121   | `paragraphStyles` s 1 i 50 stilova; prazan, 51, `null`; isti `id` ili ime dvaput, nevaljano ime, druga oznaka, višak ključa; `style` na odlomku, u okviru, bez stila u popisu, uz `definition`, na drugom bloku; u v4 i koraku v4; `paragraphStylesSet` postavlja, mijenja i uklanja, s krivim hashem i bez njega; raspon potpisan bez `style`; izvoz  | prihvat; `PARAGRAPH_STYLES_INVALID`; šifra iz 2.24, `UNKNOWN_FIELD`; prihvat, `PARAGRAPH_STYLE_INVALID`, `UNKNOWN_FIELD`; `UNKNOWN_FIELD`, `unknown_step_type`, `unknown_field`; prihvat, `removed_range_hash`, `removed_range_record`; prihvat samo bez vrijednosti; imenovani stil u Wordu i ODT-u |
 | 122   | `lineStyle` `noVertical`; `all`, `null`, druga riječ; `note` od 1 i 1000 kodnih točaka; prazna, 1001, novi redak, razmak na rubu, `null`; u v4; u koraku v5; raspon potpisan shemom bez njih; izvoz sa i bez polja                                                                                                                                     | prihvat; `TABLE_LINE_STYLE_INVALID`; prihvat; `TABLE_NOTE_INVALID`; `UNKNOWN_FIELD`; prihvat ili `invalid_value`; prihvat bez vrijednosti, inače `removed_range_hash`; bez polja isti bajtovi kao prije                                                                                              |
 | 123   | `formulaMacros` s 1 i 100 članova; prazan, 101, `null`; ime bez `\`, s brojkom, od 33 slova, dvaput, `\def`; `args` -1, 10, `null`, odsutan; tijelo prazno, 501, `#2` uz jedan argument, neuparena zagrada, `%`, poziv makroa s popisa, svaka odbijena naredba; u v4; korak: postavi, zamijeni, ukloni, bez hasha, s krivim hashem, bez promjene, u v4 | prihvat; `FORMULA_MACROS_INVALID`; `FORMULA_MACRO_NAME_INVALID`; `FORMULA_MACRO_ARGS_INVALID`; `FORMULA_MACRO_BODY_INVALID`; `UNKNOWN_FIELD`; prihvat, a nakon uklanjanja isti bajtovi kao prije; `removed_range_record`, `removed_range_hash`, `not_canonical`, `unknown_step_type`                 |
+| 124   | `music` s obje vrste zapisa, s opisom i bez njega; `source` od 20 000 i 20 001 kodne točke, prazan, samo od praznina, s CRLF i tabulatorom; opis prazan, 501, `null`, razmak na rubu; višak ključa; u okviru; u v4; korak: umetni, zamijeni, obriši, s krivim hashem, u v4; izvoz u sva tri oblika                                                     | prihvat s istim bajtovima; `MUSIC_SOURCE_INVALID`; `MUSIC_CAPTION_INVALID`; `UNKNOWN_FIELD`; odbijanje; isti hash kao prije koraka; zapis kao tekst ispod retka koji ga imenuje                                                                                                                      |
 
 Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument v5 s istim bajtovima; provjera je idempotentna; dokument v4 s poljem ili oznakom iz ovog ugovora v4 odbija točnom šifrom, a isti preimenovan u 5 prihvaća; nad pokvarenim dokumentom v4 obje verzije daju iste pogreške. Generatori i vektori koriste samo izmišljene podatke.
 
 ## Za klijenta
 
-- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `orderedListStyles`, `bulletListStyles`, `maxListStart`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `cellVerticalAlignments`, `tableLineStyles`, `maxTableNoteCodePoints`, `maxFormulaMacros`, `maxFormulaMacroNameLetters`, `maxFormulaMacroArgs`, `maxFormulaMacroBodyCodePoints`, `refusedMacroCommands`, `chartKinds`, `colors`, `underlineStyles`, `letterSpacingTwips`, `layoutBlocks`, `layoutNumbers`, `layoutFlags`, `borderSides`, `borderStyles`, `borderWidthEighths`, `paragraphDefinitions`, `maxParagraphStyles`, `maxParagraphStyleNameCodePoints`, `paragraphStyleMarks`, `sectionPages`, `sectionSlots`, `sectionFields`, `maxSectionParts`, `maxSectionTextCodePoints`, `pageNumberFormats`, `pageNumberStart`, `pageOrientations`, `gutterTwips`, `hardBreakBlocks`, `markOrder` te polja i granice izvora (`sourceRequired`, `sourceOptional`, `sourceTypeFields`, `maxSourceEditionCodePoints`, `maxSourceSeriesCodePoints`, `maxSourceDoiLength`, `maxSourceTranslators`) i navoda (`citationAddedFields`, `citationLocatorKinds`, `citationPurposes`, `maxCitationAffixCodePoints`, `maxCitationAlso`). Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta se ne mijenjaju. Za polja navoda iz 2.13 `API_VERSION` je 1.492.0, za `purpose` 1.524.0, za `scatter` i `pie` 1.527.0, za prijelom retka 1.528.0, za stilove odlomka 1.529.0, za `lineStyle` i `note` 1.594.0, a za `formulaMacros` 1.594.0.
+- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `orderedListStyles`, `bulletListStyles`, `maxListStart`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `cellVerticalAlignments`, `tableLineStyles`, `maxTableNoteCodePoints`, `maxFormulaMacros`, `maxFormulaMacroNameLetters`, `maxFormulaMacroArgs`, `maxFormulaMacroBodyCodePoints`, `refusedMacroCommands`, `musicNotations`, `maxMusicSourceCodePoints`, `maxMusicCaptionCodePoints`, `chartKinds`, `colors`, `underlineStyles`, `letterSpacingTwips`, `layoutBlocks`, `layoutNumbers`, `layoutFlags`, `borderSides`, `borderStyles`, `borderWidthEighths`, `paragraphDefinitions`, `maxParagraphStyles`, `maxParagraphStyleNameCodePoints`, `paragraphStyleMarks`, `sectionPages`, `sectionSlots`, `sectionFields`, `maxSectionParts`, `maxSectionTextCodePoints`, `pageNumberFormats`, `pageNumberStart`, `pageOrientations`, `gutterTwips`, `hardBreakBlocks`, `markOrder` te polja i granice izvora (`sourceRequired`, `sourceOptional`, `sourceTypeFields`, `maxSourceEditionCodePoints`, `maxSourceSeriesCodePoints`, `maxSourceDoiLength`, `maxSourceTranslators`) i navoda (`citationAddedFields`, `citationLocatorKinds`, `citationPurposes`, `maxCitationAffixCodePoints`, `maxCitationAlso`). Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta se ne mijenjaju. Za polja navoda iz 2.13 `API_VERSION` je 1.492.0, za `purpose` 1.524.0, za `scatter` i `pie` 1.527.0, za prijelom retka 1.528.0, za stilove odlomka 1.529.0, za `lineStyle` i `note` 1.594.0, za `formulaMacros` 1.594.0, a za `music` 1.606.0.
 - Editor v5 zadanu vrijednost ne piše: lijevo poravnanje, uvlaka 0 i razina 0 šalju se kao `null` (odsutno). Tab i Shift+Tab mijenjaju razinu od 0 do 8.
 - Zadani oblik popisa i nastavak brojenja isto su `null`. Kad Enter napravi novu stavku, ona preuzima `listStyle`, a `start` ne: prenesen `start` započeo bi novi popis. Kad se obriše ili premjesti prva stavka popisa, klijent `start` prenosi na novu prvu stavku. Promjena vrste stavke briše `start` i oblik druge vrste u istom koraku.
 - `layout` nosi samo ono što je student izričito postavio. Kad ukloni zadnji ključ, klijent šalje `layout: null`, ne prazan objekt. Klijent ne upisuje vrijednosti iz profila fakulteta.
@@ -769,6 +799,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, ni precrtano. Pregledi s popisima (v5) ih ne šalju jer ih oblik njihova odgovora nema; pregled bez spremanja ih navodi u `formattingOmitted`.
 - Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
 - Formula koja poziva makro iz `formulaMacros` u izvozu u Word, ODT i PDF još se ispisuje kao LaTeX, kao svaka formula s nepoznatom naredbom. `rad.txt` ne ispisuje popis makroa.
+- Notni zapis se u izvozu ne crta kao crtovlje, nego se ispisuje kao tekst. PDF u paketu za Merlin više razmaka i tabulator ispisuje kao jedan razmak, a znak kojeg nema u pismu kao „?”; DOCX i `rad.json` nose točan zapis.
 
 ## Otvorena pitanja
 

@@ -492,6 +492,13 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
         ...pageBreak(b.format),
         props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"${formatProps(b.format)}`,
       });
+    case "music":
+      return (
+        para(ctx, textParts(b.label), { ...lead, parent: "Caption" }) +
+        b.lines
+          .map((line) => para(ctx, textParts(line), { parent: "Preformatted_20_Text" }))
+          .join("")
+      );
     case "code":
       return (
         b.lines

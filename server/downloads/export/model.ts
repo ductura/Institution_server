@@ -24,6 +24,7 @@ import type {
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  MusicNotation,
   OrderedListStyle,
   ParagraphStyle,
   BlockLayout,
@@ -46,6 +47,8 @@ export type ExportLabels = {
   readonly source: string;
   /** Printed in place of an image whose attachment is missing or does not match its hash. */
   readonly imageUnavailable: string;
+  /** What stands above the source of a music block (v5 §2.28), by its notation. */
+  readonly music: Readonly<Record<MusicNotation, string>>;
   /** DAN-1678: the words around a citation, and the title of the list of literature. */
   readonly citations: CitationWords;
   readonly literature: {
@@ -172,6 +175,12 @@ type BlockShape =
       readonly lines: readonly string[];
       readonly language?: CodeLanguage;
       readonly caption: string;
+    }
+  | {
+      /** A music block: its source as text under a line that says so; not numbered. */
+      readonly kind: "music";
+      readonly label: string;
+      readonly lines: readonly string[];
     }
   | {
       readonly kind: "box";
@@ -758,6 +767,13 @@ export function buildExportModel(
         });
         break;
       }
+      case "music":
+        blocks.push({
+          kind: "music",
+          label: `${labels.music[node.notation]}${node.caption === undefined ? "" : `: ${node.caption}`}`,
+          lines: node.source.split(/\r\n|\r|\n/u),
+        });
+        break;
       case "pageBreak":
         blocks.push({ kind: "pageBreak" });
         break;

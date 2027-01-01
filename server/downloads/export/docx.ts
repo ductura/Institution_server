@@ -132,6 +132,20 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
 const plain = (text: string, style?: string, jc?: string): string =>
   `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${run({ text, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
 
+/** The lines of a code block or of the source of a music block, each a paragraph. */
+function codeLines(
+  lines: readonly string[],
+  styled: Notes["styled"],
+  textOf = (line: string) => `<w:t xml:space="preserve">${xmlEscape(line)}</w:t>`,
+): string {
+  return lines
+    .map(
+      (line) =>
+        `<w:p><w:pPr>${styled ? '<w:pStyle w:val="Code"/>' : '<w:shd w:val="clear" w:color="auto" w:fill="f2f2f2"/>'}</w:pPr><w:r>${styled ? "" : '<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/></w:rPr>'}${textOf(line)}</w:r></w:p>`,
+    )
+    .join("");
+}
+
 function block(
   b: ExportBlock,
   links: Links,
@@ -167,14 +181,14 @@ function block(
       if (notes.styled)
         return `<w:p>${paragraphProperties(formatOnly(b), { style: "Quote" })}${runs(b.runs, links, notes)}</w:p>`;
       return `<w:p><w:pPr><w:ind w:left="709" w:right="709"/></w:pPr>${runs(b.runs, links, notes)}</w:p>`;
+    case "music":
+      return (
+        `<w:p><w:pPr><w:pStyle w:val="Caption"/><w:keepNext/></w:pPr>${run({ text: b.label, bold: false, italic: false, superscript: false, subscript: false })}</w:p>` +
+        codeLines(b.lines, notes.styled, textParts)
+      );
     case "code":
       return (
-        b.lines
-          .map(
-            (line) =>
-              `<w:p><w:pPr>${notes.styled ? '<w:pStyle w:val="Code"/>' : '<w:shd w:val="clear" w:color="auto" w:fill="f2f2f2"/>'}</w:pPr><w:r>${notes.styled ? "" : '<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/></w:rPr>'}<w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r></w:p>`,
-          )
-          .join("") +
+        codeLines(b.lines, notes.styled) +
         (b.seq
           ? `<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr>${numberedText(b.caption, b.seq, b.anchor)}</w:p>`
           : plain(b.caption, "Caption"))

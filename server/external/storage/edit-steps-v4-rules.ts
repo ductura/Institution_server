@@ -10,6 +10,7 @@ import { Step } from "@tiptap/pm/transform";
 
 import {
   BLOCK_ATOM_TYPES_V4,
+  BLOCK_ATOM_TYPES_V5,
   CITATION_ADDED_FIELDS_V5,
   LAYOUT_BLOCKS,
   LAYOUT_BLOCK_TYPES,
@@ -289,6 +290,10 @@ function richSchema(version: RichSchemaVersion): Schema {
     atom: true,
     attrs: attrsOf(req, opt),
   });
+  // A block only v5 has (v5 §2.28).
+  const music: Record<string, NodeSpec> = v5
+    ? { music: blockAtom(["notation", "source"], ["caption"]) }
+    : {};
   const schema = new Schema({
     topNode: "doc",
     nodes: {
@@ -329,6 +334,7 @@ function richSchema(version: RichSchemaVersion): Schema {
         ["align", "landscape", "widthPercent"],
         ["attachmentId", "attachmentSha256", "crop", "source", "title", ...added("image")],
       ),
+      ...music,
       text: { group: "inline" },
       citation: inlineAtom("citation"),
       footnote: inlineAtom("footnote"),
@@ -696,7 +702,7 @@ function* checkReplace(
     only !== null &&
     !slice.openStart &&
     !slice.openEnd &&
-    BLOCK_ATOM_TYPES_V4.has(only.type) &&
+    BLOCK_ATOM_TYPES_V5.has(only.type) &&
     only.attrs.nodeId !== null
   ) {
     const old = document.nodeAt(step.from);
@@ -937,7 +943,7 @@ const BLOCK_AND_ATOM_TYPES = [
 /** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
-  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", ...MARK_V5_ORDER])],
+  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", "music", ...MARK_V5_ORDER])],
 ]);
 
 const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;

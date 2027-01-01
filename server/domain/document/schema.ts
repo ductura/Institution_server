@@ -206,7 +206,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "pageBreak",
     ]),
   ],
-  // v5 has the blocks of v4; it adds fields and a mark, not blocks (contract v5 §1).
+  // v5 has the blocks of v4 and `music` (contract v5 §1 and §2.28).
   [
     DOCUMENT_SCHEMA_VERSION_V5,
     new Set<string>([
@@ -219,6 +219,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "image",
       "formula",
       "pageBreak",
+      "music",
     ]),
   ],
 ]);
@@ -1273,6 +1274,20 @@ export type QuoteNodeV5 = {
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
 export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
 
+/** The notations a music block is written in (§2.28). */
+export const MUSIC_NOTATIONS = ["abc", "musicxml"] as const;
+export type MusicNotation = (typeof MUSIC_NOTATIONS)[number];
+export const MAX_MUSIC_SOURCE_CODE_POINTS = 20000;
+export const MAX_MUSIC_CAPTION_CODE_POINTS = 500;
+/** A music block (§2.28): its source as the student wrote it, never read or changed here. */
+export type MusicNode = {
+  type: "music";
+  id: NodeId;
+  notation: MusicNotation;
+  source: string;
+  caption?: string;
+};
+
 export type DocumentNodeV5 =
   | ParagraphNodeV5
   | HeadingNodeV5
@@ -1284,7 +1299,8 @@ export type DocumentNodeV5 =
   | FormulaNode
   | PageBreakNode
   | TableNodeV5
-  | ImageNodeV5;
+  | ImageNodeV5
+  | MusicNode;
 
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;
