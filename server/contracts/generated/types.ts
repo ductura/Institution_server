@@ -4152,6 +4152,20 @@ export type Operations = {
     success: { status: 200; body: { "useInstitutionTemplate": boolean; "version": number | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "not_found" | "conflict" | "invalid_input" | "unavailable" | "forbidden";
   };
+  "teacher.change-criteria.get": {
+    params: { "documentId": string };
+    query: { "fromRevision": string; "toRevision": string };
+    body: undefined;
+    success: { status: 200; body: { "documentId": string; "fromRevision": number; "toRevision": number; "rubricVersion": number; "links": ({ "blockId": string; "criterionId": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "teacher.change-criterion.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "fromRevision": number; "toRevision": number; "blockId": string; "criterionId": string | null };
+    success: { status: 200; body: { "fromRevision": number; "toRevision": number; "rubricVersion": number; "blockId": string; "criterionId": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "teacher.comment-bank-entry.put": {
     params: { "entryId": string };
     query: undefined;

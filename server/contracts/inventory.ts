@@ -1397,6 +1397,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "server/contracts/routes/version-notes.ts",
   },
+  // OC-60 (docs/contracts/change-criteria-v1.md): the teacher's links of changes to criteria.
+  "app/api/teacher/works/[documentId]/change-criteria/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/change-criteria.ts",
+  },
   // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
   // live defence of a work; Ductus has no such route.
   "app/api/works/[documentId]/defence/route.ts": {

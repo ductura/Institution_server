@@ -324,6 +324,8 @@ describe("route inventory", () => {
       "teacher.work-rubric-passages-for-version.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/version/route.ts is not in the inventory",
       "teacher.work-rubric-examples.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts is not in the inventory",
       "teacher.work-rubric-examples-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/submission/route.ts is not in the inventory",
+      "teacher.change-criteria.get: app/api/teacher/works/[documentId]/change-criteria/route.ts is not in the inventory",
+      "teacher.change-criterion.put: app/api/teacher/works/[documentId]/change-criteria/route.ts is not in the inventory",
       "course.aggregate.get: app/api/courses/[id]/aggregate/route.ts is not in the inventory",
       "ops.pilot-metrics.get: app/api/ops/pilot-metrics/route.ts is not in the inventory",
       "institution.usage-metrics.get: app/api/institution/usage-metrics/route.ts is not in the inventory",

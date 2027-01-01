@@ -731,6 +731,7 @@ export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRetentionRoutes } from "./work-retention.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export { workRubricAidRoutes } from "./work-rubric-aid.ts";
+export { CHANGE_CRITERIA_MAX, changeCriteriaRoutes } from "./change-criteria.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,

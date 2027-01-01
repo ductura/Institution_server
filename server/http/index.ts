@@ -86,6 +86,7 @@ export {
 export { createAssignmentCodeTestsRoutesFor } from "./assignment-code-tests/index.ts";
 export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
 export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
+export { createChangeCriteriaRoutesFor } from "./change-criteria/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
 export { createAssignmentTitlePageRoutesFor } from "./assignment-title-page/index.ts";

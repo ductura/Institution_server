@@ -6883,6 +6883,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_student_studio(text)'), ('collaboration.save_student_studio(text,bigint,text)'),
   -- ED-POB-54-SRV: 532-version-note.sql covers each role, the mentor, a team member, input and submission.
   ('collaboration.list_version_notes(text,bigint,integer)'), ('collaboration.set_version_note(text,bigint,text)'),
+  -- OC-60: 581-change-criteria.sql covers each role, scope, input, rubric versions and submission.
+  ('collaboration.list_change_criteria(text,bigint,bigint)'), ('collaboration.save_change_criterion(text,bigint,bigint,text,text)'),
   -- R-13-SRV: 540-replay-moments.sql covers each role, the mentor and the relation; a team member is in 502.
   ('app.read_replay_moments(text)'),
   -- R-155: 575-work-rules-at-start.sql covers each role, the mentor and the relation.

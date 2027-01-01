@@ -1491,6 +1491,13 @@ export {
   type VersionNotes,
 } from "./version-notes/index.ts";
 export {
+  CHANGE_CRITERIA_LIMIT,
+  type ChangeCriteria,
+  type ChangeCriterionLink,
+  type ChangeCriterionWrite,
+  createChangeCriteria,
+} from "./change-criteria/index.ts";
+export {
   COURSE_ROLLOUT_STATES,
   COURSE_ROLLOUTS_MAX,
   createCourseRollouts,

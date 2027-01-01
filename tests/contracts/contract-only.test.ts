@@ -155,6 +155,7 @@ import {
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
+  createChangeCriteriaRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
@@ -1699,6 +1700,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createWorkRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createChangeCriteriaRoutesFor(databases.main)",
+    ids: ["teacher.change-criteria.get", "teacher.change-criterion.put"],
+    routes: () => createChangeCriteriaRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createWorkTemplateRoutesFor(databases.main)",
     ids: [
       "institution.work-template.get",
@@ -2484,6 +2490,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-grade.put",
       "student.work-grade.get",
       "teacher.course-work-grades.get",
+      "teacher.change-criteria.get",
+      "teacher.change-criterion.put",
       "institution.work-template.get",
       "institution.work-template.put",
       "institution.work-template-second.get",

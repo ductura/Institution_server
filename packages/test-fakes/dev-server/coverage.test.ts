@@ -850,6 +850,15 @@ const PENDING_REQUEST = {
   kind: "extension" as const,
   proposedAt: "2030-01-01T12:00:00.000Z",
 };
+/** The work at version 2 with the saved document of version 1. */
+const secondVersion = (state: State) => {
+  const work = state.works.find((w) => w.documentId === IDS.document);
+  const document = work?.versionSnapshots.get(1);
+  if (work !== undefined && document !== undefined) {
+    work.revision = 2;
+    work.versionSnapshots.set(2, document);
+  }
+};
 const pinPortableSubmission = (state: State) => {
   const receipt = state.works.find((work) => work.submissionReceipt !== null)?.submissionReceipt;
   if (receipt) Object.assign(receipt.payload, { submissionId: PORTABLE_SUBMISSION });
@@ -5065,14 +5074,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "work.compare.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
-    prepare: (state) => {
-      const work = state.works.find((w) => w.documentId === IDS.document);
-      const document = work?.versionSnapshots.get(1);
-      if (work !== undefined && document !== undefined) {
-        work.revision = 2;
-        work.versionSnapshots.set(2, document);
-      }
-    },
+    prepare: secondVersion,
     request: { path: `/api/v1/works/${IDS.document}/compare?from=1&to=2`, as: "student" },
   },
   "work.messages.get": {
@@ -6489,6 +6491,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { level: 1, note: "Napomena." },
+    },
+  },
+  "teacher.change-criteria.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    prepare: secondVersion,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/change-criteria?fromRevision=1&toRevision=2`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.change-criterion.put": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    prepare: secondVersion,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/change-criteria`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { fromRevision: 1, toRevision: 2, blockId: "blok-1", criterionId: "sources" },
     },
   },
   "teacher.work-rubric-aids.get": {
