@@ -1,4 +1,4 @@
-import { degrees, PDFDocument, rgb, StandardFonts } from "@cantoo/pdf-lib";
+import { degrees, PDFDocument, PDFName, rgb, StandardFonts } from "@cantoo/pdf-lib";
 
 import type { ExportSnapshot } from "../../../domain/index.ts";
 import type { ExportLabels, WorkImageLoader } from "../index.ts";
@@ -49,6 +49,10 @@ async function stampPages(document: PDFDocument, text: string) {
 /** Two pages side by side on a sheet turned by a quarter, each scaled to its half. */
 async function twoPerSheet(source: PDFDocument): Promise<PDFDocument> {
   const sheets = await PDFDocument.create();
+  // A page with nothing on it has no content to embed until it is given an empty one.
+  for (const page of source.getPages()) {
+    if (page.node.Contents() === undefined) page.drawRectangle({ width: 0, height: 0, opacity: 0 });
+  }
   const pages = await sheets.embedPages(source.getPages());
   const first = source.getPage(0).getSize();
   const width = Math.max(first.width, first.height);
@@ -83,6 +87,8 @@ export async function layOutPdf(
   if (selection !== null && selection.length < documentPages) {
     // A new file, so nothing from the pages left out stays inside it.
     const part = await PDFDocument.create();
+    // A link (a table of contents) points at another page and would drag its copy along.
+    for (const index of selection) document.getPage(index).node.delete(PDFName.of("Annots"));
     for (const page of await part.copyPages(document, selection)) part.addPage(page);
     document = part;
   }

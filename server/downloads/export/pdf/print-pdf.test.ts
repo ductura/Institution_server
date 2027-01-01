@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
+import { PDFDict, PDFDocument, PDFName, StandardFonts } from "@cantoo/pdf-lib";
 import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 
@@ -49,6 +49,40 @@ describe("laying out a PDF for printing", () => {
     );
     expect(await pageTexts(printed.pdf)).toEqual(["Stranica2", "Stranica5", "Stranica6"]);
     expect(printed).toMatchObject({ documentPages: 6, pageCount: 3 });
+  });
+
+  it("keeps nothing of a page left out, even when a chosen page links to it", async () => {
+    const source = await PDFDocument.load(await work(3));
+    const [first, , third] = source.getPages();
+    const link = source.context.obj({
+      ["Type"]: "Annot",
+      ["Subtype"]: "Link",
+      ["Rect"]: [0, 0, 10, 10],
+      ["Dest"]: [third!.ref, "Fit"],
+    });
+    first!.node.set(PDFName.of("Annots"), source.context.obj([source.context.register(link)]));
+
+    const printed = await layOutPdf(
+      Buffer.from(await source.save()),
+      { pages: [range(1)], pagesPerSheet: 1 },
+      null,
+    );
+    const kept = (await PDFDocument.load(printed.pdf)).context
+      .enumerateIndirectObjects()
+      .filter(([, object]) => object instanceof PDFDict)
+      .filter(([, object]) => (object as PDFDict).get(PDFName.of("Type")) === PDFName.of("Page"));
+    expect(kept).toHaveLength(1);
+  });
+
+  it("puts an empty page on a shared sheet", async () => {
+    const source = await PDFDocument.create();
+    source.addPage();
+    const printed = await layOutPdf(
+      Buffer.from(await source.save()),
+      { pages: null, pagesPerSheet: 2 },
+      null,
+    );
+    expect(printed.pageCount).toBe(1);
   });
 
   it("puts two marked pages side by side on a turned sheet", async () => {
