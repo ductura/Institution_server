@@ -1,6 +1,6 @@
 import { continuesImageGroup } from "../../domain/index.ts";
 import { boxCounter } from "./box-numbers.ts";
-import { appendixNumberer, captionCounter } from "./appendix.ts";
+import { appendixNumberer, captionCounter, topChapterLevel } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -77,6 +77,7 @@ export function referencesOf(
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
   const appendixOf = appendixNumberer(labels.appendix ?? "");
+  const top = topChapterLevel(doc.nodes);
   const captions = captionCounter();
   let image = "";
   // A cross reference to any image of a group goes to the caption of the figure.
@@ -110,7 +111,7 @@ export function referencesOf(
       } else {
         counters[n.level - 1] = (counters[n.level - 1] ?? 0) + 1;
         counters.fill(0, n.level);
-        const number = counters.slice(0, n.level).join(".");
+        const number = counters.slice(top - 1, n.level).join(".");
         targets.set(n.id, { kind: "heading", full: number, number });
       }
     } else if (n.type === "box" && n.kind !== "proof") {
