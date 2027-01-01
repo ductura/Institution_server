@@ -9,6 +9,8 @@
 import { isPlainObject } from "../json/index.ts";
 import {
   CHART_KINDS,
+  CHART_REGRESSIONS,
+  MAX_TABLE_CELLS,
   COVER_FIELD_MAX,
   DOCUMENT_SCHEMA_VERSION_V5,
   IMAGE_ALIGNS,
@@ -18,6 +20,7 @@ import {
   isCrossReferenceTarget,
   isSourceId,
   type ChartKind,
+  type ChartRegression,
   type ChartSource,
   type DocumentCover,
   type ImageCrop,
@@ -50,7 +53,13 @@ export const IMAGE_FIELDS_V5 = new Set([
   "usageRight",
   "license",
 ]);
-const CHART_SOURCE_FIELDS = new Set(["kind", "tableId", "tableSha256"]);
+const CHART_SOURCE_FIELDS = new Set([
+  "kind",
+  "tableId",
+  "tableSha256",
+  "errorColumns",
+  "regression",
+]);
 const COVER_FIELDS = new Set(Object.keys(COVER_FIELD_MAX));
 const CROP_SIDES = ["bottom", "left", "right", "top"] as const;
 const SHA256_HEX = /^[0-9a-f]{64}$/;
@@ -159,7 +168,35 @@ function validateChartSource(
     errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
     return null;
   }
-  return { kind: kind as ChartKind, tableId, tableSha256 };
+  const extra: Pick<ChartSource, "errorColumns" | "regression"> = {};
+  if (Object.hasOwn(value, "errorColumns")) {
+    const columns = value.errorColumns;
+    if (kind === "pie" || !isColumnList(columns)) {
+      errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
+      return null;
+    }
+    extra.errorColumns = [...columns];
+  }
+  if (Object.hasOwn(value, "regression")) {
+    const { regression } = value;
+    if (kind !== "scatter" || !(CHART_REGRESSIONS as readonly unknown[]).includes(regression)) {
+      errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
+      return null;
+    }
+    extra.regression = regression as ChartRegression;
+  }
+  return { kind: kind as ChartKind, tableId, tableSha256, ...extra };
+}
+
+/** Distinct column indexes of a table, at least one. */
+function isColumnList(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= MAX_TABLE_CELLS &&
+    value.every((column) => isInteger(column, 0, MAX_TABLE_CELLS - 1)) &&
+    new Set(value).size === value.length
+  );
 }
 
 function validateCrop(value: unknown, path: string, errors: ValidationError[]): ImageCrop | null {

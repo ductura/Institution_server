@@ -95,6 +95,7 @@ describe("document/format-v5.json", () => {
       ],
       chartKinds: ["bar", "line", "scatter", "pie"],
       imageUsageRights: ["own", "licence", "permission", "publicDomain"],
+      chartRegressions: ["linear"],
       sourceRequired: ["id", "type", "title"],
       sourceOptional: ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
       sourceTypeFields: {

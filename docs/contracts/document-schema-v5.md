@@ -132,19 +132,21 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 }
 ```
 
-- Neobavezno polje na `image` nacrtanoj iz tablice istog rada. Zatvoren objekt s točno tri polja:
+- Neobavezno polje na `image` nacrtanoj iz tablice istog rada. Zatvoren objekt s tri obavezna i dva neobavezna polja:
 
-| Polje         | Pravilo                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| `kind`        | `"bar"`, `"line"`, `"scatter"` ili `"pie"` (`CHART_KINDS`)                                               |
-| `tableId`     | `id` tablice, UUID v4 malim slovima, u obliku `targetId` unakrsne poveznice (ugovor v3, odjeljak 3.4)    |
-| `tableSha256` | 64 mala heksadekadska znaka: SHA-256 JCS-a objekta `{"header": …, "rows": …}` tablice u trenutku crtanja |
+| Polje          | Pravilo                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `kind`         | `"bar"`, `"line"`, `"scatter"` ili `"pie"` (`CHART_KINDS`)                                                    |
+| `tableId`      | `id` tablice, UUID v4 malim slovima, u obliku `targetId` unakrsne poveznice (ugovor v3, odjeljak 3.4)         |
+| `tableSha256`  | 64 mala heksadekadska znaka: SHA-256 JCS-a objekta `{"header": …, "rows": …}` tablice u trenutku crtanja      |
+| `errorColumns` | neobavezno: indeksi stupaca tablice (od `0`, različiti, barem jedan) s pogreškama, redom po nizu; ne uz `pie` |
+| `regression`   | neobavezno, samo uz `scatter`: `"linear"`                                                                     |
 
 - Polje koje nedostaje ili nije valjano daje `IMAGE_CHART_SOURCE_INVALID` na `chartSource`, a višak ključa `UNKNOWN_FIELD`.
 - **Kad se tablica promijeni.** Klijent iz sadašnje tablice s tim `id` računa isti hash; različit hash znači da su se podaci promijenili i da smije ponuditi osvježavanje. Naslov, boje, pruge, spajanja i širine nisu u hashu, jer ne mijenjaju grafikon.
 - Poslužitelj **ne** provjerava postoji li tablica ni slaže li se hash: promijenjena ili obrisana tablica je stanje koje polje treba pokazati, a ne pogreška dokumenta. `chartSource` nije dokaz podrijetla slike i ne ulazi ni u kakvu tvrdnju o radu.
 - Izvor se ne prikazuje u tekstu; vidljivi „Izvor: …” ostaje `source`.
-- **Vrste.** `bar` su stupci, `line` linija, `scatter` točke (raspršeni grafikon), a `pie` krug. Prve dvije vrste vrijede od početka polja, `scatter` i `pie` od ugovora API-ja 1.527.0. Vrste s pogreškama i pravcem regresije još nema.
+- **Vrste.** `bar` su stupci, `line` linija, `scatter` točke (raspršeni grafikon), a `pie` krug. Prve dvije vrste vrijede od početka polja, `scatter` i `pie` od ugovora API-ja 1.527.0. Stupce pogrešaka i pravac regresije nose `errorColumns` i `regression` od ugovora 1.545.0; crta ih klijent, a tekstualni opis ulazi u `alt`. Poslužitelj ne provjerava postoje li ti stupci u tablici.
 - **Podaci koji ne pristaju vrsti.** Grafikon crta klijent, pa prije crtanja on provjerava podatke, i kad ne pristaju, sliku ne crta nego kaže zašto i u kojem retku:
   - `scatter`: prvi stupac i barem još jedan su brojevi (x i y), s barem dvije potpune točke. Redak bez broja nije točka na nuli; ne crta se, a klijent kaže koliko je redaka izostavio.
   - `pie`: točno jedan stupac brojeva, bez praznih i negativnih vrijednosti, sa zbrojem većim od nule.

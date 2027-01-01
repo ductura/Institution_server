@@ -51,6 +51,8 @@ export type DocumentFormatV5 = {
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
   readonly imageUsageRights: readonly string[];
+  /** The `regression` of a scatter `chartSource` (ED-POB-140). */
+  readonly chartRegressions: readonly string[];
   /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
   readonly sourceRequired: readonly string[];
   /** The optional fields of every source, whatever its type. */
@@ -122,6 +124,7 @@ const KEYS = [
   "bulletListStyles",
   "cellVerticalAlignments",
   "chartKinds",
+  "chartRegressions",
   "citationAddedFields",
   "citationLocatorKinds",
   "citationPurposes",
@@ -290,6 +293,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     refusedMacroCommands: names(value.refusedMacroCommands, "refusedMacroCommands", /^[A-Za-z]+$/u),
     chartKinds: words("chartKinds"),
     imageUsageRights: names(value.imageUsageRights, "imageUsageRights"),
+    chartRegressions: words("chartRegressions"),
     sourceRequired: names(value.sourceRequired, "sourceRequired"),
     sourceOptional: names(value.sourceOptional, "sourceOptional"),
     sourceTypeFields: typeFields("sourceTypeFields"),
