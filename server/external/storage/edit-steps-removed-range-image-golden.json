@@ -1,0 +1,306 @@
+{
+  "about": "Removed ranges of ductus-edit-steps-v5 with an image and the paragraph after it, as the editor signs them: `removedRange` is the slice JSON, `removedSha256` the SHA-256 of its JCS (RFC 8785) UTF-8 bytes. Derived outside the repository code (Python json.dumps with sorted keys and hashlib); never regenerate from the code under test. Invented data.",
+  "vectors": [
+    {
+      "name": "image-with-usage-right-and-licence-and-paragraph",
+      "document": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+            "align": "left",
+            "landscape": false,
+            "widthPercent": 60,
+            "usageRight": "publicDomain",
+            "license": "CC BY 4.0"
+          },
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+            "children": [
+              {
+                "type": "text",
+                "text": "Poslije slike.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "from": 8,
+      "to": 25,
+      "removedRange": {
+        "content": [
+          {
+            "type": "image",
+            "attrs": {
+              "align": "left",
+              "landscape": false,
+              "widthPercent": 60,
+              "attachmentId": null,
+              "attachmentSha256": null,
+              "crop": null,
+              "source": null,
+              "title": null,
+              "alt": null,
+              "chartSource": null,
+              "license": "CC BY 4.0",
+              "usageRight": "publicDomain",
+              "wrap": null,
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+              "align": null,
+              "indent": null,
+              "variantGroup": null,
+              "layout": null,
+              "definition": null,
+              "style": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Poslije slike."
+              }
+            ]
+          }
+        ]
+      },
+      "removedSha256": "9b77d863d326682030a4d0d53457e892d32a8695accffbecef0ae23061b4ecd4",
+      "documentAfter": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "image-with-licence-only-and-paragraph",
+      "document": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+            "align": "left",
+            "landscape": false,
+            "widthPercent": 60,
+            "license": "CC BY 4.0"
+          },
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+            "children": [
+              {
+                "type": "text",
+                "text": "Poslije slike.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "from": 8,
+      "to": 25,
+      "removedRange": {
+        "content": [
+          {
+            "type": "image",
+            "attrs": {
+              "align": "left",
+              "landscape": false,
+              "widthPercent": 60,
+              "attachmentId": null,
+              "attachmentSha256": null,
+              "crop": null,
+              "source": null,
+              "title": null,
+              "alt": null,
+              "chartSource": null,
+              "license": "CC BY 4.0",
+              "usageRight": null,
+              "wrap": null,
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+              "align": null,
+              "indent": null,
+              "variantGroup": null,
+              "layout": null,
+              "definition": null,
+              "style": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Poslije slike."
+              }
+            ]
+          }
+        ]
+      },
+      "removedSha256": "b0cc6fe7e62c1c7ed9aec14d6fe89063ec75e7c02fc9af333c5708971bfceb54",
+      "documentAfter": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "image-with-usage-right-only-and-paragraph",
+      "document": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+            "align": "left",
+            "landscape": false,
+            "widthPercent": 60,
+            "usageRight": "own"
+          },
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+            "children": [
+              {
+                "type": "text",
+                "text": "Poslije slike.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "from": 8,
+      "to": 25,
+      "removedRange": {
+        "content": [
+          {
+            "type": "image",
+            "attrs": {
+              "align": "left",
+              "landscape": false,
+              "widthPercent": 60,
+              "attachmentId": null,
+              "attachmentSha256": null,
+              "crop": null,
+              "source": null,
+              "title": null,
+              "alt": null,
+              "chartSource": null,
+              "license": null,
+              "usageRight": "own",
+              "wrap": null,
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+              "align": null,
+              "indent": null,
+              "variantGroup": null,
+              "layout": null,
+              "definition": null,
+              "style": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Poslije slike."
+              }
+            ]
+          }
+        ]
+      },
+      "removedSha256": "9bcab96518f8bdf4014727ea50587e75096faab66c7a3c391c520b5c730b106e",
+      "documentAfter": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
