@@ -11,6 +11,7 @@
 // outcomes, never thrown: ZD401 unauthorized, ZD403 not_found (one answer for
 // every refusal, C-23), ZD422 invalid_input. Anything else is thrown.
 import {
+  hasUnwrittenSourceField,
   isPlainObject,
   isSourceDoi as isWorkSourceDoi,
   isSourceIsbn as isWorkSourceIsbn,
@@ -137,8 +138,11 @@ function recordV5Of(value: unknown): DocumentSourceV5 | undefined {
   const errors: ValidationError[] = [];
   const [source] = validateSources([value], errors, 5);
   // The routes of today's client hold the four types it reads; the added ones (v5 §2.12.1) are
-  // neither saved nor listed here, and the database refuses them on this path too (ZD422).
-  return errors.length === 0 && isSourceType(source?.type) ? source : undefined;
+  // neither saved nor listed here, and the database refuses them on this path too (ZD422). Nor is
+  // a source with a field that client does not read (SOURCE_FIELDS_NOT_WRITTEN).
+  return errors.length === 0 && isSourceType(source?.type) && !hasUnwrittenSourceField(source)
+    ? source
+    : undefined;
 }
 
 type Checked = {

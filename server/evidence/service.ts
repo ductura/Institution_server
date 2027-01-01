@@ -26,6 +26,7 @@ import {
   type EvidenceSegmentDescriptorV2,
   evidenceTransactionFormatOfWork,
   exceedsEvidenceSegmentLimit,
+  hasUnwrittenSourceField,
   holdsOnlyWrittenSources,
   isClientInterruption,
   isEvidenceSegmentDescriptorV2,
@@ -52,7 +53,7 @@ import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
 import { studioLinksOf } from "./studio-links.ts";
 
-/** Whether a `sourceSet` step sets a source of a type not written yet; the steps are not parsed here. */
+/** Whether a `sourceSet` step sets a source of a type or with a field not written yet; the steps are not parsed here. */
 function setsUnwrittenSource(events: EvidenceSegment["events"]): boolean {
   return events.some(
     ({ steps }) =>
@@ -60,7 +61,11 @@ function setsUnwrittenSource(events: EvidenceSegment["events"]): boolean {
       steps.some((step) => {
         if (!isPlainObject(step) || step.stepType !== "sourceSet") return false;
         const { source } = step;
-        return isPlainObject(source) && SOURCE_TYPES_NOT_WRITTEN.some((t) => t === source.type);
+        return (
+          isPlainObject(source) &&
+          (SOURCE_TYPES_NOT_WRITTEN.some((t) => t === source.type) ||
+            hasUnwrittenSourceField(source))
+        );
       }),
   );
 }

@@ -102,7 +102,7 @@ describe("document/format-v5.json", () => {
           complete: ["authors", "year", "title", "editors", "bookTitle", "place", "publisher"],
           other: [],
         },
-        web: { complete: ["authors", "year", "title", "url", "accessed"], other: [] },
+        web: { complete: ["authors", "year", "title", "url", "accessed"], other: ["archiveUrl"] },
       },
       maxSourceEditionCodePoints: 100,
       maxSourceSeriesCodePoints: 300,
