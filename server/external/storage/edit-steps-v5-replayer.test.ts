@@ -15,6 +15,7 @@ import {
   TABLE_LOOK_FIELDS,
   TABLE_FORMULA_FIELDS,
   TABLE_NOTE_FIELDS,
+  TABLE_DECIMAL_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
   type JcsJsonValue,
@@ -597,6 +598,7 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ],
   ["lineStyle", TABLE, "noVertical", undefined],
   ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
+  ["decimalColumns", TABLE, [1], [0, 1]],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
   ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
@@ -672,6 +674,7 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
       ...TABLE_CELL_ALIGN_FIELDS,
       ...TABLE_NOTE_FIELDS,
       ...TABLE_FORMULA_FIELDS,
+      ...TABLE_DECIMAL_FIELDS,
     ],
   },
 };
@@ -1382,5 +1385,69 @@ describe("fields of a code block (v5 §2.31)", () => {
   it("still refuses a line past the text of the block", () => {
     const { steps } = withAttrs(codeState(), { highlightLines: [{ from: 2, to: 4 }] });
     expect(() => replayer.toCanonical(replayer.apply(codeState(), event(steps)))).toThrow();
+  });
+});
+
+describe("form of a cross reference and id of a footnote (§2.34)", () => {
+  const atom = (type: string, attrs: object) => schema.nodes[type]!.create(attrs);
+  const put = (state: EditStepsV4Document, pos: number, node: PmNode) =>
+    play(state, (tr) => tr.insert(pos, node)).state;
+  const childrenOf = (state: EditStepsV4Document, block = 0) =>
+    (canonicalOf(state).nodes[block] as { children: unknown[] }).children;
+
+  it("go in, change by a replaced atom and come off, and the document has them only as values", () => {
+    let state = put(zero(), 1, atom("footnote", { text: "Bilješka.", id: X1 }));
+    state = put(state, 2, atom("crossReference", { targetId: X1, form: "number" }));
+    const note = { type: "footnote", text: "Bilješka.", id: X1 };
+    expect(childrenOf(state)).toEqual([
+      note,
+      { type: "crossReference", targetId: X1, form: "number" },
+    ]);
+    const canonical = replayer.toCanonical(state);
+    expect(validateDocumentV5(canonical).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(canonical))).toEqual(canonical);
+    const changed = play(state, (tr) =>
+      tr.replaceWith(2, 3, atom("crossReference", { targetId: X1, form: "page" })),
+    ).state;
+    expect(childrenOf(changed)[1]).toMatchObject({ form: "page" });
+    const plain = play(changed, (tr) =>
+      tr.replaceWith(2, 3, atom("crossReference", { targetId: X1 })),
+    ).state;
+    expect(childrenOf(plain)).toEqual([note, { type: "crossReference", targetId: X1 }]);
+  });
+
+  it("are signed only in a range that has a value, each apart from the other", () => {
+    let state = put(zero(), 1, atom("footnote", { text: "Bilješka." }));
+    state = put(state, 2, atom("crossReference", { targetId: X1, form: "page" }));
+    state = put(state, 3, atom("crossReference", { targetId: X1 }));
+    const range = state.doc.slice(1, 4).toJSON() as { content: { attrs: object }[] };
+    const sign = (without: (attrs: Record<string, unknown>) => void) => {
+      const copy = structuredClone(range);
+      for (const { attrs } of copy.content) without(attrs as Record<string, unknown>);
+      return sha256(canonicalizeJcs(copy as unknown as JcsJsonValue));
+    };
+    const remove = (removedSha256: string) =>
+      replayer.apply(state, event([{ stepType: "replace", from: 1, to: 4, removedSha256 }]));
+    // As the editor signs it: the unvalued form is null, the unvalued id is not there.
+    const web = sign((attrs) => delete attrs.id);
+    expect(childrenOf(remove(web))).toEqual([]);
+    // A form the document holds is never dropped from the claim.
+    const dropped = sign((attrs) => {
+      delete attrs.id;
+      delete attrs.form;
+    });
+    expect(() => remove(dropped)).toThrow(/removed_range_hash/);
+  });
+
+  it("refuses an id a footnote or a block already has, hashed in parts as whole", () => {
+    const two = put(withSecond("Drugi odlomak."), 1, atom("footnote", { text: "Prva.", id: X1 }));
+    expect(replayer.digest(two).sha256).toBe(sha256(canonicalizeJcs(replayer.toCanonical(two))));
+    for (const id of [X1, P0, P1]) {
+      const tr = new Transform(two.doc);
+      tr.insert(at(tr.doc, P1) + 1, atom("footnote", { text: "Druga.", id }));
+      const next = replayer.apply(two, event(record(tr)));
+      expect(() => replayer.toCanonical(next), id).toThrow(/invalid_document/);
+      expect(() => replayer.digest(next), id).toThrow(/invalid_document/);
+    }
   });
 });

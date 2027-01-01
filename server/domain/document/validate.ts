@@ -203,6 +203,10 @@ export const VALIDATION_ERROR_CODES = [
   "MUSIC_CAPTION_INVALID",
   // A value the printed work fills in (v5 §2.32), appended likewise.
   "FIELD_KIND_INVALID",
+  // Decimal columns (v5 §2.33), appended likewise.
+  "TABLE_DECIMAL_COLUMNS_INVALID",
+  // `form` of a cross reference (v5 §2.34), appended likewise.
+  "CROSS_REFERENCE_FORM_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

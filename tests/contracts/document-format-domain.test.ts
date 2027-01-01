@@ -14,6 +14,7 @@ import {
   CITATION_LOCATOR_KINDS,
   CITATION_PURPOSES,
   COLUMN_WIDTH_UNIT,
+  CROSS_REFERENCE_FORMS,
   DOCUMENT_COLORS,
   DOCUMENT_COLOR_HEX,
   DOCUMENT_SCHEMA_VERSION_V5,
@@ -119,6 +120,7 @@ describe("document/format-v5.json and the domain", () => {
     // The whole table takes any but the first, which is what absence means.
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments.slice(1)).toEqual(TABLE_VERTICAL_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
+    expect(DOCUMENT_FORMAT_V5.crossReferenceForms).toEqual(CROSS_REFERENCE_FORMS);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
   });
 

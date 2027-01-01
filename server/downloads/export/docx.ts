@@ -40,7 +40,9 @@ import { workBudget, type WorkBudget } from "./tex-limit.ts";
 import {
   bookmark,
   headingNumber,
+  noteField,
   numberedText,
+  pageField,
   refField,
   seqField,
   v5Styles,
@@ -125,6 +127,13 @@ function run(r: ExportRun): string {
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}${textParts(r.text)}</w:r>`;
 }
 
+/** A cross reference: the page, the number of a footnote, or the name or number of a block. */
+function reference(r: ExportRun, anchor: string): string {
+  if (r.page !== undefined)
+    return run({ ...r, text: `${r.page} ` }) + pageField(anchor, run({ ...r, text: "?" }));
+  return (r.noteRef === undefined ? refField : noteField)(anchor, run(r));
+}
+
 const equation = (tex: string, notes: Notes): string | null =>
   texToOmml(tex, false, { work: notes.formulas }, notes.aligns, notes.macros);
 
@@ -151,7 +160,7 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
           const instr = r.field === "pageCount" ? "NUMPAGES" : "NUMWORDS";
           return `<w:fldSimple w:instr=" ${instr} ">${run({ ...r, text: r.text || "1" })}</w:fldSimple>`;
         }
-        if (r.ref !== undefined) return refField(r.ref, run(r));
+        if (r.ref !== undefined) return reference(r, r.ref);
         if (r.href === undefined) return run(r);
         links.push(r.href);
         return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
@@ -173,7 +182,7 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
   notes.xml.push(
     `<w:footnote w:id="${note.number}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r>${sup}<w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${runs(note.runs, notes.links, notes, true)}</w:p></w:footnote>`,
   );
-  return `<w:r>${sup}<w:footnoteReference w:id="${note.number}"/></w:r>`;
+  return bookmark(note.anchor, `<w:r>${sup}<w:footnoteReference w:id="${note.number}"/></w:r>`);
 }
 
 const plain = (text: string, style?: string, jc?: string): string =>
@@ -215,10 +224,17 @@ function block(
       const numbered = !b.number;
       const plainRun = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
+      // "Prilog A": the letter has a bookmark of its own when a reference shows only that.
+      const numberRuns = (text: string) => {
+        const at = text.lastIndexOf(" ") + 1;
+        return b.numberAnchor === undefined
+          ? plainRun(text)
+          : plainRun(text.slice(0, at)) + bookmark(b.numberAnchor, plainRun(text.slice(at)));
+      };
       const typed = numbered
         ? ""
         : b.anchor
-          ? bookmark(b.anchor, plainRun(b.number)) + plainRun(" ")
+          ? bookmark(b.anchor, numberRuns(b.number)) + plainRun(" ")
           : plainRun(`${b.number} `);
       const number =
         typed === "" || notes.headingNumbers === undefined
@@ -226,7 +242,7 @@ function block(
           : headingNumber(++notes.headingNumbers, typed);
       const marked = b.anchor === undefined ? undefined : notes.appendixMarks?.get(b.anchor);
       const mark = marked === undefined ? "" : wordEntryMark(marked);
-      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${mark}${number}${runs(b.runs, links, notes)}</w:p>`;
+      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${mark}${number}${bookmark(b.headingAnchor, runs(b.runs, links, notes))}</w:p>`;
     }
     case "paragraph": {
       const xml = `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;

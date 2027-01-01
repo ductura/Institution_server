@@ -225,6 +225,7 @@ const FIELDS: [string, object][] = [
   ["cellAligns", table({ cellAligns: [{ row: 0, column: 1, horizontal: "center" }] })],
   ["lineStyle", table({ lineStyle: "noVertical" })],
   ["note", table({ note: "Podaci su izmišljeni." })],
+  ["decimalColumns", table({ decimalColumns: [1] })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -290,6 +291,8 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["note", table({ note: "" })],
       ["cellAligns[0]", table({ cellAligns: [{ row: 9, column: 0, vertical: "top" }] })],
       ["cellAligns", table({ cellAligns: null })],
+      ["decimalColumns", table({ decimalColumns: [] })],
+      ["decimalColumns", table({ decimalColumns: [9] })],
     ];
     for (const [field, atom] of wrong) {
       expect(v5(insert([atom]))).toEqual({
@@ -681,5 +684,53 @@ describe("formulaMacrosSet (§9, point 11)", () => {
       code: "unknown_step_type",
       path: "$[0].stepType",
     });
+  });
+});
+
+describe("form of a cross reference and id of a footnote (§2.34)", () => {
+  const atom = (type: string, attrs: object) =>
+    insert([{ type: "paragraph", attrs: { nodeId: null }, content: [{ type, ...attrs }] }]);
+  const path = "$[0].slice.content[0].content[0]";
+
+  it("reads each with sorted keys, and leaves out what is not there", () => {
+    const read = (type: string, attrs: object) => {
+      const result = v5(atom(type, attrs));
+      return result.ok ? JSON.stringify(result.steps) : result.code;
+    };
+    for (const form of ["short", "number", "page"]) {
+      expect(read("crossReference", { targetId: P1, form })).toContain(
+        `[{"form":"${form}","targetId":"${P1}","type":"crossReference"}]`,
+      );
+    }
+    expect(read("crossReference", { targetId: P1 })).toContain(
+      `[{"targetId":"${P1}","type":"crossReference"}]`,
+    );
+    expect(read("footnote", { text: "Bilješka.", id: P1 })).toContain(
+      `[{"id":"${P1}","text":"Bilješka.","type":"footnote"}]`,
+    );
+  });
+
+  it("refuses null and every other value with the path of the field", () => {
+    for (const form of ["full", null, ""]) {
+      expect(v5(atom("crossReference", { targetId: P1, form }))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: `${path}.form`,
+      });
+    }
+    for (const id of ["", null, P1.toUpperCase()]) {
+      expect(v5(atom("footnote", { text: "Bilješka.", id }))).toEqual({
+        ok: false,
+        code: "invalid_node_id",
+        path: `${path}.id`,
+      });
+    }
+  });
+
+  it("is unknown to the steps of v4", () => {
+    expect(refused(v4(atom("crossReference", { targetId: P1, form: "page" })))).toBe(
+      "unknown_field",
+    );
+    expect(refused(v4(atom("footnote", { text: "Bilješka.", id: P1 })))).toBe("unknown_field");
   });
 });

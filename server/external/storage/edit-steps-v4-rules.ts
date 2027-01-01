@@ -45,6 +45,7 @@ import {
   TABLE_FORMULA_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
+  TABLE_DECIMAL_FIELDS,
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
@@ -139,8 +140,12 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
   Object.fromEntries([...required(req), ...optional(["nodeId", ...opt])]);
 
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
-const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
+const ADDED_ATOM_FIELDS_V5: Readonly<
+  Record<"citation" | "crossReference" | "footnote" | "image" | "table", readonly string[]>
+> = {
   citation: CITATION_ADDED_FIELDS_V5,
+  crossReference: ["form"],
+  footnote: ["id"],
   image: ["alt", "chartSource", "group", "license", "usageRight", "wrap"],
   table: [
     "columnWidths",
@@ -148,6 +153,7 @@ const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", read
     ...TABLE_CELL_ALIGN_FIELDS,
     ...TABLE_NOTE_FIELDS,
     ...TABLE_FORMULA_FIELDS,
+    ...TABLE_DECIMAL_FIELDS,
   ],
 };
 
@@ -165,6 +171,7 @@ const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const TABLE_NOTE: FieldGroup = [["table"], TABLE_NOTE_FIELDS];
 const TABLE_FORMULA: FieldGroup = [["table"], TABLE_FORMULA_FIELDS];
+const TABLE_DECIMAL: FieldGroup = [["table"], TABLE_DECIMAL_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
@@ -180,6 +187,18 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
 );
 /** `appendix` of a heading (§2.29) came after all the others. */
 const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
+/**
+ * `form` of a cross reference and `id` of a footnote (§2.34): every client signs
+ * each, apart from the other, only in a range that has a value of it. So they
+ * add no choice to the schemas below: without a value they are in none of the forms.
+ */
+const SIGNED_WITH_A_VALUE: Readonly<Record<RichSchemaVersion, readonly FieldGroup[]>> = {
+  4: [],
+  5: [
+    [["crossReference"], ["form"]],
+    [["footnote"], ["id"]],
+  ],
+};
 
 const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
 
@@ -206,19 +225,24 @@ const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "ro
  * Fields of v5 that today's editor writes only where the range holds a value of one (web
  * `withoutUnusedKeptAttrs`), with its schema otherwise whole but for `content` of a footnote.
  */
-const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS];
+const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS, TABLE_DECIMAL];
 const OMITTED_WHILE_UNUSED = [APPENDIX, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
 /**
  * What a schema may lack of `ADDED_WHILE_UNUSED`, in the order the passes over the older
  * schemas are tried: all of them or none, then a schema from between, which has `usageRight`,
- * then `license` too, then also the further fields of a code block.
+ * then `license` too, then also the further fields of a code block. The decimal
+ * columns of a table came last: a schema may lack only those, or have them and
+ * lack all of the others.
  */
 const ADDED_LACKED: readonly (readonly FieldGroup[])[] = [
   ADDED_WHILE_UNUSED,
   [],
+  // An editor that writes `decimalColumns` also where it holds no value.
+  ADDED_WHILE_UNUSED.slice(0, -1),
+  [TABLE_DECIMAL],
   ADDED_WHILE_UNUSED.slice(1),
   ADDED_WHILE_UNUSED.slice(2),
-  [TABLE_FORMULA],
+  [TABLE_FORMULA, TABLE_DECIMAL],
 ];
 
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
@@ -317,7 +341,7 @@ function richSchema(version: RichSchemaVersion): Schema {
   const cached = schemas.get(version);
   if (cached) return cached;
   const v5 = version === 5;
-  const added = (type: "citation" | "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
+  const added = (type: keyof typeof ADDED_ATOM_FIELDS_V5) => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
   const inlineAtom = (name: string) => ({
     group: "inline",
     inline: true,
@@ -325,7 +349,9 @@ function richSchema(version: RichSchemaVersion): Schema {
     attrs: Object.fromEntries([
       ...required(INLINE_ATOMS[name]!.required),
       ...optional(INLINE_ATOMS[name]!.optional),
-      ...optional(name === "citation" ? added(name) : []),
+      ...optional(
+        name === "inlineFormula" ? [] : added(name as "citation" | "crossReference" | "footnote"),
+      ),
     ]),
   });
   // The line break has no attributes and no marks (v5 §2.23).
@@ -580,7 +606,8 @@ export function* olderRemovedRangeForms(
   collect(range.content);
   const absent: FieldGroup[] = [];
   const valued = new Set<FieldGroup>();
-  const omitted = version === 5 ? OMITTED_WHILE_UNUSED : [];
+  const withValue = SIGNED_WITH_A_VALUE[version];
+  const omitted = [...(version === 5 ? OMITTED_WHILE_UNUSED : []), ...withValue];
   for (const group of new Set([...LACKED_BY_CLIENTS[version].flat(), ...omitted])) {
     const attrs = nodes.flatMap((node) => attrsWith(group, node));
     if (attrs.length === 0) continue;
@@ -594,12 +621,15 @@ export function* olderRemovedRangeForms(
   // Today's editor is tried first.
   const unused = bitsOf(omitted);
   if (unused !== 0) forms.add(unused | bitsOf([FOOTNOTE_CONTENT])).add(unused);
+  // Right after it, the same editor writing `decimalColumns` also where it holds no value.
+  const kept = bitsOf(omitted.filter((group) => group !== TABLE_DECIMAL));
+  if (kept !== 0) forms.add(kept | bitsOf([FOOTNOTE_CONTENT])).add(kept);
   // Then each older schema. A schema without a field the range has a value of did not sign it.
   const older = LACKED_BY_CLIENTS[version]
     .filter((lacked) => !lacked.some((group) => valued.has(group)))
     .map(bitsOf);
   for (const added of version === 5 ? ADDED_LACKED : [[]]) {
-    const bits = bitsOf(added);
+    const bits = bitsOf([...added, ...withValue]);
     for (const form of older) forms.add(form | bits);
   }
   forms.delete(0);

@@ -600,6 +600,14 @@ export type FootnoteNode = { type: "footnote"; text: string };
  */
 export type CrossReferenceNode = { type: "crossReference"; targetId: NodeId };
 
+/** How a reference of v5 reads (v5 §2.34); absent is the full name ("Slika 3"). */
+export const CROSS_REFERENCE_FORMS = ["short", "number", "page"] as const;
+export type CrossReferenceForm = (typeof CROSS_REFERENCE_FORMS)[number];
+export function isCrossReferenceForm(value: unknown): value is CrossReferenceForm {
+  return (CROSS_REFERENCE_FORMS as readonly unknown[]).includes(value);
+}
+export type CrossReferenceNodeV5 = CrossReferenceNode & { form?: CrossReferenceForm };
+
 export type InlineNodeV3 = InlineNode | CitationNodeV3 | FootnoteNode | CrossReferenceNode;
 
 export type ParagraphNodeV3 = { type: "paragraph"; id: NodeId; children: InlineNodeV3[] };
@@ -719,6 +727,8 @@ export const MAX_FOOTNOTE_CONTENT_NODES = 200;
 // The fields v5 adds to a citation are optional; the validator refuses them under v4.
 export type FootnoteContentNode = TextNodeV4 | CitationNodeV5;
 export type FootnoteNodeV4 = FootnoteNode & { content?: FootnoteContentNode[] };
+/** With an `id` a cross reference may point at the footnote (v5 §2.34); it is an id of the document, like a block's. */
+export type FootnoteNodeV5 = FootnoteNodeV4 & { id?: NodeId };
 
 /**
  * The plain form of footnote content: its text in order, a citation adding no
@@ -1129,6 +1139,8 @@ export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
 export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
 /** `formula` begins with `=`; the text of the cell is what the client computed from it. */
 export type TableCellFormula = { row: number; column: number; formula: string };
+/** Columns whose numbers stand on their decimal separator (§2.33). */
+export const TABLE_DECIMAL_FIELDS = ["decimalColumns"] as const;
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1146,6 +1158,7 @@ export type TableLook = {
   lineStyle?: (typeof TABLE_LINE_STYLES)[number];
   note?: string;
   cellFormulas?: TableCellFormula[];
+  decimalColumns?: number[];
 };
 
 /** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */
@@ -1321,8 +1334,8 @@ export const FIELD_BLOCKS = HARD_BREAK_BLOCKS;
 export type InlineNodeV5 =
   | TextNodeV5
   | CitationNodeV5
-  | FootnoteNodeV4
-  | CrossReferenceNode
+  | FootnoteNodeV5
+  | CrossReferenceNodeV5
   | InlineFormulaNode
   | HardBreakNode
   | FieldNode;
