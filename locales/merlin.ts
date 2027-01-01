@@ -17,6 +17,8 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+    codeLines: "redci",
     lists: {
       tables: "Popis tablica",
       figures: "Popis slika",
@@ -29,6 +31,7 @@ export const merlinHr = {
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    license: "Licencija:",
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",

@@ -21,10 +21,13 @@ import { orderedMarker } from "./model.ts";
 
 const LABELS: ExportLabels = {
   listing: "Listing",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Table",
   image: "Figure",
   source: "Source:",
   imageUnavailable: "Image unavailable.",
+  license: "License:",
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {
@@ -206,6 +209,35 @@ describe("buildExportModel", () => {
       model.blocks.filter((b) => b.kind === "box").map((b) => (b as { label: string }).label),
     ).toEqual(["Thm 1.", "Proof"]);
     expect(model.blocks.find((b) => b.kind === "formula")).toMatchObject({ number: 1 });
+  });
+});
+
+describe("the licence of an image (§2.7.2)", () => {
+  const lines = (more: { source?: string; license?: string }) => {
+    const node = {
+      type: "image" as const,
+      id: "00000000-0000-4000-8000-000000000001",
+      widthPercent: 50,
+      align: "center" as const,
+      landscape: false,
+      ...more,
+    };
+    const block = buildExportModel(
+      { schemaVersion: 5, sources: [], nodes: [node as never] },
+      LABELS,
+      {
+        kind: "legacy",
+      },
+    ).blocks[0]!;
+    return block.kind === "image" ? block.source : null;
+  };
+
+  it("follows the source in the line under the image, or stands alone", () => {
+    expect(lines({ source: "DZS", license: "CC BY 4.0" })).toBe(
+      `${LABELS.source} DZS; ${LABELS.license} CC BY 4.0`,
+    );
+    expect(lines({ license: "CC0" })).toBe(`${LABELS.license} CC0`);
+    expect(lines({})).toBeUndefined();
   });
 });
 

@@ -12,6 +12,7 @@ import {
   LEVEL_LIST_STYLES,
   MAX_LIST_START,
   printedReferences,
+  citationPackageOf,
 } from "../../domain/index.ts";
 import type {
   BoxKind,
@@ -19,7 +20,9 @@ import type {
   CitationWords,
   ExportCitations,
   RichDocument,
+  CodeBlockNodeV5,
   CodeLanguage,
+  CodeRole,
   ParagraphNodeV5,
   HeadingLevel,
   ImageCrop,
@@ -42,6 +45,9 @@ import type {
 /** Words printed by the export; the caller takes them from the message catalogue. */
 export type ExportLabels = {
   readonly listing: string;
+  /** Printed for the `role` of a code block, and before the lines of its `origin`. */
+  readonly codeRoles: Readonly<Record<CodeRole, string>>;
+  readonly codeLines: string;
   /** ED-POB-129-SRV: the titles of the lists of captions. */
   readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
   /** "Prilog", before the letter of an appendix. */
@@ -55,6 +61,8 @@ export type ExportLabels = {
   readonly source: string;
   /** Printed in place of an image whose attachment is missing or does not match its hash. */
   readonly imageUnavailable: string;
+  /** Printed before the licence of an image, after its source. */
+  readonly license: string;
   /** DAN-1678: the words around a citation, and the title of the list of literature. */
   readonly citations: CitationWords;
   readonly literature: {
@@ -190,6 +198,8 @@ type BlockShape =
       readonly lines: readonly string[];
       readonly language?: CodeLanguage;
       readonly caption: string;
+      /** Numbers of the highlighted lines, from 1 (v5 §2.31). */
+      readonly highlighted?: ReadonlySet<number>;
     }
   | {
       readonly kind: "box";
@@ -532,11 +542,43 @@ const subCaption = (index: number, title: string | undefined): string => {
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
+/** The source line of an image, with its licence after it (§2.7.2). */
+function imageSource(
+  labels: ExportLabels,
+  image: { readonly source?: string; readonly license?: string },
+): { source?: string } {
+  const lines = [
+    ...(image.source ? [sourceOf(labels.source, image.source)] : []),
+    ...(image.license ? [`${labels.license} ${image.license}`] : []),
+  ];
+  return lines.length > 0 ? { source: lines.join("; ") } : {};
+}
+
 /** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
 function sourceOf(label: string, source: string): string {
   const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
   const start = /^\s*(\p{L}+)\s*:/u.exec(source)?.[1]?.toLocaleLowerCase("hr");
   return start === word ? source.trimStart() : `${label} ${source}`;
+}
+
+/** " (Prije; program.py, redci 3–10)", or nothing for a block without `role` and `origin`. */
+function codeAbout({ role, origin }: CodeBlockNodeV5, labels: ExportLabels): string {
+  const parts: string[] = [];
+  if (role) parts.push(labels.codeRoles[role]);
+  if (origin) {
+    const lines = `${labels.codeLines} ${origin.fromLine}–${origin.toLine}`;
+    parts.push(origin.fileName === undefined ? lines : `${origin.fileName}, ${lines}`);
+  }
+  return parts.length === 0 ? "" : ` (${parts.join("; ")})`;
+}
+
+function highlightedOf({ highlightLines }: CodeBlockNodeV5) {
+  if (!highlightLines) return {};
+  const highlighted = new Set<number>();
+  for (const { from, to } of highlightLines) {
+    for (let line = from; line <= to; line += 1) highlighted.add(line);
+  }
+  return { highlighted };
 }
 
 type Styles = ReadonlyMap<string, ExportStyle>;
@@ -664,7 +706,13 @@ export function buildExportModel(
   const uncited = listedUncited(doc, citations);
   const literature =
     citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
-      ? printedReferences(doc, citations.style, labels.citations, uncited)
+      ? printedReferences(
+          doc,
+          citations.style,
+          labels.citations,
+          uncited,
+          citationPackageOf(citations.spec ?? null),
+        )
       : undefined;
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
@@ -772,7 +820,8 @@ export function buildExportModel(
         break;
       case "codeBlock": {
         listings += 1;
-        const caption = `${labels.listing} ${listings}.${node.caption ? ` ${node.caption}` : ""}`;
+        const about = codeAbout(node, labels);
+        const caption = `${labels.listing} ${listings}.${node.caption ? ` ${node.caption}` : ""}${about}`;
         const lines = node.children
           .map((c) => c.text)
           .join("")
@@ -781,6 +830,7 @@ export function buildExportModel(
           kind: "code",
           lines,
           ...(node.language ? { language: node.language } : {}),
+          ...highlightedOf(node),
           caption,
           ...anchored(node.id, labels.listing, listings),
         });
@@ -871,7 +921,7 @@ export function buildExportModel(
           unavailable: labels.imageUnavailable,
           // A group is numbered once, by its own caption.
           ...(group ? {} : anchored(node.id, labels.image, images)),
-          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
+          ...imageSource(labels, node),
         };
         if (!group) blocks.push(item);
         else if (joins) last.items.push(item);

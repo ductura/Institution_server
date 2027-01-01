@@ -32,8 +32,14 @@ export function highlightsOf(query: URLSearchParams): "none" | undefined | "inva
 export function styledCitations(
   style: PrintedStyleId,
   uncited: UncitedSources | undefined,
+  spec?: string,
 ): ExportCitations {
-  return { kind: "styled", style, ...(uncited === undefined ? {} : { uncited }) };
+  return {
+    kind: "styled",
+    style,
+    ...(uncited === undefined ? {} : { uncited }),
+    ...(spec === undefined ? {} : { spec }),
+  };
 }
 
 /**

@@ -9,15 +9,20 @@
 import { isPlainObject } from "../json/index.ts";
 import {
   CHART_KINDS,
+  CHART_REGRESSIONS,
+  MAX_TABLE_CELLS,
   COVER_FIELD_MAX,
   DOCUMENT_SCHEMA_VERSION_V5,
   IMAGE_ALIGNS,
+  IMAGE_USAGE_RIGHTS,
+  MAX_IMAGE_LICENSE_CODE_POINTS,
   IMAGE_GROUP_COLUMNS,
   MAX_FIGURE_TEXT_CODE_POINTS,
   MAX_IMAGE_ALT_CODE_POINTS,
   isCrossReferenceTarget,
   isSourceId,
   type ChartKind,
+  type ChartRegression,
   type ChartSource,
   type DocumentCover,
   type ImageCrop,
@@ -43,9 +48,23 @@ export const IMAGE_FIELDS = new Set([
   "title",
   "source",
 ]);
-export const IMAGE_FIELDS_V5 = new Set([...IMAGE_FIELDS, "alt", "wrap", "chartSource", "group"]);
+export const IMAGE_FIELDS_V5 = new Set([
+  ...IMAGE_FIELDS,
+  "alt",
+  "wrap",
+  "chartSource",
+  "usageRight",
+  "license",
+  "group",
+]);
 const GROUP_FIELDS = new Set(["id", "columns", "title"]);
-const CHART_SOURCE_FIELDS = new Set(["kind", "tableId", "tableSha256"]);
+const CHART_SOURCE_FIELDS = new Set([
+  "kind",
+  "tableId",
+  "tableSha256",
+  "errorColumns",
+  "regression",
+]);
 const COVER_FIELDS = new Set(Object.keys(COVER_FIELD_MAX));
 const CROP_SIDES = ["bottom", "left", "right", "top"] as const;
 const SHA256_HEX = /^[0-9a-f]{64}$/;
@@ -105,7 +124,7 @@ function imageFieldsV5(
   raw: Raw,
   path: string,
   errors: ValidationError[],
-): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource" | "group"> {
+): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource" | "usageRight" | "license" | "group"> {
   const alt = tidy(raw, "alt", path, MAX_IMAGE_ALT_CODE_POINTS, "IMAGE_ALT_INVALID", errors);
   // Text runs beside the image, on the side `align` leaves free: a centred
   // image leaves none, and one on a landscape page stands alone.
@@ -116,13 +135,19 @@ function imageFieldsV5(
   const chartSource = Object.hasOwn(raw, "chartSource")
     ? validateChartSource(raw.chartSource, `${path}.chartSource`, errors)
     : null;
+  const usageRight = IMAGE_USAGE_RIGHTS.find((right) => right === raw.usageRight);
+  if (Object.hasOwn(raw, "usageRight") && !usageRight) {
+    errors.push({ path: `${path}.usageRight`, code: "IMAGE_USAGE_RIGHT_INVALID" });
+  }
   const group = Object.hasOwn(raw, "group")
     ? validateGroup(raw.group, `${path}.group`, errors)
     : null;
   // Text does not run beside an image of a group: the group is a grid.
   if (group && hasWrap) errors.push({ path: `${path}.wrap`, code: "IMAGE_WRAP_INVALID" });
   return {
+    ...(usageRight ? { usageRight } : {}),
     ...alt,
+    ...tidy(raw, "license", path, MAX_IMAGE_LICENSE_CODE_POINTS, "IMAGE_LICENSE_INVALID", errors),
     ...(hasWrap ? { wrap: true } : {}),
     ...(chartSource ? { chartSource } : {}),
     ...(group ? { group } : {}),
@@ -177,7 +202,35 @@ function validateChartSource(
     errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
     return null;
   }
-  return { kind: kind as ChartKind, tableId, tableSha256 };
+  const extra: Pick<ChartSource, "errorColumns" | "regression"> = {};
+  if (Object.hasOwn(value, "errorColumns")) {
+    const columns = value.errorColumns;
+    if (kind === "pie" || !isColumnList(columns)) {
+      errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
+      return null;
+    }
+    extra.errorColumns = [...columns];
+  }
+  if (Object.hasOwn(value, "regression")) {
+    const { regression } = value;
+    if (kind !== "scatter" || !(CHART_REGRESSIONS as readonly unknown[]).includes(regression)) {
+      errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
+      return null;
+    }
+    extra.regression = regression as ChartRegression;
+  }
+  return { kind: kind as ChartKind, tableId, tableSha256, ...extra };
+}
+
+/** Distinct column indexes of a table, at least one. */
+function isColumnList(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= MAX_TABLE_CELLS &&
+    value.every((column) => isInteger(column, 0, MAX_TABLE_CELLS - 1)) &&
+    new Set(value).size === value.length
+  );
 }
 
 function validateCrop(value: unknown, path: string, errors: ValidationError[]): ImageCrop | null {
