@@ -56,6 +56,8 @@ type Notes = {
   links: Links;
   styled: boolean;
   formulas: WorkBudget;
+  /** For the DOCX a converter turns into a PDF (texToOmml). */
+  aligns?: "matrix";
   headingNumbers?: number;
 };
 
@@ -102,7 +104,7 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
       if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
       // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
       if (r.formula !== undefined) {
-        return texToOmml(r.formula, false, { work: notes.formulas }) ?? run(r);
+        return texToOmml(r.formula, false, { work: notes.formulas }, notes.aligns) ?? run(r);
       }
       // Word counts again; the cached value is what it shows until then.
       if (r.field !== undefined) {
@@ -192,7 +194,7 @@ function block(
           .join("")
       );
     case "formula": {
-      const omml = texToOmml(b.tex, false, { work: notes.formulas });
+      const omml = texToOmml(b.tex, false, { work: notes.formulas }, notes.aligns);
       const label = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
       const number = b.seq
@@ -325,6 +327,7 @@ export function renderDocx(
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
   formulas: WorkBudget = workBudget(),
+  aligns?: "matrix",
 ): Uint8Array {
   const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
@@ -335,6 +338,7 @@ export function renderDocx(
     links: [],
     styled,
     formulas,
+    ...(aligns && { aligns }),
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
   };
   const parts: ImagePart[] = [];

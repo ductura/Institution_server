@@ -39,6 +39,8 @@ export type WorkDocx =
   | {
       readonly status: "rendered";
       readonly bytes: Uint8Array;
+      /** The DOCX for the PDF converter, when asked for. */
+      converterBytes?: Uint8Array;
       readonly snapshotSha256: string;
     }
   /** The stored text is not a document the export reads; the reason is a closed code. */
@@ -101,7 +103,7 @@ export function citationsOf({ citationStyle, uncitedSources }: ExportSnapshot): 
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderFrozen(frozen.snapshot, input.labels, undefined, factsOf(input));
+  return renderFrozen(frozen.snapshot, input.labels, undefined, undefined, factsOf(input));
 }
 
 /** A hidden date is no fact; otherwise the snapshot gives the time. */
@@ -118,7 +120,7 @@ export async function renderWorkDocxWithImages(
 ): Promise<WorkDocx> {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderSnapshotDocx(frozen.snapshot, input.labels, load, factsOf(input));
+  return renderSnapshotDocx(frozen.snapshot, input.labels, load, undefined, factsOf(input));
 }
 
 /** One validated snapshot and one set of verified bindings for DOCX and PDF. */
@@ -126,6 +128,7 @@ export async function renderSnapshotDocx(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   load?: WorkImageLoader,
+  aligns?: "matrix",
   /** What is printed of the work's time, where the end of the snapshot's life does not say it. */
   facts?: PrintedFacts,
 ): Promise<Extract<WorkDocx, { status: "rendered" }>> {
@@ -135,13 +138,20 @@ export async function renderSnapshotDocx(
       : [],
   );
   const images = bindings.length ? await load?.(bindings) : undefined;
-  return renderFrozen(snapshot, labels, images, facts);
+  const rendered = renderFrozen(snapshot, labels, images, undefined, facts);
+  if (!aligns) return rendered;
+  // The same images and snapshot; only how aligned formulas are written differs.
+  return {
+    ...rendered,
+    converterBytes: renderFrozen(snapshot, labels, images, aligns, facts).bytes,
+  };
 }
 
 function renderFrozen(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   images?: ExportImages,
+  aligns?: "matrix",
   facts?: PrintedFacts,
 ): Extract<WorkDocx, { status: "rendered" }> {
   const stored = snapshot.document as RichDocument;
@@ -156,7 +166,7 @@ function renderFrozen(
   );
   return {
     status: "rendered",
-    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
+    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images, undefined, aligns),
     snapshotSha256: snapshot.sha256,
   };
 }
