@@ -36,6 +36,13 @@ export type SelfNoteKey = SelfNoteKeyWrite & {
   readonly updatedAt: string;
 };
 
+/** IDE-R1: a sealed note at a hole of the work, under the id the device made. */
+export type SealedHoleNote = {
+  readonly noteId: string;
+  readonly sealed: SealedNote;
+  readonly updatedAt: string;
+};
+
 export type SealedRefusal = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
 };
@@ -55,6 +62,21 @@ export type SelfNoteSealed = {
     token: string,
     documentId: string,
   ): Promise<SealedAnswer<{ state: SealedSelfNoteState }>>;
+  listHoleNotes(
+    token: string,
+    documentId: string,
+  ): Promise<SealedAnswer<{ notes: readonly SealedHoleNote[] }>>;
+  writeHoleNote(
+    token: string,
+    documentId: string,
+    noteId: string,
+    sealed: SealedNote,
+  ): Promise<SealedAnswer<{ note: SealedHoleNote }>>;
+  deleteHoleNote(
+    token: string,
+    documentId: string,
+    noteId: string,
+  ): Promise<SealedAnswer<{ deleted: boolean }>>;
   readKey(token: string): Promise<SealedAnswer<{ key: SelfNoteKey | null }>>;
   /** ifVersion null sets a key where none is kept; a version rewraps the same key. */
   writeKey(
@@ -77,6 +99,7 @@ export type SelfNoteSealed = {
 /** Byte lengths, as the migration's checks and the contract's SEALED_LENGTHS. */
 const IV = 12;
 const NOTE_CT = 1296;
+const HOLE_NOTE_CT = 4112;
 const SALT = 16;
 const WRAPPED = 48;
 /** The largest version the integer column can hold; a key is never at a later one. */
@@ -86,7 +109,12 @@ const NOTE_COLUMNS =
   'note_key_id AS "keyId", note_iv AS "iv", note_ct AS "ct", note_updated_at AS "noteUpdatedAt", reading_place AS "readingPlace", reading_updated_at AS "readingUpdatedAt"';
 const KEY_COLUMNS =
   'key_id AS "keyId", version, kdf_iterations AS "iterations", phrase_salt AS "phraseSalt", phrase_iv AS "phraseIv", phrase_ct AS "phraseCt", recovery_salt AS "recoverySalt", recovery_iv AS "recoveryIv", recovery_ct AS "recoveryCt", updated_at AS "updatedAt"';
+const HOLE_NOTE_COLUMNS =
+  'note_id AS "noteId", note_key_id AS "keyId", note_iv AS "iv", note_ct AS "ct", updated_at AS "updatedAt"';
 const SQL = {
+  listHoleNotes: `SELECT ${HOLE_NOTE_COLUMNS} FROM collaboration.list_work_sealed_hole_notes($1)`,
+  writeHoleNote: `SELECT ${HOLE_NOTE_COLUMNS} FROM collaboration.put_work_sealed_hole_note($1, $2::uuid, $3::uuid, $4::bytea, $5::bytea)`,
+  deleteHoleNote: 'SELECT collaboration.delete_work_sealed_hole_note($1, $2::uuid) AS "deleted"',
   readNote: `SELECT ${NOTE_COLUMNS} FROM collaboration.get_work_self_note($1)`,
   writeNote: `SELECT ${NOTE_COLUMNS} FROM collaboration.set_work_sealed_self_note($1, $2::uuid, $3::bytea, $4::bytea)`,
   clearNote: `SELECT ${NOTE_COLUMNS} FROM collaboration.clear_work_self_note($1, 'note')`,
@@ -177,6 +205,19 @@ function toState(rows: readonly Record<string, unknown>[]): SealedSelfNoteState 
   };
 }
 
+function toHoleNote(row: Record<string, unknown>): SealedHoleNote {
+  return {
+    noteId: uuid(row["noteId"]),
+    sealed: {
+      v: 1,
+      keyId: uuid(row["keyId"]),
+      iv: encoded(row["iv"], IV),
+      ct: encoded(row["ct"], HOLE_NOTE_CT),
+    },
+    updatedAt: instant(row["updatedAt"]),
+  };
+}
+
 function toKey(row: Record<string, unknown>): SelfNoteKey {
   const version = row["version"];
   const iterations = row["iterations"];
@@ -225,6 +266,34 @@ export function createSelfNoteSealed(withActor: WithActor): SelfNoteSealed {
       return state(token, SQL.writeNote, [documentId, sealed.keyId, iv, ct]);
     },
     clearNote: (token, documentId) => state(token, SQL.clearNote, [documentId]),
+    listHoleNotes: (token, documentId) =>
+      run(token, async (tx) => {
+        const rows = await rowsOf(tx, SQL.listHoleNotes, [documentId]);
+        return { status: "ok" as const, notes: rows.map(toHoleNote) };
+      }),
+    writeHoleNote: async (token, documentId, noteId, sealed) => {
+      const iv = bytesOf(sealed.iv, IV);
+      const ct = bytesOf(sealed.ct, HOLE_NOTE_CT);
+      if (iv === null || ct === null) return { status: "invalid" };
+      return run(token, async (tx) => {
+        const rows = await rowsOf(tx, SQL.writeHoleNote, [
+          documentId,
+          noteId,
+          sealed.keyId,
+          iv,
+          ct,
+        ]);
+        if (rows.length !== 1) throw new Malformed();
+        return { status: "ok" as const, note: toHoleNote(rows[0]!) };
+      });
+    },
+    deleteHoleNote: (token, documentId, noteId) =>
+      run(token, async (tx) => {
+        const rows = await rowsOf(tx, SQL.deleteHoleNote, [documentId, noteId]);
+        const deleted = rows[0]?.["deleted"];
+        if (rows.length !== 1 || typeof deleted !== "boolean") throw new Malformed();
+        return { status: "ok" as const, deleted };
+      }),
     readKey: (token) =>
       run(token, async (tx) => {
         const rows = await rowsOf(tx, SQL.readKey, []);

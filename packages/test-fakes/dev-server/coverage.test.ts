@@ -253,6 +253,16 @@ const SEAL_NOTE: Step = {
   headers: ORIGIN,
   body: { sealed: { v: 1, keyId: NOTE_KEY_ID, iv: B64(7, 12), ct: B64(8, 1296) } },
 };
+// IDE-R1: a sealed note at a hole of the work, under an id the device made.
+const HOLE_NOTES = `/api/v1/works/${IDS.document}/sealed-hole-notes`;
+const HOLE_NOTE = `${HOLE_NOTES}/${randomUUID()}`;
+const SEAL_HOLE_NOTE: Step = {
+  method: "PUT",
+  path: HOLE_NOTE,
+  as: "student",
+  headers: ORIGIN,
+  body: { sealed: { v: 1, keyId: NOTE_KEY_ID, iv: B64(7, 12), ct: B64(8, 4112) } },
+};
 // KOL-TJEDNI-SRV: an invented one-page pdf (only its first bytes matter to the fake) in week 2.
 const WEEK_PDF = {
   kind: "presentation",
@@ -5089,6 +5099,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.sealed-self-note.delete": {
     before: [SET_NOTE_KEY, SEAL_NOTE],
     request: { method: "DELETE", path: SEALED_NOTE, as: "student", headers: ORIGIN },
+  },
+  "work.sealed-hole-notes.get": {
+    before: [SET_NOTE_KEY, SEAL_HOLE_NOTE],
+    request: { path: HOLE_NOTES, as: "student" },
+  },
+  "work.sealed-hole-note.put": { before: [SET_NOTE_KEY], request: SEAL_HOLE_NOTE },
+  "work.sealed-hole-note.delete": {
+    before: [SET_NOTE_KEY, SEAL_HOLE_NOTE],
+    request: { method: "DELETE", path: HOLE_NOTE, as: "student", headers: ORIGIN },
   },
   "profile.self-note-key.get": {
     before: [SET_NOTE_KEY],

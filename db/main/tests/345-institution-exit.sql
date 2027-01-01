@@ -81,6 +81,7 @@ INSERT INTO exit_excluded VALUES
     ('collaboration.self_note_key', 'salts of the private notes key: with the ciphertext they allow guessing the phrase'),
     ('collaboration.student_studio', 'the student''s private Studio notebook: no operator reads it (student-studio-v1, S-2); it is in the student''s own export'),
     ('collaboration.version_note', 'the student''s own note with a named version, never given to the institution: no teacher or operator reads it (version-note-v1); it is in the student''s own export'),
+    ('collaboration.work_sealed_hole_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('collaboration.work_self_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('evidence.domain', 'storage domain of the institution: operation, not data of the institution'),
     ('identity.app_admin', 'appointments of Ductura application administrators: operation of the platform'),
@@ -121,7 +122,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 30, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 31, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,

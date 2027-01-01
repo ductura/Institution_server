@@ -2108,6 +2108,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7120208960",
   },
+  // IDE-R1: the student's sealed notes at the holes of a work, on every device; Ductus has no such routes.
+  "app/api/works/[documentId]/sealed-hole-notes/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github:docs/plan/PLAN.md#IDE-R1",
+  },
+  "app/api/works/[documentId]/sealed-hole-notes/[noteId]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "ductura/.github:docs/plan/PLAN.md#IDE-R1",
+  },
   "app/api/me/self-note-key/route.ts": {
     methods: ["GET", "PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7120208960",
