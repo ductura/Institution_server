@@ -238700,6 +238700,20 @@
                               },
                               "lineStyle": { "const": "noVertical", "type": "string" },
                               "note": { "type": "string" },
+                              "cellFormulas": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["column", "formula", "row"],
+                                  "properties": {
+                                    "column": { "minimum": 0, "maximum": 2999, "type": "integer" },
+                                    "formula": { "type": "string" },
+                                    "row": { "minimum": 0, "maximum": 2999, "type": "integer" }
+                                  }
+                                }
+                              },
                               "cellFills": {
                                 "type": "array",
                                 "items": {
@@ -238749,6 +238763,35 @@
                               "text": { "type": "string" },
                               "language": { "type": "string" },
                               "caption": { "type": "string" },
+                              "highlightLines": {
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["from", "to"],
+                                  "properties": {
+                                    "from": { "type": "integer" },
+                                    "to": { "type": "integer" }
+                                  }
+                                }
+                              },
+                              "origin": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["fromLine", "toLine"],
+                                "properties": {
+                                  "fileName": { "type": "string" },
+                                  "fromLine": { "type": "integer" },
+                                  "toLine": { "type": "integer" }
+                                }
+                              },
+                              "role": {
+                                "anyOf": [
+                                  { "const": "output", "type": "string" },
+                                  { "const": "before", "type": "string" },
+                                  { "const": "after", "type": "string" }
+                                ]
+                              },
                               "change": {
                                 "anyOf": [
                                   { "const": "unchanged", "type": "string" },
