@@ -142164,7 +142164,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it)",
+            "description": "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it); teamMembers are the members of the team at that click, by family name, each with the server time of the confirmation, and submitted marks the one who submitted (absent from a submission of one's own work). A member who left the team since is still listed",
             "headers": {
               "cache-control": {
                 "schema": { "type": "string" }
@@ -142366,6 +142366,41 @@
                                   },
                                   { "type": "null" }
                                 ]
+                              },
+                              "teamMembers": {
+                                "minItems": 1,
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["givenName", "familyName", "submitted", "confirmedAt"],
+                                  "properties": {
+                                    "givenName": {
+                                      "anyOf": [
+                                        {
+                                          "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,255}(?<!\\s)(?![\\s\\S])",
+                                          "type": "string"
+                                        },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "familyName": {
+                                      "anyOf": [
+                                        {
+                                          "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,255}(?<!\\s)(?![\\s\\S])",
+                                          "type": "string"
+                                        },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "submitted": { "type": "boolean" },
+                                    "confirmedAt": {
+                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                      "type": "string"
+                                    }
+                                  }
+                                }
                               }
                             }
                           },
