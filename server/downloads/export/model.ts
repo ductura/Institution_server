@@ -35,6 +35,7 @@ import type {
   OrderedListStyle,
   ParagraphStyle,
   BlockLayout,
+  DocumentSection,
   DocumentColor,
   UnderlineStyleMark,
   PageSetup,
@@ -170,6 +171,8 @@ type BlockShape =
       readonly unnumbered?: true;
       /** The number of an appendix or of a heading in one; no numbering replaces it. */
       readonly appendix?: true;
+      /** v5 §2.22: the section of the work that begins here. */
+      readonly section?: DocumentSection;
       readonly runs: readonly ExportRun[];
     } & Formatted)
   | ({
@@ -787,6 +790,7 @@ export function buildExportModel(
           level: node.level,
           number: appendix ?? counters.slice(0, node.level).join("."),
           ...(appendix === undefined ? {} : { appendix: true as const }),
+          ...("section" in node && node.section ? { section: node.section } : {}),
           runs,
           ...formatOf(node),
           ...anchored(node.id),

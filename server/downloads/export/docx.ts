@@ -4,7 +4,15 @@ import type { PageSetup } from "../../domain/index.ts";
 import { commentedBlock, commentedWork, commentEdge, commentParts } from "./docx-comments.ts";
 import { abbreviationPage, abbreviationTable, type AbbreviationList } from "./abbreviation-list.ts";
 import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
-import { footerXml, pagedBody } from "./docx-pages.ts";
+import {
+  closeSection,
+  footerXml,
+  pagedBody,
+  sectionSheet,
+  sectionXml,
+  textWidth,
+} from "./docx-pages.ts";
+import { sectionParts, sectionPlan, type SectionPlan } from "./docx-sections.ts";
 import { indexField, xeField, type IndexWords } from "./index-terms.ts";
 import { createNumbering } from "./numbering-v5.ts";
 import {
@@ -25,6 +33,7 @@ import {
   type ImagePart,
 } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
+import type { Sheet } from "./table-fit.ts";
 import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
 import { workBudget, type WorkBudget } from "./tex-limit.ts";
@@ -352,8 +361,39 @@ function docDefaults(page: PageSetup): string {
   return `<w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="${t.halfPoints}"/><w:szCs w:val="${t.halfPoints}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="${t.line}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`;
 }
 
+const PAGE_END = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 const isLandscape = (b: ExportBlock): boolean =>
   (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
+
+/** The body of a page without the faculty's layout, split where the student opens a section. */
+function sectionedBody(
+  page: PageSetup,
+  blocks: readonly ExportBlock[],
+  plan: SectionPlan,
+  parts: ReturnType<typeof sectionParts>,
+  render: (b: ExportBlock, width: number, sheet: Sheet) => string,
+  front: string,
+): string {
+  const margins = sidesOf(page);
+  const body = [front];
+  const close = (section: Parameters<typeof sectionXml>[2]) =>
+    sectionXml(page, { margins }, section, parts, null);
+  let section: Parameters<typeof sectionXml>[2] = { landscape: false, counter: null };
+  for (const b of blocks) {
+    const opened = plan.opened.get(b);
+    const state = opened ?? section.state ?? {};
+    const landscape = isLandscape(b) || state.orientation === "landscape";
+    if (opened || landscape !== section.landscape) {
+      body.push(closeSection(body.pop()!, close(section)));
+      const counter = state.pageNumbering?.format ?? null;
+      const start = b.kind === "heading" ? b.section?.pageNumbering?.start : undefined;
+      section = { landscape, counter, start, state, opens: opened !== undefined };
+    }
+    const sheet = sectionSheet(page, margins, landscape, state, plan.longestChapter);
+    body.push(render(b, sheet.width, sheet));
+  }
+  return body.join("") + close(section);
+}
 
 /**
  * `images` holds the stored bytes of the attachments of this work. An image is printed only
@@ -390,7 +430,7 @@ export function renderDocx(
   const captionAbove = page.captions?.figure === "above";
   const picture = (b: ExportImageBlock, width: number, above: boolean) =>
     imageXml(b, images, width, parts, cache, ++drawing, above);
-  const plain = (b: ExportBlock, width: number): string =>
+  const plain = (b: ExportBlock, width: number, sheet?: Sheet): string =>
     b.kind === "imageGroup"
       ? imageGroupXml(
           b,
@@ -399,17 +439,21 @@ export function renderDocx(
           captionAbove,
         )
       : b.kind === "table"
-        ? tableXml(b, width, page)
+        ? tableXml(b, width, page, sheet)
         : b.kind === "image"
           ? picture(b, width, captionAbove)
           : block(b, links, notes, width, numbering);
   const render = (b: ExportBlock, width: number): string =>
     commentedBlock(plain(b, width), b.kind, b.comments);
+  const plan = sectionPlan(blocks);
+  const sections = plan ? { plan, parts: sectionParts(plan) } : undefined;
   const under = new Map<ExportBlock, string>();
   let together = "";
   for (const list of lists) {
     const own = ownHeading(model.blocks, list);
-    const xml = wordList(list, textWidthOf(page, false), own === null);
+    const state = own ? plan?.at(own) : undefined;
+    const width = textWidth(page, sidesOf(page), state?.orientation === "landscape", state);
+    const xml = wordList(list, width, own === null);
     if (own) under.set(own, xml);
     else together += xml;
   }
@@ -432,9 +476,24 @@ export function renderDocx(
       blocks,
       render,
       { together, under, page: ownPage },
+      sections,
     );
     mainBody = result.xml;
     hasFooter = result.hasFooter;
+  } else if (sections) {
+    const [first] = blocks;
+    const opens = !!first && (isLandscape(first) || sections.plan.opened.has(first));
+    // The break of the section takes the place of the page break before the first block.
+    const cover0 = coverXml(cover, model.title, opens && !together);
+    const pageEnd = opens ? "" : PAGE_END;
+    mainBody = sectionedBody(
+      page,
+      blocks,
+      sections.plan,
+      sections.parts,
+      (b, width, sheet) => render(b, width, sheet) + (under.get(b) ?? ""),
+      cover0 + (together && together + pageEnd),
+    );
   } else {
     // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
@@ -449,7 +508,7 @@ export function renderDocx(
     const first = blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
     const lead = together + ownPage;
-    const front = lead && lead + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    const front = lead && lead + PAGE_END;
     mainBody = cover0 + front + body.join("") + sectionOf(page, landscape);
   }
   if (styled) {
@@ -466,6 +525,27 @@ export function renderDocx(
   const numParts: [string, string][] = nums
     ? [["word/numbering.xml", `${head}<w:numbering ${NS}>${nums}</w:numbering>`]]
     : [];
+  const running = sections?.parts.files() ?? [];
+  const evens = sections?.parts.evens === true;
+  const sectionRels =
+    running
+      .map(
+        ({ id, kind, n }) =>
+          `<Relationship Id="${id}" Type="${REL}/${kind}" Target="${kind}${n}.xml"/>`,
+      )
+      .join("") +
+    (evens ? `<Relationship Id="rIdSet" Type="${REL}/settings" Target="settings.xml"/>` : "");
+  const WORD_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml";
+  const sectionTypes =
+    running
+      .map(
+        ({ kind, n }) =>
+          `<Override PartName="/word/${kind}${n}.xml" ContentType="${WORD_TYPE}.${kind}+xml"/>`,
+      )
+      .join("") +
+    (evens
+      ? `<Override PartName="/word/settings.xml" ContentType="${WORD_TYPE}.settings+xml"/>`
+      : "");
   const hasNotes = notes.xml.length > 0;
   const separators =
     '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>';
@@ -484,7 +564,7 @@ export function renderDocx(
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${styled ? '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' : ""}${props}</w:style>`;
   const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) + ownStyles(model.styles) : ""}</w:styles>`;
-  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${comments.rels}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
+  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${comments.rels}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}${sectionRels}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")
       ? '<Default Extension="png" ContentType="image/png"/>'
@@ -508,7 +588,7 @@ export function renderDocx(
     [
       [
         "[Content_Types].xml",
-        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${nums ? '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' : ""}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}${named ? '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' : ""}${comments.types}</Types>`,
+        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${nums ? '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' : ""}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}${named ? '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' : ""}${comments.types}${sectionTypes}</Types>`,
       ],
       [
         "_rels/.rels",
@@ -523,6 +603,13 @@ export function renderDocx(
       ...numParts,
       ...(hasFooter && page.layout
         ? [["word/footer1.xml", `${head}<w:ftr ${NS}>${footerXml(page.layout)}</w:ftr>`]]
+        : []),
+      ...running.map(({ kind, n, xml }) => {
+        const tag = kind === "header" ? "hdr" : "ftr";
+        return [`word/${kind}${n}.xml`, `${head}<w:${tag} ${NS}>${xml}</w:${tag}>`];
+      }),
+      ...(evens
+        ? [["word/settings.xml", `${head}<w:settings ${NS}><w:evenAndOddHeaders/></w:settings>`]]
         : []),
       ...noteParts,
       ...coreParts,
