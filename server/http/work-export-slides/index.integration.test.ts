@@ -235,7 +235,7 @@ it("answers a text work, a spreadsheet and another's work as the same 404, for b
 
 it("reads each image the document binds once and prints it when its hash matches", async () => {
   const image = vi.fn(async (_token: string, attachmentId: string) =>
-    attachmentId === id(21) ? PNG : null,
+    attachmentId === id(21) ? { bytes: PNG } : null,
   );
   const { url } = await serve([found(canonical(DECK_WITH_IMAGE))], { image });
   const response = await get(url());
@@ -249,7 +249,7 @@ it("is a 503 when an image is missing, replaced or is not an image, and says why
   const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
   const cases: [SlideImageReader, string][] = [
     [async () => null, "image_missing"],
-    [async () => new Uint8Array([...PNG, 0]), "image_hash_mismatch"],
+    [async () => ({ bytes: new Uint8Array([...PNG, 0]) }), "image_hash_mismatch"],
   ];
   for (const [image, reason] of cases) {
     await running?.close();

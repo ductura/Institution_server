@@ -5,12 +5,14 @@
 // client. The real rules are the SRV-10B functions and server/http/attachments.
 // SLIKA-SVG-SRV: an SVG goes through work.attachments-svg.post and .get and is
 // stored only as the real sanitizer writes it; the PNG/JPEG read answers 404 for it.
+// ED-POB-142-SRV: the student names a blurred copy through work.attachments-blurs.post; a teacher then
+// reads the newest copy in place of the original, unless a document submitted before the first copy names it.
 import { createHash } from "node:crypto";
 
 import { sanitizeSvg } from "../../../server/import/index.ts";
 
 import type { Handlers } from "./server.ts";
-import { courseOfWork, courseTeachers, type State } from "./state.ts";
+import { courseOfWork, courseTeachers, type Attachment, type State } from "./state.ts";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 // The bounds of one work, as in server/database/work-attachments.
@@ -38,6 +40,34 @@ function readable(state: State, accountId: string, attachmentId: string) {
     work.studentId === accountId ||
     (course !== undefined && courseTeachers(course).includes(accountId));
   return allowed ? attachment : undefined;
+}
+
+/** The blurs that replaced the picture, oldest first: of an original all, of a copy those after it. */
+function laterCopies(state: State, attachmentId: string) {
+  const at = state.attachmentBlurs.findIndex((b) => b.copyId === attachmentId);
+  const original = state.attachmentBlurs[at]?.originalId ?? attachmentId;
+  return state.attachmentBlurs.slice(at + 1).filter((b) => b.originalId === original);
+}
+
+/** Whether a submission made before the picture was first replaced names it: such a version does not change. */
+function submittedBefore(state: State, documentId: string, attachmentId: string): boolean {
+  const work = state.works.find((w) => w.documentId === documentId);
+  const first = laterCopies(state, attachmentId)[0];
+  if (first === undefined || typeof work?.submittedAt !== "string") return false;
+  return (
+    Date.parse(work.submittedAt) < Date.parse(first.createdAt) &&
+    (work.submittedDocument?.includes(`"${attachmentId}"`) ?? false)
+  );
+}
+
+/** The attachment a reader gets: the student the one asked for, anyone else its newest blurred copy. */
+function servedTo(state: State, accountId: string, asked: Attachment): Attachment {
+  const work = state.works.find((w) => w.documentId === asked.documentId);
+  if (work?.studentId === accountId || submittedBefore(state, asked.documentId, asked.id)) {
+    return asked;
+  }
+  const copy = laterCopies(state, asked.id).at(-1);
+  return state.attachments.find((a) => a.id === copy?.copyId) ?? asked;
 }
 
 /** The nth attachment id (the fake counts, so a scenario can name the first). */
@@ -97,15 +127,78 @@ export const ATTACHMENT_HANDLERS: Handlers = {
       },
     };
   },
-  "work.attachments.get": ({ state, account, params }) => {
+  "work.attachments-blurs.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
-    const attachment = readable(state, account.id, params.attachmentId);
-    if (attachment === undefined || attachment.mediaType === SVG) return { error: "not_found" };
+    const work = state.works.find(
+      (w) => w.assignmentId === params.assignmentId.toLowerCase() && w.studentId === account.id,
+    );
+    const { copyAttachmentId: copyId, originalAttachmentId: originalId } = body;
+    const own = (id: string) =>
+      state.attachments.find((a) => a.id === id && a.documentId === work?.documentId);
+    if (copyId === originalId) return { error: "invalid_input" };
+    const pair = [own(copyId), ...(originalId === null ? [] : [own(originalId)])];
+    if (work === undefined || pair.includes(undefined)) return { error: "not_found" };
+    const known = state.attachmentBlurs.find((b) => b.copyId === copyId);
+    if (
+      known === undefined
+        ? pair.some((a) => a?.mediaType === SVG) ||
+          state.attachmentBlurs.some(
+            (b) => b.originalId === copyId || (b.copyId === originalId && b.originalId !== null),
+          )
+        : known.originalId !== originalId
+    ) {
+      return { error: "invalid_input" };
+    }
+    if (known === undefined) {
+      state.attachmentBlurs.push({ copyId, originalId, createdAt: now.toISOString() });
+    }
     return {
       status: 200,
       headers: { "cache-control": "private, no-store" },
       body: {
-        attachmentId: attachment.id,
+        copyAttachmentId: copyId,
+        originalAttachmentId: originalId,
+        created: known === undefined,
+      },
+    };
+  },
+  "work.attachments-blurs.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (w) => w.assignmentId === params.assignmentId.toLowerCase() && w.studentId === account.id,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const own = new Set(
+      state.attachments.filter((a) => a.documentId === work.documentId).map((a) => a.id),
+    );
+    return {
+      status: 200,
+      headers: { "cache-control": "private, no-store" },
+      body: {
+        blurs: state.attachmentBlurs
+          .filter((b) => own.has(b.copyId))
+          .map(({ copyId, originalId, createdAt }) => ({
+            copyAttachmentId: copyId,
+            originalAttachmentId: originalId,
+            originalInSubmittedVersion:
+              originalId !== null && submittedBefore(state, work.documentId, originalId),
+            createdAt,
+          })),
+      },
+    };
+  },
+  "work.attachments.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const asked = readable(state, account.id, params.attachmentId);
+    if (asked === undefined || asked.mediaType === SVG) return { error: "not_found" };
+    const attachment = servedTo(state, account.id, asked);
+    const blurred = state.attachmentBlurs.some((b) => b.copyId === attachment.id);
+    return {
+      status: 200,
+      headers: { "cache-control": "private, no-store" },
+      body: {
+        attachmentId: asked.id,
+        ...(blurred ? { blurred: true as const } : {}),
         attachmentSha256: attachment.sha256,
         mediaType: attachment.mediaType,
         byteSize: attachment.bytes.length,

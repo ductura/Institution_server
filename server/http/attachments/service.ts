@@ -191,6 +191,39 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
         },
       } as const;
     },
+    /** ED-POB-142-SRV: from now on whoever else may read the work gets the copy, except where a version submitted before the first copy names the original. */
+    async addBlur(
+      token: string,
+      assignmentId: string,
+      link: { copyAttachmentId: string; originalAttachmentId: string | null },
+    ) {
+      const result = await attachments.addBlur(token, {
+        assignmentId,
+        copyId: link.copyAttachmentId,
+        originalId: link.originalAttachmentId,
+      });
+      if (result.status !== "added") return result;
+      const { copyAttachmentId, originalAttachmentId } = link;
+      return {
+        status: "ok",
+        body: { copyAttachmentId, originalAttachmentId, created: result.created },
+      } as const;
+    },
+    async blurs(token: string, assignmentId: string) {
+      const result = await attachments.listBlurs(token, assignmentId);
+      if (result.status !== "read") return result;
+      return {
+        status: "ok",
+        body: {
+          blurs: result.blurs.map((blur) => ({
+            copyAttachmentId: blur.copyId,
+            originalAttachmentId: blur.originalId,
+            originalInSubmittedVersion: blur.originalInSubmission,
+            createdAt: blur.createdAt,
+          })),
+        },
+      } as const;
+    },
     /**
      * A PNG or JPEG. An SVG is not_found here, so this route, the slides export and
      * every other reader of raster bytes never meet one (SLIKA-SVG-SRV).
@@ -206,6 +239,8 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
         status: "ok",
         body: {
           ...sent.fields,
+          // Said by the author, never checked here: the reader learns that the picture is a blurred copy.
+          ...(result.attachment.blurred ? { blurred: true as const } : {}),
           mediaType,
           imageBase64: sent.bytes.toString("base64"),
         },
