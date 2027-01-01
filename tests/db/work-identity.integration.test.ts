@@ -312,6 +312,7 @@ const ANSWER_THE_LABEL = [
   "work.autotyper-flag.get",
   "work.changes-since-review-structured.get",
   "work.changes-since-review.get",
+  "work.citation-style.get",
   "work.comment-drafts.get",
   "work.consultation-records.get",
   "work.consultation-slot-details.get",
