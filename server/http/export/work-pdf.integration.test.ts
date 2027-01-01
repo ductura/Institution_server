@@ -523,3 +523,58 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     await running.close();
   }
 });
+
+it("writes the literature of the PDF by the faculty's citation spec, as the Word file does", async () => {
+  const body = JSON.stringify({
+    schemaVersion: 4,
+    sources: [
+      {
+        id: "0000000a-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        type: "book",
+        authors: [{ kind: "person", family: "Izmišljeni", given: "Ivo" }],
+        year: 2021,
+        title: "Ogledna knjiga",
+        place: "Zagreb",
+        publisher: "Ogledna naklada",
+      },
+    ],
+    nodes: [
+      {
+        type: "paragraph",
+        id: "00000000-0000-4000-8000-000000000001",
+        children: [{ type: "text", text: "Izmišljeni tekst.", marks: [] }],
+      },
+    ],
+  });
+  const read = async (): Promise<PdfSource> => ({
+    status: "found",
+    kind: "saved",
+    body,
+    title: "Demo",
+    institution: "demo",
+    student: "Demo Student",
+    faculty: null,
+    citationStyle: "apa",
+    citationSpec: "hr:efos",
+    workCitationStyle: { id: "hr:efos", family: "apa", confirmed: true },
+    printVersion: 3,
+  });
+  const convert = vi.fn(async (_docx: Buffer) => PDF);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfWithUncitedRoute(read, convert)],
+  });
+  const path = `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf/with-uncited?uncited=all`;
+  try {
+    const response = await fetch(path, { headers: { cookie: `__Host-ductus_session=${OWNER}` } });
+    expect(response.status).toBe(200);
+    const docx = convert.mock.lastCall![0].toString("utf8");
+    expect(docx).toContain("Izmišljeni, I. (2021)");
+    expect(docx).not.toContain("Izmišljeni, Ivo");
+  } finally {
+    await running.close();
+  }
+});

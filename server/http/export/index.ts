@@ -102,7 +102,7 @@ function pdfRoute(
       try {
         const snapshot = await freezePdfSource({
           ...source,
-          citations: styledCitations(source.citationStyle, uncited),
+          citations: styledCitations(source.citationStyle, uncited, source.citationSpec),
           ...(highlights && { highlights }),
           expiresAt: new Date(Date.now() + DAY_MS).toISOString(),
           cover: {
