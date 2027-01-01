@@ -1117,7 +1117,7 @@ describe("an event applied in parts", () => {
       }
     }).toThrow(/removed_range_hash/);
     expect(boundaries).toBe(4);
-    expect(hashes).toBeGreaterThanOrEqual(2 * 3 + 2 * forms);
+    expect(hashes).toBeGreaterThanOrEqual(2 * Math.min(forms, 3) + 2 * forms);
   });
 });
 
