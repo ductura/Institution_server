@@ -508,7 +508,7 @@ Kratice za formule cijelog rada, uz `nodes`, `sources` i `cover` na vrhu dokumen
   - nema `%` bez `\` (komentar bi sakrio ostatak), `^^` ni `\@`;
   - **ne poziva nijedan makro s popisa rada**, ni sebe ni drugi, ni raniji ni kasniji. Zato se makro razvija u jednom koraku i ne može se vrtjeti u krug;
   - ne sadrži nijednu naredbu iz `REFUSED_MACRO_COMMANDS`: one koje definiraju druge (`\def`, `\let`, `\newcommand`…), mijenjaju čitanje teksta (`\catcode`, `\csname`…) ili dosežu datoteku, adresu ili stranicu oko formule (`\input`, `\href`, `\includegraphics`, `\htmlClass`…).
-- **Poslužitelj makroe ne izvršava i ne razvija.** Čuva popis kako je zapisan. `tex` formule ostaje kako ga je student napisao, s pozivom makroa, i provjerava se kao prije; poziv makroa kojeg na popisu nema je valjan dokument.
+- **Poslužitelj makroe razvija samo u izvozu u Word, iz kojeg nastaje i PDF.** U dokumentu čuva popis kako je zapisan. `tex` formule ostaje kako ga je student napisao, s pozivom makroa, i provjerava se kao prije; poziv makroa kojeg na popisu nema je valjan dokument.
 - Granice i popis odbijenih naredbi su izbor ugovora.
 
 ## 3. Oznake teksta koje dodaje v5
@@ -567,7 +567,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Stilovi odlomka (2.24).** Popis stilova i `style` su u hashu, `normalizeDocument` i `documentsEqual`, a tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 ih zna; usporedba verzija promjenu stila još ne prikazuje. Izvoz u Word i ODT svaki stil iz popisa, i neupotrijebljen, piše kao pravi imenovani stil, a odlomak na njega upućuje i sam nosi samo svoje ključeve. Ako datoteka već ima stil tog imena (npr. „Title”), vlastiti dobiva prvi slobodan broj („Title 2”). U paketu za Merlin DOCX ih nosi jednako, a PDF iz stila uzima samo poravnanje i uvlaku. Snimka izvoza navodi `paragraphStyles: "exported"` samo za rad koji ih ima. Uvoz iz Worda ih još ne čita.
 
-**Makroi formula (2.27).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju polje; tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 ga zna (odjeljak 9, točka 11). `rad.json` ga nosi jer je bajt po bajt spremljeni tekst. Izvoz u Word, ODT i PDF ga još ne primjenjuje, usporedba verzija promjenu popisa ne javlja, a uvoz ga ne čita.
+**Makroi formula (2.27).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju polje; tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 ga zna (odjeljak 9, točka 11). `rad.json` ga nosi jer je bajt po bajt spremljeni tekst. Izvoz u Word, a time i PDF koji iz njega nastaje, njime razvija formule u jednadžbe; ODT i `rad.txt` formulu ispisuju kao LaTeX kako je napisana. Usporedba verzija promjenu popisa ne javlja, a uvoz ga ne čita.
 
 **Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora nije dio dokumenta. Zapis iz ovog odjeljka prima i vraća kroz `student.work-source-records.get` i `.put` (ugovor API-ja 1.486.0), a stare rute popisa i nastavnikova pregleda (`teacher.source-guidance.get`) vraćaju samo zapise koje i v2 može držati. Od ugovora 1.490.0 nastavnik sve izvore rada, s popisom polja koja nedostaju, čita kroz `teacher.source-guidance-records.get`. Uvoz datoteke kroz `student.work-source-records.import.post` prima i nepotpun unos i nova polja, a dovoljni su naslov i poznata vrsta: ništa se ne dopunjuje, pa web izvor bez datuma pristupa ostaje bez njega. Stari uvoz (`student.work-sources.import.post`) i dalje odbija nepotpun unos. Izvoz literature sadrži sve izvore, a polje kojeg nema izostavlja.
 
@@ -768,7 +768,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Odlomak može zamijeniti vrijednost stila, ali za sjenčanje i okvir stila nema zapisa „bez njih”; za to treba drugi stil. Isto vrijedi za oznake teksta: podebljanje iz stila na dijelu odlomka ne može se skinuti.
 - Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, ni precrtano. Pregledi s popisima (v5) ih ne šalju jer ih oblik njihova odgovora nema; pregled bez spremanja ih navodi u `formattingOmitted`.
 - Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
-- Formula koja poziva makro iz `formulaMacros` u izvozu u Word, ODT i PDF još se ispisuje kao LaTeX, kao svaka formula s nepoznatom naredbom. `rad.txt` ne ispisuje popis makroa.
+- Formula koja poziva makro iz `formulaMacros` u Wordu je jednadžba, jednaka onoj bez makroa. Kao LaTeX ostaje kad se ne može pretvoriti: poziv bez argumenta, nepoznata naredba ili formula prevelika nakon razvijanja. ODT i PDF za Merlin svaku formulu ispisuju kao LaTeX. `rad.txt` ne ispisuje popis makroa.
 
 ## Otvorena pitanja
 

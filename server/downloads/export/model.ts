@@ -21,6 +21,7 @@ import type {
   HeadingLevel,
   ImageCrop,
   FootnoteNodeV4,
+  FormulaMacro,
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
@@ -230,6 +231,8 @@ export type ExportModel = {
   readonly blocks: readonly ExportBlock[];
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
+  /** v5 §2.27: the macros of the work, for a writer that prints real equations (DOCX, OMML). */
+  readonly macros?: readonly FormulaMacro[] | undefined;
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
@@ -773,6 +776,7 @@ export function buildExportModel(
     title,
     blocks,
     ...(v5 ? { nativeLists: true } : {}),
+    ...("formulaMacros" in doc && doc.formulaMacros ? { macros: doc.formulaMacros } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
   };
 }
