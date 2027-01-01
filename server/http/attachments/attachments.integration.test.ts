@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { createAttachmentRoutes } from "./index.ts";
+import { createAttachmentBytesReaderFor, createAttachmentRoutes } from "./index.ts";
 import {
   CLEAN_JPEG,
   CLEAN_PNG,
@@ -184,6 +184,9 @@ async function fixture(sizes?: Sizes, withheldFrom?: string, blurred = false) {
       fetch(`${api}/student/assignments/${ASSIGNMENT}/attachments/blurs`, {
         headers: { cookie: cookie(token) },
       }),
+    /** What an export gets for this reader. */
+    imageFor: (token: string) =>
+      createAttachmentBytesReaderFor({ withActor }, env, root)(token, ATTACHMENT),
     corrupt: () => writeFile(join(root, saved!.storageRef), "damaged bytes"),
     /** Stored bytes that did not come through the sanitizer, with a matching record. */
     plant: async (bytes: Buffer) => {
@@ -454,6 +457,20 @@ describe("blurred copies", () => {
     const copy = await fixture(undefined, undefined, true);
     expect((await copy.upload(PNG)).status).toBe(200);
     expect(await (await copy.download(READER)).json()).toMatchObject({ blurred: true });
+  });
+
+  it("hands an export the copy with the hash recorded for it", async () => {
+    for (const blurred of [true, false]) {
+      const { upload, imageFor } = await fixture(undefined, undefined, blurred);
+      const { attachmentSha256 } = (await (await upload(PNG)).json()) as {
+        attachmentSha256: string;
+      };
+      expect(await imageFor(READER)).toEqual({
+        bytes: Buffer.from(PNG, "base64"),
+        ...(blurred ? { servedSha256: attachmentSha256 } : {}),
+      });
+      expect(await imageFor(UNRELATED)).toBeNull();
+    }
   });
 });
 

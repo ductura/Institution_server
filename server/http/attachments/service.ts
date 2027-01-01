@@ -191,7 +191,7 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
         },
       } as const;
     },
-    /** ED-POB-142-SRV: from now on whoever else may read the work gets the copy, except where a submitted version names the original. */
+    /** ED-POB-142-SRV: from now on whoever else may read the work gets the copy, except where a version submitted before the first copy names the original. */
     async addBlur(
       token: string,
       assignmentId: string,

@@ -5,8 +5,6 @@
 // when their SHA-256 equals the one bound in the document; a missing,
 // replaced or unreadable image stops the export instead of printing a gap.
 // Pure: no I/O, no clock, no network.
-import { createHash } from "node:crypto";
-
 import {
   SLIDE_LAYOUTS,
   verifySlidesSnapshot,
@@ -15,6 +13,7 @@ import {
   type SlidesDocument,
 } from "../../domain/index.ts";
 import { xmlEscape } from "./docx.ts";
+import { type ExportImages, matchesRecord } from "./image.ts";
 import {
   buildSlidesExportModel,
   type SlidesExportBlock,
@@ -27,7 +26,7 @@ export type SlidesPptxInput = {
   /** The exact JCS bytes of the frozen slides snapshot (docs/contracts/slides-v1.md §4). */
   readonly snapshot: Uint8Array;
   /** Stored image bytes by attachment id; each is checked against the SHA-256 in the document. */
-  readonly images: ReadonlyMap<string, Uint8Array>;
+  readonly images: ExportImages;
   readonly labels: SlidesExportLabels;
 };
 
@@ -271,7 +270,7 @@ function pictureShape(
   block: Extract<SlidesExportBlock, { type: "image" }>,
   box: Box,
 ): string {
-  const media = ctx.media.get(block.attachmentSha256);
+  const media = ctx.media.get(block.attachmentId);
   if (media === undefined) throw new Error("image without media");
   let relId = ctx.imageRels.get(media.name);
   if (relId === undefined) {
@@ -451,24 +450,32 @@ export function renderSlidesPptx(input: SlidesPptxInput): SlidesPptx {
     };
   }
   const doc: SlidesDocument = checked.document;
+  // One part per file, and the part each picture shows.
   const media = new Map<string, Media>();
+  const mediaOf = new Map<string, Media>();
   for (const slide of doc.slides) {
     for (const block of slide.blocks) {
       if (block.type !== "image") continue;
-      const bytes = input.images.get(block.attachmentId);
+      const file = input.images.get(block.attachmentId);
       const problem = (reason: "image_missing" | "image_hash_mismatch" | "image_unsupported") =>
         ({ status: "image_problem", reason, attachmentId: block.attachmentId }) as const;
-      if (bytes === undefined) return problem("image_missing");
-      if (createHash("sha256").update(bytes).digest("hex") !== block.attachmentSha256)
-        return problem("image_hash_mismatch");
-      if (media.has(block.attachmentSha256)) continue;
-      const info = imageInfo(bytes);
+      if (file === undefined) return problem("image_missing");
+      if (!matchesRecord(file, block.attachmentSha256)) return problem("image_hash_mismatch");
+      const sha256 = file.servedSha256 ?? block.attachmentSha256;
+      const known = media.get(sha256);
+      if (known !== undefined) {
+        mediaOf.set(block.attachmentId, known);
+        continue;
+      }
+      const info = imageInfo(file.bytes);
       if (info === null) return problem("image_unsupported");
-      media.set(block.attachmentSha256, {
+      const added: Media = {
         name: `image${media.size + 1}.${info.ext === "jpeg" ? "jpg" : "png"}`,
         info,
-        bytes,
-      });
+        bytes: file.bytes,
+      };
+      media.set(sha256, added);
+      mediaOf.set(block.attachmentId, added);
     }
   }
   const model = buildSlidesExportModel(doc, input.labels);
@@ -572,7 +579,7 @@ export function renderSlidesPptx(input: SlidesPptxInput): SlidesPptx {
     rels([{ id: "rId1", type: "theme", target: "../theme/theme2.xml" }]),
   );
   for (const slide of model.slides) {
-    const ctx: Context = { nextId: 2, imageRels: new Map(), media };
+    const ctx: Context = { nextId: 2, imageRels: new Map(), media: mediaOf };
     put(`ppt/slides/slide${slide.number}.xml`, slideXml(ctx, slide));
     put(
       `ppt/slides/_rels/slide${slide.number}.xml.rels`,

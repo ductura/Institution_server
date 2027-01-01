@@ -6,7 +6,7 @@
 // SLIKA-SVG-SRV: an SVG goes through work.attachments-svg.post and .get and is
 // stored only as the real sanitizer writes it; the PNG/JPEG read answers 404 for it.
 // ED-POB-142-SRV: the student names a blurred copy through work.attachments-blurs.post; a teacher then
-// reads the newest copy in place of the original, unless the submitted document names the original.
+// reads the newest copy in place of the original, unless a document submitted before the first copy names it.
 import { createHash } from "node:crypto";
 
 import { sanitizeSvg } from "../../../server/import/index.ts";
@@ -42,18 +42,31 @@ function readable(state: State, accountId: string, attachmentId: string) {
   return allowed ? attachment : undefined;
 }
 
-/** Whether the submission of the work names the picture: a submitted version does not change. */
-const submitted = (state: State, documentId: string, attachmentId: string): boolean =>
-  state.works
-    .find((w) => w.documentId === documentId)
-    ?.submittedDocument?.includes(`"${attachmentId}"`) ?? false;
+/** The blurs that replaced the picture, oldest first: of an original all, of a copy those after it. */
+function laterCopies(state: State, attachmentId: string) {
+  const at = state.attachmentBlurs.findIndex((b) => b.copyId === attachmentId);
+  const original = state.attachmentBlurs[at]?.originalId ?? attachmentId;
+  return state.attachmentBlurs.slice(at + 1).filter((b) => b.originalId === original);
+}
+
+/** Whether a submission made before the picture was first replaced names it: such a version does not change. */
+function submittedBefore(state: State, documentId: string, attachmentId: string): boolean {
+  const work = state.works.find((w) => w.documentId === documentId);
+  const first = laterCopies(state, attachmentId)[0];
+  if (first === undefined || typeof work?.submittedAt !== "string") return false;
+  return (
+    Date.parse(work.submittedAt) < Date.parse(first.createdAt) &&
+    (work.submittedDocument?.includes(`"${attachmentId}"`) ?? false)
+  );
+}
 
 /** The attachment a reader gets: the student the one asked for, anyone else its newest blurred copy. */
 function servedTo(state: State, accountId: string, asked: Attachment): Attachment {
   const work = state.works.find((w) => w.documentId === asked.documentId);
-  if (work?.studentId === accountId || submitted(state, asked.documentId, asked.id)) return asked;
-  const original = state.attachmentBlurs.find((b) => b.copyId === asked.id)?.originalId ?? asked.id;
-  const copy = state.attachmentBlurs.findLast((b) => b.originalId === original);
+  if (work?.studentId === accountId || submittedBefore(state, asked.documentId, asked.id)) {
+    return asked;
+  }
+  const copy = laterCopies(state, asked.id).at(-1);
   return state.attachments.find((a) => a.id === copy?.copyId) ?? asked;
 }
 
@@ -168,7 +181,7 @@ export const ATTACHMENT_HANDLERS: Handlers = {
             copyAttachmentId: copyId,
             originalAttachmentId: originalId,
             originalInSubmittedVersion:
-              originalId !== null && submitted(state, work.documentId, originalId),
+              originalId !== null && submittedBefore(state, work.documentId, originalId),
             createdAt,
           })),
       },

@@ -11,6 +11,7 @@ import {
   slidesBodyKind,
   type ConvertPptx,
 } from "./slides-pdf.ts";
+import type { ExportImageFile } from "../index.ts";
 
 // Every document below is invented.
 const id = (n: number): string => `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
@@ -28,7 +29,7 @@ const DECK: SlidesDocument = {
 const BODY = slidesSnapshotText(DECK);
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
 const labels = messagesHr.slidesExport;
-const base = { images: new Map<string, Uint8Array>(), labels };
+const base = { images: new Map<string, ExportImageFile>(), labels };
 
 describe("slidesBodyKind", () => {
   it("tells slides from a text work and a spreadsheet, and lists the images by first use", () => {

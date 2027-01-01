@@ -1,6 +1,7 @@
 -- ED-POB-142-SRV (20270101110000): a picture its author has marked as blurred. Who is not the author gets
 -- the newest copy in place of the original, by id, in the list and so in every export; the author keeps
--- reading the original. A submission in force is never changed, so a picture it holds stays as submitted.
+-- reading the original. A submission made before the copy is never changed, so the picture in it stays as
+-- submitted; what is submitted after the copy shows the copy.
 -- The database never says that the copy is blurred, only that its author marked it so.
 -- K1/Z1 of institution.inc: Ana, Dora and Boris are students, Vesna teaches the course, Marko the group of
 -- Ana and is her mentor on ZM1, Iva is an administrator. Every person, hash and file is invented.
@@ -20,7 +21,7 @@ INSERT INTO file VALUES
   ('copy3', 'e', 'ana', 'z1', 'image/png'), ('alone', 'f', 'ana', 'z1', 'image/png'),
   ('drawn', '1', 'ana', 'z1', 'image/svg+xml'), ('spare', '2', 'ana', 'z1', 'image/png'),
   ('dora1', '3', 'dora', 'z1', 'image/png'), ('dora2', '4', 'dora', 'z1', 'image/png'),
-  ('mentor1', '5', 'ana', 'zm1', 'image/png'), ('mentor2', '6', 'ana', 'zm1', 'image/png'),
+  ('mentor1', '5', 'ana', 'zm1', 'image/png'), ('mentor2', '6', 'ana', 'zm1', 'image/png'), ('mentor3', '9', 'ana', 'zm1', 'image/png'),
   ('boris1', '7', 'boris', 'z1', 'image/png'), ('boris2', '8', 'boris', 'z1', 'image/png');
 GRANT SELECT ON file TO PUBLIC;
 INSERT INTO ref SELECT name, gen_random_uuid()::text FROM file;
@@ -82,11 +83,11 @@ SELECT is_empty(
       WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'only the web role and the owner execute the functions');
 SELECT ok(NOT has_function_privilege('ductus_app', f, 'EXECUTE'), 'the web role does not call ' || f)
-  FROM unnest(ARRAY['institution.attachment_served(uuid,uuid[],uuid)', 'app.submitted_picture(uuid,uuid[],uuid)']) f;
+  FROM unnest(ARRAY['institution.attachment_served(uuid,uuid[],uuid)', 'app.submitted_picture(uuid,uuid[],uuid,timestamptz)']) f;
 SELECT is_empty(
   $$ SELECT rolname::text FROM pg_roles
       WHERE rolname LIKE 'ductus\_%' AND rolname NOT IN ('ductus_evidence', 'ductus_identity')
-        AND NOT rolcanlogin AND has_function_privilege(oid, 'app.submitted_picture(uuid,uuid[],uuid)', 'EXECUTE') $$,
+        AND NOT rolcanlogin AND has_function_privilege(oid, 'app.submitted_picture(uuid,uuid[],uuid,timestamptz)', 'EXECUTE') $$,
   'nor does any role but the two owners ask whether a submission holds a picture');
 
 -- 2. Before any copy everyone who may read the work reads the original, unmarked.
@@ -136,11 +137,11 @@ SELECT is(pg_temp.read('vesna', 'alone'), 'e*', 'and is then replaced as an orig
 SELECT is(pg_temp.read('marko', 'mentor1'), '5', 'the mentor reads the picture as added');
 SELECT is(pg_temp.blur('ana', '{zm1}', '{mentor2}', '{mentor1}'), 'new', 'Ana ties a copy on the mentored work');
 SELECT is(pg_temp.read('marko', 'mentor1'), '6*', 'the mentor gets the copy');
-SELECT is(pg_temp.list('marko', '{zm1}', '{ana}'), '5>6* 6*', 'in the list too');
+SELECT is(pg_temp.list('marko', '{zm1}', '{ana}'), '5>6* 6* 9', 'in the list too');
 SELECT is(pg_temp.read('vesna', 'mentor1'), 'ZD403', 'the teacher of K1 reads neither');
 
--- 8. What a submission in force holds stays as submitted.
-CREATE FUNCTION pg_temp.submit(p_owner text, p_work text, p_body text) RETURNS void LANGUAGE plpgsql AS $$
+-- 8. What a submission in force holds stays as submitted, when it was recorded before the picture was blurred.
+CREATE FUNCTION pg_temp.submit(p_owner text, p_work text, p_body text, p_at timestamptz) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
   v_doc text := 'doc-' || p_owner || '-' || p_work;
   v_hash text := encode(sha256(convert_to(p_body, 'UTF8')), 'hex');
@@ -162,7 +163,7 @@ BEGIN
   INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id, revision, content_hash, requested_at, due_at)
   VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id(p_work), v_version, 'project-' || v_doc, v_doc, pg_temp.id(p_owner), 1, v_hash, now(), v_due);
   INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision, artifact_hash, requested_at, due_at, request_due_at, recorded_at)
-  VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id(p_owner), pg_temp.id(p_work), v_version, 1, v_hash, now(), v_due, v_due, now());
+  VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id(p_owner), pg_temp.id(p_work), v_version, 1, v_hash, now(), v_due, v_due, p_at);
   SET CONSTRAINTS ALL IMMEDIATE;
   RESET ROLE;
 END $$;
@@ -171,7 +172,7 @@ CREATE FUNCTION pg_temp.text_with(VARIADIC p_names text[]) RETURNS text LANGUAGE
            jsonb_agg(jsonb_build_object('type', 'image', 'attachmentId', pg_temp.id(n))))))::text FROM unnest(p_names) n
 $$;
 -- Dora submits with her picture; a mention of an id outside a picture counts for nothing.
-SELECT pg_temp.submit('dora', 'z1', pg_temp.text_with('dora1'));
+SELECT pg_temp.submit('dora', 'z1', pg_temp.text_with('dora1'), now());
 SELECT is(pg_temp.blur('dora', '{z1}', '{dora2}', '{dora1}'), 'new', 'Dora ties a copy to a picture she has already submitted');
 SELECT is(pg_temp.read('vesna', 'dora1'), '3', 'the teacher still reads what was submitted');
 SELECT is(pg_temp.read('vesna', 'dora2'), '4*', 'and the copy as a copy');
@@ -179,13 +180,24 @@ SELECT is(pg_temp.list('vesna', '{z1}', '{dora}'), '3 4*', 'the list says the sa
 SELECT is(pg_temp.mine('dora', '{z1}'), 'dora2<dora1!', 'Dora is told that a submission holds the original');
 SELECT is(pg_temp.read('ana', 'dora1'), 'ZD403', 'a submission opens the picture to no one else');
 
-SELECT pg_temp.submit('ana', 'z1', jsonb_set(pg_temp.text_with('copy1')::jsonb, '{note}', to_jsonb(pg_temp.id('first')))::text);
-SELECT is(pg_temp.read('vesna', n.name), n.said, format('Ana submitted the earlier copy: %s gives %s', n.name, n.said))
-  FROM (VALUES ('copy1', 'c*'), ('first', 'd*'), ('copy2', 'd*')) AS n (name, said);
-SELECT is(pg_temp.mine('ana', '{z1}'), 'copy1<first copy2<first alone<- copy3<alone', 'Ana''s own list, no original in a submission');
+-- The other order: Ana submits after both copies, and her text still names the original and the earlier copy.
+SELECT pg_temp.submit('ana', 'z1', jsonb_set(pg_temp.text_with('copy1', 'first')::jsonb, '{note}', to_jsonb(pg_temp.id('second')))::text, clock_timestamp());
+SELECT is(pg_temp.read(a.who, n.name), 'd*', format('submitted after the copies: %s asks for %s and gets the newest copy', a.who, n.name))
+  FROM (VALUES ('vesna'), ('marko')) AS a (who), (VALUES ('copy1'), ('first'), ('copy2')) AS n (name);
+SELECT is(pg_temp.list(a.who, '{z1}', '{ana}'), '1 2 a>d* b c>d* d* e* f>e*', 'nor is the original in the list of ' || a.who)
+  FROM (VALUES ('vesna'), ('marko')) AS a (who);
+SELECT is(pg_temp.read('ana', 'first'), 'a', 'Ana reads her original');
+SELECT is(pg_temp.mine('ana', '{z1}'), 'copy1<first copy2<first alone<- copy3<alone', 'Ana is told that no reader sees the original');
 SELECT is(pg_temp.mine(c.who, c.work), c.said, format('the list on %s for %s: %s', c.work, c.who, c.said))
   FROM (VALUES ('ana', '{zm1}', 'mentor2<mentor1'), ('boris', '{z1}', '-'), ('vesna', '{z1}', 'ZD403'), ('marko', '{z1}', 'ZD403'),
                ('tomo', '{z1}', 'ZD403'), ('iva', '{z1}', 'ZD403'), ('anon', '{z1}', 'ZD401'), ('ana', 'NULL', 'ZD403')) AS c (who, work, said);
+
+-- Between two copies: the submitted earlier copy stays as submitted, the original is not opened by the same text.
+SELECT pg_temp.submit('ana', 'zm1', pg_temp.text_with('mentor1', 'mentor2'), clock_timestamp());
+SELECT is(pg_temp.blur('ana', '{zm1}', '{mentor3}', '{mentor1}'), 'new', 'Ana ties a newer copy after she submitted the earlier one');
+SELECT is(pg_temp.read('marko', c.name), c.said, format('the mentor asks for %s: %s', c.name, c.said))
+  FROM (VALUES ('mentor1', '9*'), ('mentor2', '6*'), ('mentor3', '9*')) AS c (name, said);
+SELECT is(pg_temp.list('marko', '{zm1}', '{ana}'), '5>9* 6* 9*', 'the list says the same');
 
 -- 9. A shared document: the picture is of the member who added it, the submission of the one who holds the document.
 SELECT is(pg_temp.blur('boris', '{z1}', '{boris2}', '{boris1}'), 'new', 'Boris ties a copy to his picture');

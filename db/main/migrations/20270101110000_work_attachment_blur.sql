@@ -12,9 +12,10 @@
 --   institution.read_work_attachment   as before, through that rule, and say whether it is such a copy
 --   app.submitted_picture              whether a submission still in force holds the picture
 --
--- The rule: a reader who asks for an original gets its newest copy, unless a submission in force holds the
--- original. A submission is never changed, so what it holds stays readable to those who may read it. The
--- same goes for an earlier copy of the same original. Every reading of the bytes (the text, an earlier
+-- The rule: a reader who asks for an original gets its newest copy, unless a submission in force that was
+-- recorded before the first copy holds the original. Such a submission is never changed, so what it holds
+-- stays readable to those who may read it; the copy counts for everything submitted after it. The same goes
+-- for an earlier copy of the same original, until the next one. Every reading of the bytes (the text, an earlier
 -- version, the replay, an export) goes through these two functions, so the rule is in one place.
 --
 -- An original is never itself a copy with an original, so there is one step from a copy to its original.
@@ -26,8 +27,8 @@ GRANT CREATE ON SCHEMA app TO ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
 
 -- No access check: only the functions of institution below call it, with the works the caller may read.
--- strpos() first, so that only a text that names the attachment is parsed.
-CREATE FUNCTION app.submitted_picture(p_assignment_id uuid, p_principals uuid[], p_attachment_id uuid) RETURNS boolean
+-- Only submissions recorded before p_before count. strpos() first, so that only a text that names the attachment is parsed.
+CREATE FUNCTION app.submitted_picture(p_assignment_id uuid, p_principals uuid[], p_attachment_id uuid, p_before timestamptz) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT EXISTS (
@@ -39,6 +40,7 @@ AS $$
         ON c.document_id = q.document_id AND c.institution_id = q.institution_id
        AND c.revision = q.revision AND c.content_hash = q.content_hash
      WHERE s.assignment_id = p_assignment_id AND s.principal_id = ANY (p_principals)
+       AND s.recorded_at < p_before
        AND NOT EXISTS (SELECT 1 FROM evidence.submission_withdrawal w
                         WHERE w.submission_id = s.id AND w.institution_id = s.institution_id)
        AND CASE WHEN pg_catalog.strpos(c.body, p_attachment_id::text) = 0 THEN false
@@ -47,8 +49,8 @@ AS $$
                        'strict $.** ? (@.type == "image" && @.attachmentId == $id)',
                        pg_catalog.jsonb_build_object('id', p_attachment_id::text), true) END)
 $$;
-REVOKE ALL ON FUNCTION app.submitted_picture(uuid, uuid[], uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.submitted_picture(uuid, uuid[], uuid) TO ductus_identity;
+REVOKE ALL ON FUNCTION app.submitted_picture(uuid, uuid[], uuid, timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.submitted_picture(uuid, uuid[], uuid, timestamptz) TO ductus_identity;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
@@ -79,19 +81,19 @@ CREATE TRIGGER work_attachment_blur_no_truncate BEFORE TRUNCATE ON institution.w
   FOR EACH STATEMENT EXECUTE FUNCTION institution.refuse_work_attachment_change();
 
 -- The attachment a reader who is not its author gets in place of p_id. p_works: the works of the assignment
--- the reader may read for this student (institution.actor_student_works).
+-- the reader may read for this student (institution.actor_student_works). since: when p_id was first
+-- replaced, so the first copy of an original and, for a copy, the one after it.
 CREATE FUNCTION institution.attachment_served(p_assignment_id uuid, p_works uuid[], p_id uuid) RETURNS uuid
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  SELECT CASE WHEN n.copy_id IS NULL OR n.copy_id = p_id THEN p_id
-              WHEN app.submitted_picture(p_assignment_id, p_works, p_id) THEN p_id
-              ELSE n.copy_id END
-    FROM (SELECT 1) AS one
-    LEFT JOIN LATERAL (
-      SELECT b.copy_id FROM institution.work_attachment_blur b
-       WHERE b.original_id = coalesce(
-               (SELECT x.original_id FROM institution.work_attachment_blur x WHERE x.copy_id = p_id), p_id)
-       ORDER BY b.position DESC LIMIT 1) n ON true
+  SELECT CASE WHEN n.since IS NULL OR app.submitted_picture(p_assignment_id, p_works, p_id, n.since) THEN p_id
+              ELSE n.newest END
+    FROM (SELECT (array_agg(b.created_at ORDER BY b.position))[1] AS since,
+                 (array_agg(b.copy_id ORDER BY b.position DESC))[1] AS newest
+            FROM (SELECT 1) AS one
+            LEFT JOIN institution.work_attachment_blur x ON x.copy_id = p_id
+            JOIN institution.work_attachment_blur b
+              ON b.original_id = coalesce(x.original_id, p_id) AND b.position > coalesce(x.position, 0)) n
 $$;
 REVOKE ALL ON FUNCTION institution.attachment_served(uuid, uuid[], uuid) FROM PUBLIC;
 
@@ -161,7 +163,9 @@ BEGIN
   v_works := array_append(v_works, v_user);
   RETURN QUERY
     SELECT b.copy_id, b.original_id,
-           b.original_id IS NOT NULL AND app.submitted_picture(p_assignment_id, v_works, b.original_id), b.created_at
+           b.original_id IS NOT NULL AND app.submitted_picture(p_assignment_id, v_works, b.original_id,
+             (SELECT min(f.created_at) FROM institution.work_attachment_blur f WHERE f.original_id = b.original_id)),
+           b.created_at
       FROM institution.work_attachment_blur b
       JOIN institution.work_attachment w ON w.id = b.copy_id
      WHERE w.institution_id = v_institution AND w.assignment_id = p_assignment_id AND w.student_id = v_user
@@ -351,5 +355,5 @@ RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 SET LOCAL ROLE ductus_evidence;
-DROP FUNCTION app.submitted_picture(uuid, uuid[], uuid);
+DROP FUNCTION app.submitted_picture(uuid, uuid[], uuid, timestamptz);
 RESET ROLE;

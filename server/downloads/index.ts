@@ -47,7 +47,7 @@ export {
   type PortfolioLabels,
 } from "../domain/index.ts";
 // SRV-V13-RUTA-IZVOZ: the dev fake server writes the .pptx without the converter.
-export { renderSlidesPptx } from "./export/index.ts";
+export { renderSlidesPptx, type ExportImageFile } from "./export/index.ts";
 export {
   createSnapshotPdf,
   freezePdfSource,

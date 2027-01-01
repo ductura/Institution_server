@@ -24,6 +24,7 @@ import {
   sendProblem,
 } from "../index.ts";
 
+import type { ExportImageFile } from "../../downloads/index.ts";
 import { checkImportSize } from "../../import/index.ts";
 import {
   CEILING_IMPORT_SIZE_LIMITER,
@@ -220,17 +221,21 @@ export function createAttachmentRoutesFor(
 /**
  * The bytes of one stored image the caller may read (the slides export, SRV-V13-RUTA-IZVOZ):
  * the same relation check and the same byte and hash check as GET of one attachment.
- * A refusal, a missing or an unreadable record is null; a store that fails throws.
+ * A refusal, a missing or an unreadable record is null; a store that fails throws. A blurred copy
+ * sent in place of the picture comes with its own recorded hash (ED-POB-142-SRV).
  */
 export function createAttachmentBytesReaderFor(
   main: Pick<Databases["main"], "withActor">,
   env: NodeJS.ProcessEnv,
   root: string,
-): (token: string, attachmentId: string) => Promise<Uint8Array | null> {
+): (token: string, attachmentId: string) => Promise<ExportImageFile | null> {
   const attachments = createAttachments(main.withActor, attachmentStorage(env, root));
   return async (token, attachmentId) => {
     const result = await attachments.read(token, attachmentId);
-    return result.status === "ok" ? Buffer.from(result.body.imageBase64, "base64") : null;
+    if (result.status !== "ok") return null;
+    const bytes = Buffer.from(result.body.imageBase64, "base64");
+    // The text names the picture the copy replaces, so the hash of the copy goes along.
+    return result.body.blurred ? { bytes, servedSha256: result.body.attachmentSha256 } : { bytes };
   };
 }
 
