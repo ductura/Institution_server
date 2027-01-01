@@ -6,12 +6,17 @@ import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
-import { createWorkExportReader, type WithActor } from "../../database/index.ts";
+import {
+  createWorkExportReader,
+  type WithActor,
+  type WorkPlanStore,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import {
   createWorkExportChoiceRoute,
   createWorkExportRoute,
   createWorkExportWithAllListsRoute,
+  createWorkExportWithAbbreviationsRoute,
   createWorkExportWithListsRoute,
   createWorkExportWithUncitedRoute,
 } from "./index.ts";
@@ -46,7 +51,9 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function serve(answer: object[] | Error) {
+type Plan = Awaited<ReturnType<WorkPlanStore["read"]>>;
+
+async function serve(answer: object[] | Error, plan: Plan = { status: "not_found" }) {
   const spy = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
     if (answer instanceof Error) throw answer;
     return answer;
@@ -60,25 +67,30 @@ async function serve(answer: object[] | Error) {
       },
     });
   };
+  const deps = [
+    createWorkExportReader(withRefs(withActor)),
+    async () => async () => ({
+      faculty: null,
+      citationStyle: "fpzg" as const,
+      workCitationStyle: { id: null, family: null, confirmed: false },
+      printVersion: 1,
+    }),
+  ] as const;
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     routes: [
-      createWorkExportRoute,
-      createWorkExportWithUncitedRoute,
-      createWorkExportChoiceRoute,
-      createWorkExportWithListsRoute,
-      createWorkExportWithAllListsRoute,
-    ].map((create) =>
-      create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
-        faculty: null,
-        citationStyle: "fpzg",
-        workCitationStyle: { id: null, family: null, confirmed: false },
-        printVersion: 1,
-      })),
-    ),
+      ...[
+        createWorkExportRoute,
+        createWorkExportWithUncitedRoute,
+        createWorkExportChoiceRoute,
+        createWorkExportWithListsRoute,
+      ].map((create) => create(...deps)),
+      createWorkExportWithAllListsRoute(...deps),
+      createWorkExportWithAbbreviationsRoute({ read: async () => plan }, ...deps),
+    ],
   });
   const url = (path = DOCUMENT, search = "?format=docx") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/export${search}`;
@@ -320,4 +332,41 @@ it("ED-POB-130: only the route with all lists takes the list of appendices", asy
     422,
     "invalid_input",
   ]);
+});
+
+it("prints the abbreviations of the plan for its owner, and none for another reader", async () => {
+  const kept: Plan = {
+    status: "ok",
+    plan: {
+      question: null,
+      purposes: [],
+      terms: [
+        { term: "IZM", definition: "izmišljena kratica", kind: "abbreviation" },
+        { term: "pojam", definition: "nije kratica", kind: "term" },
+      ],
+      updatedAt: "2026-11-27T10:00:00.000Z",
+    },
+  };
+  const path = `${DOCUMENT}/export/with-abbreviations`;
+  const exported = async (plan?: Plan) => {
+    const { url } = await serve([FOUND], plan);
+    const response = await get(url().replace(`${DOCUMENT}/export`, path));
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const plain = Buffer.from(await (await get(url())).arrayBuffer());
+    await running?.close();
+    running = undefined;
+    return { status: response.status, bytes, plain };
+  };
+
+  const owner = await exported(kept);
+  expect(owner.status).toBe(200);
+  for (const text of ["Popis kratica", "izmišljena kratica"])
+    expect(owner.bytes.includes(Buffer.from(text))).toBe(true);
+  expect(owner.bytes.includes(Buffer.from("nije kratica"))).toBe(false);
+
+  const other = await exported();
+  expect(other.status).toBe(200);
+  expect(other.bytes.equals(other.plain)).toBe(true);
+
+  expect((await exported({ status: "unavailable" })).status).toBe(503);
 });

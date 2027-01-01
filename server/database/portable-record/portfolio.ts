@@ -85,6 +85,17 @@ const text = (value: unknown): value is string => typeof value === "string" && v
 
 type ArchiveWork = Omit<PortfolioItemRows, "submissionId" | "record">;
 
+/** The caller's own works as the archive lists them, or null when a row is not of its form. */
+export async function readArchiveWorksIn(tx: ActorTransaction): Promise<ArchiveWork[] | null> {
+  const works: ArchiveWork[] = [];
+  for (const row of (await tx.query<Row>(ARCHIVE_SQL)).rows) {
+    const work = archiveWorkOf(row);
+    if (work === null) return null;
+    works.push(work);
+  }
+  return works;
+}
+
 /** An archive row, or null when any column is not of its form. */
 function archiveWorkOf(row: Row): ArchiveWork | null {
   const { assignmentId, workId, workKind, assignmentTitle, courseName, academicYear } = row;
@@ -154,9 +165,9 @@ async function readPortfolioIn(
 ): Promise<Answer> {
   const works = new Map<string, ArchiveWork>();
   const order: string[] = [];
-  for (const row of (await tx.query<Row>(ARCHIVE_SQL)).rows) {
-    const work = archiveWorkOf(row);
-    if (work === null) return { status: "unavailable", reason: "archive_malformed" };
+  const archive = await readArchiveWorksIn(tx);
+  if (archive === null) return { status: "unavailable", reason: "archive_malformed" };
+  for (const work of archive) {
     // One project per assignment and person: an assignment twice is not the archive's form.
     if (works.has(work.assignmentId)) return { status: "unavailable", reason: "archive_malformed" };
     works.set(work.assignmentId, work);

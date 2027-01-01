@@ -12,6 +12,7 @@ PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074, nalog c.7861970585; Daniel 18. 12. 2026.,
 | `teacher.work-drawings.get`          | `GET /api/v1/teacher/assignments/{assignmentId}/students/{studentId}/drawings` | čitatelj rada             |
 | `work.work-drawing-preview.get`      | `GET /api/v1/work-drawing-versions/{versionId}/preview`                        | student rada ili čitatelj |
 | `work.work-drawing-file.get`         | `GET /api/v1/work-drawing-versions/{versionId}/file`                           | student rada ili čitatelj |
+| `work.replay-drawing-versions.get`   | `GET /api/v1/works/{documentId}/replay-drawing-versions`                       | student rada ili čitatelj |
 
 Čitatelj rada je nastavnik ili suradnik kolegija, nastavnik seminarske grupe ili mentor (`institution.work_source_access`). Pristup nastaje samo iz odnosa (C-23): tuđi, nepoznat ili neispravan id, zadatak, crtež, verzija ili student su isti 404. Bez sesije 401.
 
@@ -38,6 +39,15 @@ Isti crtež (ista datoteka i slika, isti SHA-256) ponovno u istom radu vraća po
 Crtež: `drawingId`, `title`, `createdAt` i `versions`, najnovija prva. Verzija: `versionId`, `version`, `summary`, `authorId` (račun koji ju je dodao; zasad uvijek student rada), `createdAt`, `file` (`fileName`, `mediaType`, `byteSize`, `sha256`) i `preview` (`mediaType`, `byteSize`, `sha256`, `sameAsFile`). Popis crteža je redom upisa. Verzija se nikad ne mijenja ni ne briše; promjena crteža je sljedeća verzija.
 
 `work.work-drawing-preview.get` daje sliku za prikaz (`previewBase64`), a `work.work-drawing-file.get` datoteku za preuzimanje (`contentBase64`), oboje nakon provjere duljine i SHA-256 spremljenih bajtova; SVG se poslužuje samo ako ga sanitizator ne bi promijenio (inače 503).
+
+## Mjesto u snimci
+
+`work.replay-drawing-versions.get` (R-11) daje sve verzije crteža rada redom kojim ih je poslužitelj zabilježio, za reprodukciju nastanka rada. Svaka ima `afterSegmentHash`: hash zadnjeg segmenta zapisa koji je poslužitelj primio prije nje, ili `null` ako je verzija zabilježena prije prvog segmenta. Mjesto određuje poslužitelj redoslijedom primitka; vrijeme se ne šalje. Uz mjesto idu `drawingId`, `versionId`, `title`, `version`, `summary` i opis slike za prikaz, a sama slika otvara se postojećom rutom `work.work-drawing-preview.get`.
+
+Čita tko smije i snimku i crteže rada: student rada i čitatelj dobivaju isti popis, a svi ostali 404. Rad bez crteža daje prazan popis. Dok zadatak skriva imena, `{documentId}` je oznaka rada, kao i u snimci.
+
+- Segment napisan bez mreže stiže kasnije, pa verzija može stajati ranije nego što je nastala.
+- U zajedničkom radu popis sadrži samo crteže studenta pod kojim se rad vodi.
 
 ## Evidencija
 

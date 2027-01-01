@@ -16,6 +16,7 @@ export type OtherContent = "409" | "422" | "first";
 export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.deadline-extension-some.post", "409"],
   ["student.extension-request.post", "409"],
+  ["student.submission-reflection.post", "409"],
   ["teacher.assignment-copy.post", "409"],
   ["teacher.course-assignments-copy.post", "409"],
   ["teacher.isvu-grades-confirm.post", "409"],
@@ -44,6 +45,7 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["work.ai-transfer.post", "422"],
   ["addin.records.post", "422"],
   ["institution.legal-holds.post", "422"],
+  ["institution.withheld-items.post", "409"],
   ["institution.thesis-forms.post", "409"],
   ["practice.placements.post", "422"],
   ["practice.entries.post", "409"],
@@ -150,6 +152,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "projection.process-summary-details.post",
       "public.verification.post",
       "public.verification-code.post",
+      "public.drawing-verification.post",
       "sources.hrcak-search.post",
       "sources.lookup.post",
       "sources.lookup-url.post",
@@ -168,6 +171,8 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.imports.review.post",
       "work.imports.preview-full.post",
       "work.imports.review-full.post",
+      "work.imports.preview-cited.post",
+      "work.imports.review-cited.post",
     ],
   ],
   [
@@ -222,6 +227,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     [
       "cloud-imports.disconnect.post",
       "collaboration.comment-confirmation.post",
+      "collaboration.comment-criterion.post",
       "collaboration.comment-place.post",
       "collaboration.suggestion-accept.post",
       "collaboration.suggestion-reject.post",
@@ -348,6 +354,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     ["institution.admin-ai-record-check.post"],
   ],
   [
+    "a second check of the same source is a true record of its own, with its own time, and changes no earlier one",
+    ["work.source-checks.post"],
+  ],
+  [
     "a count or a log of a run that no person's record depends on",
     ["support.network-tool-runs.post", "teacher.comment-bank-use.post"],
   ],
@@ -373,6 +383,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "student.declaration-attachments.post",
       "student.research-attachments.post",
       "student.work-drawings.post",
+      "student.work-source-entries.import.post",
       "student.work-source-records.import.post",
       "student.work-sources.import.post",
       "work.attachments-svg.post",

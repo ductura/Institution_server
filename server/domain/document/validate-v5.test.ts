@@ -102,7 +102,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-48)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-57)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -151,6 +151,15 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "FORMULA_MACRO_BODY_INVALID",
       "IMAGE_GROUP_INVALID",
       "HEADING_APPENDIX_INVALID",
+      "TABLE_CELL_FORMULAS_INVALID",
+      "CODE_HIGHLIGHT_INVALID",
+      "CODE_ORIGIN_INVALID",
+      "CODE_ROLE_INVALID",
+      "IMAGE_USAGE_RIGHT_INVALID",
+      "IMAGE_LICENSE_INVALID",
+      "MUSIC_NOTATION_INVALID",
+      "MUSIC_SOURCE_INVALID",
+      "MUSIC_CAPTION_INVALID",
     ]);
   });
 });

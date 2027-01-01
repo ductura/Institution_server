@@ -16,6 +16,7 @@ import {
   lektaRulesOf,
   PRINTED_STYLE_IDS,
   RECORDED_PRINT_VERSION,
+  FACULTY_STYLE_SINCE,
   workCitationStyleOf,
   type FacultyFormat,
   type LektaRulesOf,
@@ -36,12 +37,14 @@ import { readChosenStyle } from "./chosen-style.ts";
  * What an export takes from the faculty: the rules of the page, null without any, and the style; and
  * the version of our printing: the one of the submission it follows, or the recorded one without any.
  * `workCitationStyle` (FAK-4-SRV): the style the faculty has, as work.citation-style.get answers it;
- * the files are printed in `citationStyle` until they can print it.
+ * `citationStyle` is what the files are printed in: its family once it is confirmed or the student chose it.
  */
 export type WorkExportFormat = {
   readonly faculty: FacultyFormat | null;
   readonly citationStyle: PrintedStyleId;
   readonly workCitationStyle: WorkCitationStyle;
+  /** The faculty's spec whose templates write the literature; absent: the entries of the family. */
+  readonly citationSpec?: string;
   readonly printVersion: number;
 };
 
@@ -191,7 +194,20 @@ export function createWorkExportFormatReader(
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
       const workCitationStyle = workCitationStyleOf(chosen.style, inForce, chosen.own);
-      return { faculty, citationStyle, workCitationStyle, printVersion };
+      // The confirmed style of the faculty, or the one the student chose where none is confirmed.
+      // A style chosen by the template or the setting is already the one the database prints.
+      // A submitted work changes only from the version that records the style of the work.
+      const applies =
+        chosen.style === null &&
+        (workCitationStyle.confirmed || chosen.own !== null) &&
+        (after === null || printVersion >= FACULTY_STYLE_SINCE);
+      return {
+        faculty,
+        citationStyle: (applies ? workCitationStyle.family : null) ?? citationStyle,
+        workCitationStyle,
+        printVersion,
+        ...(applies && workCitationStyle.id !== null && { citationSpec: workCitationStyle.id }),
+      };
     };
   };
 }

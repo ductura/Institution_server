@@ -66,6 +66,8 @@ export type ExportCitations =
       readonly style: PrintedStyleId;
       /** ED-POB-106: the sources nothing cites that the student lists all the same; none when absent. */
       readonly uncited?: UncitedSources;
+      /** FAK-4-SRV: the faculty's citation spec ("hr:<id>") whose templates write the literature. */
+      readonly spec?: string;
     }
   | { readonly kind: "legacy" };
 
@@ -89,7 +91,7 @@ export type ExportSnapshotInput = SnapshotFacts & {
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
 type CapabilityMap = Record<
-  Exclude<ExportNode["type"], "orderedItem" | "hardBreak">,
+  Exclude<ExportNode["type"], "orderedItem" | "hardBreak" | "music">,
   ExportCapability
 > &
   Partial<Record<string, ExportCapability>>;
@@ -100,6 +102,8 @@ type DeepReadonly<T> = T extends string ? T : { readonly [Key in keyof T]: DeepR
 type SnapshotPayload = SnapshotFacts & {
   capabilityMap: CapabilityMap;
   citationStyle?: PrintedStyleId;
+  /** The faculty's package the literature is written by, beside the style. */
+  citationSpec?: string;
   /** Stands only when the student listed a source nothing cites; the order of the document. */
   uncitedSources?: string[];
   /** Stands only when the student asked for no marker colors and the text has one. */
@@ -130,13 +134,15 @@ const DOCX_CAPABILITIES = {
   footnote: "omitted",
   crossReference: "omitted",
   hardBreak: "exported",
+  music: "degraded",
 } satisfies Record<ExportNode["type"], ExportCapability>;
 
-// `orderedItem` (v4 §2.2) and `hardBreak` (v5 §2.23) are listed only for a document that has one,
+// `orderedItem` (v4 §2.2), `hardBreak` (v5 §2.23) and `music` (v5 §2.28) are listed only for a document that has one,
 // so the frozen bytes and hash of every other export stay as they were.
 const {
   orderedItem: ORDERED_ITEM_CAPABILITY,
   hardBreak: HARD_BREAK_CAPABILITY,
+  music: MUSIC_CAPABILITY,
   ...BASE_CAPABILITIES
 } = DOCX_CAPABILITIES;
 
@@ -148,6 +154,7 @@ function capabilityMapFor(document: RichDocument, styledCitations: boolean): Cap
   let hasImage = false;
   let hasFootnote = false;
   let hasHardBreak = false;
+  let hasMusic = false;
   const pending: unknown[] = [...nodes];
   const visited = new WeakSet<object>();
   while (pending.length > 0) {
@@ -159,6 +166,7 @@ function capabilityMapFor(document: RichDocument, styledCitations: boolean): Cap
     if ("type" in node && node.type === "image") hasImage = true;
     if ("type" in node && node.type === "footnote") hasFootnote = true;
     if ("type" in node && node.type === "hardBreak") hasHardBreak = true;
+    if ("type" in node && node.type === "music") hasMusic = true;
     if (
       "type" in node &&
       typeof node.type === "string" &&
@@ -194,6 +202,8 @@ function capabilityMapFor(document: RichDocument, styledCitations: boolean): Cap
     // v5 §2.24: the student's own paragraph styles, beside the nodes; as above, only where there are any.
     ...("paragraphStyles" in document ? { paragraphStyles: "exported" as const } : {}),
     ...(hasHardBreak ? { hardBreak: HARD_BREAK_CAPABILITY } : {}),
+    // The notation is printed as its source text, not as a staff.
+    ...(hasMusic ? { music: MUSIC_CAPABILITY } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),
   };
 }
@@ -258,6 +268,9 @@ export function freezeExportSnapshot({
     expiresAt,
     capabilityMap: capabilityMapFor(document, citationStyle !== undefined),
     ...(citationStyle === undefined ? {} : { citationStyle }),
+    ...(citationStyle === undefined || citations.kind !== "styled" || citations.spec === undefined
+      ? {}
+      : { citationSpec: citations.spec }),
     // Only when there are any, so an export without the choice stays byte-equal.
     ...(uncitedSources.length === 0 ? {} : { uncitedSources }),
     // Likewise: nothing changes for a text without marker colors.

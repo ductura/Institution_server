@@ -7,6 +7,7 @@ export {
   EXPORT_FILE_NAMES as BIBLIOGRAPHY_FILE_NAMES,
   MAX_IMPORT_TEXT_LENGTH as BIBLIOGRAPHY_TEXT_LIMIT,
   parseBibliography as parseBibliographyFile,
+  parseBibliographyEntries as parseBibliographyFileEntries,
   parseBibliographyRecords as parseBibliographyFileRecords,
   planImport as planBibliographyImport,
   serializeBibliography,

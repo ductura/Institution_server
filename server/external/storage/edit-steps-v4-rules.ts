@@ -10,6 +10,7 @@ import { Step } from "@tiptap/pm/transform";
 
 import {
   BLOCK_ATOM_TYPES_V4,
+  BLOCK_ATOM_TYPES_V5,
   CITATION_ADDED_FIELDS_V5,
   LAYOUT_BLOCKS,
   LAYOUT_BLOCK_TYPES,
@@ -41,6 +42,7 @@ import {
   type MarkV5,
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_FORMULA_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
 } from "../../domain/index.ts";
@@ -138,8 +140,14 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
-  image: ["alt", "chartSource", "group", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+  image: ["alt", "chartSource", "group", "license", "usageRight", "wrap"],
+  table: [
+    "columnWidths",
+    ...TABLE_LOOK_FIELDS,
+    ...TABLE_CELL_ALIGN_FIELDS,
+    ...TABLE_NOTE_FIELDS,
+    ...TABLE_FORMULA_FIELDS,
+  ],
 };
 
 /** Fields that came into a client's schema together, all or none. */
@@ -148,11 +156,14 @@ const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
 const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
 const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
 const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const IMAGE_USAGE: FieldGroup = [["image"], ["usageRight"]];
+const IMAGE_LICENSE: FieldGroup = [["image"], ["license"]];
 const IMAGE_GROUP: FieldGroup = [["image"], ["group"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const TABLE_NOTE: FieldGroup = [["table"], TABLE_NOTE_FIELDS];
+const TABLE_FORMULA: FieldGroup = [["table"], TABLE_FORMULA_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
@@ -169,6 +180,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
 /** `appendix` of a heading (§2.29) came after all the others. */
 const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
 
+const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
+
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
  * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
@@ -182,11 +195,31 @@ const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
  * `purpose`. The lines and the note of a table come after the fields of lists, and before or
- * after any of `layout`, the fields of lists and sections, `style` and `purpose`. A field
- * `group` of an image came independently of `style` and of the table fields, and `appendix`
- * of a heading after all of them, so each entry stands with it and without it. A field
- * added to v5 gets its own entries here, not a choice with every other one.
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`.
+ * A field `group` of an image and `appendix` of a heading came later, each on its own, so
+ * each entry also stands with and without them. A field added to v5 after these goes to
+ * `OMITTED_WHILE_UNUSED` and `ADDED_LACKED`, not into this list: a choice with every entry
+ * would double the forms, and each one tried counts as work.
  */
+/**
+ * Fields of v5 that today's editor writes only where the range holds a value of one (web
+ * `withoutUnusedKeptAttrs`), with its schema otherwise whole but for `content` of a footnote.
+ */
+const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS];
+const OMITTED_WHILE_UNUSED = [APPENDIX, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
+/**
+ * What a schema may lack of `ADDED_WHILE_UNUSED`, in the order the passes over the older
+ * schemas are tried: all of them or none, then a schema from between, which has `usageRight`,
+ * then `license` too, then also the further fields of a code block.
+ */
+const ADDED_LACKED: readonly (readonly FieldGroup[])[] = [
+  ADDED_WHILE_UNUSED,
+  [],
+  ADDED_WHILE_UNUSED.slice(1),
+  ADDED_WHILE_UNUSED.slice(2),
+  [TABLE_FORMULA],
+];
+
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
 /** What a schema that has every earlier field may still lack beside `purpose`. */
@@ -195,7 +228,9 @@ const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
   [...LISTS_AND_SECTIONS],
   [],
 ];
-const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
+export const LACKED_BY_CLIENTS: Readonly<
+  Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>
+> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
     ...[NEWEST_V5, [TABLE_CELL_ALIGN], [CITATION_SOURCES], []].flatMap((lacked) => [
@@ -308,6 +343,10 @@ function richSchema(version: RichSchemaVersion): Schema {
     atom: true,
     attrs: attrsOf(req, opt),
   });
+  // A block only v5 has (v5 §2.28).
+  const music: Record<string, NodeSpec> = v5
+    ? { music: blockAtom(["notation", "source"], ["caption"]) }
+    : {};
   const schema = new Schema({
     topNode: "doc",
     nodes: {
@@ -333,7 +372,11 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       quote: textBlock("inline*", layout),
       codeBlock: {
-        ...textBlock("text*", ["caption", "language"]),
+        ...textBlock("text*", [
+          "caption",
+          "language",
+          ...(v5 ? ["highlightLines", "origin", "role"] : []),
+        ]),
         code: true,
         marks: "paste imported",
       },
@@ -348,6 +391,7 @@ function richSchema(version: RichSchemaVersion): Schema {
         ["align", "landscape", "widthPercent"],
         ["attachmentId", "attachmentSha256", "crop", "source", "title", ...added("image")],
       ),
+      ...music,
       text: { group: "inline" },
       citation: inlineAtom("citation"),
       footnote: inlineAtom("footnote"),
@@ -532,21 +576,28 @@ export function* olderRemovedRangeForms(
   collect(range.content);
   const absent: FieldGroup[] = [];
   const valued = new Set<FieldGroup>();
-  for (const group of new Set(LACKED_BY_CLIENTS[version].flat())) {
+  const omitted = version === 5 ? OMITTED_WHILE_UNUSED : [];
+  for (const group of new Set([...LACKED_BY_CLIENTS[version].flat(), ...omitted])) {
     const attrs = nodes.flatMap((node) => attrsWith(group, node));
     if (attrs.length === 0) continue;
     if (attrs.every((own) => group[1].every((field) => own[field] === null))) absent.push(group);
     else valued.add(group);
   }
-  // Bit i set: group i of `absent` is left out. A schema without a field the
-  // range has a value of did not sign it.
-  const forms = new Set(
-    LACKED_BY_CLIENTS[version]
-      .filter((lacked) => !lacked.some((group) => valued.has(group)))
-      .map((lacked) =>
-        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
-      ),
-  );
+  // Bit i set: group i of `absent` is left out.
+  const bitsOf = (lacked: readonly FieldGroup[]) =>
+    absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0);
+  const forms = new Set<number>();
+  // Today's editor is tried first.
+  const unused = bitsOf(omitted);
+  if (unused !== 0) forms.add(unused | bitsOf([FOOTNOTE_CONTENT])).add(unused);
+  // Then each older schema. A schema without a field the range has a value of did not sign it.
+  const older = LACKED_BY_CLIENTS[version]
+    .filter((lacked) => !lacked.some((group) => valued.has(group)))
+    .map(bitsOf);
+  for (const added of version === 5 ? ADDED_LACKED : [[]]) {
+    const bits = bitsOf(added);
+    for (const form of older) forms.add(form | bits);
+  }
   forms.delete(0);
   if (forms.size === 0) return;
   const parts = rangeParts(range, absent);
@@ -716,7 +767,7 @@ function* checkReplace(
     only !== null &&
     !slice.openStart &&
     !slice.openEnd &&
-    BLOCK_ATOM_TYPES_V4.has(only.type) &&
+    BLOCK_ATOM_TYPES_V5.has(only.type) &&
     only.attrs.nodeId !== null
   ) {
     const old = document.nodeAt(step.from);
@@ -957,7 +1008,7 @@ const BLOCK_AND_ATOM_TYPES = [
 /** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
-  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", ...MARK_V5_ORDER])],
+  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", "music", ...MARK_V5_ORDER])],
 ]);
 
 const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;

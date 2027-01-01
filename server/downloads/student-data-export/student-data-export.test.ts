@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import {
+  ELEMENTS,
   LABELS,
   ORIGIN,
   PAYLOAD,
@@ -70,6 +71,7 @@ async function contentsOfA(): Promise<PackageContents> {
           signature: source.signature,
         },
         confirmationCode: CODE,
+        elements: ELEMENTS,
       },
       {
         submissionId: "0b8a6f3e-2d1c-4e5f-9a7b-6c5d4e3f2a1b",
@@ -79,6 +81,7 @@ async function contentsOfA(): Promise<PackageContents> {
         body: "Izmisljeni drugi predani tekst studentice A.",
         receipt: null,
         confirmationCode: null,
+        elements: null,
       },
     ],
     notes: [
@@ -106,6 +109,7 @@ const CONTENTS_B: PackageContents = {
       body: "Izmisljeni predani tekst studenta B.",
       receipt: null,
       confirmationCode: null,
+      elements: null,
     },
   ],
   notes: [
@@ -191,11 +195,13 @@ describe("buildStudentDataExportPackage", () => {
       payloadDigestSha256: stored.payloadDigestSha256,
       signature: stored.signature,
     } as Parameters<typeof renderReceiptPdf>[0];
-    // student.receipt-pdf.get: renderReceiptPdf(receipt, origin, receiptPdfHr, code).
+    // student.receipt-pdf.get: renderReceiptPdf(receipt, origin, receiptPdfHr, code, elements).
+    expect(
+      pdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, LABELS, CODE, ELEMENTS))),
+    ).toBe(true);
     expect(pdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, LABELS, CODE)))).toBe(
-      true,
+      false,
     );
-    expect(pdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, LABELS)))).toBe(false);
     // Another code gives other bytes: the PDF is bound to the code it was given.
     const other = await buildStudentDataExportPackage(
       {

@@ -16,6 +16,7 @@ import {
   isSignedSubmissionReceiptV2,
   isSubmissionReceiptPayloadV2,
   type SignedSubmissionReceiptV2,
+  type SubmissionElement,
 } from "../../domain/index.ts";
 import { writeZip, type ZipEntry } from "../export/index.ts";
 import { renderReceiptPdf } from "../receipt-pdf/index.ts";
@@ -45,6 +46,11 @@ export type PackageSubmission = {
    * bytes student.receipt-pdf.get gives; null while the receipt waits.
    */
   readonly confirmationCode: string | null;
+  /**
+   * TEH-54: what the submission was made of, so the PDF lists it as
+   * student.receipt-pdf.get does; null when no list is stored.
+   */
+  readonly elements: readonly SubmissionElement[] | null;
 };
 
 export type PackageNote = {
@@ -137,7 +143,13 @@ export async function buildStudentDataExportPackage(
       receiptName = `${folder}/potvrda-predaje.pdf`;
       entries.push({
         name: receiptName,
-        data: await renderReceiptPdf(receipt, origin, labels, submission.confirmationCode),
+        data: await renderReceiptPdf(
+          receipt,
+          origin,
+          labels,
+          submission.confirmationCode,
+          submission.elements,
+        ),
       });
     }
     listed.push({

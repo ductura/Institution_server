@@ -56,7 +56,12 @@
                 "endHint": 18
               },
               "state": "open",
-              "createdWindow": "2026-11-21T09:00:00.000Z"
+              "createdWindow": "2026-11-21T09:00:00.000Z",
+              "criterion": {
+                "rubricVersion": 3,
+                "criterionId": "sources",
+                "title": "Izvori"
+              }
             },
             {
               "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
@@ -72,7 +77,8 @@
                 "endHint": 18
               },
               "state": "open",
-              "createdWindow": "2026-11-21T09:05:00.000Z"
+              "createdWindow": "2026-11-21T09:05:00.000Z",
+              "criterion": null
             }
           ]
         }

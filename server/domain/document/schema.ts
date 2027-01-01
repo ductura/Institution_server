@@ -206,7 +206,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "pageBreak",
     ]),
   ],
-  // v5 has the blocks of v4; it adds fields and a mark, not blocks (contract v5 §1).
+  // v5 has the blocks of v4 and `music` (contract v5 §1 and §2.28).
   [
     DOCUMENT_SCHEMA_VERSION_V5,
     new Set<string>([
@@ -219,6 +219,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "image",
       "formula",
       "pageBreak",
+      "music",
     ]),
   ],
 ]);
@@ -640,15 +641,25 @@ export const MAX_LINK_HREF_LENGTH = 2048;
  * before them never carries them, so it stays valid without migration.
  */
 export const CODE_LANGUAGES = [
+  "assembly",
+  "bash",
   "c",
   "cpp",
+  "csharp",
+  "go",
   "html",
   "java",
   "javascript",
+  "julia",
+  "kotlin",
   "matlab",
+  "php",
   "python",
   "r",
+  "rust",
   "sql",
+  "swift",
+  "typescript",
   "verilog",
   "vhdl",
 ] as const;
@@ -773,6 +784,21 @@ export type CodeBlockNode = {
   children: TextNodeV4[];
   language?: CodeLanguage;
   caption?: string;
+};
+/** v5 §2.31: what a code block says about itself besides its text. All optional. */
+export const CODE_ROLES = ["output", "before", "after"] as const;
+export type CodeRole = (typeof CODE_ROLES)[number];
+export const MAX_CODE_HIGHLIGHT_RANGES = 50;
+export const MAX_CODE_FILE_NAME_CODE_POINTS = 255;
+export const MAX_CODE_ORIGIN_LINE = 1_000_000;
+/** Lines of the block, from 1, both included. */
+export type CodeLineRange = { from: number; to: number };
+/** The lines of the student's file the block was taken from. */
+export type CodeOrigin = { fileName?: string; fromLine: number; toLine: number };
+export type CodeBlockNodeV5 = CodeBlockNode & {
+  highlightLines?: CodeLineRange[];
+  origin?: CodeOrigin;
+  role?: CodeRole;
 };
 /** The only nesting of v4: one or more paragraphs (§4.3). */
 export type BoxNode = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV4[] };
@@ -1099,6 +1125,10 @@ export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
 export const TABLE_LINE_STYLES = ["noVertical"] as const;
 export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
 export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
+/** Cells whose text is the value of a formula (§2.30). */
+export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
+/** `formula` begins with `=`; the text of the cell is what the client computed from it. */
+export type TableCellFormula = { row: number; column: number; formula: string };
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1115,6 +1145,7 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
   lineStyle?: (typeof TABLE_LINE_STYLES)[number];
   note?: string;
+  cellFormulas?: TableCellFormula[];
 };
 
 /** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */
@@ -1137,6 +1168,12 @@ export const REFUSED_MACRO_COMMANDS = [
   ...["href", "url", "includegraphics", "htmlClass", "htmlData", "htmlId", "htmlStyle"],
 ] as const;
 export type FormulaMacro = { name: string; args: number; body: string };
+/** §2.7.1: on what right the picture is used, as the student says it. */
+export const IMAGE_USAGE_RIGHTS = ["own", "licence", "permission", "publicDomain"] as const;
+export type ImageUsageRight = (typeof IMAGE_USAGE_RIGHTS)[number];
+
+/** §2.7.2: the licence of the picture as the student writes it, printed with its source. */
+export const MAX_IMAGE_LICENSE_CODE_POINTS = 100;
 
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
@@ -1147,15 +1184,27 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  * its `{header, rows}` when the chart was drawn, and the kind of chart. A
  * reference like a cross reference: the table may be gone or changed since.
  */
-export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
+export type ChartSource = {
+  kind: ChartKind;
+  tableId: NodeId;
+  tableSha256: string;
+  /** Table columns holding the errors, in series order; bar, line and scatter only. */
+  errorColumns?: number[];
+  /** A regression line; scatter only. */
+  regression?: ChartRegression;
+};
+export const CHART_REGRESSIONS = ["linear"] as const;
+export type ChartRegression = (typeof CHART_REGRESSIONS)[number];
 
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
-/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource` and `group` (§2.4, §2.6, §2.7, §2.28). */
+/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource`, `group`, `usageRight` and `license` (§2.4, §2.6, §2.7, §2.28). */
 export type ImageNodeV5 = ImageNode & {
   alt?: string;
   wrap?: true;
   chartSource?: ChartSource;
+  usageRight?: ImageUsageRight;
+  license?: string;
   group?: ImageGroup;
 };
 
@@ -1325,18 +1374,33 @@ export type QuoteNodeV5 = {
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
 export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
 
+/** The notations a music block is written in (§2.28). */
+export const MUSIC_NOTATIONS = ["abc", "musicxml"] as const;
+export type MusicNotation = (typeof MUSIC_NOTATIONS)[number];
+export const MAX_MUSIC_SOURCE_CODE_POINTS = 20000;
+export const MAX_MUSIC_CAPTION_CODE_POINTS = 500;
+/** A music block (§2.28): its source as the student wrote it, never read or changed here. */
+export type MusicNode = {
+  type: "music";
+  id: NodeId;
+  notation: MusicNotation;
+  source: string;
+  caption?: string;
+};
+
 export type DocumentNodeV5 =
   | ParagraphNodeV5
   | HeadingNodeV5
   | BulletItemNodeV5
   | OrderedItemNodeV5
   | QuoteNodeV5
-  | CodeBlockNode
+  | CodeBlockNodeV5
   | BoxNodeV5
   | FormulaNode
   | PageBreakNode
   | TableNodeV5
-  | ImageNodeV5;
+  | ImageNodeV5
+  | MusicNode;
 
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;

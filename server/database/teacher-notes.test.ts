@@ -10,6 +10,7 @@ import type { WithActor } from "./with-actor.ts";
 
 const NOTE = "4b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d01";
 const TEMPLATE = "4b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d02";
+const STEP = `step-note/${"0a1b2c3d".repeat(8)}/42/3`;
 const AT = new Date("2026-11-21T09:00:00.000Z");
 const COURSE = "c0000000-0000-4000-8000-000000000001";
 const ROW = {
@@ -86,8 +87,30 @@ describe("createTeacherNotes: notes", () => {
     expect(thread.calls[0]!.values).toEqual(["doc-a", "Komentar.", null, null, TEMPLATE]);
   });
 
+  it("writes a note on a step of the replay by its own RPC", async () => {
+    const run = scripted([{ id: NOTE, createdAt: AT }]);
+    expect(
+      (await run.port.createNote("t", "doc-a", "Korak.", null, { eventId: STEP })).status,
+    ).toBe("created");
+    expect(run.calls).toHaveLength(1);
+    expect(run.calls[0]!.text).toContain("collaboration.create_teacher_step_note($1, $2, $3)");
+    expect(run.calls[0]!.values).toEqual(["doc-a", "Korak.", STEP]);
+  });
+
+  it.each([
+    ["an anchor", ANCHOR, {}],
+    ["a paragraph", null, { paragraphId: ANCHOR.nodeId }],
+    ["a thread", null, { threadId: TEMPLATE }],
+  ])("refuses a step with %s and writes nothing", async (_name, anchor, place) => {
+    const run = scripted([{ id: NOTE, createdAt: AT }]);
+    expect(
+      await run.port.createNote("t", "doc-a", "Dva.", anchor, { ...place, eventId: STEP }),
+    ).toEqual({ status: "invalid" });
+    expect(run.calls).toEqual([]);
+  });
+
   it("lists the caller's notes with ISO times, anchors and places as stored", async () => {
-    const none = { paragraphId: null, threadId: null };
+    const none = { paragraphId: null, threadId: null, eventId: null };
     const run = scripted([
       { noteId: NOTE, body: "Prva.", anchor: ANCHOR, ...none, createdAt: AT },
       { noteId: TEMPLATE, body: "Druga.", anchor: null, ...none, createdAt: AT },
@@ -97,6 +120,7 @@ describe("createTeacherNotes: notes", () => {
         anchor: null,
         paragraphId: ANCHOR.nodeId,
         threadId: null,
+        eventId: null,
         createdAt: AT,
       },
       {
@@ -105,8 +129,10 @@ describe("createTeacherNotes: notes", () => {
         anchor: null,
         paragraphId: null,
         threadId: TEMPLATE,
+        eventId: null,
         createdAt: AT,
       },
+      { noteId: NOTE, body: "Peta.", anchor: null, ...none, eventId: STEP, createdAt: AT },
     ]);
     const at = "2026-11-21T09:00:00.000Z";
     expect(await run.port.listNotes("t", "doc-a")).toEqual({
@@ -120,6 +146,7 @@ describe("createTeacherNotes: notes", () => {
           anchor: null,
           paragraphId: ANCHOR.nodeId,
           threadId: null,
+          eventId: null,
           createdAt: at,
         },
         {
@@ -128,11 +155,13 @@ describe("createTeacherNotes: notes", () => {
           anchor: null,
           paragraphId: null,
           threadId: TEMPLATE,
+          eventId: null,
           createdAt: at,
         },
+        { noteId: NOTE, body: "Peta.", anchor: null, ...none, eventId: STEP, createdAt: at },
       ],
     });
-    expect(run.calls[0]!.text).toContain("collaboration.list_teacher_notes_v2($1)");
+    expect(run.calls[0]!.text).toContain("collaboration.list_teacher_notes_v3($1)");
     expect(run.calls[0]!.values).toEqual(["doc-a"]);
   });
 
@@ -379,7 +408,7 @@ describe("createTeacherNotes: refusals", () => {
   });
 
   it("is unavailable for a listed row of an unexpected shape", async () => {
-    const none = { paragraphId: null, threadId: null };
+    const none = { paragraphId: null, threadId: null, eventId: null };
     const note = scripted([{ noteId: NOTE, body: "x", anchor: [1], ...none, createdAt: AT }]);
     expect(await note.port.listNotes("t", "doc-a")).toEqual({ status: "unavailable" });
     // A row of the old RPC, without the places, is not taken for a note on the work.

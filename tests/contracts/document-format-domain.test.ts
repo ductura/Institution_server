@@ -50,6 +50,9 @@ import {
   PARAGRAPH_STYLE_MARKS,
   MIN_COLUMN_WIDTH,
   MAX_FORMULA_MACROS,
+  MAX_MUSIC_CAPTION_CODE_POINTS,
+  MAX_MUSIC_SOURCE_CODE_POINTS,
+  MUSIC_NOTATIONS,
   MAX_FORMULA_MACRO_ARGS,
   MAX_FORMULA_MACRO_BODY_CODE_POINTS,
   MAX_FORMULA_MACRO_NAME_LETTERS,
@@ -67,7 +70,10 @@ import {
   SOURCE_COMMON_OPTIONAL_V5,
   SOURCE_REQUIRED_V5,
   SOURCE_TEXT_FIELD_MAX_V5,
-  SOURCE_TYPES,
+  SOURCE_TYPES_NOT_WRITTEN,
+  SOURCE_TYPES_V5,
+  SOURCE_TYPES_WITHOUT_STYLE_RULE,
+  THESIS_KINDS,
   missingSourceFields,
   validateDocumentV5,
 } from "../../server/domain/index.ts";
@@ -102,6 +108,9 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.maxFormulaMacroBodyCodePoints).toBe(
       MAX_FORMULA_MACRO_BODY_CODE_POINTS,
     );
+    expect(DOCUMENT_FORMAT_V5.musicNotations).toEqual(MUSIC_NOTATIONS);
+    expect(DOCUMENT_FORMAT_V5.maxMusicSourceCodePoints).toBe(MAX_MUSIC_SOURCE_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.maxMusicCaptionCodePoints).toBe(MAX_MUSIC_CAPTION_CODE_POINTS);
     expect(DOCUMENT_FORMAT_V5.refusedMacroCommands).toEqual(REFUSED_MACRO_COMMANDS);
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments).toEqual(CELL_VERTICAL_ALIGNS);
@@ -151,7 +160,12 @@ describe("document/format-v5.json and the domain", () => {
     expect(format.maxSourceSeriesCodePoints).toBe(SOURCE_TEXT_FIELD_MAX_V5.series);
     expect(format.maxSourceDoiLength).toBe(MAX_SOURCE_DOI_LENGTH);
     expect(format.maxSourceTranslators).toBe(MAX_SOURCE_EDITORS);
-    expect(Object.keys(format.sourceTypeFields)).toEqual([...SOURCE_TYPES]);
+    expect(Object.keys(format.sourceTypeFields)).toEqual([...SOURCE_TYPES_V5]);
+    expect(format.sourceTypesNotWritten).toEqual(SOURCE_TYPES_NOT_WRITTEN);
+    expect(format.sourceTypesWithoutStyleRule).toEqual(SOURCE_TYPES_WITHOUT_STYLE_RULE);
+    expect(format.thesisKinds).toEqual(THESIS_KINDS);
+    expect(format.sourceTextMaxCodePoints).toEqual(SOURCE_TEXT_FIELD_MAX_V5);
+    expect(format.maxSourceInterviewers).toBe(MAX_SOURCE_EDITORS);
 
     const person = [{ kind: "person", family: "Autor", given: "Ana" }];
     const values: Record<string, unknown> = {
@@ -163,6 +177,13 @@ describe("document/format-v5.json and the domain", () => {
       accessed: "2026-01-02",
       doi: "10.1234/primjer",
       isbn: "9780000000002",
+      thesisKind: format.thesisKinds[0],
+      celex: "32000R0001",
+      eli: "/eli/primjer/2020/1",
+      ecli: "ECLI:HR:SUD:2020:1",
+      decisionDate: "2020-02-29",
+      interviewDate: "2020-02-29",
+      interviewer: person,
     };
     const every = new Set(
       Object.values(format.sourceTypeFields).flatMap(({ complete, other }) => [
@@ -171,7 +192,7 @@ describe("document/format-v5.json and the domain", () => {
         ...format.sourceOptional,
       ]),
     );
-    for (const type of SOURCE_TYPES) {
+    for (const type of SOURCE_TYPES_V5) {
       const own = format.sourceTypeFields[type]!;
       const least = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", type, title: "Naslov" };
       expect(missingSourceFields(least)).toEqual(own.complete.filter((name) => name !== "title"));

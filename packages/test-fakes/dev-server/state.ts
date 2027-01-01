@@ -118,6 +118,8 @@ export type Assignment = {
   readonly courseId: string;
   version: number;
   content: AssignmentContent;
+  /** R-155: the evidence profile of version 1, kept once a later version replaces content. */
+  profileAtStart?: AssignmentContent["evidenceProfile"];
   language: Language;
   /** Version of the notice each student acknowledged, by student id. */
   acknowledged: Map<string, { version: number; at: string }>;
@@ -158,8 +160,8 @@ export type Work = {
   live: { readonly json: string; readonly token: string } | null;
 };
 
-/** ED-POB-26-SRV: a source of a student's work that only document v5 can hold. */
-export type ExtendedSource = Operations["student.work-source-records.put"]["success"]["body"] & {
+/** ED-POB-26-SRV, ED-FAK-04-SRV: a source of a student's work that only document v5 can hold. */
+export type ExtendedSource = Operations["student.work-source-entries.put"]["success"]["body"] & {
   readonly assignmentId: string;
   readonly studentId: string;
 };
@@ -465,6 +467,11 @@ export type State = {
   })[];
   /** SRV-1306: the institution's legal holds, oldest first. */
   legalHolds: Operations["institution.legal-holds.get"]["success"]["body"]["holds"];
+  /** The withheld items (R-152) by hold id. */
+  withheldItems: Map<
+    string,
+    Operations["institution.withheld-items.get"]["success"]["body"]["items"]
+  >;
   /** ARH-D3: the institution's legal addendum, every version with its text, oldest first. */
   legalAddenda: FakeAddendumVersion[];
   /** SRV-1308: the clerks of the registry office (account ids); the fake's clerk is the account without a role. */
@@ -517,6 +524,8 @@ export type State = {
   /** LM-POPRAVI-SRV: Lekta's repair in the editor of the one faculty; null while never switched. */
   lektaEditorRepair: { enabled: boolean; changedAt: string } | null;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
+  /** R-8: the recorded checks of the sources of a work by "assignmentId:studentId", oldest first. */
+  sourceChecks: Map<string, Operations["work.source-checks.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
   consultationSlots: {
@@ -626,6 +635,11 @@ export type State = {
   threadPlaces: Map<string, Record<string, unknown>[]>;
   /** ED-OGL-18-MJESTO-SRV: thread id -> the title or node it stands on. */
   threadPlace: Map<string, Operations["collaboration.placed-comment.post"]["body"]["place"]>;
+  /** OC-22: thread id (a published thread or a draft) -> the rubric criterion a teacher linked to it. */
+  threadCriteria: Map<
+    string,
+    { readonly rubricVersion: number; readonly criterionId: string; readonly title: string }
+  >;
   revisionRequests: RevisionRequest[];
   revisionSends: RevisionSend[];
   suggestions: DevSuggestion[];
@@ -894,6 +908,7 @@ export function createState(
     deadlineExtensions: [],
     lateExceptions: [],
     legalHolds: [],
+    withheldItems: new Map(),
     legalAddenda: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
@@ -910,6 +925,7 @@ export function createState(
     lektaFacultyRequestQuota: new Map(),
     lektaEditorRepair: null,
     sourceNotes: new Map(),
+    sourceChecks: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
     consultationSlots: [],
@@ -984,6 +1000,7 @@ export function createState(
     confirmedThreads: new Set(),
     threadPlaces: new Map(),
     threadPlace: new Map(),
+    threadCriteria: new Map(),
     revisionRequests: [],
     revisionSends: [],
     suggestions: [],

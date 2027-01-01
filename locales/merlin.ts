@@ -17,6 +17,8 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+    codeLines: "redci",
     lists: {
       tables: "Popis tablica",
       figures: "Popis slika",
@@ -24,12 +26,15 @@ export const merlinHr = {
       formulas: "Popis jednadžbi",
       appendices: "Popis priloga",
     },
+    abbreviations: "Popis kratica",
     appendix: "Prilog",
     index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    license: "Licencija:",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",
@@ -73,6 +78,15 @@ export const merlinHr = {
       heading: "Literatura",
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
+  },
+  // ED-POB-58: the comments of a work in its Word file.
+  exportComments: {
+    student: "Student",
+    teacher: "Nastavnik",
+    deleted: "Komentar je obrisan.",
+    about: "O tekstu:",
+    suggestion: "Prijedlog:",
+    suggestedDeletion: "Prijedlog: obrisati označeni tekst.",
   },
   // In the readme of a person's package of all their works, by a work with a text under a version of the
   // printing the server does not know (DAN-1684).

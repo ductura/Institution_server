@@ -45,6 +45,9 @@ SELECT json_build_object(
                     JOIN institution.seminar_group g ON g.id = s.group_id WHERE g.course_id IN (SELECT id FROM big)),
   'assistants', (SELECT count(*) FROM institution.course_assistant a WHERE a.course_id IN (SELECT id FROM bc)),
   'assignments', (SELECT count(*) FROM institution.assignment a WHERE a.course_id IN (SELECT id FROM bc)),
+  'rubricCriteria', (SELECT coalesce(sum(jsonb_array_length(r.criteria)), 0)
+                       FROM institution.assignment_rubric_version r JOIN institution.assignment a ON a.id = r.assignment_id
+                      WHERE a.course_id IN (SELECT id FROM bc)),
   'examTerms', (SELECT count(*) FROM institution.faculty_exam_term t, f WHERE t.institution_id = f.id),
   'seminarRules', (SELECT count(*) FROM institution.faculty_rule_version v, f
                     WHERE v.institution_id = f.id AND v.work_type = 'seminar_paper'),
@@ -65,6 +68,36 @@ SELECT json_build_object(
   'sessions', (SELECT count(*) FROM identity.session)
 );`;
 
+/** OC-1: what each account reads of the rubric on the seminar paper of the large course. */
+const RUBRIC_READS = `
+DO $read$
+DECLARE
+  v_assignment uuid := (SELECT a.id FROM institution.assignment a
+                         WHERE a.request_id = 'b09a0000-0000-4000-8000-000000000001');
+  v_read text;
+  r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES ('demo-teacher', 'teacher'), ('demo-student', 'student'),
+                                 ('demo-docentica', 'teacher')) AS v (subject, side) LOOP
+    PERFORM set_config('app.session_token', rpad(r.subject, 43, 'x'), true);
+    SET LOCAL ROLE ductus_auth;
+    PERFORM identity.open_session('http://localhost:8090', r.subject, r.subject || '@demo.ductus.test',
+      'demo.ductus.test', sha256(convert_to(rpad(r.subject, 43, 'x'), 'UTF8')), 'Ime', 'Prezime', NULL,
+      NULL, NULL, r.side = 'student');
+    SET LOCAL ROLE ductus_app;
+    BEGIN
+      EXECUTE format('SELECT string_agg(c->>''title'', '', '') FROM app.read_assignment_rubric_%s($1) q,
+                        jsonb_array_elements(q.criteria) c', r.side) INTO v_read USING v_assignment;
+    EXCEPTION WHEN SQLSTATE 'ZD404' THEN v_read := 'not found';
+    END;
+    RESET ROLE;
+    PERFORM set_config('demo.' || replace(r.subject, '-', '_'), coalesce(v_read, 'none'), true);
+  END LOOP;
+END $read$;
+SELECT json_build_object('teacher', current_setting('demo.demo_teacher'),
+                         'student', current_setting('demo.demo_student'),
+                         'other', current_setting('demo.demo_docentica'));`;
+
 type Snapshot = Record<string, number>;
 
 it("loads the rich demo through the RPCs, and a rerun adds only closed sessions (DEMO-BOGATO)", () => {
@@ -78,14 +111,18 @@ it("loads the rich demo through the RPCs, and a rerun adds only closed sessions 
     SNAPSHOT,
     bogato,
     SNAPSHOT,
+    RUBRIC_READS,
     "ROLLBACK;",
     "",
   ].join("\n");
-  const [before, first, second] = runLocalSql(ADMIN_URL, input)
+  const [before, first, second, rubric] = runLocalSql(ADMIN_URL, input)
     .split(/\r?\n/)
     .filter((line) => line.startsWith("{"))
     .map((line) => JSON.parse(line) as Snapshot);
   if (!before || !first || !second) throw new Error("Expected three DEMO-BOGATO snapshots");
+  // The teacher of the course and its student see the rubric; a teacher of other courses does not.
+  const criteria = "Teza i argumentacija, Izvori i citiranje, Jezik i struktura";
+  expect(rubric).toEqual({ teacher: criteria, student: criteria, other: "not found" });
 
   expect(first).toMatchObject({
     courses: 16,
@@ -99,6 +136,8 @@ it("loads the rich demo through the RPCs, and a rerun adds only closed sessions 
     groupMembers: 86,
     assistants: 3,
     assignments: 17,
+    // OC-1: the one rubric of the demo, published once.
+    rubricCriteria: 3,
     examTerms: before.examTerms + 4,
     // QA-DEMO-CISTO: the faculty rule of the demo seminar paper is published.
     seminarRules: 1,

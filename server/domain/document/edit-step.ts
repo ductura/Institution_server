@@ -1326,7 +1326,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 ]);
 
 /**
- * Every block of v5 (§2): those of v4, a paragraph also with `align` and
+ * Every block of v5 (§2): those of v4 and `music` (§2.28), a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
@@ -1342,8 +1342,13 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
   ["bulletItem", withOptional("bulletItem", ["listStyle", "marker", "checked", "layout"])],
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
+  ["codeBlock", withOptional("codeBlock", ["highlightLines", "origin", "role"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
-  ["image", withOptional("image", ["alt", "chartSource", "group", "wrap"])],
+  [
+    "image",
+    withOptional("image", ["alt", "chartSource", "group", "license", "usageRight", "wrap"]),
+  ],
+  ["music", { required: ["notation", "source"], optional: ["caption"], content: null }],
 ]);
 
 /** The rule of a v4 block with further optional fields. */
@@ -1389,6 +1394,9 @@ export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
   "pageBreak",
 ]);
 
+/** Those of v5: also a music block (v5 §2.28). */
+export const BLOCK_ATOM_TYPES_V5: ReadonlySet<string> = new Set([...BLOCK_ATOM_TYPES_V4, "music"]);
+
 /** The attributes of each mark that has any (§3); the rest have none. A v4 reader knows no v5 mark. */
 const MARK_ATTRS: ReadonlyMap<string, { required: string[]; optional: string[] }> = new Map([
   ["highlight", { required: ["color"], optional: [] }],
@@ -1410,7 +1418,7 @@ type BlockV4 = EditStepBlockV5;
 type SliceV4 = EditStepSliceV5;
 
 function isInlineV4(value: InlineV4 | BlockV4): value is InlineV4 {
-  return !BLOCKS_V4.has(value.type);
+  return !BLOCKS_V5.has(value.type);
 }
 
 function markV4(value: unknown, path: string, version: Budget["version"]): EditStepMarkV5 {
@@ -1518,7 +1526,7 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
   if (rule === undefined) {
     return reject("invalid_node", `${path}.type`);
   }
-  // The browser writes every atom of a block (`BLOCK_ATOM_TYPES_V4`) with its
+  // The browser writes every atom of a block (`BLOCK_ATOM_TYPES_V5`) with its
   // attributes flat. Adapt that spelling only for parsing/replay. The original
   // signed bytes stay untouched, and mixed flat/nested fields still fail the
   // closed reader.
@@ -1537,6 +1545,9 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
   if (type === "codeBlock") {
     if (nodeAttrs.caption === null) delete nodeAttrs.caption;
     if (nodeAttrs.language === null) delete nodeAttrs.language;
+    for (const field of ["highlightLines", "origin", "role"]) {
+      if (nodeAttrs[field] === null) delete nodeAttrs[field];
+    }
   }
   // Field values are counted here and judged by the validator below.
   spend(budget, JSON.stringify(nodeAttrs)?.length ?? 0, `${path}.attrs`);
@@ -1572,7 +1583,7 @@ function sliceV4(value: unknown, path: string, budget: Budget): SliceV4 {
   const own = fields(value, path, ["content"], ["openStart", "openEnd"]);
   const raw = items(own.content, `${path}.content`, "invalid_slice");
   const first = raw[0];
-  const isText = isPlainObject(first) && Object.hasOwn(first, "type") && !BLOCKS_V4.has(first.type);
+  const isText = isPlainObject(first) && Object.hasOwn(first, "type") && !BLOCKS_V5.has(first.type);
   const content = isText
     ? raw.map((item, i) => inlineV4(item, `${path}.content[${i}]`, budget))
     : raw.map((item, i) => blockV4(item, `${path}.content[${i}]`, budget));
@@ -1619,7 +1630,7 @@ function newBlocksV4HaveNoId(parsed: SliceV4, path: string): void {
     !("openEnd" in parsed) &&
     only !== undefined &&
     !isInlineV4(only) &&
-    BLOCK_ATOM_TYPES_V4.has(only.type);
+    BLOCK_ATOM_TYPES_V5.has(only.type);
   const visit = (nodes: readonly (BlockV4 | InlineV4)[], at: string) => {
     nodes.forEach((node, i) => {
       if (isInlineV4(node)) return;
@@ -1713,7 +1724,7 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   for (const field of LIST_AND_SECTION_FIELDS.get(node.type) ?? []) {
     if (block[field] === null) delete block[field];
   }
-  const rule = BLOCKS_V4.get(node.type)!;
+  const rule = BLOCKS_V5.get(node.type)!;
   if (rule.content === "paragraphs") {
     // A box without content is the wrapper of a `replaceAround`: one empty
     // paragraph stands in for the paragraphs it will hold.
@@ -1746,7 +1757,11 @@ function checkSliceFields(parsed: SliceV4, path: string, version: RichSchemaVers
         },
       ]
     : (parsed.content as BlockV4[]).map((node) => documentBlock(node, nextId));
-  const outcome = validateRichDocument({ nodes, schemaVersion: version, sources: [] }, version);
+  // A slice can carry a code block with only part of its text, or none, so
+  // the lines of `highlightLines` are bounded by the resulting document (§2.31).
+  const outcome = validateRichDocument({ nodes, schemaVersion: version, sources: [] }, version, {
+    partialText: true,
+  });
   if (outcome.ok) return;
   const error = outcome.errors[0]!;
   // Only the part inside the slice is rewritten, never the step's own path.
@@ -1834,7 +1849,7 @@ function replaceAroundStepV4(value: unknown, path: string, budget: Budget): Edit
     "content" in only ||
     "openStart" in parsed ||
     "openEnd" in parsed ||
-    BLOCK_ATOM_TYPES_V4.has(only.type) ||
+    BLOCK_ATOM_TYPES_V5.has(only.type) ||
     (form === "wrap" && (only.type !== "box" || only.attrs.nodeId !== null))
   ) {
     reject("invalid_slice", `${path}.slice`);

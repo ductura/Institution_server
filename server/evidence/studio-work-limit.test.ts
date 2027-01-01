@@ -140,3 +140,105 @@ describe.each([
     60_000,
   );
 });
+
+/** The removed range as today's editor signs it: no `content` of a footnote, no unused later field. */
+function asTodaysEditorSigns(range: unknown, spelling: "as written" | "respelled"): string {
+  const later = [
+    "appendix",
+    "cellFormulas",
+    "group",
+    "highlightLines",
+    "license",
+    "origin",
+    "role",
+    "usageRight",
+  ];
+  const strip = (node: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {
+    if (node.attrs) {
+      for (const field of later) if (node.attrs[field] === null) delete node.attrs[field];
+      if (node.type === "footnote") delete node.attrs.content;
+      // The browser writes the indent of an unindented paragraph as 0.
+      if (spelling === "respelled" && node.type === "paragraph") node.attrs.indent ??= 0;
+    }
+    node.content?.forEach((child) => strip(child as typeof node));
+  };
+  // A copy: `toJSON` hands out the attributes of the document's own nodes.
+  const copy = structuredClone(range) as Parameters<typeof strip>[0];
+  strip(copy);
+  return canonicalizeJcs(copy as JcsJsonValue);
+}
+
+describe("the work limit of a Studio import, v5, deleting a mixed range", () => {
+  it.each([
+    [300, "as written"],
+    [900, "as written"],
+    [900, "respelled"],
+  ] as const)("takes %i paragraphs signed by today's editor, %s", (count, spelling) => {
+    const replayer = createEditStepsV5Replayer();
+    let n = 0;
+    const nodeId = () => id("b", (n += 1));
+    const text = { type: "text", text: "Izmisljena recenica govori o moru i kamenu.", marks: [] };
+    const paragraphs = Array.from({ length: count }, () => ({
+      type: "paragraph",
+      id: nodeId(),
+      children: [
+        text,
+        { type: "citation", sourceId: id("e", 0), locator: "3" },
+        { type: "footnote", text: "Izmisljena biljeska." },
+      ],
+    }));
+    const document = {
+      schemaVersion: 5,
+      nodes: [
+        { type: "paragraph", id: id("a", 0), children: [text] },
+        ...paragraphs,
+        { type: "bulletItem", id: nodeId(), children: [text] },
+        { type: "orderedItem", id: nodeId(), children: [text] },
+        { type: "codeBlock", id: nodeId(), language: "python", children: [text] },
+        { type: "image", id: nodeId(), align: "left", landscape: false, widthPercent: 60 },
+        {
+          type: "table",
+          id: nodeId(),
+          header: true,
+          landscape: false,
+          rows: [["a", "b"]],
+          stripes: false,
+        },
+      ],
+      sources: [
+        {
+          id: id("e", 0),
+          type: "book",
+          title: "Izmisljena knjiga o moru",
+          authors: [{ kind: "person", family: "Izmisljeni", given: "Autor" }],
+          year: 2020,
+          place: "Izmisljeno mjesto",
+          publisher: "Izmisljena naklada",
+        },
+      ],
+    };
+    let state = replayer.load(document);
+    // What is left is the first paragraph.
+    const left = replayer.load({ ...document, nodes: document.nodes.slice(0, 1) });
+
+    const from = state.doc.child(0).nodeSize;
+    const to = state.doc.content.size;
+    const range = state.doc.slice(from, to).toJSON() as unknown;
+    const signed = asTodaysEditorSigns(range, spelling);
+    expect(signed).not.toContain("cellFormulas");
+    const removedSha256 = sha256(signed);
+    const hash = "0".repeat(64);
+    const event = {
+      steps: [{ stepType: "replace", from, to, removedSha256 }],
+      beforeDocumentHash: hash,
+      afterDocumentHash: replayer.digest(left).sha256,
+    };
+    const run = replayer.applyInParts(state, event as unknown as EvidenceEventV5);
+    let work = 0;
+    let next = run.next();
+    for (; !next.done; next = run.next()) work += next.value ?? 0;
+    state = next.value;
+    expect(replayer.digest(state).sha256).toBe(replayer.digest(left).sha256);
+    expect(work * 5).toBeLessThan(studioStepCheckWorkLimit(5));
+  });
+});

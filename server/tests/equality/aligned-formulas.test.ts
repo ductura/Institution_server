@@ -18,6 +18,7 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: {
     citedAfter: "cit. prema",
     missingSource: "(izvor nije u popisu)",
@@ -39,6 +40,9 @@ const LABELS: ExportLabels = {
     heading: "Literatura",
     ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
   },
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
+  license: "License:",
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",

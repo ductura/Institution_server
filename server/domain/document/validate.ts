@@ -191,6 +191,16 @@ export const VALIDATION_ERROR_CODES = [
   "IMAGE_GROUP_INVALID",
   // A chapter that is an appendix (§2.29), appended likewise.
   "HEADING_APPENDIX_INVALID",
+  "TABLE_CELL_FORMULAS_INVALID",
+  // ED-POB-46 and ED-POB-148: the further fields of a code block (v5 §2.31).
+  "CODE_HIGHLIGHT_INVALID",
+  "CODE_ORIGIN_INVALID",
+  "CODE_ROLE_INVALID",
+  "IMAGE_USAGE_RIGHT_INVALID",
+  "IMAGE_LICENSE_INVALID",
+  "MUSIC_NOTATION_INVALID",
+  "MUSIC_SOURCE_INVALID",
+  "MUSIC_CAPTION_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

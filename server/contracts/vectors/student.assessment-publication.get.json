@@ -59,6 +59,53 @@
       }
     },
     {
+      "name": "criterion-explanations",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "publication": {
+            "id": "00000000-0000-4000-8000-000000336a02",
+            "rubricVersion": 0,
+            "selectedLevels": [
+              {
+                "criterionId": "topic",
+                "level": 2
+              }
+            ],
+            "feedback": null,
+            "replaces": "00000000-0000-4000-8000-000000336a01",
+            "publishedAt": "2026-12-02T10:00:00.000Z",
+            "criteria": null,
+            "criterionExplanations": [
+              {
+                "criterionId": "topic",
+                "explanation": "Obrazloženje kriterija.",
+                "notApplicable": false
+              },
+              {
+                "criterionId": "sources",
+                "explanation": "Zadatak ne traži izvore.",
+                "notApplicable": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

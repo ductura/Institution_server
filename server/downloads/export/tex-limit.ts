@@ -2,11 +2,11 @@
 // on their number (`maxExpand`).
 
 type Token = { readonly text: string };
-type Expansion = { readonly tokens: readonly Token[]; readonly numArgs: number };
+export type Expansion = { readonly tokens: readonly Token[]; readonly numArgs: number };
 /** Temml's own name of the step that looks a command up. */
-const GET_EXPANSION = "_getExpansion";
+export const GET_EXPANSION = "_getExpansion";
 /** The part of Temml's macro expander the bound needs; Temml hands it to a macro that is a function. */
-type Expander = {
+export type Expander = {
   expansionCount: number;
   consumeArgs(count: number, delimiters?: unknown): Token[][];
   [GET_EXPANSION](name: string): Expansion | null | undefined;

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createAiTransfers } from "../ai-transfer/index.ts";
 import { createAssistantMatch } from "../assistant-match/index.ts";
+import { createChangeCriteria } from "../change-criteria/index.ts";
 import { createConsultationSlotStore } from "../consultation-slots/index.ts";
 import { createDirectEdits } from "../direct-edit/index.ts";
 import { createEventDisputes } from "../event-disputes/index.ts";
@@ -28,6 +29,7 @@ import { createMilestoneFileFacts } from "../milestone-file-facts/index.ts";
 import { createMilestoneTemplate } from "../milestone-template/index.ts";
 import { createMilestoneVersions } from "../milestone-versions/index.ts";
 import { createOriginKind } from "../origin-kind/index.ts";
+import { readReplayDrawingVersions } from "../replay-drawing-versions/index.ts";
 import { createReplayRestoreReader } from "../replay-restores/index.ts";
 import {
   createReplayStepsNotReceivedReader,
@@ -93,6 +95,16 @@ const ACTS: readonly Act[] = [
     check: (s) => s.check("t", LABEL, ID, "Izmišljeni tekst."),
     list: (s) => s.list("t", LABEL),
     explain: (s) => s.explain("t", LABEL, ID, OTHER_ID, "Izmišljeno objašnjenje."),
+  }),
+  ...port("change criteria", createChangeCriteria, {
+    list: (s) => s.list("t", LABEL, 1, 2),
+    set: (s) =>
+      s.set("t", LABEL, {
+        fromRevision: 1,
+        toRevision: 2,
+        blockId: "blok-1",
+        criterionId: "sources",
+      }),
   }),
   ["citation style: read", (withActor) => readWorkCitationStyle(withActor, "t", LABEL)],
   [
@@ -177,6 +189,7 @@ const ACTS: readonly Act[] = [
     explain: (s) => s.explain("t", LABEL, ID),
     segments: (s) => s.segments("t", LABEL, null),
   }),
+  ["replay drawing versions: read", (w) => readReplayDrawingVersions(w, "t", LABEL)],
   ...port("replay restores", (w) => createReplayRestoreReader(w, "t"), {
     read: (s) => s.readRestores(LABEL),
   }),
@@ -266,7 +279,7 @@ const ACTS: readonly Act[] = [
   }),
   ...port("work interview", createWorkInterviewStore, {
     get: (s) => s.get("t", LABEL),
-    "add a question": (s) => s.addQuestion("t", LABEL, null, "Izmišljeno pitanje?"),
+    "add a question": (s) => s.addQuestion("t", LABEL, null, "Izmišljeno pitanje?", null),
     "remove a question": (s) => s.removeQuestion("t", LABEL, ID),
     "close a question": (s) => s.closeQuestion("t", LABEL, ID, false, "Izmišljeni razlog."),
     "link a question to a criterion": (s) => s.setCriterion("t", LABEL, ID, null),

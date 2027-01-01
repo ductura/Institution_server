@@ -248,6 +248,14 @@ SELECT is_empty(
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
+       )
+       -- 20261231200000 (R-122): the same without the kinds the course left out.
+       AND NOT (
+         p.oid = 'app.origin_rules_for_assignment(uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );

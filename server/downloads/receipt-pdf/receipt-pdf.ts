@@ -1,8 +1,14 @@
 import fontkit from "@cantoo/fontkit";
-import { PageSizes, PDFDocument, rgb, type PDFPage } from "@cantoo/pdf-lib";
+import { PageSizes, PDFDocument, rgb, type PDFFont, type PDFPage } from "@cantoo/pdf-lib";
 import { encode } from "uqr";
 
-import type { SignedSubmissionReceiptV2, SubmissionReceiptPayloadV2 } from "../../domain/index.ts";
+import {
+  submissionContentsSha256,
+  type SignedSubmissionReceiptV2,
+  type SubmissionElement,
+  type SubmissionElementKind,
+  type SubmissionReceiptPayloadV2,
+} from "../../domain/index.ts";
 
 import { RECEIPT_FONT_BASE64 } from "./receipt-font.ts";
 
@@ -20,6 +26,11 @@ export type ReceiptPdfLabels = Readonly<{
   artifactSha256: string;
   verification: string;
   scan: string;
+  contents: string;
+  contentsSha256: string;
+  elementVersion: string;
+  elementSha256: string;
+  elementKinds: Readonly<Record<SubmissionElementKind, string>>;
 }>;
 
 const MARGIN = 54;
@@ -74,17 +85,72 @@ function drawQr(page: PDFPage, url: string, x: number, y: number): void {
   );
 }
 
+/** `value` as lines no wider than the page, broken anywhere: a file name may have no space. */
+function wrapped(value: string, font: PDFFont, size: number): string[] {
+  const width = PageSizes.A4[0] - 2 * MARGIN;
+  const lines: string[] = [];
+  let line = "";
+  for (const character of value) {
+    if (line !== "" && font.widthOfTextAtSize(line + character, size) > width) {
+      lines.push(line);
+      line = "";
+    }
+    line += character;
+  }
+  return [...lines, line];
+}
+
 /**
- * Render the same bytes for the same stored receipt, origin, labels and code.
+ * TEH-54: the pages after the receipt with every element of the submission: its
+ * kind and file name, its version and the SHA-256 of its bytes, in the order of
+ * the stored list, and the digest of that list. A character the embedded font
+ * does not have is printed as "?"; the hash still names the exact file.
+ */
+function drawContents(
+  pdf: PDFDocument,
+  font: PDFFont,
+  labels: ReceiptPdfLabels,
+  elements: readonly SubmissionElement[],
+): void {
+  const known = new Set(font.getCharacterSet());
+  const printable = (value: string) =>
+    [...value.normalize("NFC")].map((c) => (known.has(c.codePointAt(0)!) ? c : "?")).join("");
+  let page = pdf.addPage(PageSizes.A4);
+  let y = 757;
+  const line = (value: string, size: number, step: number, color = GRAPHITE) => {
+    page.drawText(value, { x: MARGIN, y, size, font, color });
+    y -= step;
+  };
+  line(labels.contents, 20, 34);
+  line(labels.contentsSha256, 10, 16, SECONDARY);
+  line(submissionContentsSha256(elements), 11, 36);
+  for (const { kind, name, version, sha256 } of elements) {
+    const label = labels.elementKinds[kind];
+    const title = wrapped(name === null ? label : `${label}: ${printable(name)}`, font, 11);
+    // One element is never split between two pages.
+    if (y - title.length * 15 - 15 < MARGIN) {
+      page = pdf.addPage(PageSizes.A4);
+      y = 757;
+    }
+    for (const part of title) line(part, 11, 15);
+    line(`${labels.elementVersion} ${version}`, 10, 15, SECONDARY);
+    line(`${labels.elementSha256} ${sha256}`, 10, 25, SECONDARY);
+  }
+}
+
+/**
+ * Render the same bytes for the same stored receipt, origin, labels, code and elements.
  * With the bound confirmation code the QR opens the check by that code and the
  * code is printed under it (Dizajn 1.1, koraci 4 do 6); without one (a receipt
- * from before the codes) the page is exactly as before.
+ * from before the codes) the page is exactly as before. With elements the pages
+ * after it list them (TEH-54); with none, or no stored list, there is only the one page.
  */
 export async function renderReceiptPdf(
   receipt: SignedSubmissionReceiptV2,
   origin: string,
   labels: ReceiptPdfLabels,
   confirmationCode: string | null = null,
+  elements: readonly SubmissionElement[] | null = null,
 ): Promise<Uint8Array> {
   const { payload } = receipt;
   const url =
@@ -122,6 +188,7 @@ export async function renderReceiptPdf(
   text(labels.scan, 287, 11);
   drawQr(page, url, MARGIN - 9, 117);
   if (confirmationCode !== null) text(confirmationCode, 100, 14);
+  if (elements !== null && elements.length > 0) drawContents(pdf, font, labels, elements);
 
   return pdf.save();
 }
