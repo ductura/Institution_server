@@ -824,8 +824,9 @@ async function main(): Promise<void> {
       createCollaborationCommentsRouteFor(databases.main),
       // SRV-ED-KOM-POTVRDA (D47): the teacher confirms or sends back a must comment.
       createCommentConfirmationRouteFor(databases.main),
-      // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
+      // OC-22: the teacher links a comment to a criterion of the rubric.
       createCommentCriterionRouteFor(databases.main),
+      // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
       createCommentPlaceRouteFor(databases.main),
       // ED-OGL-18-MJESTO-SRV: the teacher's comment on the title or on a whole node of the text.
       createPlacedCommentRouteFor(databases.main),
