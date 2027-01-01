@@ -85,6 +85,7 @@ const REVIEW_CITED_CONTRACT = find("work.imports.review-cited.post");
 const PREVIEW_CITED_CONTRACT = find("work.imports.preview-cited.post");
 const REVIEW_FILE_CONTRACT = find("work.imports.review-file.post");
 const PREVIEW_FILE_CONTRACT = find("work.imports.preview-file.post");
+const REVIEW_ODT_CONTRACT = find("work.imports.review-odt.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -378,6 +379,14 @@ export function createImportPreviewFileRoute(
   return previewRoute(PREVIEW_FILE_CONTRACT, imports, sizes, images, true, true, true, true);
 }
 
+/** POST .../imports/review-odt (work.imports.review-odt.post, ED-POB-114-SRV): an ODT, nothing kept. */
+export function createImportReviewOdtRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(REVIEW_ODT_CONTRACT, imports, sizes, undefined, true, true, true, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
@@ -400,10 +409,9 @@ function previewRoute(
         if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
         if (await refusedBySize(sizes, response, token, documentId, bytes.length)) return;
         const input = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        // A DOCX, and an ODT where the contract names it; any other file is a reader refusal.
-        const format = importFormatOf(input);
-        if (format !== "docx" && !(lines && format === "odt"))
-          return sendProblem(response, 422, "invalid_document");
+        // One format per route; any other file is a reader refusal.
+        const format = contract === REVIEW_ODT_CONTRACT ? "odt" : "docx";
+        if (importFormatOf(input) !== format) return sendProblem(response, 422, "invalid_document");
         const fail = (
           code: Exclude<ReturnType<typeof prepareDocxImportV4>, { ok: true }>["code"],
         ) => {
@@ -649,6 +657,7 @@ export function createImportRoutesFor(
     createImportPreviewCitedRoute(imports, images, sizes),
     createImportReviewFileRoute(imports, sizes),
     createImportPreviewFileRoute(imports, images, sizes),
+    createImportReviewOdtRoute(imports, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

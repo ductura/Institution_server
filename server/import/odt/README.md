@@ -10,6 +10,6 @@
 
 **Dokument v5 (ED-POB-101-SRV, 114, 116, 117, 121):** `readOdtV5` vraća isti dokument kao čitač DOCX-a s popisima: boju i podlogu teksta, velika i mala slova, razmak slova, razmake i uvlake odlomka, nazvane stilove, tabulatore, prijelome retka, vodoravnu crtu, popise, tablice i fusnote. `to-docx-tree.ts` u memoriji prevodi `content.xml` i `styles.xml` u stablo Worda (`docx-look.ts` izgled i stilovi, `docx-lists.ts` popisi), a `../docx/convert-v4.ts` ga pretvara po istim granicama. Komentari se samo broje. Slike, okviri, endnote, zaglavlja i podnožja broje se kao izostavljeni.
 
-`prepareOdtImportV5` radi manifest v2 sa sadržajem v5. Čitaju ga samo rute `work.imports.review-file.post` i `work.imports.preview-file.post`; ranije rute ODT i dalje odbijaju.
+`prepareOdtImportV5` radi manifest v2 sa sadržajem v5. Čita ga samo ruta `work.imports.review-odt.post`; ostale rute ODT i dalje odbijaju.
 
 Testovi grade izmišljene pakete u memoriji; u repou nema binarnih datoteka.
