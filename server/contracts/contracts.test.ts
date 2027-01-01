@@ -652,6 +652,7 @@ describe("route inventory", () => {
       "work.export-comments.get: app/api/works/[documentId]/export/comments/route.ts is not in the inventory",
       "work.export-with-lists.get: app/api/works/[documentId]/export/with-lists/route.ts is not in the inventory",
       "work.export-with-abbreviations.get: app/api/works/[documentId]/export/with-abbreviations/route.ts is not in the inventory",
+      "work.export-with-all-lists.get: app/api/works/[documentId]/export/with-all-lists/route.ts is not in the inventory",
       "work.export-odt.get: app/api/works/[documentId]/export/odt/route.ts is not in the inventory",
       "work.export-text.get: app/api/works/[documentId]/export/text/route.ts is not in the inventory",
       "work.export-rules.get: app/api/works/[documentId]/export/rules/route.ts is not in the inventory",

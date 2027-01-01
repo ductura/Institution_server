@@ -3,7 +3,7 @@ import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
 import { commentedBlock, commentedWork, commentEdge, commentParts } from "./docx-comments.ts";
 import { abbreviationPage, abbreviationTable, type AbbreviationList } from "./abbreviation-list.ts";
-import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
+import { ownHeading, wordEntryMark, wordList, type CaptionList } from "./caption-lists.ts";
 import {
   closeSection,
   footerXml,
@@ -83,6 +83,8 @@ type Notes = {
   /** The macros of the work (v5 §2.27). */
   macros?: ExportModel["macros"];
   headingNumbers?: number;
+  /** The text of each appendix a list collects, by the bookmark of its heading. */
+  appendixMarks?: ReadonlyMap<string, string>;
   index?: IndexWords;
 };
 
@@ -222,7 +224,9 @@ function block(
         typed === "" || notes.headingNumbers === undefined
           ? typed
           : headingNumber(++notes.headingNumbers, typed);
-      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
+      const marked = b.anchor === undefined ? undefined : notes.appendixMarks?.get(b.anchor);
+      const mark = marked === undefined ? "" : wordEntryMark(marked);
+      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${mark}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph": {
       const xml = `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
@@ -441,6 +445,11 @@ export function renderDocx(
     ...(aligns && { aligns }),
     macros: model.macros,
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+    appendixMarks: new Map(
+      lists
+        .filter((list) => list.kind === "appendices")
+        .flatMap((list) => list.entries.map(({ anchor, text }) => [anchor, text] as const)),
+    ),
     ...(model.index ? { index: model.index } : {}),
   };
   const parts: ImagePart[] = [];

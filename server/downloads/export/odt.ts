@@ -5,7 +5,7 @@
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
-import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
+import { odtEntryMark, odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
 import { seqName, sequenceText, type Sequence } from "./docx-fields.ts";
 import { cellPlacesOf, type CellPlace } from "./table-align.ts";
 import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
@@ -91,6 +91,8 @@ type Context = {
   readonly anchors: ReadonlySet<string>;
   /** ED-POB-129-SRV: the sequences a list collects; empty without lists. */
   readonly sequences: ReadonlySet<string>;
+  /** The mark of each appendix a list collects, by the bookmark of its heading. */
+  readonly appendixMarks: ReadonlyMap<string, string>;
   tableCount: number;
   imageCount: number;
 };
@@ -562,11 +564,13 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
     case "heading":
       return heading(
         ctx,
-        (b.unnumbered
-          ? ""
-          : b.anchor === undefined
-            ? span(ctx, plainRun(`${b.number} `))
-            : `${bookmark(b.anchor, span(ctx, plainRun(b.number)))} `) + runs(ctx, b.runs),
+        (ctx.appendixMarks.get(b.anchor ?? "") ?? "") +
+          (b.unnumbered
+            ? ""
+            : b.anchor === undefined
+              ? span(ctx, plainRun(`${b.number} `))
+              : `${bookmark(b.anchor, span(ctx, plainRun(b.number)))} `) +
+          runs(ctx, b.runs),
         b.level,
         { ...lead, ...layoutProps(formatOnly(b)) },
       );
@@ -758,6 +762,15 @@ export function renderOdt(
     tableCount: 0,
     imageCount: 0,
     sequences: new Set(lists.map((list) => list.sequence)),
+    appendixMarks: new Map(
+      lists
+        .filter((list) => list.kind === "appendices")
+        .flatMap((list) =>
+          list.entries.map(
+            ({ anchor, text }) => [anchor, odtEntryMark(text, list.sequence)] as const,
+          ),
+        ),
+    ),
   };
   const body: string[] = [coverXml(ctx, cover, model.title)];
   const under = new Map<ExportBlock, string>();

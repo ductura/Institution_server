@@ -58,7 +58,9 @@ export type ExportLabels = {
   readonly codeRoles: Readonly<Record<CodeRole, string>>;
   readonly codeLines: string;
   /** ED-POB-129-SRV: the titles of the lists of captions. */
-  readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
+  readonly lists?: Readonly<
+    Record<"tables" | "figures" | "listings" | "formulas" | "appendices", string>
+  >;
   /** ED-POB-51-SRV: the title of the list of abbreviations. */
   readonly abbreviations?: string;
   /** "Prilog", before the letter of an appendix. */

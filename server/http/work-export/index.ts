@@ -54,8 +54,9 @@ function contractOf(
     | "work.export.get"
     | "work.export-with-uncited.get"
     | "work.export-choice.get"
-    | "work.export-comments.get"
     | "work.export-with-lists.get"
+    | "work.export-with-all-lists.get"
+    | "work.export-comments.get"
     | "work.export-with-abbreviations.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
@@ -126,7 +127,7 @@ function choiceOf(url: string | undefined): Asked {
 }
 
 /** ED-POB-129-SRV: format and lists are required; uncited is for the DOCX alone. */
-function withListsOf(url: string | undefined): Asked {
+function withAllListsOf(url: string | undefined): Asked {
   const query = queryOf(url);
   const known = ["format", "lists", "uncited", "versionId"];
   if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
@@ -141,6 +142,12 @@ function withListsOf(url: string | undefined): Asked {
   return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
 }
 
+/** The published lists route knows no appendices (ED-POB-130: that is the route below). */
+function withListsOf(url: string | undefined): Asked {
+  const asked = withAllListsOf(url);
+  return asked !== "invalid" && asked.lists?.includes("appendices") ? "invalid" : asked;
+}
+
 /** ED-POB-51-SRV: format is required, as for the lists; the DOCX is the only one. */
 function withAbbreviationsOf(url: string | undefined): Asked {
   const query = queryOf(url);
@@ -149,7 +156,8 @@ function withAbbreviationsOf(url: string | undefined): Asked {
   if (query.getAll("format").length !== 1 || query.get("format") !== "docx") return "invalid";
   const lists = captionListsOf(query);
   const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
-  if (lists === "invalid" || uncited === "invalid") return "invalid";
+  if (lists === "invalid" || lists.includes("appendices") || uncited === "invalid")
+    return "invalid";
   const asked = revisionOf(query);
   return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
 }
@@ -195,10 +203,20 @@ export const createWorkExportCommentsRoute = (
   );
 
 /** ED-POB-129-SRV: the DOCX or the ODT, by format, with the lists of captions. */
-export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
-  const contract = contractOf("work.export-with-lists.get");
-  const docx = exportRoute(contract, withListsOf, ...deps);
-  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, withListsOf);
+export const createWorkExportWithListsRoute = (...deps: ExportDeps): Route =>
+  listsRoute(contractOf("work.export-with-lists.get"), withListsOf, ...deps);
+
+/** ED-POB-130: the same, which may also list the appendices. */
+export const createWorkExportWithAllListsRoute = (...deps: ExportDeps): Route =>
+  listsRoute(contractOf("work.export-with-all-lists.get"), withAllListsOf, ...deps);
+
+function listsRoute(
+  contract: Route["contract"],
+  askedOf: (url: string | undefined) => Asked,
+  ...deps: ExportDeps
+): Route {
+  const docx = exportRoute(contract, askedOf, ...deps);
+  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, askedOf);
   return {
     contract,
     handle: (request, response, params) =>
@@ -340,6 +358,13 @@ export function createWorkExportWithListsRouteFor(
   storage?: ImageStorage,
 ): Route {
   return createWorkExportWithListsRoute(...exportDepsFor(main, storage));
+}
+
+export function createWorkExportWithAllListsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithAllListsRoute(...exportDepsFor(main, storage));
 }
 
 /** ED-POB-51-SRV: the route with the abbreviations, over the same readers and the plan. */
