@@ -261,7 +261,9 @@ it("prints the citations in the style of the submission the export follows, as W
       printVersion: 1,
     });
     expect((await exportWork()).status).toBe(200);
-    return sent().replace(/<[^>]*>/gu, "");
+    return sent()
+      .split(/<[^>]*>/u)
+      .join("");
   };
   expect(await spec("hr:efos")).not.toBe(await spec());
   upload.mockClear();

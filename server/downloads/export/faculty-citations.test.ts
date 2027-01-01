@@ -55,7 +55,8 @@ function textOf(render: typeof renderWorkDocx | typeof renderWorkOdt, spec?: str
   if (file.status !== "rendered") throw new Error(file.reason);
   return Buffer.from(file.bytes)
     .toString("utf8")
-    .replace(/<[^>]*>/gu, "");
+    .split(/<[^>]*>/u)
+    .join("");
 }
 
 // The spec of EFOS abbreviates the given name, which the family writes whole.
@@ -90,7 +91,8 @@ describe.each([
     if (file.status !== "rendered") throw new Error(file.reason);
     const text = Buffer.from(file.bytes)
       .toString("utf8")
-      .replace(/<[^>]*>/gu, "");
+      .split(/<[^>]*>/u)
+      .join("");
     expect(text).toContain("(1) Horvatinčić");
     expect(text).toContain("(2) Horvatinčić");
     expect(text).not.toMatch(/[12]\. Horvatinčić/u);
