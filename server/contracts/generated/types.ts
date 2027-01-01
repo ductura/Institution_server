@@ -6697,13 +6697,13 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "notes": ({ "id": string; "text": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null; "paragraphId"?: string | null; "threadId"?: string | null; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "notes": ({ "id": string; "text": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null; "paragraphId"?: string | null; "threadId"?: string | null; "step"?: { "eventId": string }; "createdAt": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.teacher-notes.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "text": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null; "paragraphId"?: string | null; "threadId"?: string | null };
+    body: { "text": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null; "paragraphId"?: string | null; "threadId"?: string | null; "step"?: { "eventId": string } };
     success: { status: 201; body: { "id": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };

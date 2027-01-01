@@ -15,6 +15,9 @@
 // RPCs, which keep every rule above and decide whether the thread is one of
 // the work the caller can see (one answer, invalid, for every other thread).
 //
+// R-3 (20261231235000): a note also stands on one step of the replay. Such a
+// note is written by its own RPC; the list reads every kind of place.
+//
 // ARH-E7 (20261226450000): an entry of the comment bank may be shared with one
 // course. The list then also holds the entries that other teachers share with
 // a course the caller teaches now (mine false, never whose they are); only the
@@ -36,14 +39,17 @@ export type TeacherNote = {
   readonly anchor: Readonly<Record<string, unknown>> | null;
   /** The node id of the paragraph; null for none. */
   readonly paragraphId: string | null;
-  /** The comment thread; null for none. All three null: the work as a whole. */
+  /** The comment thread; null for none. */
   readonly threadId: string | null;
+  /** The step of the replay by its event id; null for none. All four null: the work as a whole. */
+  readonly eventId: string | null;
   readonly createdAt: string;
 };
-/** Where else a note stands: a paragraph or a comment thread, at most one. */
+/** Where else a note stands: a paragraph, a comment thread or a step of the replay, at most one. */
 export type NotePlace = {
   readonly paragraphId?: string | null;
   readonly threadId?: string | null;
+  readonly eventId?: string | null;
 };
 export type CommentTemplate = {
   readonly templateId: string;
@@ -118,8 +124,10 @@ export type TeacherNotes = {
 const SQL = {
   createNote:
     'SELECT note_id AS id, created_at AS "createdAt" FROM collaboration.create_teacher_note_v2($1, $2, $3::jsonb, $4::uuid, $5::uuid)',
+  createStepNote:
+    'SELECT note_id AS id, created_at AS "createdAt" FROM collaboration.create_teacher_step_note($1, $2, $3)',
   listNotes:
-    'SELECT note_id AS "noteId", body, anchor, paragraph_id AS "paragraphId", thread_id AS "threadId", created_at AS "createdAt" FROM collaboration.list_teacher_notes_v2($1)',
+    'SELECT note_id AS "noteId", body, anchor, paragraph_id AS "paragraphId", thread_id AS "threadId", event_id AS "eventId", created_at AS "createdAt" FROM collaboration.list_teacher_notes_v3($1)',
   deleteNote: "SELECT collaboration.delete_teacher_note($1::uuid)",
   createTemplate:
     'SELECT template_id AS id, created_at AS "createdAt" FROM collaboration.create_comment_template($1, $2, $3, $4)',
@@ -187,6 +195,7 @@ function toNote(row: Record<string, unknown>): TeacherNote {
     anchor: row.anchor,
     paragraphId: textOrNull(row.paragraphId),
     threadId: textOrNull(row.threadId),
+    eventId: textOrNull(row.eventId),
     createdAt: iso(row.createdAt),
   };
 }
@@ -241,8 +250,16 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
 
   return {
     createNote: (token, documentId, body, anchor, place = {}) =>
-      runOfWork(token, documentId, async (tx, workId) =>
-        created(
+      runOfWork(token, documentId, async (tx, workId) => {
+        const eventId = place.eventId ?? null;
+        if (eventId !== null) {
+          // The step has its own RPC, which knows no other place.
+          if (anchor !== null || (place.paragraphId ?? place.threadId ?? null) !== null) {
+            return { status: "invalid" as const };
+          }
+          return created(await rowsOf(tx, SQL.createStepNote, [workId, body, eventId]));
+        }
+        return created(
           await rowsOf(tx, SQL.createNote, [
             workId,
             body,
@@ -250,8 +267,8 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
             place.paragraphId ?? null,
             place.threadId ?? null,
           ]),
-        ),
-      ),
+        );
+      }),
     listNotes: (token, documentId) =>
       runOfWork(token, documentId, async (tx, workId) => ({
         status: "ok" as const,

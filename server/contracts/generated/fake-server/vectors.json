@@ -119303,7 +119303,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.614.0",
+        "apiVersion": "1.604.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -119319,7 +119319,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.614.0",
+        "apiVersion": "1.604.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -345957,6 +345957,17 @@
             "paragraphId": null,
             "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31",
             "createdAt": "2026-12-04T09:15:00.000Z"
+          },
+          {
+            "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c25",
+            "text": "Bilješka uz korak: pitati kako je umetak nastao.",
+            "anchor": null,
+            "paragraphId": null,
+            "threadId": null,
+            "step": {
+              "eventId": "step-note/0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d/42/3"
+            },
+            "createdAt": "2026-12-04T09:20:00.000Z"
           }
         ]
       }
@@ -346143,6 +346154,39 @@
       "body": {
         "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c24",
         "createdAt": "2026-12-04T09:15:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.teacher-notes.post",
+    "name": "created-on-step",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "text": "Bilješka uz korak: pitati kako je umetak nastao.",
+        "anchor": null,
+        "step": {
+          "eventId": "step-note/0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d/42/3"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c25",
+        "createdAt": "2026-12-04T09:20:00.000Z"
       }
     }
   },
@@ -346523,6 +346567,40 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-00000000c1a7"
+      }
+    }
+  },
+  {
+    "route": "work.teacher-notes.post",
+    "name": "invalid-input-step-and-paragraph",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "text": "Bilješka.",
+        "anchor": null,
+        "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+        "step": {
+          "eventId": "step-note/0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d/42/3"
+        }
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000c1a8"
       }
     }
   },
