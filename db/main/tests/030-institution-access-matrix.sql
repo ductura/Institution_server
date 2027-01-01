@@ -1320,6 +1320,7 @@ SELECT bag_eq(
     'work_interview_ensure(p_document_id text, c record)',
     'work_interview_get(p_document_id text) definer app',
     'add_work_interview_question(p_document_id text, p_paragraph_ref text, p_question_text text) definer app',
+    'add_work_interview_question(p_document_id text, p_paragraph_ref text, p_question_text text, p_at_revision bigint) definer app',
     'remove_work_interview_question(p_document_id text, p_question_id uuid) definer app',
     'work_interview_question_json(q institution.work_interview_question, p_actor_id uuid)',
     'work_interview_question_for_change(c record, p_question_id uuid)',
@@ -6977,7 +6978,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.actor_mentorship_role(uuid)'), ('institution.add_assignment_groups(uuid,uuid[])'),
   ('institution.add_work_interview_explanation(text,uuid,text)'),
   ('institution.add_work_interview_note(text,text,text,bytea)'),
-  ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
+  ('institution.add_work_interview_question(text,text,text)'), ('institution.add_work_interview_question(text,text,text,bigint)'), ('institution.admin_appoint_admin(uuid)'),
   ('institution.admin_create_course(text,text,text,uuid,text)'), ('institution.allow_student_return(uuid,uuid)'),
   -- FAK-15-SRV: every actor and case is in 496-course-unit-set.sql.
   ('institution.admin_set_course_unit(uuid,text,boolean)'), ('institution.admin_carry_course_unit(uuid,uuid)'),
