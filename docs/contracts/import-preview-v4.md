@@ -124,6 +124,19 @@ Dio teksta je neprekinut niz istog oblikovanja unutar odlomka, koliko god ga Wor
 
 Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boje, stil tablice) i oblik oznake popisa sveden na najbliži.
 
+## Komentari iz Worda: `comments` i `commentsUnread` (ED-POB-36-SRV)
+
+Od ugovora API-ja 1.594.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima pet ruta: `work.imports.post`, `work.imports.review.post`, `work.imports.preview-lists.post`, `work.imports.review-full.post` i `work.imports.preview-full.post`. Druge rute ih nemaju, a svih pet otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
+
+- `comments: [{ nodeId, quote, text, shortened }]`: najviše 200, redom kojim stoje u tekstu; oni bez mjesta su na kraju.
+  - `nodeId` je id bloka iz `content` **istog** odgovora u kojem komentar počinje (za ćeliju tablice id tablice; u dokumentu v2, gdje tablica postaje odlomke, id odlomka). `null` je za komentar koji ne stoji ni u jednom bloku, npr. u zaglavlju ili fusnoti. Komentar u praznom odlomku pripada sljedećem bloku.
+  - `quote` je komentirani tekst, do 300 znakova, ili `null`.
+  - `text` je tekst komentara, 1 do 2000 znakova, odlomci odvojeni znakom novog retka. Uvijek je običan tekst: WEB ga ne tumači kao oznake ni poveznice.
+  - `shortened` kaže da je `text` ili `quote` skraćen.
+- `commentsUnread: [{ reason, count }]`: komentari kojih u popisu nema, svaki razlog najviše jednom: `empty` (bez teksta), `limit` (preko granice broja ili nedopušten tekst), `reply` (odgovor na komentar), `resolved` (u Wordu označen kao riješen).
+
+Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, ni u logu. Poslužitelj komentare ne sprema: nisu u sadržaju rada, manifestu, hashevima, predaji, izvozu ni reprodukciji, a trag i `omitted` i dalje nose samo broj. Zato ih WEB nakon uvoza čuva na uređaju; ponovljen zahtjev s istom datotekom vraća iste komentare. Za PDF polja nema, a nema ih ni odgovor starijeg poslužitelja.
+
 ## Pregledi s oblikom teksta: `work.imports.review-full.post` i `work.imports.preview-full.post` (ED-POB-120-SRV)
 
 `POST /api/v1/works/{documentId}/imports/review-full` i `.../imports/preview-full` (ugovor API-ja 1.526.0): `review-full` je kao `review` (ništa se ne sprema), a `preview-full` kao `preview-lists` (slike se spremaju); ulaz, vrata, granice i greške su isti. `content` je dokument v5 koji uz popise nosi i oblik teksta koji čitač nalazi u DOCX-u: `align` i `indent` odlomka te oznake `strike`, `sup` i `sub`, u oblicima iz [document-schema-v5](document-schema-v5.md) §2 i §3. Od ugovora API-ja 1.641.0 (ED-POB-117-SRV) odlomak nosi i `layout` te `style`, a sadržaj popis `paragraphStyles` s korisnikovim stilovima odlomka iz DOCX-a (document-schema-v5 §2.24). Polje koje čitač još ne čita ne šalje se. Obje rute javljaju `formattingOmitted`, popis oblikovanja koje sadržaj nema. Starije rute ostaju nepromijenjene: WEB prelazi na nove kad ih njegov uređivač zna prikazati.

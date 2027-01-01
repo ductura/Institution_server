@@ -281,7 +281,9 @@ export function createFormatting(root: XmlElement | null) {
       carried: ParagraphLayout = {},
     ): void {
       if (pPr !== undefined) {
-        if (toggle(childW(pPr, "pageBreakBefore"))) lose("pageBreak");
+        // A style keeps the break in the layout of its paragraph, so it is not lost there.
+        const kept = carried.style !== undefined && carried.layout?.pageBreakBefore === true;
+        if (!kept && toggle(childW(pPr, "pageBreakBefore"))) lose("pageBreak");
         const section = childW(pPr, "sectPr");
         if (section !== undefined && valOf(childW(section, "type")) !== "continuous")
           lose("pageBreak");

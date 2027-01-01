@@ -321,6 +321,17 @@ describe("the lists of a DOCX", () => {
     ]);
   });
 
+  it('reads "1.1" below the first level only when the number above it is shown', () => {
+    const marks = (first: string, second: string) =>
+      listed(
+        item(1) + item(1, 1),
+        abstract(0, lvl(0, "decimal", first) + lvl(1, "decimal", second)) + num(1, 0),
+      );
+    expect(marks("%1", "%2")).toEqual(["# 0 decimalMultilevel", "# 1 decimalDot"]);
+    expect(marks("%1.", "%1.%2")).toEqual(["# 0", "# 1 decimalMultilevel"]);
+    expect(marks("%1.", "%1.%2.")).toEqual(["# 0", "# 1 decimalMultilevel"]);
+  });
+
   it("keeps an item of a list the file does not define as a bullet", () => {
     expect(listed(item(9, 1))).toEqual(["* 1"]);
     expect(listed(item(9, 12), THREE + num(1, 0))).toEqual(["* 8"]);

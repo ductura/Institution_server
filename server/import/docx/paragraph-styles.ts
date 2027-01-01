@@ -39,6 +39,8 @@ const EXPORT_STYLES: ReadonlySet<string> = new Set(["DefinitionTerm", "Definitio
 const WRITTEN_FOR_WORK = /^OwnStyle[1-9][0-9]*$/u;
 const INDENT_TWIPS = 360;
 const MAX_PARENTS = 10;
+/** The contract counts the UTF-16 units of a name, the document its characters. */
+const MAX_NAME_UNITS = 60;
 
 const ALIGNMENTS: ReadonlyMap<string, ParagraphAlignment> = new Map([
   ["left", "left"],
@@ -51,9 +53,12 @@ const ALIGNMENTS: ReadonlyMap<string, ParagraphAlignment> = new Map([
 const within = (value: number, { min, max }: { min: number; max: number }) =>
   Number.isInteger(value) && value >= min && value <= max;
 
+const WHOLE_NUMBER = /^-?[0-9]+$/u;
+
+/** A whole decimal number as Word writes it, never -0; anything else is not said. */
 const numberOf = (element: XmlElement | undefined, name: string): number | undefined => {
   const value = element === undefined ? undefined : attributeOf(element, W_NS, name);
-  return value === undefined ? undefined : Number(value);
+  return value === undefined || !WHOLE_NUMBER.test(value) ? undefined : Number(value) + 0;
 };
 
 /** The named colour of the document with exactly this hex; another colour has no name. */
@@ -134,22 +139,108 @@ export function paragraphLookOf(pPr: XmlElement | undefined): OwnLook {
   };
 }
 
-function marksOf(rPr: XmlElement | undefined): MarkV5[] {
-  if (rPr === undefined) return [];
-  const marks: MarkV5[] = [];
-  if (toggle(childW(rPr, "b"))) marks.push("bold");
-  if (toggle(childW(rPr, "i"))) marks.push("italic");
-  if (toggle(childW(rPr, "smallCaps"))) marks.push("smallCaps");
-  const color = colorOf(valOf(childW(rPr, "color")), "text");
-  if (color !== undefined) marks.push({ type: "textColor", color });
-  const twips = numberOf(childW(rPr, "spacing"), "val");
-  if (twips !== undefined && twips !== 0 && within(twips, LETTER_SPACING_BOUNDS))
-    marks.push({ type: "letterSpacing", twips });
+/**
+ * What one w:rPr says of each mark a style may carry: its value, null when it turns it off,
+ * absent when it says nothing.
+ */
+type MarkKind = "bold" | "italic" | "smallCaps" | "textColor" | "letterSpacing" | "underline";
+type Marks = Partial<Record<MarkKind, MarkV5 | null>>;
+
+function marksOf(rPr: XmlElement | undefined): Marks {
+  const marks: Marks = {};
+  if (rPr === undefined) return marks;
+  const flag = (kind: "bold" | "italic" | "smallCaps", name: string) => {
+    const element = childW(rPr, name);
+    if (element !== undefined) marks[kind] = toggle(element) ? kind : null;
+  };
+  flag("bold", "b");
+  flag("italic", "i");
+  flag("smallCaps", "smallCaps");
+  const colour = childW(rPr, "color");
+  if (colour !== undefined) {
+    const color = colorOf(valOf(colour), "text");
+    marks.textColor = color === undefined ? null : { type: "textColor", color };
+  }
+  const spacing = childW(rPr, "spacing");
+  const twips = numberOf(spacing, "val");
+  if (spacing !== undefined)
+    marks.letterSpacing =
+      twips !== undefined && twips !== 0 && within(twips, LETTER_SPACING_BOUNDS)
+        ? { type: "letterSpacing", twips }
+        : null;
   // A style takes only the plain underline (§2.24): another line or colour stays underlined.
   const underline = childW(rPr, "u");
-  if (underline !== undefined && valOf(underline) !== "none") marks.push("underline");
+  if (underline !== undefined) marks.underline = valOf(underline) === "none" ? null : "underline";
+  return marks;
+}
+
+const listOf = (marks: Marks): MarkV5[] => {
   const order = (mark: MarkV5) => (MARK_V5_ORDER as readonly string[]).indexOf(markV5Type(mark));
-  return marks.sort((a, b) => order(a) - order(b));
+  return Object.values(marks)
+    .flatMap((mark) => mark ?? [])
+    .sort((a, b) => order(a) - order(b));
+};
+
+/** What one style element says itself: null for a border or a shading it takes away. */
+type Parsed = {
+  readonly name: string | undefined;
+  readonly basedOn: string | undefined;
+  readonly marks: Marks;
+  readonly align: ParagraphAlignment | undefined;
+  readonly indent: ParagraphIndent | undefined;
+  readonly layout: Record<string, unknown>;
+};
+
+function parse(element: XmlElement): Parsed {
+  const pPr = childW(element, "pPr");
+  const { align, indent, layout } = paragraphLookOf(pPr);
+  const off = (name: string, value: unknown) =>
+    value === undefined && pPr !== undefined && childW(pPr, name) !== undefined;
+  return {
+    name: valOf(childW(element, "name")),
+    basedOn: valOf(childW(element, "basedOn")),
+    marks: marksOf(childW(element, "rPr")),
+    align,
+    indent,
+    layout: {
+      ...layout,
+      ...(off("pBdr", layout?.border) ? { border: null } : {}),
+      ...(off("shd", layout?.shading) ? { shading: null } : {}),
+    },
+  };
+}
+
+/** The direct children of a run that show it: a run without one of these shows nothing. */
+const SHOWN: ReadonlySet<string> = new Set(["t", "sym", "tab", "noBreakHyphen"]);
+
+function runCancels(rPr: XmlElement | undefined, look: OwnLook): boolean {
+  const own = marksOf(rPr);
+  return (look.marks ?? []).some((mark) => own[markV5Type(mark) as MarkKind] === null);
+}
+
+/**
+ * Whether a paragraph takes away something its style sets, on itself or on a part of its text.
+ * Marks and layout of a document only add to a style, so such a paragraph cannot keep it.
+ */
+export function cancelsStyle(paragraph: XmlElement, look: OwnLook): boolean {
+  const pPr = childW(paragraph, "pPr");
+  const direct = paragraphLookOf(pPr).layout;
+  const taken = (name: string, set: unknown, kept: unknown) =>
+    set !== undefined && kept === undefined && pPr !== undefined && childW(pPr, name) !== undefined;
+  if (
+    taken("pBdr", look.layout?.border, direct?.border) ||
+    taken("shd", look.layout?.shading, direct?.shading)
+  )
+    return true;
+  const within = (element: XmlElement): boolean =>
+    elementsOf(element).some((child) => {
+      // Deleted text is not read, and a paragraph of a text box has its own style.
+      if (child.ns === W_NS && ["del", "pPr", "p"].includes(child.local)) return false;
+      if (child.ns !== W_NS || child.local !== "r") return within(child);
+      const shows = elementsOf(child).some((one) => one.ns === W_NS && SHOWN.has(one.local));
+      return shows && runCancels(childW(child, "rPr"), look);
+    });
+  return within(paragraph);
 }
 
 type Read = { readonly name: string; readonly look: OwnLook };
@@ -173,34 +264,50 @@ export function createOwnStyles(root: XmlElement | null, uuid: (() => string) | 
     )
       custom.set(id, style);
   }
+  // Each style element is read once, however many styles are based on it.
+  const parts = new Map<string, Parsed | undefined>();
+  const partOf = (id: string): Parsed | undefined => {
+    if (!parts.has(id)) {
+      const element = custom.get(id);
+      parts.set(id, element && parse(element));
+    }
+    return parts.get(id);
+  };
   const known = new Map<string, Read | null>();
   const read = (id: string): Read | null => {
     const found = known.get(id);
     if (found !== undefined) return found;
-    let look: OwnLook = {};
+    let marks: Marks = {};
+    let align: ParagraphAlignment | undefined;
+    let indent: ParagraphIndent | undefined;
+    let layout: Record<string, unknown> = {};
     const seen = new Set<string>();
     let at: string | undefined = id;
     while (at !== undefined && seen.size < MAX_PARENTS && !seen.has(at)) {
       seen.add(at);
-      const element = custom.get(at);
-      if (element === undefined) break;
-      const marks = marksOf(childW(element, "rPr"));
-      const own = paragraphLookOf(childW(element, "pPr"));
-      const layout = { ...own.layout, ...look.layout };
-      // The nearer style wins, property by property.
-      look = {
-        ...own,
-        ...(marks.length === 0 ? {} : { marks }),
-        ...look,
-        ...(Object.keys(layout).length === 0 ? {} : { layout }),
-      };
-      at = valOf(childW(element, "basedOn"));
+      const part = partOf(at);
+      if (part === undefined) break;
+      // The nearer style wins, property by property, also when it takes one away.
+      marks = { ...part.marks, ...marks };
+      layout = { ...part.layout, ...layout };
+      align ??= part.align;
+      indent ??= part.indent;
+      at = part.basedOn;
     }
-    const element = custom.get(id);
-    const name = element === undefined ? undefined : valOf(childW(element, "name"));
-    // A name or a value the document refuses leaves the paragraphs without a style.
+    const list = listOf(marks);
+    const set = Object.entries(layout).filter(([, value]) => value !== null);
+    const look: OwnLook = {
+      ...(align === undefined ? {} : { align }),
+      ...(indent === undefined ? {} : { indent }),
+      ...(set.length === 0 ? {} : { layout: Object.fromEntries(set) as BlockLayout }),
+      ...(list.length === 0 ? {} : { marks: list }),
+    };
+    const name = partOf(id)?.name;
+    // A name or a value the document or the contract refuses leaves the paragraphs without a style.
     const style =
-      name !== undefined && validateParagraphStyles([{ id: CHECK_ID, name, ...look }], []) !== null
+      name !== undefined &&
+      name.length <= MAX_NAME_UNITS &&
+      validateParagraphStyles([{ id: CHECK_ID, name, ...look }], []) !== null
         ? { name, look }
         : null;
     known.set(id, style);
@@ -212,10 +319,11 @@ export function createOwnStyles(root: XmlElement | null, uuid: (() => string) | 
   const take = (id: string): ParagraphStyle | undefined => {
     const found = used.get(id);
     if (found !== undefined) return found;
+    // Past the limit nothing more is read.
+    if (used.size >= MAX_PARAGRAPH_STYLES) return undefined;
     const style = read(id);
     const key = style?.name.normalize("NFC").toLowerCase();
-    if (!style || key === undefined || names.has(key) || used.size >= MAX_PARAGRAPH_STYLES)
-      return undefined;
+    if (!style || key === undefined || names.has(key)) return undefined;
     names.add(key);
     const taken = { id: newNodeId(uuid), name: style.name, ...style.look };
     used.set(id, taken);

@@ -19,6 +19,7 @@
 // With `lists` (ED-POB-120-SRV) the numbering part is read too and list items carry the level,
 // marker and start number of document v5 (numbering.ts); without it nothing here changes.
 // With them the formatting neither this content nor the import carries is counted (formatting.ts).
+// With them the comments are read as points for the student too, beside the content (comments.ts).
 // With `basic` the content keeps to the blocks and marks the two document v4 routes publish: the
 // underline is not marked, and an equation stays as LaTeX text and is counted.
 import { createHash } from "node:crypto";
@@ -54,6 +55,7 @@ import {
   type ImportTraceV1,
 } from "../../contracts/index.ts";
 
+import { commentsOf, NO_COMMENTS, type ImportComments } from "./comments.ts";
 import {
   childW,
   cleanText,
@@ -118,6 +120,8 @@ export type ConvertedV4 = {
   readonly paragraphStyles: ParagraphStyle[];
   /** The formatting left out here and by the import, by kind; only counted with `lists`, else empty. */
   readonly formattingOmitted: FormattingOmitted[];
+  /** The comments of the file as points for the student; only read with `lists`, else empty. */
+  readonly comments: ImportComments;
 };
 
 type Omit = (kind: ImportOmittedKindV2) => void;
@@ -529,20 +533,32 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
   const rows = elementsOf(table).filter((child) => isW(child, "tr"));
   if (rows.length === 0 || rows.length > MAX_TABLE_CELLS) return null;
   const maxWidth = Math.floor(MAX_TABLE_CELLS / rows.length);
-  for (const [r, tr] of rows.entries()) {
+  const { formatting, lists } = context.v4 ?? {};
+  const { comments } = context;
+  let r = -1;
+  for (const tr of elementsOf(table)) {
+    if (!isW(tr, "tr")) {
+      comments?.marker(tr);
+      continue;
+    }
+    r += 1;
     const trPr = childW(tr, "trPr");
     const repeat = trPr === undefined ? undefined : childW(trPr, "tblHeader");
     if (r === 0 && repeat !== undefined)
       header = !["0", "false", "off"].includes(valOf(repeat) ?? "1");
     let column = spanOf(valOf(trPr === undefined ? undefined : childW(trPr, "gridBefore")), 0);
-    for (const tc of elementsOf(tr).filter((child) => isW(child, "tc"))) {
+    for (const tc of elementsOf(tr)) {
+      if (!isW(tc, "tc")) {
+        comments?.marker(tc);
+        continue;
+      }
       const tcPr = childW(tc, "tcPr");
       const span = spanOf(valOf(tcPr === undefined ? undefined : childW(tcPr, "gridSpan")), 1);
       if (column + span > maxWidth) return null;
       const vMergeElement = tcPr === undefined ? undefined : childW(tcPr, "vMerge");
       const texts: string[] = [];
-      const { formatting, lists } = context.v4 ?? {};
-      readBlocks(tc, { ...context, v4: textSink(texts, omit, "cell", formatting, lists) });
+      const cell = textSink(texts, omit, "cell", formatting, lists);
+      readBlocks(tc, { ...context, v4: cell });
       const text = nfcOf(texts.join(" ").trim());
       if (text !== "" && !isAllowedText(text, MAX_TABLE_CELL_CODE_POINTS)) return null;
       placed.push({
@@ -717,8 +733,9 @@ export function convertDocumentV4(
     for (const node of pending.splice(0)) emit(node, jsonBytes(node));
   };
 
-  const listed = lists ? createLists(parts.numbering) : undefined;
+  const listed = lists ? createLists(parts.numbering, !narrow) : undefined;
   const ownStyles = lists && !narrow ? createOwnStyles(parts.styles, uuid) : undefined;
+  const comments = lists ? commentsOf(parts) : undefined;
   const sink: V4Sink = {
     omit,
     ...(listed === undefined ? {} : { lists: listed }),
@@ -745,6 +762,8 @@ export function convertDocumentV4(
         first !== undefined &&
         first.type === "paragraph" &&
         first.children.length === 0;
+      const shown = bare && pending.length > 0 ? pending[0] : first;
+      if (shown !== undefined) comments?.placed(shown.id);
       if (!(bare && pending.length > 0)) {
         for (const node of nodes) {
           // The inline nodes and their separators were counted as they were emitted.
@@ -763,6 +782,7 @@ export function convertDocumentV4(
           field: context.fields.open,
           counts: new Map(counts),
           formatting: formatting?.save(),
+          comments: comments?.save(),
         };
         for (const child of elementsOf(table)) {
           if (child.ns !== W_NS) countOther(child, omit);
@@ -780,6 +800,7 @@ export function convertDocumentV4(
           charge(node.rows.length - 1);
           const output = { ...node, id: newNodeId(uuid) };
           emit(output, jsonBytes({ ...output, rows: [] }));
+          comments?.placed(output.id);
           return;
         }
         context.traces.insertion = saved.insertion;
@@ -788,21 +809,22 @@ export function convertDocumentV4(
         counts.clear();
         saved.counts.forEach((count, kind) => counts.set(kind, count));
         if (saved.formatting !== undefined) formatting?.restore(saved.formatting);
+        saved.comments?.();
       }
       omit("table");
       readBlocks(table, context);
     },
   };
   try {
-    const walked = walkDocument(parts, uuid, sink);
+    const walked = walkDocument(parts, uuid, sink, comments);
     if (walked === null) return null;
     flushImages();
     if (blocks.length === 0) {
       const node = { type: "paragraph" as const, id: newNodeId(uuid), children: [] };
       emit(node, jsonBytes(node));
     }
-    const comments = commentCount(parts.comments);
-    if (comments > 0) counts.set("comment", comments);
+    const commented = commentCount(parts.comments);
+    if (commented > 0) counts.set("comment", commented);
     if (parts.headersFooters > 0) counts.set("headerFooter", parts.headersFooters);
     return {
       nodes: blocks,
@@ -813,6 +835,7 @@ export function convertDocumentV4(
         count: counts.get(omittedKind)!,
       })),
       formattingOmitted: formatting?.omitted() ?? [],
+      comments: comments?.result() ?? NO_COMMENTS,
     };
   } catch (error) {
     if (!(error instanceof OutputTooLarge || error instanceof TextOutOfBounds)) throw error;

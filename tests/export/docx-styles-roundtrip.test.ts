@@ -192,4 +192,29 @@ describe("the student's paragraph styles through Word and back (ED-POB-117-SRV)"
     ]);
     expect(formattingOmitted.map(({ kind }) => kind)).toContain("bold");
   });
+
+  it("leaves a paragraph without the style when a part of its text turns the style's bold off", async () => {
+    const files = unzipSync(exported(original));
+    const xml = strFromU8(files["word/document.xml"]!);
+    const at = xml.indexOf("Izmišljeni odlomak 2");
+    const run = xml.lastIndexOf("<w:r>", at);
+    const plain = zipSync({
+      ...files,
+      "word/document.xml": strToU8(
+        `${xml.slice(0, run)}<w:r><w:rPr><w:b w:val="0"/></w:rPr><w:t>Nije podebljano. </w:t></w:r>${xml.slice(run)}`,
+      ),
+    });
+    const { doc, formattingOmitted } = await imported(plain);
+    const styleOf = (text: string) => {
+      const node = doc.nodes.find(
+        (one) =>
+          one.type === "paragraph" &&
+          one.children.some((child) => "text" in child && child.text.includes(text)),
+      );
+      return node?.type === "paragraph" ? node.style : undefined;
+    };
+    expect(styleOf("odlomak 2")).toBeUndefined();
+    expect(styleOf("odlomak 3")).toBeDefined();
+    expect(formattingOmitted.map(({ kind }) => kind)).toContain("bold");
+  });
 });
