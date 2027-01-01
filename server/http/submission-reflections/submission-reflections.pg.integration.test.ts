@@ -22,6 +22,10 @@ const Z1 = "00000000-0000-4000-8000-0000000000a1";
 const Z3 = "00000000-0000-4000-8000-0000000000a3";
 const KEY = "00000000-0000-4000-8000-000000568021";
 
+/** The one submission of Ana's work; the database may hold rows of other suites. */
+const SUBMISSION = `SELECT s.id::text AS id FROM evidence.submission s
+  JOIN evidence.submission_request r ON r.id = s.submission_request_id WHERE r.document_id = 'doc-a'`;
+
 let db: TestDatabase;
 let server: Running | undefined;
 let base = "";
@@ -77,7 +81,7 @@ async function submitted(): Promise<{ submissionId: string; threadId: string }> 
     "requested",
   );
   const request = await db.query<{ id: string; content_hash: string }>(
-    "SELECT id::text AS id, content_hash FROM evidence.submission_request",
+    "SELECT id::text AS id, content_hash FROM evidence.submission_request WHERE document_id = 'doc-a'",
   );
   const { id, content_hash: hash } = request.rows[0]!;
   expect(await ask("ana", `SELECT outcome FROM app.record_submission('${id}', '${hash}')`)).toBe(
@@ -90,9 +94,7 @@ async function submitted(): Promise<{ submissionId: string; threadId: string }> 
     INSERT INTO collaboration.comment (thread_id, institution_id, position, author_id, author_role, body, published_at)
     VALUES ('${threadId}', pg_temp.id('fak_a'), 1, pg_temp.id('vesna'), 'teacher', 'Dopuni uvod.', now());
     RESET ROLE`);
-  const { rows: stored } = await db.query<{ id: string }>(
-    "SELECT id::text AS id FROM evidence.submission",
-  );
+  const { rows: stored } = await db.query<{ id: string }>(SUBMISSION);
   return { submissionId: stored[0]!.id, threadId };
 }
 

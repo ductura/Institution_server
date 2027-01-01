@@ -31,6 +31,10 @@ const Z3 = "00000000-0000-4000-8000-0000000000a3";
 const TABLE = "4".repeat(64);
 const FORM = "5".repeat(64);
 
+/** The one submission of Ana's work; the database may hold rows of other suites. */
+const SUBMISSION = `SELECT s.id::text AS id FROM evidence.submission s
+  JOIN evidence.submission_request r ON r.id = s.submission_request_id WHERE r.document_id = 'doc-a'`;
+
 let db: TestDatabase;
 let server: Running | undefined;
 let base = "";
@@ -101,7 +105,7 @@ async function submitWithTwoAttachments(): Promise<void> {
     "requested",
   );
   const request = await db.query<{ id: string; content_hash: string }>(
-    "SELECT id::text AS id, content_hash FROM evidence.submission_request",
+    "SELECT id::text AS id, content_hash FROM evidence.submission_request WHERE document_id = 'doc-a'",
   );
   const { id, content_hash: hash } = request.rows[0]!;
   expect(await ask("ana", `SELECT outcome FROM app.record_submission('${id}', '${hash}')`)).toBe(
@@ -122,7 +126,7 @@ async function signReceipt(): Promise<void> {
       date_trunc('minute', now()) - interval '1 day');
     RESET ROLE;
   `);
-  const { rows } = await db.query<{ id: string }>("SELECT id::text AS id FROM evidence.submission");
+  const { rows } = await db.query<{ id: string }>(SUBMISSION);
   const issuance = await ask(
     "ana",
     `SELECT issuance_id::text FROM app.prepare_submission_receipt('${rows[0]!.id}', 'key-a', '1')`,
@@ -218,8 +222,7 @@ describe("what a submission was made of, over the real database", () => {
   it("gives the receipt the list of exactly the asked submission, and never of a refused read", async () => {
     await submitWithTwoAttachments();
     const port = createSubmissionContentsPort(withActor);
-    const id = (await db.query<{ id: string }>("SELECT id::text AS id FROM evidence.submission"))
-      .rows[0]!.id;
+    const id = (await db.query<{ id: string }>(SUBMISSION)).rows[0]!.id;
     const token = async (person: string) =>
       (await db.query<{ token: string }>("SELECT token FROM tok WHERE name = $1", [person]))
         .rows[0]!.token;
