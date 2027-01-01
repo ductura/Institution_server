@@ -1,6 +1,6 @@
 # Mjesto zadnjeg uređivanja v1
 
-**Status: ugovor zadatka ED-POB-10.a** (`Risk: critical`). Poslužitelj čuva gdje je student zadnji put uređivao rad, da na drugom uređaju može nastaviti na istom mjestu. Ugovor je aditivan: dvije nove rute, a nijedna postojeća ruta ni polje se ne mijenja. API 1.653.0. Sučelje („nastavi ovdje”) radi WEB u ED-POB-10.b.
+**Status: ugovor zadatka ED-POB-10.a** (`Risk: critical`). Poslužitelj čuva gdje je student zadnji put uređivao rad, da na drugom uređaju može nastaviti na istom mjestu. Ugovor je aditivan: dvije nove rute, a nijedna postojeća ruta ni polje se ne mijenja. API 1.654.0. Sučelje („nastavi ovdje”) radi WEB u ED-POB-10.b.
 
 Kod:
 
