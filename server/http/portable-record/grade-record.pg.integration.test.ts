@@ -211,7 +211,10 @@ it("gives the owner the checked package of the published grade and everyone else
         date_trunc('minute', now()) - interval '1 day';
       RESET ROLE;
     `);
-    const submission = await scalar("SELECT id::text AS value FROM evidence.submission");
+    const submission = await scalar(
+      "SELECT id::text AS value FROM evidence.submission WHERE submission_request_id = $1",
+      [request],
+    );
     expect(
       await ask(
         "ana",
