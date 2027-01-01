@@ -85,6 +85,16 @@ describe("lists", () => {
     );
     expect(nodes.map(({ type }) => type)).toEqual(["orderedItem", "paragraph"]);
   });
+
+  it("an item keeps its number when a shown number or a page break stands before its text", () => {
+    for (const before of ["<text:number>1.</text:number>", "<text:soft-page-break/>"]) {
+      const [node] = nodesOf(
+        `<text:list text:style-name="L1"><text:list-item>${before}<text:p>stavka</text:p></text:list-item></text:list>`,
+        numbered(),
+      );
+      expect([node!.type, textOf(node!)]).toEqual(["orderedItem", "stavka"]);
+    }
+  });
 });
 
 describe("text", () => {
@@ -121,6 +131,29 @@ describe("text", () => {
       { traceKind: "insertion", count: 1 },
     ]);
     expect(result.comments).toEqual(NO_COMMENTS);
+  });
+
+  it("leaves the shown number of a heading out, and does not count it as a field", () => {
+    const { content, omitted } = read(
+      '<text:h text:outline-level="1"><text:number>1.2</text:number>Uvod</text:h>',
+    );
+    expect(textOf(content.nodes[0] as Node)).toBe("Uvod");
+    expect(omitted).toEqual([]);
+  });
+
+  it("never puts the name of the one who printed it into the content", () => {
+    expect(
+      JSON.stringify(read("<text:p>Tekst<text:printed-by>Iva Primjer</text:printed-by></text:p>")),
+    ).not.toContain("Iva");
+  });
+
+  it("says that hidden text became visible", () => {
+    const { content, formattingOmitted } = read(
+      '<text:p>Vidi<text:span text:style-name="T1"> skriveno</text:span></text:p>',
+      '<style:style style:name="T1" style:family="text"><style:text-properties text:display="none"/></style:style>',
+    );
+    expect(textOf(content.nodes[0] as Node)).toBe("Vidi skriveno");
+    expect(formattingOmitted).toContainEqual({ kind: "hiddenText", count: 1 });
   });
 
   it("keeps the text of a link, never its target", () => {

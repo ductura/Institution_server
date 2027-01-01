@@ -58,6 +58,16 @@ export type OdtTree = {
   readonly traces: ImportTraceV1[];
 };
 
+/** What one more reading of the element costs: everything that stands in it. */
+function weightOf(element: XmlElement): number {
+  let weight = 0;
+  for (const { attributes, children } of walk(element)) {
+    weight += 1 + attributes.length;
+    for (const child of children) if (typeof child === "string") weight += child.length;
+  }
+  return weight;
+}
+
 /** null when content.xml is not the content of a text document. */
 export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree | null {
   if (!is(root, OFFICE_NS, "document-content")) return null;
@@ -195,6 +205,8 @@ export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree
       let first = numbered;
       return elementsOf(item).flatMap((child) => {
         if (is(child, TEXT_NS, "list")) return listOf(child, place);
+        // What may stand before the first paragraph of an item without being one.
+        if (is(child, TEXT_NS, "number") || is(child, TEXT_NS, "soft-page-break")) return [];
         // Only the first paragraph of an item has the number.
         const own = first && is(child, TEXT_NS, "p") ? { ...place } : null;
         first = false;
@@ -214,8 +226,9 @@ export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree
         const covered = is(cell, TABLE_NS, "covered-table-cell");
         if (!covered && !is(cell, TABLE_NS, "table-cell")) continue;
         const repeated = wholeOf(cell, TABLE_NS, "number-columns-repeated", 1, 1_000_000);
+        const weight = repeated > 1 ? weightOf(cell) : 0;
         for (let copy = 0; copy < Math.max(1, repeated); copy += 1, column += 1) {
-          charge(3);
+          charge(copy === 0 ? 3 : 3 + weight);
           const span = spans.get(column);
           if (covered) {
             if (span === undefined || span.rows === 0) continue;
@@ -251,8 +264,9 @@ export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree
         if (child.ns !== TABLE_NS) continue;
         if (child.local === "table-row") {
           const repeated = wholeOf(child, TABLE_NS, "number-rows-repeated", 1, 1_000_000);
+          const weight = repeated > 1 ? weightOf(child) : 0;
           for (let copy = 0; copy < Math.max(1, repeated); copy += 1) {
-            charge(3);
+            charge(copy === 0 ? 3 : 3 + weight);
             row(child, header);
           }
         } else if (child.local === "table-header-rows") read(child, true);
