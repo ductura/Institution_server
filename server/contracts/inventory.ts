@@ -289,6 +289,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-129-SRV: the DOCX or ODT with the lists of captions; Ductus has no such route.
+  "app/api/works/[documentId]/export/with-lists/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/works/[documentId]/export/with-uncited/route.ts": {
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
@@ -704,7 +709,7 @@ export const SERVER_SOURCES: Readonly<
   },
   // SRV-1809 (Ductus#2059 c.7208831876, evidence-segment-v4 step 3): the record of a transfer from an answer of the assistant; Ductus has no such route.
   "app/api/works/[documentId]/ai-transfers/route.ts": {
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7208831876",
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV (Ductus#2052 c.7092390512, P-1, rule 13): the student's explanation of a finding; Ductus has no such route.

@@ -42,6 +42,9 @@ const contract = (id: string) => {
 const CREATE = contract("work.ai-transfer.post");
 const CREATED_BODY = CREATE.responses.find((response) => response.status === 201)!.body!;
 
+const READ = contract("work.ai-transfers.get");
+const READ_BODY = READ.responses.find((response) => response.status === 200)!.body!;
+
 const BODY_TIMEOUT_MS = 5_000;
 
 function jsonType(request: { headersDistinct: Record<string, string[] | undefined> }): boolean {
@@ -51,8 +54,8 @@ function jsonType(request: { headersDistinct: Record<string, string[] | undefine
   );
 }
 
-function unavailable(response: ServerResponse, error: unknown): void {
-  reportServerError("route", error, requestIdOf(response), CREATE.id);
+function unavailable(response: ServerResponse, error: unknown, route = CREATE.id): void {
+  reportServerError("route", error, requestIdOf(response), route);
   sendProblem(response, 503, "unavailable");
 }
 
@@ -116,6 +119,27 @@ export function createAiTransferRoutesFor({ withActor }: { withActor: WithActor 
           return unavailable(response, new Error("invalid ai transfer answer"));
         }
         sendJson(response, 201, body);
+      },
+    },
+    // R-9: the transfers the record names, with the level of AI help of that
+    // time. A read that failed is 503, never an empty list: an empty list says
+    // that the record names no transfer.
+    {
+      contract: READ,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await transfers.recorded(token, documentId);
+        if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.status !== "ok") return unavailable(response, new Error(result.status), READ.id);
+        const body = { transfers: result.transfers };
+        if (!Value.Check(READ_BODY, body)) {
+          return unavailable(response, new Error("invalid ai transfers answer"), READ.id);
+        }
+        sendJson(response, 200, body);
       },
     },
   ];

@@ -571,6 +571,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local2 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   return function check(value: Record<string, unknown>): boolean {
       const nestedResolution = (typeof value === 'object' && value !== null ? value['resolution'] : undefined) as Record<string, unknown>;
+      const nestedInterruption = (typeof value === 'object' && value !== null ? value['interruption'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['documentId'] === 'string') &&
@@ -589,7 +590,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
       (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
+      (value['interruption'] !== undefined ? ((typeof value['interruption'] === 'object' && value['interruption'] !== null && !Array.isArray(value['interruption'])) && (((nestedInterruption['cause'] === 'offline')) || ((nestedInterruption['cause'] === 'unclean_close'))) && (nestedInterruption['statedBy'] === 'client') && Object.getOwnPropertyNames(value['interruption']).length === 2) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived', 'interruption'].includes(key))
     )
   }
   })(),
@@ -599,6 +601,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local2 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   return function check(value: Record<string, unknown>): boolean {
       const nestedResolution = (typeof value === 'object' && value !== null ? value['resolution'] : undefined) as Record<string, unknown>;
+      const nestedInterruption = (typeof value === 'object' && value !== null ? value['interruption'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['documentId'] === 'string') &&
@@ -617,7 +620,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
       (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
+      (value['interruption'] !== undefined ? ((typeof value['interruption'] === 'object' && value['interruption'] !== null && !Array.isArray(value['interruption'])) && (((nestedInterruption['cause'] === 'offline')) || ((nestedInterruption['cause'] === 'unclean_close'))) && (nestedInterruption['statedBy'] === 'client') && Object.getOwnPropertyNames(value['interruption']).length === 2) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived', 'interruption'].includes(key))
     )
   }
   })(),
@@ -627,6 +631,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local2 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   return function check(value: Record<string, unknown>): boolean {
       const nestedResolution = (typeof value === 'object' && value !== null ? value['resolution'] : undefined) as Record<string, unknown>;
+      const nestedInterruption = (typeof value === 'object' && value !== null ? value['interruption'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['documentId'] === 'string') &&
@@ -645,7 +650,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
       (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
+      (value['interruption'] !== undefined ? ((typeof value['interruption'] === 'object' && value['interruption'] !== null && !Array.isArray(value['interruption'])) && (((nestedInterruption['cause'] === 'offline')) || ((nestedInterruption['cause'] === 'unclean_close'))) && (nestedInterruption['statedBy'] === 'client') && Object.getOwnPropertyNames(value['interruption']).length === 2) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived', 'interruption'].includes(key))
     )
   }
   })(),
@@ -10339,6 +10345,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.ai-transfers.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "work.assistant-match-explanation.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -11473,6 +11490,34 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['versionId'].includes(key))
+    )
+  }
+  })(),
+  "work.export-with-lists.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.export-with-lists.get:query": (() => {
+  const local0 = /^(?:tables|figures|listings|formulas)(?:,(?:tables|figures|listings|formulas)){0,3}$/;
+  const local1 = /^(?:all|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:,[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}){0,99})$/;
+  const local2 = /^[1-9][0-9]{0,15}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['format'] === 'docx')) || ((value['format'] === 'odt'))) &&
+      (typeof value['lists'] === 'string') &&
+      value['lists'].length <= 36 &&
+      local0.test(value['lists']) &&
+      (value['uncited'] !== undefined ? ((typeof value['uncited'] === 'string') && value['uncited'].length <= 3699 && local1.test(value['uncited'])) : true) &&
+      (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local2.test(value['versionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['format', 'lists', 'uncited', 'versionId'].includes(key))
     )
   }
   })(),

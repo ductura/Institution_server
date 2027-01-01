@@ -12,6 +12,7 @@ import { assertLocal, baseEnv, PORTS } from "./config.ts";
 import { LOCAL_DIR } from "./lokalno.ts";
 import {
   databaseFor,
+  frontArgs,
   frontEnv,
   frontScript,
   healthTargets,
@@ -140,7 +141,13 @@ async function gore(): Promise<void> {
     throw new Error("the server stack did not come up (see [server] output above)");
   }
 
-  const front = prefixed("front", "pnpm", [script], options.frontDir, frontEnv(options, base));
+  const front = prefixed(
+    "front",
+    "pnpm",
+    frontArgs(script, options),
+    options.frontDir,
+    frontEnv(options, base),
+  );
   const frontUp = healthTargets(options).filter((t) => t.name === "front");
   if (!(await waitFor(frontUp, front, 180_000))) {
     front.kill();

@@ -189,7 +189,15 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
         Reflect.deleteProperty(attrs, "listStyle");
         Reflect.deleteProperty(attrs, "start");
         // Every schema without these two came before these as well.
-        for (const field of ["layout", "definition", "section", "checked", "marker", "style"]) {
+        for (const field of [
+          "layout",
+          "definition",
+          "section",
+          "appendix",
+          "checked",
+          "marker",
+          "style",
+        ]) {
           Reflect.deleteProperty(attrs, field);
         }
       }
@@ -260,6 +268,35 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
   });
 
+  it("the mark of an index term replays with its words and goes by removeMark (§3)", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const marked = play(start, (tr) =>
+      tr.addMark(1, 8, schema.marks.indexTerm!.create({ term: "Kompost", seeAlso: "Tlo" })),
+    ).state;
+    expect(canonicalOf(marked).nodes[0]).toMatchObject({
+      children: [{ marks: [{ type: "indexTerm", term: "Kompost", seeAlso: "Tlo" }] }],
+    });
+    expect(validateDocumentV5(replayer.toCanonical(marked)).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(replayer.toCanonical(marked)))).toEqual(
+      replayer.toCanonical(marked),
+    );
+    const plain = play(marked, (tr) => tr.removeMark(1, 8, schema.marks.indexTerm!)).state;
+    expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
+  });
+
+  it("an index term with no fields is deleted and restored (§3)", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const marked = play(start, (tr) => tr.addMark(1, 8, schema.marks.indexTerm!.create())).state;
+    expect(canonicalOf(marked).nodes[0]).toMatchObject({
+      children: [{ marks: [{ type: "indexTerm" }] }],
+    });
+    const removed = marked.doc.slice(1, 8);
+    const gone = play(marked, (tr) => tr.delete(1, 8)).state;
+    const back = play(gone, (tr) => tr.replace(1, 1, removed)).state;
+    expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(marked));
+    expect(validateDocumentV5(replayer.toCanonical(back)).ok).toBe(true);
+  });
+
   it("layout changes by replaceAround, and a schema without it signs its range (§2.18)", () => {
     const plain = withSecond("Odlomak.");
     const layout = {
@@ -325,6 +362,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     const cases: [string, object, object][] = [
       ["paragraph", {}, { definition: "term" }],
       ["heading", { level: 1 }, { section }],
+      ["heading", { level: 1 }, { appendix: true }],
       ["bulletItem", { level: 0 }, { marker: "–", checked: false }],
     ];
     for (const [type, base, fields] of cases) {
@@ -1259,7 +1297,7 @@ describe("the macros of the work (§9, point 11)", () => {
   });
 });
 
-describe("fields of a code block (v5 §2.29)", () => {
+describe("fields of a code block (v5 §2.31)", () => {
   const withAttrs = (state: EditStepsV4Document, attrs: Record<string, unknown>) => {
     const tr = new Transform(state.doc);
     tr.setNodeMarkup(0, null, { ...tr.doc.nodeAt(0)!.attrs, ...attrs });

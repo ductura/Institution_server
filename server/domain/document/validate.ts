@@ -188,8 +188,11 @@ export const VALIDATION_ERROR_CODES = [
   "FORMULA_MACRO_NAME_INVALID",
   "FORMULA_MACRO_ARGS_INVALID",
   "FORMULA_MACRO_BODY_INVALID",
+  "IMAGE_GROUP_INVALID",
+  // A chapter that is an appendix (§2.29), appended likewise.
+  "HEADING_APPENDIX_INVALID",
   "TABLE_CELL_FORMULAS_INVALID",
-  // ED-POB-46 and ED-POB-148: the further fields of a code block (v5 §2.29).
+  // ED-POB-46 and ED-POB-148: the further fields of a code block (v5 §2.31).
   "CODE_HIGHLIGHT_INVALID",
   "CODE_ORIGIN_INVALID",
   "CODE_ROLE_INVALID",

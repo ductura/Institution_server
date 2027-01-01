@@ -60,7 +60,8 @@
               "license": "CC BY 4.0",
               "usageRight": "publicDomain",
               "wrap": null,
-              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+              "group": null
             }
           },
           {
@@ -83,7 +84,7 @@
           }
         ]
       },
-      "removedSha256": "9b77d863d326682030a4d0d53457e892d32a8695accffbecef0ae23061b4ecd4",
+      "removedSha256": "c747cdc069cc397aebdf753be47c7b82d242b7a246ce9f6b0c1d6558578ab3c5",
       "documentAfter": {
         "schemaVersion": 5,
         "sources": [],
@@ -160,7 +161,8 @@
               "license": "CC BY 4.0",
               "usageRight": null,
               "wrap": null,
-              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+              "group": null
             }
           },
           {
@@ -183,7 +185,7 @@
           }
         ]
       },
-      "removedSha256": "b0cc6fe7e62c1c7ed9aec14d6fe89063ec75e7c02fc9af333c5708971bfceb54",
+      "removedSha256": "1f2a088a96ed49d80afa57ad43efc620ce5196202eda6232fedf9f5f3f440708",
       "documentAfter": {
         "schemaVersion": 5,
         "sources": [],
@@ -260,7 +262,8 @@
               "license": null,
               "usageRight": "own",
               "wrap": null,
-              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+              "group": null
             }
           },
           {
@@ -283,7 +286,7 @@
           }
         ]
       },
-      "removedSha256": "9bcab96518f8bdf4014727ea50587e75096faab66c7a3c391c520b5c730b106e",
+      "removedSha256": "97bcf49bd0fe060b59d14a5618bf88d41e17a4178cafd7f6696017801ef1647a",
       "documentAfter": {
         "schemaVersion": 5,
         "sources": [],
@@ -372,7 +375,8 @@
               "license": null,
               "usageRight": null,
               "wrap": null,
-              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+              "group": null
             }
           },
           {
@@ -395,7 +399,7 @@
           }
         ]
       },
-      "removedSha256": "f8825cc5301a7eb21d318fe1b1be4835c0af044b3d655ca0d9b5c2b4e494dcea",
+      "removedSha256": "0c2edc701cb2d6bb77259957e7040c19c9aa7e778a9de693325bdb4b4eb22c8e",
       "documentAfter": {
         "schemaVersion": 5,
         "sources": [],

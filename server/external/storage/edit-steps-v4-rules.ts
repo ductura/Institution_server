@@ -139,7 +139,7 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
-  image: ["alt", "chartSource", "license", "usageRight", "wrap"],
+  image: ["alt", "chartSource", "group", "license", "usageRight", "wrap"],
   table: [
     "columnWidths",
     ...TABLE_LOOK_FIELDS,
@@ -157,6 +157,7 @@ const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
 const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
 const IMAGE_USAGE: FieldGroup = [["image"], ["usageRight"]];
 const IMAGE_LICENSE: FieldGroup = [["image"], ["license"]];
+const IMAGE_GROUP: FieldGroup = [["image"], ["group"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
@@ -173,8 +174,10 @@ const CITATION_SOURCES: FieldGroup = [
 ];
 const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
 const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].map(
-  ([block, fields]) => [[block], fields],
+  ([block, fields]) => [[block], fields.filter((field) => field !== "appendix")],
 );
+/** `appendix` of a heading (§2.29) came after all the others. */
+const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
 
 const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
 
@@ -195,6 +198,9 @@ const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "ro
  * named after `// On their own` below reach the editor in any order with all of these and with
  * each other (also `usageRight` and `license` of an image), so every schema is listed with and
  * without each of them.
+ * A field `group` of an image and `appendix` of a heading came later, each on its own, so
+ * each entry also stands with and without them. A field added to v5 gets its own entries
+ * here, not a choice with every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -230,13 +236,15 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     )
     // On their own: the formulas of a table.
     .flatMap((lacked) => [[...lacked, TABLE_FORMULA], lacked])
-    // And the further fields of a code block (§2.29).
+    // And the further fields of a code block (§2.31).
     .flatMap((lacked) => [[...lacked, CODE_EXTRAS], lacked])
     // `usageRight` of an image reaches the editor on its own, before or after any of the others.
     .flatMap((lacked) => [[...lacked, IMAGE_USAGE], lacked])
     // And so does its `license`.
     .flatMap((lacked) => [[...lacked, IMAGE_LICENSE], lacked])
-    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+    .flatMap((lacked) => [[...lacked, IMAGE_GROUP], lacked])
+    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
+    .flatMap((lacked) => [[...lacked, APPENDIX], lacked]),
 };
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -265,7 +273,9 @@ export function editStepsV5Schema(): Schema {
 }
 
 /** The marks v5 adds, where `MARK_V5_ORDER` has them; `underline` and `underlineStyle` exclude each other (§3). */
-const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, MarkSpec>>> = {
+const MARKS_V5: Readonly<
+  Record<"afterUnderline" | "afterSub" | "afterLink", Record<string, MarkSpec>>
+> = {
   afterUnderline: {
     underlineStyle: {
       attrs: { style: {}, color: { default: null } },
@@ -277,6 +287,16 @@ const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, Ma
   afterSub: {
     textColor: { attrs: { color: {} } },
     letterSpacing: { attrs: { twips: {} } },
+  },
+  afterLink: {
+    indexTerm: {
+      attrs: {
+        term: { default: null },
+        sub: { default: null },
+        see: { default: null },
+        seeAlso: { default: null },
+      },
+    },
   },
 };
 
@@ -373,6 +393,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       highlight: { attrs: { color: {} } },
       lang: { attrs: { lang: {} } },
       link: { attrs: { href: {} } },
+      ...(v5 ? MARKS_V5.afterLink : {}),
       paste: { attrs: { pasteId: {}, sourceId: { default: null } } },
       imported: {},
     },

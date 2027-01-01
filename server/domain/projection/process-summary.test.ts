@@ -22,6 +22,7 @@ import {
   projectProcessSummary,
   PROCESS_SUMMARY_FORMAT_V1,
   type ProcessSummaryV1,
+  type StepsNotReceivedMark,
 } from "./process-summary.ts";
 
 // Synthetic only: invented documents, sessions and Lorem ipsum text.
@@ -261,14 +262,14 @@ describe("falsification pairs: the record cannot tell these apart (#384 30, 31)"
     expect(canonicalizeJcs(results[0])).toBe(canonicalizeJcs(results[1]));
   });
 
-  it("a stated break is declared, has no cause or number, and makes the record has_gaps (OS-2)", async () => {
+  it("a stated break is declared, has a cause only if the client stated one, and makes the record has_gaps (OS-2, R-143)", async () => {
     const record = await buildPackage([
       minuteSegment("10:00"),
       minuteSegment("10:07"),
       minuteSegment("10:09"),
     ]);
     const hashes = await Promise.all(record.payloads.map((payload) => sha256WebCrypto(payload)));
-    const project = async (stepsNotReceived?: string[]) => {
+    const project = async (stepsNotReceived?: StepsNotReceivedMark[]) => {
       const result = await projectProcessSummary({
         ...record,
         thresholds: THRESHOLDS,
@@ -280,22 +281,31 @@ describe("falsification pairs: the record cannot tell these apart (#384 30, 31)"
     const plain = await project();
     expect("stepsNotReceived" in plain).toBe(false);
     // None, or one of a segment the record does not hold: the same bytes as before.
-    for (const none of [[], [hash(9)]]) {
+    for (const none of [[], [{ segmentHash: hash(9) }]]) {
       expect(canonicalizeJcs(await project(none))).toBe(canonicalizeJcs(plain));
     }
     // In the order of the chain whatever the order given; no minute before the first segment.
-    expect(await project([hashes[2]!, hashes[0]!, hash(9)])).toStrictEqual({
+    const interruption = { cause: "unclean_close", statedBy: "client" } as const;
+    const marks = [{ segmentHash: hashes[2]!, interruption }, { segmentHash: hashes[0]! }];
+    expect(await project([...marks, { segmentHash: hash(9) }])).toStrictEqual({
       ...plain,
       stepsNotReceived: {
         evidenceKind: "declared",
         items: [
           { nextStartedAt: at("10:00") },
-          { previousEndedAt: at("10:07"), nextStartedAt: at("10:09") },
+          { previousEndedAt: at("10:07"), nextStartedAt: at("10:09"), interruption },
         ],
       },
       recordState: "has_gaps",
     });
-    await expect(project(["nije-hash"])).rejects.toThrow("segment hashes");
+    for (const bad of [
+      "nije-hash",
+      { segmentHash: "nije-hash" },
+      { segmentHash: hashes[0], interruption: { cause: "crash", statedBy: "client" } },
+      { segmentHash: hashes[0], interruption: null },
+    ]) {
+      await expect(project([bad as StepsNotReceivedMark])).rejects.toThrow("segment hashes");
+    }
   });
 
   it("an accidental outage and deliberate offline writing never reveal the unobserved reason (#55)", async () => {

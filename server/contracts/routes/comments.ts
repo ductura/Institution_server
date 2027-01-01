@@ -622,7 +622,7 @@ const StructuredChangeBlock = Type.Union([
     /** v5 §2.25 and §2.26: absent means every line, and no text under the table. */
     lineStyle: Type.Optional(Type.Literal("noVertical")),
     note: Type.Optional(Type.String()),
-    /** v5 §2.28: the formulas whose values stand in the cells. */
+    /** v5 §2.30: the formulas whose values stand in the cells. */
     cellFormulas: Type.Optional(
       Type.Array(closed({ column: TableCellIndex, formula: Type.String(), row: TableCellIndex }), {
         minItems: 1,

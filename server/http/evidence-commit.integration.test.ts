@@ -504,6 +504,15 @@ describe("C12. the mark of steps not received (OPORAVAK-SLANJA)", () => {
     expect(calls.map((call) => "stepsNotReceived" in call.request)).toEqual([true, false]);
   });
 
+  it("hands the interruption the client stated to the service, and refuses one without the mark (R-143)", async () => {
+    next = async () => ({ status: "committed", revision: 5, signedReceipt: {} as never });
+    const interruption = { cause: "offline", statedBy: "client" };
+    expect((await post(envelope({ stepsNotReceived: true, interruption }))).status).toBe(200);
+    expect(calls.map((call) => call.request.interruption)).toEqual([interruption]);
+    expect((await post(envelope({ interruption }))).status).toBe(422);
+    expect(calls).toHaveLength(1);
+  });
+
   it.each([[false], [null], ["true"]])(
     "%s is 422 invalid and never reaches the service",
     async (value) => {
