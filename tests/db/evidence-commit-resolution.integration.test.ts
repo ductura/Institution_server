@@ -14,6 +14,7 @@ import {
   type WithActor,
 } from "../../server/database/index.ts";
 import type { SignatureEnvelope } from "../../server/domain/index.ts";
+import type { InterruptionCause } from "../../server/domain/evidence/index.ts";
 
 // F4-EDI-R05-SRV (variant A): "keep the text from this device" over the
 // existing commit, with no change to the server. Device B moves the work to
@@ -33,7 +34,18 @@ const APP_LOGIN = "it_evidence_commit_resolution_app";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
 
-const students = ["ana", "eva", "iva", "lea", "mia", "nina", "tea", "dora", "zora"] as const;
+const students = [
+  "ana",
+  "eva",
+  "iva",
+  "lea",
+  "mia",
+  "nina",
+  "tea",
+  "dora",
+  "zora",
+  "petra",
+] as const;
 type Student = (typeof students)[number] | "strana";
 const id = {
   a: randomUUID(),
@@ -222,6 +234,7 @@ type Step = {
   snapshot?: string;
   /** The client states that earlier steps from its device were not received (OPORAVAK-SLANJA). */
   stepsNotReceived?: boolean;
+  interruptionCause?: InterruptionCause;
 };
 
 /** The input the route builds after it verified the bytes; the segment hash is invented. */
@@ -258,6 +271,7 @@ function inputOf(context: EvidenceCommitContext, work: Work, step: Step): Eviden
     aiTransferLinks: null,
     resolution: null,
     ...(step.stepsNotReceived === undefined ? {} : { stepsNotReceived: step.stepsNotReceived }),
+    ...(step.interruptionCause === undefined ? {} : { interruptionCause: step.interruptionCause }),
   };
 }
 
@@ -713,5 +727,33 @@ describe("the mark that earlier steps were not received (OPORAVAK-SLANJA)", () =
       expect(other.outcome).toEqual({ status: "txid_reused" });
     }
     expect(await marksOf(work)).toEqual([{ revision: 2, statedBy: "client" }]);
+  });
+
+  it("stores what the client says interrupted it, and a retry must send the same (R-143)", async () => {
+    const work = await openWork("petra");
+    const head = await deviceB("petra", work, 1, "petra-prekid");
+    const step = {
+      ...onHead(head, `tx-${suffix}-petra-prekid`, "Izmišljeni tekst nakon prekida"),
+      stepsNotReceived: true as const,
+    };
+    const offline = { interruptionCause: "offline" } as const;
+
+    const alone = { ...step, stepsNotReceived: false, ...offline };
+    expect((await commit("petra", work, alone)).outcome).toEqual({ status: "invalid" });
+    const stated = await commit("petra", work, { ...step, ...offline });
+    expect(committed(stated.outcome).revision).toBe(2);
+    const again = await commit("petra", work, { ...step, ...offline });
+    expect(again.outcome).toMatchObject({ status: "duplicate", revision: 2 });
+    const others = [{}, { interruptionCause: "unclean_close" } as const];
+    for (const change of others) {
+      const other = await commit("petra", work, { ...step, ...change });
+      expect(other.outcome).toEqual({ status: "txid_reused" });
+    }
+    expect(
+      await rows(
+        "SELECT interruption_cause AS cause FROM evidence.steps_not_received WHERE document_id = $1",
+        [work.documentId],
+      ),
+    ).toEqual([{ cause: "offline" }]);
   });
 });

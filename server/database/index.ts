@@ -1565,6 +1565,8 @@ export {
   type AiTransferCreated,
   type AiTransferCreateOutcome,
   type AiTransfers,
+  type RecordedAiTransfer,
+  type RecordedAiTransfersOutcome,
 } from "./ai-transfer/index.ts";
 export {
   createFacultyThresholds,

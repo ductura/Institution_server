@@ -11,6 +11,7 @@
 // (20261227393000); a repeat of the request answers the record of the first.
 // Reading the record against its contract is the route's.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type AiTransferCreated = {
   readonly transferId: string;
@@ -20,6 +21,17 @@ export type AiTransferCreated = {
 export type AiTransferCreateOutcome =
   | ({ readonly status: "ok" } & AiTransferCreated)
   | { readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable" };
+
+/** R-9: a transfer the record of the work names, with the level of AI help that applied then. */
+export type RecordedAiTransfer = {
+  readonly aiTransferId: string;
+  readonly transferredAt: string;
+  /** null: not known, as for a transfer from before the level was kept. */
+  readonly aiLevel: { readonly key: string; readonly nameHr: string } | null;
+};
+export type RecordedAiTransfersOutcome =
+  | { readonly status: "ok"; readonly transfers: readonly RecordedAiTransfer[] }
+  | { readonly status: "unauthenticated" | "not_found" | "unavailable" };
 
 export type AiTransfers = {
   /** The student owner records that `text`, a part of the answer `responseId`, went into the work. */
@@ -31,6 +43,8 @@ export type AiTransfers = {
     /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
     requestKey?: string,
   ): Promise<AiTransferCreateOutcome>;
+  /** The transfers the record names, for the student of the work and its teacher. */
+  recorded(token: string, documentId: string): Promise<RecordedAiTransfersOutcome>;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -72,6 +86,23 @@ function createdOf(row: Record<string, unknown>): AiTransferCreated {
   return { transferId, recordSha256, recordText };
 }
 
+function recordedOf(row: Record<string, unknown>): RecordedAiTransfer {
+  const { aiTransferId, transferredAt, levelKey, levelNameHr } = row;
+  if (typeof aiTransferId !== "string" || !UUID.test(aiTransferId)) throw new Malformed();
+  if (typeof transferredAt !== "string") throw new Malformed();
+  if (levelKey === null && levelNameHr === null) {
+    return { aiTransferId, transferredAt, aiLevel: null };
+  }
+  // Half a level is a broken row, never an unknown level.
+  if (typeof levelKey !== "string" || typeof levelNameHr !== "string") throw new Malformed();
+  return { aiTransferId, transferredAt, aiLevel: { key: levelKey, nameHr: levelNameHr } };
+}
+
+const RECORDED = `SELECT ai_transfer_id::text AS "aiTransferId",
+    to_char(transferred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "transferredAt",
+    level_key AS "levelKey", level_name_hr AS "levelNameHr"
+  FROM app.read_work_ai_transfers($1) ORDER BY transferred_at, ai_transfer_id`;
+
 const COLUMNS =
   'transfer_id::text AS "transferId", record_sha256 AS "recordSha256", record_text AS "recordText"';
 
@@ -96,6 +127,22 @@ export function createAiTransfers(withActor: WithActor): AiTransfers {
         });
       } catch (thrown) {
         return failureOf(thrown);
+      }
+    },
+    async recorded(token, documentId) {
+      try {
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<RecordedAiTransfersOutcome> => {
+            const { rows } = await tx.query<Record<string, unknown>>(RECORDED, [id]);
+            return { status: "ok", transfers: rows.map(recordedOf) };
+          },
+        );
+      } catch (thrown) {
+        const { status } = failureOf(thrown);
+        return { status: status === "invalid" ? "unavailable" : status };
       }
     },
   };

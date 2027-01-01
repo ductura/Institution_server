@@ -199,6 +199,7 @@ const OWN_OPTIONS = {
   convertPdf: null,
   readme: "Izmišljena obavijest paketa.",
   notPrinted: "Izmišljena oznaka o ispisu.",
+  files: null,
 };
 
 async function submissionIdOf(db: TestDatabase): Promise<(request: string) => string> {
@@ -562,7 +563,7 @@ it("gives a former member without a submission their own evidence alone", async 
           submissions: [],
           latestVersion: null,
           evidenceFile: "evidencija.json",
-          gaps: ["shared_text_not_included", "segments_of_other_members"],
+          gaps: ["shared_text_not_included", "segments_of_other_members", "history_of_shared_work"],
         },
       ],
     });
