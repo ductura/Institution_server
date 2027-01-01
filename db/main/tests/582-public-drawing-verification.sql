@@ -41,7 +41,7 @@ SELECT is(pg_temp.ask('ana', format($q$ SELECT bool_or(created)::text FROM insti
   repeat('b', 64), repeat('1', 64))), 'true', 'fixture: the second version');
 INSERT INTO ref VALUES
   ('v2', pg_temp.ask('ana', $$ SELECT version_id::text FROM institution.work_drawings({z1}) WHERE version = 2 $$)),
-  ('nobody', '00000000-0000-4000-8000-0000000000ff'),
+  ('unknown', '00000000-0000-4000-8000-0000000000ff'),
   ('a', repeat('a', 64)), ('b', repeat('b', 64)), ('image', repeat('0', 64)), ('other', repeat('e', 64)),
   ('upper', repeat('A', 64)), ('short', repeat('a', 63)), ('long', repeat('a', 65)), ('empty', '');
 
@@ -59,8 +59,8 @@ SELECT is(pg_temp.matches('anon', c.version, c.sha), c.answer, c.what)
     ('{v1}', '{b}', 'false', 'the first version does not match the file of the second'),
     ('{v2}', '{a}', 'false', 'nor the second the file of the first'),
     ('{v1}', '{image}', 'false', 'the hash of the image shown for a DWG is not the fingerprint of the version'),
-    ('{nobody}', '{a}', 'false', 'an unknown version with a known hash is the same false'),
-    ('{nobody}', '{other}', 'false', 'as an unknown version with an unknown hash'),
+    ('{unknown}', '{a}', 'false', 'an unknown version with a known hash is the same false'),
+    ('{unknown}', '{other}', 'false', 'as an unknown version with an unknown hash'),
     ('{drawing}', '{a}', 'false', 'the id of the drawing is not the id of a version'),
     ('{v1}', '{upper}', 'false', 'the hash in upper case is not the stored one'),
     ('{v1}', '{short}', 'false', 'a shorter hash does not match'),

@@ -211,7 +211,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.respond_peer_review app.peer_review_calibration_samples app.rate_peer_review_calibration $$),
   ('a one-time or public token instead of a session', $$
     app.addin_pair app.addin_record_add app.addin_record_add_with_key app.consume_my_data_export app.consume_student_data_export institution.calendar_feed_events
-    app.public_receipt_verification app.public_receipt_verification_by_code institution.public_work_drawing_match $$),
+    app.public_receipt_verification app.public_receipt_verification_by_code $$),
   ('settings, form or rubric of an assignment or course, no student named', $$
     app.assignment_institution_config app.assignment_rubric_stats app.assignment_team_document_mode app.assignment_team_setting
     app.assignment_similarity_settings app.set_assignment_similarity_settings
