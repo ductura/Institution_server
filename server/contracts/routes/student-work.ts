@@ -3,7 +3,8 @@
 // A work is made only on start (F-137), once per student and assignment: a
 // second start answers the same work. The projection carries only the
 // caller's own work and what the student is shown of the assignment; nothing
-// of a teacher (no grade, note, accommodation, criteria) and no other person.
+// of a teacher (no note, accommodation, criteria, draft of a grade) and no other
+// person. The one grade it names is the one published to the student.
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
@@ -11,6 +12,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 import { NearestFacultyExamTerm } from "./faculty-exam-terms.ts";
 import { DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { END } from "./teacher.ts";
+import { GradeValue, WorkPoints } from "./work-rubric.ts";
 
 /** Lowercase UUID, as the database returns it. */
 const Uuid = Type.String({
@@ -29,6 +31,15 @@ const RulesVersion = Type.Union([
   Type.Null(),
 ]);
 const Count = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+
+/** The latest published working grade, as student.work-grade.get answers it. */
+const PublishedGrade = closed({
+  /** The official grade is entered in ISVU. */
+  official: Type.Literal(false),
+  grade: GradeValue,
+  points: Type.Union([WorkPoints, Type.Null()]),
+  publishedAt: Instant,
+});
 
 export const StudentWork = closed({
   workId: WorkId,
@@ -67,6 +78,12 @@ export const StudentWork = closed({
    * when none is entered or all have passed. Absent from an older server.
    */
   facultyExamTerm: Type.Optional(Type.Union([NearestFacultyExamTerm, Type.Null()])),
+  publishedGrade: Type.Optional(
+    Type.Union([PublishedGrade, Type.Null()], {
+      description:
+        "The latest published working grade of the caller's own work, the one student.work-grade.get answers as grade; null while none is published. A draft is never told, nor that there is one: the value stays as before the draft. Absent for the shared document of a team that another member holds, whose grade that route does not answer the caller either, and from an older server.",
+    }),
+  ),
 });
 
 export const studentWorkRoutes = [

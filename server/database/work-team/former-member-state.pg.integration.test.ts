@@ -98,6 +98,7 @@ async function setUp() {
     db,
     close: () => db.close(),
     ask,
+    works,
     create,
     join,
     start: async (actor: Student) =>
@@ -325,6 +326,21 @@ it.each(CASES)("every reader agrees when %s", async (_name, run, ana, dora) => {
     await run(t);
     expect(await t.states("ana"), "ana").toEqual(ana);
     expect(await t.states("dora"), "dora").toEqual(dora);
+  } finally {
+    await t.close();
+  }
+});
+
+it("names the published grade of a shared document to the student who holds it only", async () => {
+  const t = await setUp();
+  try {
+    await t.team();
+    const [held] = await t.works.works(TOKENS.ana);
+    const [shared] = await t.works.works(TOKENS.dora);
+    expect(shared!.workId).toBe(held!.workId);
+    expect(held).toMatchObject({ publishedGrade: null });
+    // student.work-grade.get refuses her too; here the field is left out and the list stays whole.
+    expect(shared).not.toHaveProperty("publishedGrade");
   } finally {
     await t.close();
   }
