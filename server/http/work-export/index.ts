@@ -15,8 +15,10 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createTeacherWork,
   createWorkAttachments,
+  createWorkCommentsReader,
   createWorkExportFormatReader,
   createWorkExportReader,
+  type WorkCommentsReader,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -50,6 +52,7 @@ function contractOf(
     | "work.export.get"
     | "work.export-with-uncited.get"
     | "work.export-choice.get"
+    | "work.export-comments.get"
     | "work.export-with-lists.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
@@ -161,6 +164,20 @@ export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
 export const createWorkExportChoiceRoute = (...deps: ExportDeps): Route =>
   exportRoute(contractOf("work.export-choice.get"), choiceOf, ...deps);
 
+/** ED-POB-58: the same DOCX with the comments the reader of the work sees in the editor. */
+export const createWorkExportCommentsRoute = (
+  comments: WorkCommentsReader,
+  [read, format, images]: ExportDeps,
+): Route =>
+  exportRoute(
+    contractOf("work.export-comments.get"),
+    choiceOf,
+    read,
+    format,
+    images ?? undefined,
+    comments,
+  );
+
 /** ED-POB-129-SRV: the DOCX or the ODT, by format, with the lists of captions. */
 export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
   const contract = contractOf("work.export-with-lists.get");
@@ -176,7 +193,10 @@ export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
 function exportRoute(
   contract: Route["contract"],
   askedOf: (url: string | undefined) => Asked,
-  ...[read, format, images]: ExportDeps
+  read: WorkExportReader,
+  format: WorkExportFormatReader,
+  images?: ScopedImageLoader,
+  commentsOf?: WorkCommentsReader,
 ): Route {
   return {
     contract,
@@ -206,6 +226,14 @@ function exportRoute(
         // Read after the text: app.read_work_export has decided access and logged the read.
         const { faculty, citationStyle, citationSpec, printVersion } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "word", printVersion);
+        const comments = await commentsOf?.(token, documentId);
+        if (comments && comments.status !== "found") {
+          if (comments.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (comments.status === "not_found") return sendProblem(response, 404, "not_found");
+          unavailable(response, comments.reason);
+          return sendProblem(response, 503, "unavailable");
+        }
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
@@ -216,6 +244,9 @@ function exportRoute(
             pageSetup,
             citations: styledCitations(citationStyle, asked.uncited, citationSpec),
             ...(asked.highlights && { highlights: asked.highlights }),
+            ...(comments && {
+              comments: { list: comments.comments, labels: merlinHr.exportComments },
+            }),
           },
           images?.(token, documentId),
         );
@@ -295,6 +326,17 @@ export function createWorkExportChoiceRouteFor(
   storage?: ImageStorage,
 ): Route {
   return createWorkExportChoiceRoute(...exportDepsFor(main, storage));
+}
+
+/** ED-POB-58: the DOCX with the comments of the work, over the same readers and the list of comments. */
+export function createWorkExportCommentsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportCommentsRoute(
+    createWorkCommentsReader(main.withActor),
+    exportDepsFor(main, storage),
+  );
 }
 
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.

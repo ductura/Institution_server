@@ -64,6 +64,8 @@ ED-POB-115: Word i PDF student može preuzeti s bojama markera ili bez njih, na 
 
 ED-POB-161: `print.ts` čita upit rute `work.export-pdf-print.get` (`printOptionsOf`: oznaka nacrta, stranice, stranica na listu, komentari). Ima li rad tražene stranice provjerava sam ispis, jer se to zna tek iz gotovog PDF-a.
 
+ED-POB-58: Word s komentarima daje samo ruta `work.export-comments.get`; svi drugi izvozi komentare ni ne čitaju. `placeComments` (`comments.ts`) u model upisuje rubove komentara i njihov popis, a `docx-comments.ts` piše `word/comments.xml` i `word/commentsExtended.xml` (odgovori i riješene niti). Rad bez komentara daje iste bajtove kao `work.export-choice.get`. Vrsta komentara i glasovni zapis se ne ispisuju.
+
 Pozivatelj mora reći kako se navodi ispisuju (`ExportCitations`). `legacy` je dosadašnji ispis: do v4 bez navoda, u v5 brojčano. Smiju ga tražiti samo pozivatelji s popisa u `styled-citations.test.ts`: izvozna snimka zamrznuta bez stila i točan tekst, koji ne prati stil. Paket svih radova osobe (DAN-1679) ispisuje u stilu rada.
 
 ED-FAK-01: u DOCX-u rada v5 brojevi tablica, slika, ispisa koda, okvira i formula su polja `SEQ`, a unakrsne poveznice polja `REF` na skrivenu oznaku cilja (`docx-fields.ts`), pa ih Word može ponovno izbrojiti; ispisani broj ostaje isti. Cilj ispisan bez broja (naslov) ostaje običan tekst. Fusnote su prave Wordove fusnote; naslovi nose razinu strukture, a citat, ispis koda i oznaka fusnote imaju imenovane stilove. Rad v1 do v4 daje iste bajtove kao prije.

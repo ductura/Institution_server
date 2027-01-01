@@ -58,6 +58,7 @@ describe("server/downloads public interface", () => {
       "pageSetupOf",
       "pageShapeOf",
       "printOptionsOf",
+      "placeComments",
       "renderDocx",
       "renderInterviewPdf",
       "renderOdt",

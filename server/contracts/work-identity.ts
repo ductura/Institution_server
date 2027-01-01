@@ -453,6 +453,7 @@ export const WORK_IDENTITY = {
     "work.export-slides.get",
     "work.export-text.get",
     "work.export-choice.get",
+    "work.export-comments.get",
     "work.export-with-lists.get",
     "work.export-with-uncited.get",
     "work.export.get",

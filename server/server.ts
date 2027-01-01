@@ -128,6 +128,7 @@ import {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
@@ -954,6 +955,8 @@ async function main(): Promise<void> {
       createWorkExportWithUncitedRouteFor(databases.main, imageStore),
       // ED-POB-115: the DOCX with the student's choices (marker colors, uncited sources).
       createWorkExportChoiceRouteFor(databases.main, imageStore),
+      // ED-POB-58: the DOCX with the comments of the work, only when asked for here.
+      createWorkExportCommentsRouteFor(databases.main, imageStore),
       createWorkExportWithListsRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.

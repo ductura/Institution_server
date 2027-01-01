@@ -6,6 +6,11 @@ export {
   type WorkExportSource,
 } from "./work-export.ts";
 export {
+  createWorkCommentsReader,
+  type WorkComments,
+  type WorkCommentsReader,
+} from "./comments.ts";
+export {
   createWorkExportFormatReader,
   printedStyleOf,
   readFollowed,

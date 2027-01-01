@@ -19,6 +19,12 @@ export {
   type WorkDocxInput,
 } from "./work-docx.ts";
 export {
+  placeComments,
+  type CommentLabels,
+  type CommentsInput,
+  type PlacedComments,
+} from "./comments.ts";
+export {
   hasListedSources,
   highlightsOf,
   styledCitations,

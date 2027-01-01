@@ -112,6 +112,23 @@ export const workExportChoiceGet = defineRoute({
 });
 
 /**
+ * ED-POB-58: the DOCX with the comments of the work at their places. A route of its own: asking
+ * for it is the only way to a file with comments, and every other export stays as it is.
+ */
+export const workExportCommentsGet = defineRoute({
+  id: "work.export-comments.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/comments",
+  inventory: "app/api/works/[documentId]/export/comments/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export-choice.get, for the same readers, versions and choices, with the comments of the work as Word comments at their places: exactly the published comments the list action of collaboration.comments.post shows to the same reader, never a draft or a private note. Answers and resolved threads are marked as in Word. A comment whose text is no longer in the version stands on its paragraph and quotes the text; a general one, and one whose paragraph is gone, stands on the title. The author is the role, never a name. X-Export-Snapshot-Sha256 names the text only: the comments change the bytes, not the hash. For a work without comments the bytes are those of work.export-choice.get.",
+  request: workExportChoiceGet.request,
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
+/**
  * ED-POB-129-SRV: DOCX or ODT with the lists of captions as real fields. A route of its own:
  * a new query parameter would break the closed query of the published export routes.
  */
@@ -154,5 +171,6 @@ export const workExportDocxRoutes = [
   workExportGet,
   workExportWithUncitedGet,
   workExportChoiceGet,
+  workExportCommentsGet,
   workExportWithListsGet,
 ] as const;

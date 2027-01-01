@@ -76,6 +76,15 @@ export const merlinHr = {
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
   },
+  // ED-POB-58: the comments of a work in its Word file.
+  exportComments: {
+    student: "Student",
+    teacher: "Nastavnik",
+    deleted: "Komentar je obrisan.",
+    about: "O tekstu:",
+    suggestion: "Prijedlog:",
+    suggestedDeletion: "Prijedlog: obrisati označeni tekst.",
+  },
   // In the readme of a person's package of all their works, by a work with a text under a version of the
   // printing the server does not know (DAN-1684).
   packageNotPrinted:
