@@ -1142,7 +1142,7 @@ export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
 export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
 export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
 /** The lines of a table other than those of every row and column (§2.25), and the text under it (§2.26). */
-export const TABLE_LINE_STYLES = ["noVertical"] as const;
+export const TABLE_LINE_STYLES = ["noVertical", "none", "outer", "three"] as const;
 export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
 export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
 /** Cells whose text is the value of a formula (§2.30). */

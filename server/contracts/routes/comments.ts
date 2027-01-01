@@ -630,6 +630,8 @@ const StructuredChangeBlock = Type.Union([
     ),
     /** v5 §2.25 and §2.26: absent means every line, and no text under the table. */
     lineStyle: Type.Optional(Type.Literal("noVertical")),
+    /** The other border choices of §2.25; apart, so the published values of `lineStyle` stay. */
+    tableBorder: Type.Optional(literals(["none", "outer", "three"])),
     note: Type.Optional(Type.String()),
     /** v5 §2.30: the formulas whose values stand in the cells. */
     cellFormulas: Type.Optional(

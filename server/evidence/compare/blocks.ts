@@ -30,7 +30,11 @@ export type CompareEntry = CompareBlock & { readonly change: CompareChange };
 
 export type StructuredCompareBlock =
   | CompareBlock
-  | ({ readonly kind: "table" } & Readonly<Omit<TableNodeV5, "type" | "id">>)
+  | ({ readonly kind: "table" } & Readonly<Omit<TableNodeV5, "type" | "id" | "lineStyle">> & {
+        readonly lineStyle?: "noVertical";
+        /** Every other `lineStyle` of the node, apart from the values old clients know. */
+        readonly tableBorder?: Exclude<TableNodeV5["lineStyle"], "noVertical">;
+      })
   | {
       readonly kind: "codeBlock";
       readonly text: string;
@@ -218,8 +222,14 @@ export function structuredBlocksOf(canonical: string): {
   for (const node of checked.doc.nodes) {
     ids.push(node.id);
     if (node.type === "table") {
-      const { id, type, ...table } = node;
-      blocks.push({ kind: "table", ...table });
+      const { id, type, ...shape } = node;
+      // v4 has no lines to choose.
+      const { lineStyle, ...table } = shape as Omit<TableNodeV5, "type" | "id">;
+      blocks.push({
+        kind: "table",
+        ...table,
+        ...(lineStyle === "noVertical" ? { lineStyle } : lineStyle && { tableBorder: lineStyle }),
+      });
     } else if (node.type === "codeBlock") {
       const { type, id, children, ...code } = node;
       blocks.push({

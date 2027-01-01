@@ -27,7 +27,7 @@
   "maxRowHeightPt": 400,
   "columnAlignments": ["left", "center", "right"],
   "cellVerticalAlignments": ["top", "center", "bottom"],
-  "tableLineStyles": ["noVertical"],
+  "tableLineStyles": ["noVertical", "none", "outer", "three"],
   "maxTableNoteCodePoints": 1000,
   "maxFormulaMacros": 100,
   "maxFormulaMacroNameLetters": 32,
