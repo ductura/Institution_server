@@ -312,8 +312,8 @@ type BlockShape =
       /** v5 §2.14, §2.15: read through table-align.ts. */
       readonly verticalAlign?: "center" | "bottom";
       readonly cellAligns?: readonly TableCellAlign[];
-      /** v5 §2.25: no lines between the columns and at the sides. */
-      readonly lineStyle?: "noVertical";
+      /** v5 §2.25: the lines drawn, where not all of them. */
+      readonly lineStyle?: "noVertical" | "none" | "outer" | "three";
       /** v5 §2.26: the text under the table, before its source. */
       readonly note?: string;
       readonly source?: string;

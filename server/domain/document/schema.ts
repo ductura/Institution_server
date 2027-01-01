@@ -426,6 +426,14 @@ export type SourceTypeV5 = (typeof SOURCE_TYPES_V5)[number];
  */
 export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = ADDED_SOURCE_TYPES;
 
+/**
+ * The fields of a source the server reads but does not take in a new state of a work or in the
+ * list of sources yet; one leaves the list as a type leaves `SOURCE_TYPES_NOT_WRITTEN`.
+ */
+export const SOURCE_FIELDS_NOT_WRITTEN = [
+  "archiveUrl",
+] as const satisfies readonly (keyof DocumentSourceV5)[];
+
 /** What a thesis was written for (v5 §2.12.1). */
 export const THESIS_KINDS = ["undergraduate", "graduate", "specialist", "doctoral"] as const;
 export type ThesisKind = (typeof THESIS_KINDS)[number];
@@ -454,6 +462,8 @@ export type DocumentSourceV5 = {
   bookTitle?: string;
   /** Of a web page and every added type. */
   url?: string;
+  /** The kept copy of what `url` shows, in a web archive; of the types with a `url`. */
+  archiveUrl?: string;
   /** Of a thesis. */
   institution?: string;
   thesisKind?: ThesisKind;
@@ -1132,7 +1142,7 @@ export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
 export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
 export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
 /** The lines of a table other than those of every row and column (§2.25), and the text under it (§2.26). */
-export const TABLE_LINE_STYLES = ["noVertical"] as const;
+export const TABLE_LINE_STYLES = ["noVertical", "none", "outer", "three"] as const;
 export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
 export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
 /** Cells whose text is the value of a formula (§2.30). */

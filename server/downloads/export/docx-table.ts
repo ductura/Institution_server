@@ -90,8 +90,8 @@ export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): 
 const line = (side: string): string =>
   `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
 
-/** The lines a table is drawn with: the three of the faculty have none between the columns either. */
-export type DrawnLines = TableLines | "noVertical";
+/** The lines a table is drawn with; the three of the faculty come before the student's choice. */
+export type DrawnLines = TableLines | NonNullable<TableBlock["lineStyle"]>;
 export const drawnLinesOf = (b: TableBlock, page: PageSetup): DrawnLines =>
   page.tableLines === "three" ? "three" : (b.lineStyle ?? "grid");
 /** The texts under the table, its caption aside. */
@@ -101,6 +101,8 @@ export const textsUnder = (b: TableBlock): string[] =>
 const SIDES: Readonly<Record<DrawnLines, readonly string[]>> = {
   grid: ["top", "left", "bottom", "right", "insideH", "insideV"],
   noVertical: ["top", "bottom", "insideH"],
+  none: [],
+  outer: ["top", "left", "bottom", "right"],
   three: ["top", "bottom"],
 };
 

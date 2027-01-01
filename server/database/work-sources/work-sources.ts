@@ -11,6 +11,7 @@
 // outcomes, never thrown: ZD401 unauthorized, ZD403 not_found (one answer for
 // every refusal, C-23), ZD422 invalid_input. Anything else is thrown.
 import {
+  hasUnwrittenSourceField,
   isPlainObject,
   isSourceDoi as isWorkSourceDoi,
   isSourceIsbn as isWorkSourceIsbn,
@@ -163,7 +164,8 @@ function entryOf(value: unknown): DocumentSourceV5 | undefined {
  */
 function recordV5Of(value: unknown): DocumentSourceV5 | undefined {
   const source = entryOf(value);
-  return isSourceType(source?.type) ? source : undefined;
+  // Nor is a source with a field today's client does not read (SOURCE_FIELDS_NOT_WRITTEN).
+  return isSourceType(source?.type) && !hasUnwrittenSourceField(source) ? source : undefined;
 }
 
 type Checked = {
@@ -459,7 +461,12 @@ export function createWorkSources(withActor: WithActor) {
       input: { readonly assignmentId: string; readonly record: unknown },
     ): Promise<WorkSourceEntryImport> {
       const record = entryOf(input.record);
-      if (record === undefined || !isWrittenSourceType(record.type) || !isId(input.assignmentId))
+      if (
+        record === undefined ||
+        !isWrittenSourceType(record.type) ||
+        hasUnwrittenSourceField(record) ||
+        !isId(input.assignmentId)
+      )
         return { status: "invalid_input" };
       return importOne(
         token,
@@ -519,7 +526,12 @@ export function createWorkSources(withActor: WithActor) {
       input: { readonly assignmentId: string; readonly record: unknown },
     ): Promise<WorkSourceEntrySave> {
       const checked = entryOf(input.record);
-      if (checked === undefined || !isWrittenSourceType(checked.type) || !isId(input.assignmentId))
+      if (
+        checked === undefined ||
+        !isWrittenSourceType(checked.type) ||
+        hasUnwrittenSourceField(checked) ||
+        !isId(input.assignmentId)
+      )
         return { status: "invalid_input" };
       return save(
         token,

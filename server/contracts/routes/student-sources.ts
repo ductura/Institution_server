@@ -56,6 +56,11 @@ const Organization = closed({
 const Authors = Type.Array(Type.Union([Person, Organization]), { minItems: 1, maxItems: 50 });
 const Year = Type.Integer({ minimum: 1000, maximum: 9999 });
 export const Url = Type.String({ pattern: `^https?://[\\x21-\\x7e]*${END}`, maxLength: 2048 });
+/** The validator's isArchiveUrl (v5 section 2.12); the server never opens the address. */
+export const ArchiveUrl = Type.String({
+  pattern: `^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])(?:/[\\x21-\\x7e]*)?${END}`,
+  maxLength: 2048,
+});
 // A real calendar date (the validator's isAccessedDate): 30 and 31 day months,
 // February to the 28th, and the 29th only in a leap year.
 const MULTIPLE_OF_FOUR = "(?:0[48]|[2468][048]|[13579][26])";
@@ -144,7 +149,12 @@ export const WorkSourceRecordV5 = Type.Union([
     place: Type.Optional(Text(200)),
     publisher: Type.Optional(Text(300)),
   }),
-  closed({ ...recordV5, type: Type.Literal("web"), url: Type.Optional(Url) }),
+  closed({
+    ...recordV5,
+    type: Type.Literal("web"),
+    url: Type.Optional(Url),
+    archiveUrl: Type.Optional(ArchiveUrl),
+  }),
 ]);
 
 /** What the student sends for one source: the record and what the record has no room for. */

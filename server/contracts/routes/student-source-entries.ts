@@ -5,6 +5,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import {
   AccessedDate,
+  ArchiveUrl,
   BIBLIOGRAPHY_TEXT_MAX,
   BibliographyFormat,
   importAnswer,
@@ -25,7 +26,11 @@ import { END } from "./teacher.ts";
 // knows the four types alone never meets one it cannot read. Every source is removed with
 // student.work-sources.delete.
 
-const added = { ...recordV5, url: Type.Optional(Url) };
+const added = {
+  ...recordV5,
+  url: Type.Optional(Url),
+  archiveUrl: Type.Optional(ArchiveUrl),
+};
 const text = (max: number) => Type.Optional(Text(max));
 
 /** A source of any type of document v5, one shape per type; id, type and title must be there. */

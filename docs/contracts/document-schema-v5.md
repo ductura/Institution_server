@@ -206,6 +206,8 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 | `pages`      | tekst do 50 kodnih točaka, kao u v4                                 | `SOURCE_FIELD_INVALID`      |
 | `translator` | 1 do 20 osoba u obliku `editors`; ustanova nije prevoditelj         | `SOURCE_TRANSLATOR_INVALID` |
 
+- **Arhivska poveznica.** `archiveUrl` je adresa sačuvane kopije u mrežnoj arhivi. Imaju je vrste koje imaju `url`: `web` i dodane vrste iz 2.12.1; na `book`, `article` i `chapter` je `UNKNOWN_FIELD`. Vrijednost počinje s `https://`, zatim ide ime poslužitelja malim slovima s barem jednom točkom, bez korisnika, porta i IP adrese, pa ništa ili `/` i ispisivi ASCII, ukupno do 2048 znakova; inače `SOURCE_ARCHIVE_URL_INVALID`. Nije obavezna i ne mijenja potpunost. Poslužitelj provjerava samo zapis i adresu nikad ne otvara. Ne ispisuje se u popisu literature ni u izvezenoj datoteci izvora.
+- **Upis arhivske poveznice je zatvoren** dok je WEB validator ne čita (`SOURCE_FIELDS_NOT_WRITTEN`), po istom pravilu kao dodane vrste u 2.12.1. Poslužitelj je čita, provjerava i ponavlja. U novom stanju rada odbija je 422 `invalid_document`, odnosno ishod `invalid`, a popis izvora rada 422. Zato je nijedan odgovor još ne sadrži.
 - DOI i ISBN imaju isti zapis kao u biblioteci izvora. `url` ostaje polje mrežne stranice, a polje druge vrste je `UNKNOWN_FIELD`.
 - Izvor koji vrijedi u v4 vrijedi u v5 s istim bajtovima. Radovi, pravila i hashovi v2 do v4 se ne mijenjaju: ondje je nepotpun izvor i dalje `SOURCE_FIELD_MISSING`, a novo polje `UNKNOWN_FIELD`.
 - **Ispis (izbor ugovora).** Nepotpun izvor ostaje u tekstu i u popisu. Dio kojeg nema izostavlja se, ništa se ne izmišlja, a na kraju stavke stoji `[nepotpuno]`. Bez autora stavka počinje naslovom, a naslov stoji i u navodu. Bez godine u navodu stoji oznaka na mjestu godine, a slovo uz godinu (a, b) se ne dodjeljuje.
@@ -492,7 +494,7 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 
 ### 2.25 Crte tablice (`lineStyle`)
 
-- Neobavezno polje na `table`: `noVertical`, tablica bez okomitih crta. Odsutno znači pune crte, svi redci i stupci; pune crte se ne zapisuju, pa `"all"`, `null` i sve drugo daje `TABLE_LINE_STYLE_INVALID`.
+- Neobavezno polje na `table`: `noVertical` (bez okomitih crta), `none` (bez crta), `outer` (samo okvir) ili `three` (crta iznad tablice, ispod zaglavlja i na dnu; ED-POB-90). Odsutno znači pune crte, svi redci i stupci; pune crte se ne zapisuju, pa `"all"`, `null` i sve drugo daje `TABLE_LINE_STYLE_INVALID`.
 - Tri vodoravne crte koje traži profil fakulteta (`tableLines: "three"`) imaju prednost: ni one nemaju okomitih crta, a dokument ih ne mijenja.
 
 ### 2.26 Bilješka ispod tablice (`note`)
@@ -685,7 +687,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Oblikovanje odlomka i teksta (2.18 i 3).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju `layout` i nove oznake; tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 ih zna. Usporedba verzija promjenu samo `layout` ili nove oznake još ne javlja kao promjenu oblikovanja (kao ni poravnanje). Izvoz u Word, ODT i PDF piše svaki ključ i svaku oznaku; polje kojeg nema ne mijenja nijedan bajt izvoza. U paketu za Merlin DOCX ih nosi jednako, a PDF ih ne nosi: ispisuje tekst bez `layout` i bez novih oznaka. Uvoz iz Worda kroz `imports/review-full` i `imports/preview-full` čita `smallCaps`, `textColor`, `letterSpacing` i `highlight` ([izvadak](import-preview-v4.md)); ostalo još ne (odjeljak 11.4).
 
-**Crte i bilješka tablice (2.25 i 2.26).** Izvoz u Word, ODT i PDF i datoteke za Merlin pišu oboje, tekst rada nosi bilješku prije izvora, a replay v5 zna oba polja. Usporedba verzija čita bilješku kao redak teksta tablice, a odgovor rute `work.changes-since-review-structured.get` nosi oba polja kao neobavezna (ugovor API-ja 1.525.0). Tablica bez ovih polja izvozi se s istim bajtovima kao prije. Uvoz ih ne čita.
+**Crte i bilješka tablice (2.25 i 2.26).** Izvoz u Word, ODT i PDF i datoteke za Merlin pišu oboje, tekst rada nosi bilješku prije izvora, a replay v5 zna oba polja. Usporedba verzija čita bilješku kao redak teksta tablice, a odgovor rute `work.changes-since-review-structured.get` nosi oba polja kao neobavezna (ugovor API-ja 1.525.0). U tom odgovoru `lineStyle` ostaje samo `noVertical`; `none`, `outer` i `three` idu u neobavezno polje `tableBorder`, da objavljeni popis vrijednosti ostane isti starim klijentima. Tablica bez ovih polja izvozi se s istim bajtovima kao prije. Uvoz ih ne čita.
 
 **Popisi i odjeljci (2.19 do 2.22).** Isto kao u prethodnom odlomku: polja su u hashu, ne mijenjaju tekst ni broj riječi, replay ih zna, a usporedba i uvoz još ne. Izvoz piše `marker`, `checked` (☒ i ☐) i `definition`, a Word i PDF iz njega i `section`; ODT i PDF u paketu za Merlin `section` još ne. U izvozu `checked` ima prednost pred `marker`, a `marker` pred `listStyle`. U paketu za Merlin DOCX nosi sve isto, a PDF nosi znak stavke bez `definition`: obavljenu stavku piše kao ☑, jer njegovo pismo nema ☒, a `marker` kojeg to pismo nema ispisuje kao „?”.
 

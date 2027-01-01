@@ -330,12 +330,18 @@ function tableCell(
   // TABLICA-WORD-SRV: of the three lines (table-lines.ts) each belongs to the cells it touches. An
   // area that starts in the heading row and goes on below it has no line in the middle.
   const rowSpan = merge?.rowSpan ?? 1;
-  const lines = [
-    ...(r === 0 ? ["top"] : []),
-    ...(drawn === "noVertical" || (inHeader && rowSpan === 1) || r + rowSpan === b.rows.length
-      ? ["bottom"]
-      : []),
-  ];
+  const last = r + rowSpan === b.rows.length;
+  const underHeading = drawn === "three" && inHeader && rowSpan === 1;
+  const sides = drawn === "outer" && c + (merge?.columnSpan ?? 1) === (b.rows[0]?.length ?? 1);
+  const lines =
+    drawn === "none"
+      ? []
+      : [
+          ...(r === 0 ? ["top"] : []),
+          ...(drawn === "noVertical" || underHeading || last ? ["bottom"] : []),
+          ...(drawn === "outer" && c === 0 ? ["left"] : []),
+          ...(sides ? ["right"] : []),
+        ];
   const border =
     drawn === "grid"
       ? ' fo:border="0.5pt solid #000000"'

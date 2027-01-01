@@ -173,6 +173,8 @@ describe("route inventory", () => {
       "work.attachments-svg.post: app/api/student/assignments/[assignmentId]/attachments/svg/route.ts is not in the inventory",
       "work.attachments-svg.get: app/api/work-attachments/[attachmentId]/svg/route.ts is not in the inventory",
       "work.attachments-usage.get: app/api/student/assignments/[assignmentId]/attachments/usage/route.ts is not in the inventory",
+      "work.attachments-blurs.post: app/api/student/assignments/[assignmentId]/attachments/blurs/route.ts is not in the inventory",
+      "work.attachments-blurs.get: app/api/student/assignments/[assignmentId]/attachments/blurs/route.ts is not in the inventory",
       "student.source-proofs.get: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/route.ts is not in the inventory",
       "student.source-proofs.post: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/route.ts is not in the inventory",
       "student.source-proof-image.get: app/api/student/assignments/[assignmentId]/sources/[sourceId]/proofs/[proofId]/image/route.ts is not in the inventory",

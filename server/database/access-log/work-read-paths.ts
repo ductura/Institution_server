@@ -569,4 +569,22 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "PRAVO-IZVOZ-USTANOVA (M10.6-P02, owner decision Ductus#2071 c.7641121757): the platform operator's reader of every row of one institution, only while its exit runs, only behind step 8; the rows go into the package handed to the institution itself, never to a teacher, a mentor or another student. No access-log row: whether the exit counts as an opening of each work (PRODUCT §5 rule 17) is open for the owner",
     callers: ["server/database/institution-exit/index.ts"],
   },
+  {
+    fn: "institution.my_attachment_blurs",
+    why: "no_content",
+    note: "asks only whether a submitted version names the picture; answers a boolean, never the text (583)",
+    callers: ["server/database/work-attachments/work-attachments.ts"],
+  },
+  {
+    fn: "institution.read_work_attachment",
+    why: "no_content",
+    note: "asks only whether a submitted version names the picture, to choose the original or its copy; answers the picture's row, never the text (583)",
+    callers: ["server/database/work-attachments/work-attachments.ts"],
+  },
+  {
+    fn: "institution.work_attachments",
+    why: "no_content",
+    note: "the same choice for each picture of the list; answers their rows, never the text (583)",
+    callers: ["server/database/work-attachments/work-attachments.ts"],
+  },
 ];

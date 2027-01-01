@@ -22,6 +22,7 @@ import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
 import {
   ADDED_SOURCE_TYPES,
+  SOURCE_FIELDS_NOT_WRITTEN,
   DOCUMENT_COLOR_HEX,
   HARD_BREAK_BLOCKS,
   LAYOUT_BOUNDS,
@@ -781,9 +782,11 @@ describe("the lines and the note of a table (§2.25, §2.26)", () => {
   const refuses = (look: object, field: string, code: string) =>
     expect(errorsOf(doc(table(1, look)))).toEqual([[`$.nodes[0].${field}`, code]]);
 
-  it("takes the one other way to draw the lines, and never the full lines written out", () => {
-    accepts(doc(table(1, { lineStyle: "noVertical" })));
-    for (const lineStyle of ["all", "grid", "three", "novertical", "", null, 1, ["noVertical"]]) {
+  it("takes the other ways to draw the lines, and never the full lines written out", () => {
+    for (const lineStyle of ["noVertical", "none", "outer", "three"]) {
+      accepts(doc(table(1, { lineStyle })));
+    }
+    for (const lineStyle of ["all", "grid", "dashed", "novertical", "", null, 1, ["noVertical"]]) {
       refuses({ lineStyle }, "lineStyle", "TABLE_LINE_STYLE_INVALID");
     }
   });
@@ -1237,6 +1240,10 @@ describe("the source types only v5 has (§2.12.1)", () => {
       const written = (SOURCE_TYPES as readonly string[]).includes(type);
       expect(isWrittenSourceType(type)).toBe(written);
       expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [{ type }] })).toBe(written);
+      for (const field of SOURCE_FIELDS_NOT_WRITTEN) {
+        const source = { type, [field]: "https://arhiva.invalid/a" };
+        expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [source] })).toBe(false);
+      }
     }
     expect(holdsOnlyWrittenSources({ schemaVersion: 1 })).toBe(true);
   });

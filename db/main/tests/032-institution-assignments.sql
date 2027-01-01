@@ -323,6 +323,8 @@ ALTER TABLE evidence.similarity_exclusion DISABLE TRIGGER similarity_exclusion_n
 ALTER TABLE evidence.similarity_exclusion_restore DISABLE TRIGGER similarity_exclusion_restore_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
+-- A blurred copy of it (ED-POB-142-SRV) references the attachment and is append-only.
+ALTER TABLE institution.work_attachment_blur DISABLE TRIGGER work_attachment_blur_no_truncate;
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
 ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
@@ -544,6 +546,7 @@ ALTER TABLE evidence.report_exclusion_restore ENABLE TRIGGER report_exclusion_re
 ALTER TABLE evidence.similarity_exclusion ENABLE TRIGGER similarity_exclusion_no_truncate;
 ALTER TABLE evidence.similarity_exclusion_restore ENABLE TRIGGER similarity_exclusion_restore_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
+ALTER TABLE institution.work_attachment_blur ENABLE TRIGGER work_attachment_blur_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
 ALTER TABLE institution.work_drawing ENABLE TRIGGER work_drawing_no_truncate;

@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { createAttachmentRoutes } from "./index.ts";
+import { createAttachmentBytesReaderFor, createAttachmentRoutes } from "./index.ts";
 import {
   CLEAN_JPEG,
   CLEAN_PNG,
@@ -70,8 +70,8 @@ const imageLimit = (maxBytes: number | "unavailable"): Sizes => ({
     ),
 });
 
-/** `withheldFrom`: who may not be told who made the work. */
-async function fixture(sizes?: Sizes, withheldFrom?: string) {
+/** `withheldFrom`: who may not be told who made the work. `blurred`: whether the file the database serves is a blurred copy. */
+async function fixture(sizes?: Sizes, withheldFrom?: string, blurred = false) {
   const root = await mkdtemp(join(tmpdir(), "ductura-attachments-"));
   directory = root;
   const env: NodeJS.ProcessEnv = {};
@@ -80,6 +80,7 @@ async function fixture(sizes?: Sizes, withheldFrom?: string) {
   const put = vi.fn(storage.put);
   const read = vi.fn(storage.read);
   let saved: AttachmentRow | undefined;
+  const links: Record<string, unknown>[] = [];
   const withActor: WithActor = async (token, run) => {
     let pending: AttachmentRow | undefined;
     const result = await run({
@@ -90,6 +91,19 @@ async function fixture(sizes?: Sizes, withheldFrom?: string) {
         if (sql.includes("collaboration.work_refs_hide(")) {
           const withheld = args[0] === ASSIGNMENT && token === withheldFrom;
           return { rows: [{ withheld } as Row], rowCount: 1 };
+        }
+        if (sql.includes("_attachment_blur")) {
+          if (token !== OWNER || args[0] !== ASSIGNMENT)
+            throw Object.assign(new Error("no relation"), { code: "ZD403" });
+          if (sql.includes("my_attachment_blurs("))
+            return { rows: links as Row[], rowCount: links.length };
+          const [, copyId, originalId] = args;
+          if (copyId === originalId)
+            throw Object.assign(new Error("a pair that cannot be"), { code: "ZD422" });
+          const created = !links.some((link) => link.copyId === copyId);
+          const createdAt = new Date("2026-11-20T10:00:00.000Z");
+          if (created) links.push({ copyId, originalId, originalInSubmission: false, createdAt });
+          return { rows: [{ copyId, originalId, created } as Row], rowCount: 1 };
         }
         if (
           add
@@ -114,7 +128,7 @@ async function fixture(sizes?: Sizes, withheldFrom?: string) {
             createdAt: new Date("2026-11-20T10:00:00.000Z"),
           } as AttachmentRow;
         }
-        const row = { ...(pending ?? saved), created: pending !== undefined };
+        const row = { ...(pending ?? saved), created: pending !== undefined, blurred };
         return { rows: [row as Row], rowCount: 1 };
       },
     });
@@ -160,6 +174,19 @@ async function fixture(sizes?: Sizes, withheldFrom?: string) {
       }),
     downloadSvg: (token: string) =>
       fetch(`${api}/work-attachments/${ATTACHMENT}/svg`, { headers: { cookie: cookie(token) } }),
+    markBlurred: (body: unknown, token = OWNER, origin = ORIGIN) =>
+      fetch(`${api}/student/assignments/${ASSIGNMENT}/attachments/blurs`, {
+        method: "POST",
+        headers: { origin, cookie: cookie(token), "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    blurs: (token = OWNER) =>
+      fetch(`${api}/student/assignments/${ASSIGNMENT}/attachments/blurs`, {
+        headers: { cookie: cookie(token) },
+      }),
+    /** What an export gets for this reader. */
+    imageFor: (token: string) =>
+      createAttachmentBytesReaderFor({ withActor }, env, root)(token, ATTACHMENT),
     corrupt: () => writeFile(join(root, saved!.storageRef), "damaged bytes"),
     /** Stored bytes that did not come through the sanitizer, with a matching record. */
     plant: async (bytes: Buffer) => {
@@ -384,6 +411,69 @@ describe("a reader from whom the names are withheld", () => {
   });
 });
 
+// ED-POB-142-SRV: who gets which file is decided in the database (pgTAP 583); here only what the routes say.
+describe("blurred copies", () => {
+  const COPY = "00000000-0000-4000-8000-000000000011";
+
+  it("marks a copy once and lists it for its author only", async () => {
+    const { markBlurred, blurs } = await fixture();
+    const link = { copyAttachmentId: COPY, originalAttachmentId: ATTACHMENT };
+    const answer = await markBlurred(link);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    expect(await answer.json()).toEqual({ ...link, created: true });
+    expect(await (await markBlurred(link)).json()).toEqual({ ...link, created: false });
+    expect(await (await blurs()).json()).toEqual({
+      blurs: [
+        { ...link, originalInSubmittedVersion: false, createdAt: "2026-11-20T10:00:00.000Z" },
+      ],
+    });
+    for (const token of [READER, UNRELATED]) {
+      expect((await markBlurred(link, token)).status).toBe(404);
+      expect((await blurs(token)).status).toBe(404);
+    }
+    expect((await markBlurred(link, ENDED)).status).toBe(401);
+    expect((await blurs(ENDED)).status).toBe(401);
+  });
+
+  it("takes null for an original that stayed on the device and refuses everything else", async () => {
+    const { markBlurred, blurs } = await fixture();
+    const link = { copyAttachmentId: COPY, originalAttachmentId: null };
+    expect((await markBlurred(link, OWNER, "https://other.example.invalid")).status).toBe(403);
+    for (const body of [
+      { copyAttachmentId: COPY },
+      { ...link, copyAttachmentId: null },
+      { ...link, originalAttachmentId: "slika" },
+      { ...link, verified: true },
+      { ...link, originalAttachmentId: COPY },
+    ]) {
+      expect((await markBlurred(body)).status).toBe(422);
+    }
+    expect(await (await blurs()).json()).toEqual({ blurs: [] });
+    expect(await (await markBlurred(link)).json()).toEqual({ ...link, created: true });
+  });
+
+  it("says that the picture is a blurred copy, and nothing when it is not", async () => {
+    const copy = await fixture(undefined, undefined, true);
+    expect((await copy.upload(PNG)).status).toBe(200);
+    expect(await (await copy.download(READER)).json()).toMatchObject({ blurred: true });
+  });
+
+  it("hands an export the copy with the hash recorded for it", async () => {
+    for (const blurred of [true, false]) {
+      const { upload, imageFor } = await fixture(undefined, undefined, blurred);
+      const { attachmentSha256 } = (await (await upload(PNG)).json()) as {
+        attachmentSha256: string;
+      };
+      expect(await imageFor(READER)).toEqual({
+        bytes: Buffer.from(PNG, "base64"),
+        ...(blurred ? { servedSha256: attachmentSha256 } : {}),
+      });
+      expect(await imageFor(UNRELATED)).toBeNull();
+    }
+  });
+});
+
 it("reads no PNG on the SVG route", async () => {
   const { upload, downloadSvg } = await fixture();
   expect((await upload(PNG)).status).toBe(200);
@@ -443,6 +533,7 @@ describe("attachments/usage", () => {
     pixelWidth: null,
     pixelHeight: null,
     storageRef: `izmisljeno-${n}`,
+    blurred: false,
     createdAt: new Date("2026-12-27T10:00:00.000Z"),
   });
 

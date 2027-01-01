@@ -524,3 +524,37 @@ describe("another picture is a difference", () => {
     expect(changesOf(before, after)).toStrictEqual(expected);
   });
 });
+
+describe("the border of a table in a structured block", () => {
+  it.each([
+    ["noVertical", { lineStyle: "noVertical" }],
+    ["none", { tableBorder: "none" }],
+    ["outer", { tableBorder: "outer" }],
+    ["three", { tableBorder: "three" }],
+  ])("writes %s without widening the published `lineStyle`", (lineStyle, expected) => {
+    const document = {
+      schemaVersion: 5,
+      nodes: [
+        {
+          type: "table",
+          id: "00000000-0000-4000-8000-000000000001",
+          header: false,
+          landscape: false,
+          stripes: false,
+          rows: [["a"]],
+          lineStyle,
+        },
+      ],
+      sources: [],
+    };
+    const [block] = structuredBlocksOf(JSON.stringify(document))!.blocks;
+    expect(block).toEqual({
+      kind: "table",
+      header: false,
+      landscape: false,
+      stripes: false,
+      rows: [["a"]],
+      ...expected,
+    });
+  });
+});
