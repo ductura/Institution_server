@@ -276,6 +276,12 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
+    fn: "app.record_requested_submission",
+    why: "write",
+    note: "compares the hash of the kept text with the one of the request and records the submission; answers the outcome and the id, never the text (590)",
+    callers: ["server/evidence/submission.ts"],
+  },
+  {
     fn: "collaboration.list_change_criteria",
     why: "no_content",
     note: "OC-60: the caller's own links between a block and a rubric criterion; the segments only say whether a revision is on the versions list, and no text, hash or time of them leaves the function",
