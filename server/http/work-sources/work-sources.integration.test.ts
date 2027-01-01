@@ -166,7 +166,7 @@ it("adds an incomplete source and reads it with its mark, and refuses what is no
 });
 
 // ED-FAK-04-SRV: the list with every type of v5.
-it("reads every type with its mark, and takes only the types the web reads", async () => {
+it("reads and takes every type with its mark, and refuses a field the type has not", async () => {
   const added = { id: SOURCE, type: "thesis", title: "Izmišljeni rad", institution: "Fakultet" };
   let held: object[] = [row({ record: added, undated: true })];
   const { list, spy } = await fixture(async (sql, values) => {
@@ -180,7 +180,10 @@ it("reads every type with its mark, and takes only the types the web reads", asy
   const entries = list.replace(/sources$/u, "source-entries");
   const one = `${entries}/${SOURCE}`;
   expect((await fetch(entries)).status).toBe(401);
-  for (const record of [added, { ...RECORD, id: ASSIGNMENT }, { ...RECORD, court: "Sud" }]) {
+  for (const record of [
+    { ...RECORD, id: ASSIGNMENT },
+    { ...RECORD, court: "Sud" },
+  ]) {
     const refused = await put(one, { record });
     expect(refused.status, JSON.stringify(record)).toBe(422);
     expect(await refused.json()).toMatchObject({ code: "invalid_input" });
@@ -202,6 +205,9 @@ it("reads every type with its mark, and takes only the types the web reads", asy
     missing: [],
     hasStyleRule: true,
   });
+  const taken = await put(one, { record: added });
+  expect(taken.status).toBe(200);
+  expect(await taken.json()).toMatchObject({ record: added, hasStyleRule: false });
 });
 
 it("refuses a bad session, origin, body or record before any SQL", async () => {

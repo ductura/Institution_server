@@ -195,14 +195,14 @@ describe("listRecords and saveRecord", () => {
     await expect(port.listRecords(TOKEN, ASSIGNMENT)).rejects.toThrow("invalid work source row");
   });
 
-  it("saves an entry of a type the web reads, and refuses the others before the database", async () => {
+  it("saves an entry, and refuses an unknown type or a closed field before the database", async () => {
     const { port, seen } = fake([HELD]);
     expect(
       await port.saveEntry(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
     ).toMatchObject({ status: "saved", source: { record: INCOMPLETE, hasStyleRule: true } });
     expect(seen[0]?.sql).toContain("institution.save_work_source_entry(");
     expect(seen[0]?.values).toEqual([ASSIGNMENT, expect.any(String), null, null, true, true]);
-    for (const type of ["thesis", "caseLaw", "film"]) {
+    for (const type of ["film"]) {
       const record = { ...INCOMPLETE, type };
       expect(await port.saveEntry(TOKEN, { assignmentId: ASSIGNMENT, record })).toEqual({
         status: "invalid_input",
@@ -318,7 +318,16 @@ describe("listRecords and saveRecord", () => {
     expect(seen).toHaveLength(2);
   });
 
-  it("imports an entry through the list of all types, and refuses a type not written yet", async () => {
+  it("saves an entry of an added type as that type", async () => {
+    const thesis = { id: SOURCE, type: "thesis", title: "Izmišljeni rad" };
+    const { port, seen } = fake([{ ...HELD, record: thesis }]);
+    expect(await port.saveEntry(TOKEN, { assignmentId: ASSIGNMENT, record: thesis })).toMatchObject(
+      { status: "saved", source: { record: thesis, hasStyleRule: false } },
+    );
+    expect(seen[0]?.sql).toContain("institution.save_work_source_entry(");
+  });
+
+  it("imports an entry through the list of all types, and refuses an unknown one", async () => {
     const { port, seen } = fake([], [], [HELD]);
     expect(
       await port.importEntry(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
@@ -326,7 +335,6 @@ describe("listRecords and saveRecord", () => {
     expect(seen[1]?.sql).toContain("institution.work_source_entries(");
     expect(seen[2]?.sql).toContain("institution.save_work_source_entry(");
     for (const input of [
-      { assignmentId: ASSIGNMENT, record: { id: SOURCE, type: "thesis", title: "Rad" } },
       { assignmentId: ASSIGNMENT, record: { id: SOURCE, type: "film", title: "Film" } },
       { assignmentId: ASSIGNMENT, record: { id: SOURCE, type: "book" } },
       { assignmentId: "zadatak", record: INCOMPLETE },

@@ -1,10 +1,6 @@
 // ED-FAK-04-SRV: the source types only document v5 has, read from a file of a reference manager.
 import { describe, expect, it } from "vitest";
-import {
-  ADDED_SOURCE_TYPES,
-  SOURCE_TYPES_NOT_WRITTEN,
-  type DocumentSourceV5,
-} from "../document/index.ts";
+import { ADDED_SOURCE_TYPES, type DocumentSourceV5 } from "../document/index.ts";
 import {
   IMPORT_FORMATS,
   parseBibliographyEntries,
@@ -89,12 +85,11 @@ describe("an exported source read back", () => {
   });
 
   it("is read as before while its type may not be written", () => {
-    // By name, so that opening the types changes this test only on purpose.
-    const closed = ADDED_SOURCE_TYPES.filter((type) => SOURCE_TYPES_NOT_WRITTEN.includes(type));
-    for (const type of closed)
+    // No type is held back today, so the caller's predicate stands for one.
+    for (const type of ADDED_SOURCE_TYPES)
       for (const format of IMPORT_FORMATS) {
         const text = write(format, { type, ...COMMON, ...OWN[type] });
-        expect(parseBibliographyEntries(format, text)).toEqual(
+        expect(parseBibliographyEntries(format, text, () => false)).toEqual(
           parseBibliographyRecords(format, text),
         );
       }
