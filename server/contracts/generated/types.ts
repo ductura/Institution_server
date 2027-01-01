@@ -2602,7 +2602,7 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "works": ({ "workId": string; "assignmentId": string; "assignmentTitle": string; "courseId": string; "courseName": string; "academicYear": string; "dueAt": string; "state": "in_progress" | "submitted"; "revision": number; "submittedAt": string | null; "language": "hr" | "en"; "documentKind"?: "text" | "slides"; "workKind"?: "text" | "slides" | "spreadsheet"; "noticeChangedSinceSeen"?: boolean; "afterDeadline"?: boolean; "facultyExamTerm"?: { "name": string; "startsOn": string; "sourceUrl": string } | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "works": ({ "workId": string; "assignmentId": string; "assignmentTitle": string; "courseId": string; "courseName": string; "academicYear": string; "dueAt": string; "state": "in_progress" | "submitted"; "revision": number; "submittedAt": string | null; "language": "hr" | "en"; "documentKind"?: "text" | "slides"; "workKind"?: "text" | "slides" | "spreadsheet"; "noticeChangedSinceSeen"?: boolean; "afterDeadline"?: boolean; "facultyExamTerm"?: { "name": string; "startsOn": string; "sourceUrl": string } | null; "publishedGrade"?: { "official": false; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "points": { "value": number; "max": number } | null; "publishedAt": string } | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "student.access-log.get": {

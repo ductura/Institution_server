@@ -471,7 +471,7 @@ export const studentAssessmentPublicationGet = defineRoute({
 // average, ranking or sanction. Every refusal of a teacher is the same 403 (as the
 // justification); every refusal of a read is the same 404, so a work's existence is not revealed.
 
-const GradeValue = Type.Union([
+export const GradeValue = Type.Union([
   Type.Literal("1"),
   Type.Literal("2"),
   Type.Literal("3"),

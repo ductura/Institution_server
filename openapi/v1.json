@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.596.0",
+    "version": "1.613.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -107405,6 +107405,49 @@
                                     "minLength": 9,
                                     "maxLength": 2048,
                                     "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][!-~]*)?$",
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              { "type": "null" }
+                            ]
+                          },
+                          "publishedGrade": {
+                            "description": "The latest published working grade of the caller's own work, the one student.work-grade.get answers as grade; null while none is published. A draft is never told, nor that there is one: the value stays as before the draft. Absent for the shared document of a team that another member holds, whose grade that route does not answer the caller either, and from an older server.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["official", "grade", "points", "publishedAt"],
+                                "properties": {
+                                  "official": { "const": false, "type": "boolean" },
+                                  "grade": {
+                                    "anyOf": [
+                                      { "const": "1", "type": "string" },
+                                      { "const": "2", "type": "string" },
+                                      { "const": "3", "type": "string" },
+                                      { "const": "4", "type": "string" },
+                                      { "const": "5", "type": "string" },
+                                      { "const": "pass", "type": "string" },
+                                      { "const": "fail", "type": "string" }
+                                    ]
+                                  },
+                                  "points": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["value", "max"],
+                                        "properties": {
+                                          "value": { "description": "0 to 1000, at most one decimal, never above max", "type": "number" },
+                                          "max": { "description": "above 0 to 1000, at most one decimal", "type": "number" }
+                                        }
+                                      },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "publishedAt": {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
                                     "type": "string"
                                   }
                                 }

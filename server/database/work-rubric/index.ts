@@ -32,10 +32,14 @@ export {
 export { createCourseWorkGrades } from "./course-grades.ts";
 export {
   createWorkGrade,
+  isGrade,
+  pointsOf,
   type StudentWorkGrade,
   type TeacherWorkGrade,
   type WorkGradeInput,
   type WorkGradeRefusal,
+  type WorkGradeValue,
+  type WorkPointsValue,
 } from "./grade.ts";
 
 export type WorkRubricLevel = 0 | 1 | 2;
