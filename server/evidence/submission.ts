@@ -13,10 +13,19 @@ import type { SubmissionTimeStamping } from "./submission-timestamp.ts";
 /**
  * B-12 step 4b2 (docs/BACKEND.md 4.6; contract on #385): a student's
  * submission. The request is written first, with the database clock at the
- * click, in its own transaction; the record of its revision is then
- * reconstructed and only a `submit` decision lets `record_submission` run,
- * with the hash of the reconstructed document, never a value of the request.
- * The receipt v2 is signed and bound once and then returned unchanged (DAN-291).
+ * click, in its own transaction. The receipt v2 is signed and bound once and
+ * then returned unchanged (DAN-291).
+ *
+ * R-203: the state of the record of origin never refuses a submission. The
+ * submission is recorded right after the click, before the record is read,
+ * from the text the database keeps for exactly this work, author and revision
+ * (app.record_requested_submission compares its hash with the one the click
+ * pinned); no text comes from a segment. Only then is the record reconstructed,
+ * and the receipt is signed only for a record that gives the recorded text:
+ * anything else leaves the submission recorded with its receipt waiting, and
+ * the worker keeps what it finds out about the record (submission-verdict.ts).
+ * Only when the database has no such text does the record decide, as before:
+ * a `submit` decision lets `record_submission` run with the reconstructed hash.
  *
  * PIL-K-IZJAVA-SRV: while the assignment requires a declaration, the database
  * refuses a request without one confirmed for the submitted revision, and the
@@ -90,6 +99,8 @@ const BUILD_SQL = `SELECT pg_catalog.set_config('app.build_api_version', $1, tru
   pg_catalog.set_config('app.build_commit', $2, true),
   pg_catalog.set_config('app.build_components', $3, true)`;
 const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
+const RECORD_SAVED_SQL =
+  "SELECT outcome, submission_id FROM app.record_requested_submission($1::uuid)";
 const RECORD_SQL = "SELECT outcome, submission_id FROM app.record_submission($1::uuid, $2)";
 const STORED_SQL = `SELECT id::text, assignment_id::text, assignment_version, revision::text, artifact_hash,
        ${US("requested_at")} AS requested_at, ${US("due_at")} AS due_at, after_deadline
@@ -204,6 +215,60 @@ type StoredRow = Record<
   unknown
 >;
 
+/** Whether the session ended since the click (logout in another tab); a fault is not an ended session. */
+async function sessionEnded(deps: SubmissionDependencies, token: string): Promise<boolean> {
+  try {
+    return await deps.withActor(token, async (tx) => {
+      const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
+      return typeof actor.rows[0]?.user_id !== "string";
+    });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Records the submission of a request in one transaction and reads it back.
+ * `reconstructed` null records the text the database keeps; a hash is the one
+ * the record gave, for a request whose saved text is not there.
+ */
+async function record(
+  deps: SubmissionDependencies,
+  token: string,
+  requestId: string,
+  reconstructed: string | null,
+): Promise<StoredRow | SubmissionOutcome | { status: "text_unavailable" }> {
+  try {
+    return await deps.withActor(token, async (tx) => {
+      // The session can end between two steps (logout in another tab): 401, as in step 1.
+      const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
+      if (typeof actor.rows[0]?.user_id !== "string") return { status: "unauthenticated" } as const;
+      const recorded = await (reconstructed === null
+        ? tx.query<{ outcome: unknown; submission_id: unknown }>(RECORD_SAVED_SQL, [requestId])
+        : tx.query<{ outcome: unknown; submission_id: unknown }>(RECORD_SQL, [
+            requestId,
+            reconstructed,
+          ]));
+      const outcome = recorded.rows.length === 1 ? recorded.rows[0]!.outcome : undefined;
+      if (outcome === "unauthorized") return { status: "not_found" } as const;
+      if (outcome === "text_unavailable") return { status: "text_unavailable" } as const;
+      // The stored revision's hash is not the reconstructed one: never a success.
+      if (outcome === "artifact_mismatch")
+        return { status: "blocked", reason: "record_mismatch" } as const;
+      if (outcome !== "recorded" && outcome !== "existing")
+        return unavailable("submission", "submission_outcome_unknown");
+      const { rows } = await tx.query<StoredRow>(STORED_SQL, [
+        requestId,
+        recorded.rows[0]!.submission_id,
+      ]);
+      return rows.length === 1 ? rows[0]! : unavailable("submission", "submission_malformed");
+    });
+  } catch (error) {
+    if (declarationRequired(error)) return { status: "declaration_required" };
+    return unavailable("submission", "submission_failed");
+  }
+}
+
 export async function submitWork(
   deps: SubmissionDependencies,
   token: string,
@@ -218,49 +283,44 @@ export async function submitWork(
   }
   if (requested.status !== "requested") return requested;
 
+  const saved = await record(deps, token, requested.id, null);
+  if ("status" in saved && saved.status !== "text_unavailable") return saved;
+
   const read = await reconstructSubmissionRecord(deps, token, requested.id);
-  if (read.status === "unavailable") return unavailable("record", read.code);
-  if (read.status !== "reconstructed") return { status: read.status };
-  const decision = decideSubmission(read.outcome);
-  if (decision.decision === "blocked") return { status: "blocked", reason: decision.reason };
-  if (decision.decision === "retry")
-    return unavailable(decision.stage, "reconstruction_unavailable");
-
-  let stored: StoredRow | SubmissionOutcome;
-  try {
-    stored = await deps.withActor(token, async (tx) => {
-      // The session can end while the record is read (logout in another tab): 401, as in step 1.
-      const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
-      if (typeof actor.rows[0]?.user_id !== "string") return { status: "unauthenticated" } as const;
-      const recorded = await tx.query<{ outcome: unknown; submission_id: unknown }>(RECORD_SQL, [
-        requested.id,
-        decision.artifactSha256,
-      ]);
-      const outcome = recorded.rows.length === 1 ? recorded.rows[0]!.outcome : undefined;
-      if (outcome === "unauthorized") return { status: "not_found" } as const;
-      // The stored revision's hash is not the reconstructed one: never a success.
-      if (outcome === "artifact_mismatch")
-        return { status: "blocked", reason: "record_mismatch" } as const;
-      if (outcome !== "recorded" && outcome !== "existing")
-        return unavailable("submission", "submission_outcome_unknown");
-      const { rows } = await tx.query<StoredRow>(STORED_SQL, [
-        requested.id,
-        recorded.rows[0]!.submission_id,
-      ]);
-      return rows.length === 1 ? rows[0]! : unavailable("submission", "submission_malformed");
-    });
-  } catch (error) {
-    if (declarationRequired(error)) return { status: "declaration_required" };
-    return unavailable("submission", "submission_failed");
+  if (read.status === "unauthenticated" || read.status === "not_found")
+    return { status: read.status };
+  const decision = read.status === "reconstructed" ? decideSubmission(read.outcome) : null;
+  let stored: StoredRow;
+  if ("status" in saved) {
+    // No saved text to record: the record is all there is, and it decides.
+    if (read.status === "unavailable") return unavailable("record", read.code);
+    if (decision?.decision === "blocked") return { status: "blocked", reason: decision.reason };
+    if (decision?.decision !== "submit")
+      return unavailable(decision?.stage ?? "record", "reconstruction_unavailable");
+    const proven = await record(deps, token, requested.id, decision.artifactSha256);
+    if ("status" in proven)
+      return proven.status === "text_unavailable"
+        ? unavailable("submission", "submission_outcome_unknown")
+        : proven;
+    stored = proven;
+  } else {
+    // Recorded. The receipt waits while the record is not confirmed.
+    stored = saved;
   }
-  if ("status" in stored) return stored;
+  if (read.status === "unavailable") return unavailable("signing", read.code);
+  if (read.status !== "reconstructed") return { status: read.status };
+  if (decision?.decision !== "submit")
+    return unavailable(
+      "signing",
+      decision?.decision === "blocked" ? decision.reason : "reconstruction_unavailable",
+    );
 
-  const { record } = read;
+  const { record: proof } = read;
   if (
     typeof stored.id !== "string" ||
     typeof stored.assignment_id !== "string" ||
     typeof stored.assignment_version !== "number" ||
-    stored.revision !== String(record.revision) ||
+    stored.revision !== String(proof.revision) ||
     stored.artifact_hash !== decision.artifactSha256 ||
     !isSubmissionInstant(stored.requested_at) ||
     !isSubmissionInstant(stored.due_at) ||
@@ -270,23 +330,26 @@ export async function submitWork(
   }
   const issued = await issueSubmissionReceiptV2(deps, token, {
     submissionId: stored.id,
-    evidenceDomainId: record.evidenceDomainId,
-    principalId: record.principalId,
+    evidenceDomainId: proof.evidenceDomainId,
+    principalId: proof.principalId,
     assignmentId: stored.assignment_id,
     assignmentVersion: stored.assignment_version,
-    documentId: record.documentId,
-    evidencePackageId: record.evidencePackageId,
-    revision: record.revision,
+    documentId: proof.documentId,
+    evidencePackageId: proof.evidencePackageId,
+    revision: proof.revision,
     artifactSha256: decision.artifactSha256,
     evidenceHeadSegmentHash: decision.evidenceHeadSegmentHash,
     requestedAt: stored.requested_at,
     dueAt: stored.due_at,
     afterDeadline: stored.after_deadline,
   });
-  if (issued.status !== "signed") return unavailable("signing", issued.code);
+  if (issued.status !== "signed")
+    return (await sessionEnded(deps, token))
+      ? { status: "unauthenticated" }
+      : unavailable("signing", issued.code);
   try {
     deps.timeStamping?.schedule({
-      institutionId: record.institutionId,
+      institutionId: proof.institutionId,
       submissionId: stored.id,
       receiptSha256: issued.receipt.payloadDigestSha256,
     });

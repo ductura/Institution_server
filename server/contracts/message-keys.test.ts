@@ -12,6 +12,7 @@ import { messagesEn, messagesHr, textOf, type MessageKey } from "../../locales/i
 import { openapiDocument, toPosix, v1Key } from "../../scripts/index.ts";
 import {
   ADMIN_FORBIDDEN,
+  FRESH_FORBIDDEN,
   COURSE_NOT_TAUGHT_KEY,
   ERROR_MESSAGE_KEYS,
   error,
@@ -183,9 +184,10 @@ describe("the problem body under a oneOf", () => {
         // that context is always present, so the problem fields stay the only optional ones.
         // IDE-2FA-SRV-PROVEDBA: the administrator's 403 alone adds an optional reason,
         // set only when the second-factor gate refuses (second-factor-gate.ts).
-        const optional = spec === ADMIN_FORBIDDEN ? ["reason", "reasonKey"] : [];
-        if (spec === ADMIN_FORBIDDEN)
-          expect(Object.keys(props), where).toEqual(expect.arrayContaining(optional));
+        // OC-85: and the 403 of a route that asks for a fresh confirmation.
+        const withReason = spec === ADMIN_FORBIDDEN || spec === FRESH_FORBIDDEN;
+        const optional = withReason ? ["reason", "reasonKey"] : [];
+        if (withReason) expect(Object.keys(props), where).toEqual(expect.arrayContaining(optional));
         const context = Object.keys(props).filter(
           (key) => !problem.includes(key) && !optional.includes(key),
         );

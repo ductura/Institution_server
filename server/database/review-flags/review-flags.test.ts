@@ -31,9 +31,12 @@ const CLASS = [
   { total: "0", pasted: null, changes: "0", gap: null },
 ];
 
-function answers(overrides: { access?: Answer; own?: Answer; class?: Answer } = {}) {
+function answers(
+  overrides: { access?: Answer; own?: Answer; class?: Answer; shown?: Answer } = {},
+) {
   return (sql: string): Answer => {
     if (sql.includes("app.origin_work_access")) return overrides.access ?? ACCESS;
+    if (sql.includes("app.work_analytics_shown")) return overrides.shown ?? [{ shown: true }];
     if (sql.includes("threshold_status_v2")) return overrides.own ?? OWN;
     if (sql.includes("app.review_flag_class_facts")) return overrides.class ?? CLASS;
     throw new Error(`an unexpected query: ${sql}`);
@@ -60,6 +63,20 @@ describe("factsOfRow", () => {
 });
 
 describe("createReviewFlagsReader", () => {
+  it("answers nothing and reads no fact once the teacher switched them off (EF-217)", async () => {
+    const { read, seen } = fake(answers({ shown: [{ shown: false }] }));
+    await expect(read("t", "izmisljeni-rad-0001")).resolves.toEqual({ status: "not_found" });
+    expect(seen.some((sql) => /threshold_status|class_facts/u.test(sql))).toBe(false);
+  });
+
+  it.each([
+    ["no row", []],
+    ["not a boolean", [{ shown: null }]],
+  ])("is unavailable when the switch answers %s", async (_name, shown) => {
+    const { read } = fake(answers({ shown }));
+    await expect(read("t", "izmisljeni-rad-0001")).resolves.toEqual({ status: "unavailable" });
+  });
+
   it("reads the teacher's facts, the threshold and the class in one transaction", async () => {
     const { read, seen } = fake(answers());
     await expect(read("t", "izmisljeni-rad-0001")).resolves.toEqual({

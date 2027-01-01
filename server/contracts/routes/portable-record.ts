@@ -1,6 +1,6 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { closed, defineRoute, error, FRESH_FORBIDDEN } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 
@@ -98,7 +98,7 @@ export const studentEvidenceExportGet = defineRoute({
   ],
   errors: [
     error(401, "unauthorized"),
-    error(403, "forbidden"),
+    FRESH_FORBIDDEN,
     error(404, "not_found"),
     error(503, "unavailable"),
   ],

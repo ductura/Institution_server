@@ -109,14 +109,14 @@ describe("shard plan of the database job", () => {
 
   it("starts each leg with the measured time of its pgTAP files", () => {
     // A new file the table does not know yet costs the median, so this holds without a refresh.
-    const loads = legLoads(shardTestFiles(listTestFiles(`${ROOT}/`), 3), TABLE["pgtap"] ?? {});
-    expect(loads).toHaveLength(3);
+    const loads = legLoads(shardTestFiles(listTestFiles(`${ROOT}/`), 5), TABLE["pgtap"] ?? {});
+    expect(loads).toHaveLength(5);
     for (const ms of loads) expect(ms).toBeGreaterThan(0);
   });
 
-  it("runs every database and integration-pg file exactly once over the three legs", () => {
-    const legs = jobLegs("database", 3);
-    expect(legs).toHaveLength(3);
+  it("runs every database and integration-pg file exactly once over the five legs", () => {
+    const legs = jobLegs("database", 5);
+    expect(legs).toHaveLength(5);
     for (const project of ["database", "integration-pg"]) {
       const listed = (
         JSON.parse(

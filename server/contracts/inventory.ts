@@ -1187,6 +1187,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7091841764",
   },
+  // EF-217: which analytics of a course are shown.
+  "app/api/teacher/courses/[courseId]/analytics/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github plan EF-217",
+  },
+  "app/api/student/assignments/[assignmentId]/analytics/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github plan EF-217",
+  },
   // PIL-K-IZJAVA-SRV (Ductus#2052 c.7090494988, owner decision of 23. 11. 2026): the teacher's
   // required declaration and the second major of the submission (409 declaration_required).
   "app/api/teacher/assignments/[assignmentId]/declaration-required/route.ts": {
@@ -2198,6 +2207,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7120208960",
   },
+  // IDE-R1: the student's sealed notes at the holes of a work, on every device; Ductus has no such routes.
+  "app/api/works/[documentId]/sealed-hole-notes/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github:docs/plan/PLAN.md#IDE-R1",
+  },
+  "app/api/works/[documentId]/sealed-hole-notes/[noteId]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "ductura/.github:docs/plan/PLAN.md#IDE-R1",
+  },
   "app/api/me/self-note-key/route.ts": {
     methods: ["GET", "PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7120208960",
@@ -2884,6 +2902,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/comment-places/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7386231250",
+  },
+  // OC-22 (ductura/.github docs/plan/PLAN.md): a teacher links a comment thread to a criterion of the rubric.
+  "app/api/comment-criteria/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
   },
   // ED-OGL-18-MJESTO-SRV (Ductus#2077): the teacher's comment on the title or on a whole node.
   "app/api/placed-comments/route.ts": {

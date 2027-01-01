@@ -50,7 +50,7 @@ const withActor = (async (_token: string, run: (tx: unknown) => unknown) =>
           ["submission_request_id", "req-demo"],
           ["revision", 3],
         ]);
-      if (sql.includes("record_submission"))
+      if (sql.includes("record_requested_submission"))
         return row([
           ["outcome", "recorded"],
           ["submission_id", SUBMISSION],

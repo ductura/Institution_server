@@ -188,6 +188,7 @@ describe("fake server over HTTP", () => {
     // SRV-ED43-DORADA-POSALJI: collaboration.revision-send.post five.
     // SRV-ED-KOM-POTVRDA: collaboration.comment-confirmation.post five.
     // SRV-ED-KOM-VISE-MJESTA: collaboration.comment-place.post five.
+    // OC-22: collaboration.comment-criterion.post five.
     // ED-OGL-18-MJESTO-SRV: collaboration.placed-comment.post five.
     // SRV-IZJAVA-PITANJE: teacher.declaration-question.put five.
     // SRV-ADMIN-1: support.problem-report-status.post five.
@@ -200,6 +201,7 @@ describe("fake server over HTTP", () => {
     // SRV-MENTOR-3: work.self-note.put/.delete, work.reading-place.put/.delete and work.seen.post five each.
     // SRV-NF6-SIFRA: work.sealed-self-note.put/.delete and profile.self-note-key.put/.delete five each.
     // SRV-NF6-SIFRA-2: profile.self-note-key-checked.delete five.
+    // IDE-R1: work.sealed-hole-note.put/.delete five each.
     // SRV-KARTA-RASPON-RUTA: work.origin-segments.post five.
     // SRV-V17-RUBRIC-DEF: teacher.assignment-rubric.put five.
     // SRV-V17-RUBRIC-LEVEL: teacher.work-rubric-mark.put five.
@@ -389,13 +391,14 @@ describe("fake server over HTTP", () => {
     // ED-POB-34-SRV: work.imports.review-cited.post and .preview-cited.post five each.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
+    // EF-217: teacher.course-analytics.put five.
     // R-122: teacher.course-origin-threshold-kinds.put five.
     // EF-14: student.submission-reflection.post five.
     // ED-NOV-02-SRV: work.repository-details.put five.
     // institution.withheld-items.post: five framing vectors.
     // OC-60: teacher.change-criterion.put five.
     // TEH-135: public.drawing-verification.post four framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2292);
+    expect(VECTORS.length - overHttp.length).toBe(2312);
     expect(
       VECTORS.filter(
         (v) =>

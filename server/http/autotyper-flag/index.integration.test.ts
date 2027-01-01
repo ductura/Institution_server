@@ -54,6 +54,8 @@ type ReadResult = Awaited<ReturnType<InputRhythm["read"]>>;
 let read: () => Promise<ReadResult>;
 let slug: string | null | "unavailable";
 const calls: string[] = [];
+let shown: boolean | "unavailable" = true;
+const asked: string[] = [];
 let running: Running | undefined;
 
 async function get(documentId: string, headers: Record<string, string> = COOKIE) {
@@ -71,6 +73,7 @@ async function get(documentId: string, headers: Record<string, string> = COOKIE)
         rhythm,
         readSlug,
         setting: (s) => readAutotyperSettingFile(ROOT, s),
+        shown: async (_token, id) => (asked.push(id), shown),
       }),
     ],
   });
@@ -83,6 +86,8 @@ async function get(documentId: string, headers: Record<string, string> = COOKIE)
 
 afterEach(async () => {
   calls.length = 0;
+  asked.length = 0;
+  shown = true;
   await running?.close();
   running = undefined;
 });
@@ -137,6 +142,32 @@ describe("work.autotyper-flag.get", () => {
       status: 200,
       body: vector("setting-off").response.body,
     });
+  });
+
+  it("judges nothing once the teacher switched the flag off for the course (EF-217)", async () => {
+    slug = "izmisljeni-fakultet";
+    shown = false;
+    read = async () => ({ status: "ok", bursts: [machine("a"), machine("b"), machine("c")] });
+    expect(await get("izmisljeni-rad-0001")).toEqual({
+      status: 200,
+      body: vector("setting-off").response.body,
+    });
+    expect(asked).toEqual(["izmisljeni-rad-0001"]);
+  });
+
+  it("gives 503, never the flag, when the switch of the course cannot be read", async () => {
+    slug = "izmisljeni-fakultet";
+    shown = "unavailable";
+    read = async () => ({ status: "ok", bursts: [machine("a"), machine("b"), machine("c")] });
+    expect((await get("izmisljeni-rad-0001")).status).toBe(503);
+  });
+
+  it("does not ask for the switch of the course while the faculty has the flag off", async () => {
+    slug = null;
+    shown = "unavailable";
+    read = async () => ({ status: "ok", bursts: [machine("a"), machine("b")] });
+    expect((await get("izmisljeni-rad-0001")).status).toBe(200);
+    expect(asked).toEqual([]);
   });
 
   it("answers the success vectors exactly", async () => {

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12385);
+SELECT plan(12471);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -276,7 +276,7 @@ SELECT bag_eq(
         -- SRV-V21-KOD-TESTOVI-DB: the code tests of an assignment; cells in 254-assignment-code-tests.sql.
         'assignment_code_tests',
         -- SRV-ASIST-PREKIDAC: the assistant switch per course; cells in 255-assistant-course-switch.sql.
-        'course_assistant_setting',
+        'course_assistant_setting', 'course_analytics_setting',
         -- KOL-SRV-MODEL: the course page (metadata, hours, rules); cells in this file and 323-course-page.sql.
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
         -- KOL-SILABUS-SRV: the syllabus of a course; cells in this file and 333-course-syllabus.sql.
@@ -550,6 +550,7 @@ SELECT bag_eq(
     'qual_segment: qual_segment_owner ALL to ductus_identity',
     'assignment_code_tests: assignment_code_tests_owner ALL to ductus_identity',
     'course_assistant_setting: course_assistant_setting_owner ALL to ductus_identity',
+    'course_analytics_setting: course_analytics_setting_owner ALL to ductus_identity',
     'course_profile: course_profile_owner ALL to ductus_identity',
     'course_teaching_hours: course_teaching_hours_owner ALL to ductus_identity',
     'course_assessment: course_assessment_owner ALL to ductus_identity',
@@ -1003,6 +1004,9 @@ SELECT bag_eq(
     'course_rollouts() definer app',
     'set_course_rollout(p_course_id uuid, p_starts_on date, p_ends_on date, p_exam_term_id uuid) definer app',
     'clear_course_rollout(p_course_id uuid) definer app',
+    'course_analytics_view(p_course_id uuid)',
+    'assignment_analytics_shown(p_assignment_id uuid, p_kind text)',
+    'require_analytics_shown(p_assignment_id uuid, p_kind text)',
     -- SRV-ROK-PRIJEDLOZI: proposals loaded from a calendar document and confirmed or rejected (317).
     'is_exam_term_tool(p_tool text)',
     'guard_exam_term_proposal_change()',
@@ -1337,6 +1341,7 @@ SELECT bag_eq(
     'work_interview_ensure(p_document_id text, c record)',
     'work_interview_get(p_document_id text) definer app',
     'add_work_interview_question(p_document_id text, p_paragraph_ref text, p_question_text text) definer app',
+    'add_work_interview_question(p_document_id text, p_paragraph_ref text, p_question_text text, p_at_revision bigint) definer app',
     'remove_work_interview_question(p_document_id text, p_question_id uuid) definer app',
     'work_interview_question_json(q institution.work_interview_question, p_actor_id uuid)',
     'work_interview_question_for_change(c record, p_question_id uuid)',
@@ -1819,6 +1824,15 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
     AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'PIL-P1-RITAM-PREDMET-SRV: audit.input_rhythm_course_switch_event has forced RLS, the identity owner and no privilege for another role')
   FROM pg_class c WHERE c.oid = 'audit.input_rhythm_course_switch_event'::regclass;
+-- EF-217: the switches of a course's analytics and their trail only through the RPCs.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_identity'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'EF-217: ' || t.name || ' has forced RLS, the identity owner and no privilege for another role')
+  FROM (VALUES ('institution.course_analytics_setting'), ('audit.course_analytics_switch_event')) AS t (name)
+  JOIN pg_class c ON c.oid = t.name::regclass;
 -- The trail of the assistant switch per course (audit.assistant_course_switch_event), SRV-ASIST-PREKIDAC.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (
@@ -3413,6 +3427,75 @@ SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_
   'ZD422: invalid input', 'INT-21 C exact: a source below 1 is refused before the access');
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 1, 1) $$),
   'ZD422: invalid input', 'INT-21 C exact: the target must follow the source');
+
+-- 1f-bis-2. 3-R19: the record of one restored paragraph
+-- (evidence.paragraph_restore), written only through
+-- app.record_paragraph_restore and read only through
+-- app.read_replay_paragraph_restores. This fixture has no work, so every
+-- signed-in actor gets the answer for a missing document and reads no row;
+-- the owner, the teacher, another student and the cut are in
+-- 589-paragraph-restore.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                         'ductus_identity', 'public']) r
+               WHERE has_table_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) = '{}'
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'evidence' AND p.tablename = c.relname
+        AND p.roles = ARRAY['ductus_evidence'::name] AND p.cmd = 'ALL') = ARRAY['evidence_paragraph_restore_owner']
+    AND (SELECT count(*) FROM pg_policies p WHERE p.schemaname = 'evidence' AND p.tablename = c.relname) = 1,
+  '3-R19: evidence.paragraph_restore has forced RLS and only the evidence owner has access')
+  FROM pg_class c WHERE c.oid = to_regclass('evidence.paragraph_restore');
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.record_paragraph_restore(text,bigint,bigint,uuid)',
+                            'app.read_replay_paragraph_restores(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.paragraph_restore_record(text,bigint,bigint,uuid)',
+                            'app.replay_paragraph_restore_marks(text,text[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute app.paragraph_content'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_evidence'
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.paragraph_content(jsonb,uuid)', 'EXECUTE') $$,
+  '3-R19: only ductus_app and the owner execute the entries; only the identity role and the owner the helpers'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.record_paragraph_restore(
+    'doc-nema', 1, 2, '00000000-0000-4000-8000-00000000b001') $$), 1, 9),
+  c.outcome, format('3-R19: %s records a restored paragraph of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+SELECT is(
+  pg_temp.ask('ana', format($$ SELECT string_agg(outcome, ',') FROM app.record_paragraph_restore(
+    %L, 1, 2, '00000000-0000-4000-8000-00000000b001') $$, d.id)),
+  'not_found', '3-R19: a malformed id gets the answer for a missing work: ' || d.label)
+FROM (VALUES ('', 'empty'), (' doc-nema', 'a blank at its edge'), ('doc' || chr(1), 'a control character'))
+  AS d (id, label);
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_paragraph_restore('doc-nema', 1, 2, NULL) $$),
+  'ZD422: invalid input', '3-R19: no paragraph is refused before the access');
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_paragraph_restores('doc-nema') $$), 1, 9),
+  c.outcome, format('3-R19: %s reads the restored paragraphs of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
 
 -- 1f-quater. SRV-ED-VERZIJA-TOCKA: the names of saved points
 -- (evidence.revision_point) only through app.record_revision_point and
@@ -6319,6 +6402,24 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8d2. 591-comment-state-history.sql (PL-3R02, 20270102080000): when a thread
+-- was resolved and opened again. Forced RLS with the owner's policy alone and
+-- no runtime grant; only a trigger writes it. The read is in 591 and in 502.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'collaboration' AND p.tablename = 'comment_thread_state_change') = ARRAY['comment_thread_state_change_owner']
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND r.rolname <> 'ductus_identity'
+      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'collaboration.comment_thread_state_change: forced RLS, comment_thread_state_change_owner ALL to ductus_identity, no runtime grant')
+  FROM pg_class c WHERE c.oid = 'collaboration.comment_thread_state_change'::regclass;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT (count(*) > 0)::text FROM app.read_replay_comment_states('doc-ana-z1') $$), 1, 40), '-'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' WHEN a.actor IN ('ana', 'vesna') THEN 'true' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: app.read_replay_comment_states, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8e. 321-comment-suggestion.sql (ED-D-PRIJEDLOG-SRV, 20261221710000): a
 -- comment with a suggestion and the list with it. Anybody without a relation
 -- to the work is refused by the comment (ZD403); the student owner passes the
@@ -6382,6 +6483,33 @@ SELECT is(coalesce(substr(pg_temp.ask(a.actor,
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
     ELSE 'ZD403: forbidden' END,
   format('F4S-PRISTUP: collaboration.list_comments_v3, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- A criterion on a comment thread and the two lists with it (OC-22,
+-- 20270102030000): the teacher of the work alone links; the two sides of the
+-- work read the comments, the teacher alone their drafts. The details are in 574.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.set_comment_thread_criterion('doc-ana-z1', {mjesta}::uuid, NULL, NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.set_comment_thread_criterion, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comments_v4('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comments_v4, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comment_drafts_v2('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comment_drafts_v2, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
@@ -6478,6 +6606,16 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT id::text FROM collaboration.publish_assessment_explained('doc-ana-z1',
+         '00000000-0000-4000-8000-000000049001', true, 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', false, NULL, 0, '[]', NULL,
+         '[{"criterionId": "topic", "explanation": "Izmišljeno.", "notApplicable": true}]', false)  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_assessment_explained, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
     $$ SELECT collaboration.add_consultation_task_v2('doc-ana-z1', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
          'Izmišljeni zadatak.', 'agreement', NULL)::text $$), 1, 40), '-'),
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
@@ -6570,6 +6708,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.addendum_institution_labels(uuid[])'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
+  -- OC-85: the age of the confirmation, every factor state and the session states are in 586-fresh-second-factor.sql.
+  ('app.fresh_second_factor_refusal()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
   -- states and the trail are in 397-teacher-second-factor-setting.sql.
   ('app.teacher_second_factor_read()'), ('app.teacher_second_factor_put(boolean)'),
@@ -6708,6 +6848,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.delete_qual_material(uuid)'), ('app.delete_qual_segment(uuid)'), ('app.delete_work_milestone(text,uuid)'),
   ('app.evidence_commit_context(text,text)'), ('app.fast_path_works(uuid)'),
   ('app.input_rhythm_course_switch(uuid,boolean)'), ('app.input_rhythm_course_switch_read(uuid)'),
+  -- EF-217: every actor and case is in 587-course-analytics-switch.sql.
+  ('app.course_analytics_read(uuid)'), ('app.course_analytics_switch(uuid,text,boolean)'),
+  ('app.student_assignment_analytics(uuid)'), ('app.work_analytics_shown(text,text)'),
   ('app.input_rhythm_read(text)'), ('app.input_rhythm_record(text,integer[])'),
   ('app.input_rhythm_state(text)'), ('app.input_rhythm_switch(uuid,boolean)'),
   ('app.input_rhythm_switch_clear(uuid)'), ('app.input_rhythm_switch_read(uuid)'),
@@ -6760,6 +6903,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_work_thesis_topic_history(text)'), ('app.record_submission(uuid,text)'),
   ('app.release_legal_hold(uuid,text)'), ('app.request_student_data_export(uuid,boolean,text)'),
   ('app.request_submission(text,bigint)'),
+  -- R-203: every actor and case is in 590-submission-recorded-first.sql.
+  ('app.record_requested_submission(uuid)'),
   ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
@@ -6889,7 +7034,7 @@ INSERT INTO rpc_elsewhere VALUES
             ('collaboration.confirm_studio_import(text,jsonb)'),
             ('collaboration.read_studio_import(text,text)'),
             ('collaboration.studio_receipt_matches(text,uuid,text,text[],timestamp with time zone,text[])'),
-  ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
+  ('collaboration.list_comment_templates()'),
   ('collaboration.list_consultation_tasks(text)'),
   ('collaboration.list_direct_edit_record(text)'), ('collaboration.list_revision_requests(text)'),
   ('collaboration.list_revision_requests_due(text)'),
@@ -7028,6 +7173,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_expecting(text,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_with_key(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_explained(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text,jsonb,boolean)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),
@@ -7049,6 +7195,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.add_work_event_dispute_with_key(text,uuid,text,text,text)'),
   ('app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
+  -- IDE-R1: every role and relation is in 588-work-sealed-hole-note.sql.
+  ('collaboration.list_work_sealed_hole_notes(text)'), ('collaboration.delete_work_sealed_hole_note(text,uuid)'),
+  ('collaboration.put_work_sealed_hole_note(text,uuid,uuid,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
   ('collaboration.teacher_work_conclusion(text)'), ('collaboration.save_work_conclusion_draft(text,text)'),
@@ -7090,7 +7239,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.actor_mentorship_role(uuid)'), ('institution.add_assignment_groups(uuid,uuid[])'),
   ('institution.add_work_interview_explanation(text,uuid,text)'),
   ('institution.add_work_interview_note(text,text,text,bytea)'),
-  ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
+  ('institution.add_work_interview_question(text,text,text)'), ('institution.add_work_interview_question(text,text,text,bigint)'), ('institution.admin_appoint_admin(uuid)'),
   ('institution.admin_create_course(text,text,text,uuid,text)'), ('institution.allow_student_return(uuid,uuid)'),
   -- FAK-15-SRV: every actor and case is in 496-course-unit-set.sql.
   ('institution.admin_set_course_unit(uuid,text,boolean)'), ('institution.admin_carry_course_unit(uuid,uuid)'),

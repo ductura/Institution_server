@@ -33,6 +33,7 @@ export const merlinHr = {
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
     license: "Licencija:",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",

@@ -298,6 +298,7 @@ ALTER TABLE institution.notice_read DISABLE TRIGGER notice_read_no_truncate;
 -- A student's note (SRV-21) references the assignment and is append-only.
 ALTER TABLE evidence.submission_note DISABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction DISABLE TRIGGER submission_reconstruction_no_truncate;
+ALTER TABLE evidence.submission_record_check DISABLE TRIGGER submission_record_check_no_truncate;
 -- A student's amendment or dispute of an event (SRV-1314) references the assignment and is append-only.
 ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
 -- A student's explanation of an event (NF-STUDENT-OBJASNJENJE) references the assignment and is append-only.
@@ -404,6 +405,7 @@ ALTER TABLE declaration.mismatch_explanation DISABLE TRIGGER mismatch_explanatio
 ALTER TABLE declaration.reflection DISABLE TRIGGER reflection_no_truncate;
 -- The record of a restore (INT-21) references the revisions of a work; it is append only.
 ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_truncate;
+ALTER TABLE evidence.paragraph_restore DISABLE TRIGGER paragraph_restore_no_truncate;
 -- The names of saved points (SRV-ED-VERZIJA-TOCKA) reference the checkpoints of a work; append only.
 ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 -- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
@@ -488,6 +490,8 @@ ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_rev
 ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
 ALTER TABLE collaboration.anonymous_grading_key DISABLE TRIGGER anonymous_grading_key_no_truncate;
 ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_label_no_truncate;
+-- The recorded resolutions of comment threads (PL-3R02) are reached by the same cascade; they are append only.
+ALTER TABLE collaboration.comment_thread_state_change DISABLE TRIGGER comment_thread_state_change_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 ALTER TABLE institution.source_check DISABLE TRIGGER source_check_no_truncate;
@@ -499,6 +503,7 @@ SELECT is(
   'with the TRUNCATE trigger disabled the same statement empties the versions'
 );
 ALTER TABLE evidence.revision_restore ENABLE TRIGGER revision_restore_no_truncate;
+ALTER TABLE evidence.paragraph_restore ENABLE TRIGGER paragraph_restore_no_truncate;
 ALTER TABLE evidence.revision_point ENABLE TRIGGER revision_point_no_truncate;
 ALTER TABLE institution.addin_link ENABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
@@ -521,6 +526,7 @@ ALTER TABLE evidence.submission_request_contents ENABLE TRIGGER submission_reque
 ALTER TABLE evidence.submission_reflection ENABLE TRIGGER submission_reflection_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
+ALTER TABLE evidence.submission_record_check ENABLE TRIGGER submission_record_check_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation ENABLE TRIGGER event_explanation_no_truncate;
 ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;

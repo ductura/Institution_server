@@ -68,9 +68,10 @@ describe("document schema versions", () => {
       "pageBreak",
     ]);
     expect(isAcceptedDocumentSchemaVersion(4)).toBe(true);
-    // ED-OGL-POPISI-SRV (contract document-schema-v5 §1): v5 has the blocks of v4.
+    // ED-POB-159 (contract document-schema-v5 §1): v5 has the blocks of v4 and `music`.
     expect([...DOCUMENT_BLOCK_TYPES_BY_VERSION.get(5)!]).toEqual([
       ...DOCUMENT_BLOCK_TYPES_BY_VERSION.get(4)!,
+      "music",
     ]);
     expect(isAcceptedDocumentSchemaVersion(5)).toBe(true);
     for (const value of [

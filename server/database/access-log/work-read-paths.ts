@@ -121,6 +121,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
+    // 3-R19: each segment of the record recorded as the restore of one paragraph.
+    fn: "app.read_replay_paragraph_restores",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/589-paragraph-restore.sql",
+    callers: [],
+  },
+  {
     // VR-2b: the same marks for the process summary details; no replay was opened.
     fn: "app.read_process_summary_restores",
     returns: "summary",
@@ -268,6 +276,12 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
+    fn: "app.record_requested_submission",
+    why: "write",
+    note: "compares the hash of the kept text with the one of the request and records the submission; answers the outcome and the id, never the text (590)",
+    callers: ["server/evidence/submission.ts"],
+  },
+  {
     fn: "collaboration.list_change_criteria",
     why: "no_content",
     note: "OC-60: the caller's own links between a block and a rubric criterion; the segments only say whether a revision is on the versions list, and no text, hash or time of them leaves the function",
@@ -278,6 +292,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "no_content",
     note: "OC-60: writes or removes one such link after the same check of the two revisions; returns only the rubric version",
     callers: ["server/database/change-criteria/index.ts"],
+  },
+  {
+    fn: "app.record_paragraph_restore",
+    why: "write",
+    note: "compares one paragraph of three revisions of the owner's own work before it records the restore; answers the outcome, never the text (589)",
+    callers: [],
   },
   {
     fn: "app.replay_author_notice",

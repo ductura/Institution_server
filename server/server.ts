@@ -86,6 +86,7 @@ import {
   lti13Problems,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
+  createCourseAnalyticsRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
@@ -295,6 +296,7 @@ import {
   createLiveRoutesFor,
   createCollaborationCommentsRouteFor,
   createCommentConfirmationRouteFor,
+  createCommentCriterionRouteFor,
   createCommentPlaceRouteFor,
   createPlacedCommentRouteFor,
   createRevisionRequestsRouteFor,
@@ -373,6 +375,8 @@ import {
   operatorTrailFor,
   withAdminTrail,
   withSecondFactorGate,
+  createFreshSecondFactorReader,
+  withFreshSecondFactor,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
@@ -751,6 +755,8 @@ async function main(): Promise<void> {
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),
+      // EF-217: the teacher switches an analytic of a course off; the student reads which are shown.
+      ...createCourseAnalyticsRoutesFor(databases.main),
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
       // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.
@@ -842,6 +848,8 @@ async function main(): Promise<void> {
       createCollaborationCommentsRouteFor(databases.main),
       // SRV-ED-KOM-POTVRDA (D47): the teacher confirms or sends back a must comment.
       createCommentConfirmationRouteFor(databases.main),
+      // OC-22: the teacher links a comment to a criterion of the rubric.
+      createCommentCriterionRouteFor(databases.main),
       // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
       createCommentPlaceRouteFor(databases.main),
       // ED-OGL-18-MJESTO-SRV: the teacher's comment on the title or on a whole node of the text.
@@ -1374,7 +1382,11 @@ async function main(): Promise<void> {
     // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
     routes: limitAccount(
       withSecondFactorGate(
-        withAdminTrail(options.routes, operatorTrail),
+        // OC-85: a sensitive action asks for a confirmation at most 15 minutes old.
+        withFreshSecondFactor(
+          withAdminTrail(options.routes, operatorTrail),
+          createFreshSecondFactorReader(databases.main.withActor),
+        ),
         databases.main.totp.status,
       ),
     ),

@@ -31,6 +31,19 @@ function keysOf(state: State): Map<string, Key> {
   return all;
 }
 
+type HoleNote = { noteId: string; sealed: Sealed; updatedAt: string };
+const HOLE_NOTES_MAX = 100;
+/** The sealed notes at the holes of each work (IDE-R1), by fake state. */
+const HOLE_NOTES = new WeakMap<State, Map<string, Map<string, HoleNote>>>();
+
+function holeNotesOf(state: State, documentId: string): Map<string, HoleNote> {
+  let works = HOLE_NOTES.get(state);
+  if (works === undefined) HOLE_NOTES.set(state, (works = new Map()));
+  let notes = works.get(documentId);
+  if (notes === undefined) works.set(documentId, (notes = new Map()));
+  return notes;
+}
+
 const snapshot = (state: State, documentId: string) => {
   const kept = keptOf(state, documentId);
   return { note: kept.note, readingPlace: kept.readingPlace };
@@ -55,6 +68,36 @@ export const SELF_NOTE_SEALED_HANDLERS: Handlers = {
     if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
     keptOf(state, params.documentId).note = null;
     return { status: 200, body: snapshot(state, params.documentId) };
+  },
+  // IDE-R1 (20270102050000): the notes at the holes of the work, under the same key.
+  "work.sealed-hole-notes.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
+    const notes = [...holeNotesOf(state, params.documentId).values()];
+    notes.sort((a, b) => (a.noteId < b.noteId ? -1 : 1));
+    return { status: 200, body: { notes } };
+  },
+  "work.sealed-hole-note.put": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
+    if (keysOf(state).get(account.id)?.keyId !== body.sealed.keyId) return { error: "conflict" };
+    const notes = holeNotesOf(state, params.documentId);
+    if (!notes.has(params.noteId) && notes.size >= HOLE_NOTES_MAX) {
+      return { error: "invalid_input" };
+    }
+    const note = {
+      noteId: params.noteId,
+      sealed: { ...body.sealed },
+      updatedAt: now.toISOString(),
+    };
+    notes.set(params.noteId, note);
+    return { status: 200, body: { note } };
+  },
+  "work.sealed-hole-note.delete": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
+    const deleted = holeNotesOf(state, params.documentId).delete(params.noteId);
+    return { status: 200, body: { deleted } };
   },
   "profile.self-note-key.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
@@ -106,6 +149,8 @@ export const SELF_NOTE_SEALED_HANDLERS: Handlers = {
 function startOver(state: State, accountId: string): void {
   if (!keysOf(state).delete(accountId)) return;
   for (const work of state.works) {
-    if (work.studentId === accountId) keptOf(state, work.documentId).note = null;
+    if (work.studentId !== accountId) continue;
+    keptOf(state, work.documentId).note = null;
+    holeNotesOf(state, work.documentId).clear();
   }
 }
