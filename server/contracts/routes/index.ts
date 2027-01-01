@@ -518,6 +518,7 @@ export {
   teacherWorkSubmissionCitationStylesGet,
 } from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
+export { workFileRoutes } from "./work-file.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
 export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";

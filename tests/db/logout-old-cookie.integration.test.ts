@@ -295,6 +295,7 @@ import {
   createTextCheckConfigRoute,
   createTeacherWorkRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
+  createWorkFileRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
@@ -3038,6 +3039,13 @@ const SESSION_ROUTES = {
   "teacher.work.submitted-version.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/submitted-versions/1",
+    body: () => undefined,
+    live: 404,
+  },
+  // R-94: a live session that may not read the work gets 404 for any file.
+  "work.submitted-file.get": {
+    method: "GET",
+    path: `/api/v1/works/izmisljeni-rad-0001/submitted-files/${"a".repeat(64)}`,
     body: () => undefined,
     live: 404,
   },
@@ -6761,6 +6769,7 @@ const FACTORIES = [
   "createTextCheckConfigRoute",
   "createTeacherWorkRoutesFor",
   "createTeacherSubmittedVersionRoutesFor",
+  "createWorkFileRoutesFor",
   "createOriginCompositionRoutesFor",
   "createAssistantMatchRoutesFor",
   "createReportExclusionRoutesFor",
@@ -7118,6 +7127,7 @@ const MOUNTED = [
   createTextCheckConfigRoute(databases.main),
   ...createTeacherWorkRoutesFor(databases.main),
   ...createTeacherSubmittedVersionRoutesFor(databases.main),
+  ...createWorkFileRoutesFor(databases.main),
   ...createOriginCompositionRoutesFor(databases.main),
   ...createAssistantMatchRoutesFor(databases.main),
   ...createReportExclusionRoutesFor(databases.main),

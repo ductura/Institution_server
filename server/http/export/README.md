@@ -10,6 +10,8 @@
 
 `GET .../export/pdf/choice?highlights=keep|none&uncited=...` (ED-POB-115) daje isti PDF s bojama markera ili bez njih. Prava i čitanje su isti; neispravan izbor daje 422 prije čitanja rada.
 
+Kad je PDF nastao iz predanog teksta, sve tri rute nakon izrade spremaju njegov SHA-256 (`app.record_issued_work_file`, R-94) da ga `work.submitted-file.get` poslije prepozna. Neuspjeh zapisa javlja se u dnevnik, a preuzimanje svejedno uspijeva.
+
 ## Tko ga zove
 
 Vlasnik rada, aktivni mentor rada ili nastavnik zadatka. Za vlasnika i mentora u istoj naredbi postojeći RPC-i utvrđuju pripadnost dokumenta zadatku i ovlast, zatim čitaju predanu ili zadnju objavljenu reviziju. Mentorovo čitanje koristi postojeći zapis pristupa.

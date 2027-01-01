@@ -75,6 +75,7 @@ import {
   createTextCheckConfigRoute,
   createTeacherWorkRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
+  createWorkFileRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
@@ -716,6 +717,8 @@ async function main(): Promise<void> {
       // The teacher's read of one work by its document id (SRV-2003).
       ...createTeacherWorkRoutesFor(databases.main),
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
+      // R-94: whether a file is the submitted work, by its SHA-256.
+      ...createWorkFileRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
       ...createOriginCompositionRoutesFor(

@@ -427,6 +427,8 @@ ALTER TABLE evidence.submission_request_message DISABLE TRIGGER submission_reque
 ALTER TABLE evidence.submission_request_retention DISABLE TRIGGER submission_request_retention_no_truncate;
 -- The rules of origin bound at the click (R-155) reference the request; they are append only.
 ALTER TABLE evidence.submission_request_origin_rules DISABLE TRIGGER submission_request_origin_rules_no_truncate;
+-- The issued files of a submission (R-94) reference it; they are append only.
+ALTER TABLE evidence.issued_work_file DISABLE TRIGGER issued_work_file_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;

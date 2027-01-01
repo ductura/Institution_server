@@ -96,6 +96,7 @@ export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts
 export { createTextCheckConfigRoute } from "./text-check-config/index.ts";
 export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
 export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-version/index.ts";
+export { createWorkFileRoutesFor } from "./work-file/index.ts";
 export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
 export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
 export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";

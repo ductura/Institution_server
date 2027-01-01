@@ -505,6 +505,7 @@ export const WORK_IDENTITY = {
     "work.studio-exchange.post",
     "work.submission-acceptance.get",
     "work.submission-acceptance.put",
+    "work.submitted-file.get",
     "work.teacher-notes.get",
     "work.teacher-notes.post",
     "work.version.get",
