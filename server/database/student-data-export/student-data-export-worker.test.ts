@@ -211,3 +211,125 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
     expect(await reads([], [], styles, [submission])).toEqual({ status: "unavailable" });
   });
 });
+
+// TEH-140: the files and saved versions beside the texts. A row of another form refuses the whole read.
+describe("createOwnStudentDataExportWorker reads of the files and the history", () => {
+  const SHA = "a".repeat(64);
+  const MINUTE = "2026-11-17T08:05:00.000Z";
+  const file = { mediaType: "image/png", byteSize: 7, sha256: SHA, storageRef: "ref-1" };
+  const picture = {
+    assignmentId: ASSIGNMENT,
+    attachmentId: SIGNED,
+    ...file,
+    pixelWidth: 3,
+    pixelHeight: null,
+  };
+  const drawing = {
+    ...{ assignmentId: ASSIGNMENT, drawingId: SIGNED, title: "Presjek", version: 1, summary: null },
+    ...{ savedAt: MINUTE, fileName: "presjek.dwg", ...file },
+    ...{
+      previewMediaType: null,
+      previewByteSize: null,
+      previewSha256: null,
+      previewStorageRef: null,
+    },
+  };
+  const previewed = {
+    ...{ ...drawing, version: 2, summary: "Dopuna", previewMediaType: "application/pdf" },
+    ...{ previewByteSize: 9, previewSha256: SHA, previewStorageRef: "ref-2" },
+  };
+  const research = {
+    ...{
+      assignmentId: ASSIGNMENT,
+      attachmentId: SIGNED,
+      kind: "dataset",
+      fileName: "a.csv",
+      ...file,
+    },
+    ...{
+      version: 1,
+      title: "Mjerenja",
+      authors: ["Izmisljena Osoba"],
+      year: null,
+      versionLabel: null,
+    },
+    ...{ description: null, license: null, included: false, savedAt: MINUTE },
+  };
+  const version = {
+    ...{ documentId: "rad-sam", revision: "2", savedAt: MINUTE, contentSha256: SHA, name: null },
+    ...{ restoredFromRevision: "1", submitted: false, body: null },
+  };
+  const good = {
+    pictures: [picture],
+    drawings: [drawing, previewed],
+    researchAttachments: [research],
+    versions: [version],
+  };
+  const work = {
+    ...{
+      workId: "rad-sam",
+      workKind: "text",
+      assignmentId: ASSIGNMENT,
+      assignmentTitle: "Zadatak",
+    },
+    ...{ courseName: "Kolegij", academicYear: "2026/2027" },
+    ...{ latestRevision: null, latestBody: null, latestSavedAt: null },
+  };
+  const style = {
+    documentId: "rad-sam",
+    submissionId: null,
+    citationStyle: "apa",
+    printVersion: 1,
+  };
+  const reads = (over: Partial<Record<keyof typeof good, object[]>> = {}, failing = "nothing") => {
+    const answers: Record<string, object[]> = {
+      works: [work],
+      citationStyles: [style],
+      ...good,
+      ...over,
+    };
+    return createOwnStudentDataExportWorker({
+      query: async (text: string) => {
+        const asked = /worker_own_student_data_export_([a-z_]+)\(/.exec(text)?.[1] ?? "";
+        const name = asked.replace(/_([a-z])/g, (_all, letter: string) => letter.toUpperCase());
+        if (name === failing) throw new Error("izmisljeni pad baze");
+        return { rows: answers[name] ?? [] };
+      },
+    } as never).ownReads(EXPORT_ID);
+  };
+
+  it("gives the rows of the four reads", async () => {
+    const read = await reads();
+    if (read.status !== "ok") throw new Error("unavailable");
+    expect(read.reads.pictures).toEqual([picture]);
+    expect(read.reads.drawings.map((d) => d.preview)).toEqual([
+      null,
+      { mediaType: "application/pdf", byteSize: 9, sha256: SHA, storageRef: "ref-2" },
+    ]);
+    expect(read.reads.researchAttachments).toEqual([research]);
+    expect(read.reads.versions).toEqual([{ ...version, revision: 2, restoredFromRevision: 1 }]);
+  });
+
+  it.each([
+    ["a picture without a hash", { pictures: [{ ...picture, sha256: "A" }] }],
+    ["an empty picture", { pictures: [{ ...picture, byteSize: 0 }] }],
+    ["a drawing with half an image", { drawings: [{ ...previewed, previewSha256: null }] }],
+    [
+      "a time finer than a minute",
+      { drawings: [{ ...drawing, savedAt: "2026-11-17T08:05:01.000Z" }] },
+    ],
+    ["an attachment without authors", { researchAttachments: [{ ...research, authors: null }] }],
+    ["a version of revision 0", { versions: [{ ...version, revision: "0" }] }],
+    ["a version with no word on its submission", { versions: [{ ...version, submitted: null }] }],
+    [
+      "a version of a work that is not listed",
+      { versions: [{ ...version, documentId: "rad-drugi" }] },
+    ],
+  ])("refuses %s", async (_what, over) => {
+    expect(await reads(over)).toEqual({ status: "unavailable" });
+  });
+
+  it.each(Object.keys(good))("refuses when the read of %s fails", async (name) => {
+    expect(await reads({}, name)).toEqual({ status: "unavailable" });
+  });
+});

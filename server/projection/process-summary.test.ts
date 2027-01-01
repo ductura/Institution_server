@@ -190,7 +190,7 @@ describe("process summary route: one body for the owner and the teacher (B-13, D
           segment_hashes: hashes,
         },
       ],
-      [{ segment_hash: hashes[1], stated_by: "client" }],
+      [{ segment_hash: hashes[1], stated_by: "client", interruption_cause: null }],
     );
     const ask = (payloads: ProcessSummaryRouteDeps["payloads"]) =>
       handleProcessSummaryRequest(
