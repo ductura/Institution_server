@@ -286,8 +286,8 @@ export function createFormatting(root: XmlElement | null) {
       carried: ParagraphLayout = {},
     ): void {
       if (pPr !== undefined) {
-        // A style keeps the break in the layout of its paragraph, so it is not lost there.
-        const kept = carried.style !== undefined && carried.layout?.pageBreakBefore === true;
+        // A break kept in the layout of the block is not lost.
+        const kept = carried.layout?.pageBreakBefore === true;
         if (!kept && toggle(childW(pPr, "pageBreakBefore"))) lose("pageBreak");
         const section = childW(pPr, "sectPr");
         if (section !== undefined && valOf(childW(section, "type")) !== "continuous")
@@ -298,10 +298,14 @@ export function createFormatting(root: XmlElement | null) {
       if (carried.align === undefined && alignment !== undefined && !NATURAL.has(alignment))
         lose("alignment");
       const indent = pPr === undefined ? undefined : childW(pPr, "ind");
+      const dropped = (name: string) => {
+        if (name === "left" || name === "start") return carried.indent === undefined;
+        if (name !== "firstLine" && name !== "hanging") return true;
+        return carried.layout?.firstLineIndent === undefined;
+      };
       if (
-        carried.indent === undefined &&
         indent !== undefined &&
-        INDENTS.some((name) => Number(attributeOf(indent, W_NS, name) ?? 0) !== 0)
+        INDENTS.some((name) => Number(attributeOf(indent, W_NS, name) ?? 0) !== 0 && dropped(name))
       )
         lose("indent");
     },
@@ -329,7 +333,9 @@ export function createFormatting(root: XmlElement | null) {
                 (one === "bold" || one === "italic") &&
                 run.marks.includes(one)) ||
               (place === "body" &&
-                ((one === "underline" && run.underline === true) ||
+                ((one === "underline" &&
+                  (run.underline === true || carries(run, "underlineStyle"))) ||
+                  (one === "underlineStyle" && carries(run, "underlineStyle")) ||
                   (one === "strikethrough" && run.strike === true) ||
                   (one === "caps" && run.look?.includes("smallCaps")) ||
                   (one === "color" && carries(run, "textColor")) ||

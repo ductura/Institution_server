@@ -647,6 +647,8 @@ describe("route inventory", () => {
       "work.checkpoints.post: app/api/works/[documentId]/checkpoints/route.ts is not in the inventory",
       "work.version-notes.get: app/api/works/[documentId]/version-notes/route.ts is not in the inventory",
       "work.version-note.put: app/api/works/[documentId]/checkpoints/[revision]/note/route.ts is not in the inventory",
+      "work.editing-place.get: app/api/works/[documentId]/editing-place/route.ts is not in the inventory",
+      "work.editing-place.put: app/api/works/[documentId]/editing-place/route.ts is not in the inventory",
       "work.replay-moments.get: app/api/works/[documentId]/replay-moments/route.ts is not in the inventory",
       "work.record-state.get: app/api/works/[documentId]/record-state/route.ts is not in the inventory",
       "work.rules-at-start.get: app/api/works/[documentId]/rules-at-start/route.ts is not in the inventory",

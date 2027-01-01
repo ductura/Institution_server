@@ -118,6 +118,7 @@ import {
   createWorkRecordStateRoutesFor,
   createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
+  createEditingPlaceRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
@@ -1569,6 +1570,19 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: `/api/v1/works/${randomUUID()}/checkpoints/1/note`,
     body: () => ({ note: "Izmišljena bilješka" }),
+    live: 404,
+  },
+  // ED-POB-10.a: the place of a work it does not own is 404, as a missing work.
+  "work.editing-place.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/editing-place`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.editing-place.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/editing-place`,
+    body: () => ({ place: { block: "izmisljeni-odlomak", offset: 0 } }),
     live: 404,
   },
   // SRV-1310: the export of a work it may not read is 404, as a missing work.
@@ -7097,6 +7111,7 @@ const FACTORIES = [
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
+  "createEditingPlaceRoutesFor",
   "createReplayMomentsRoutesFor",
   "createWorkRecordStateRoutesFor",
   "createWorkRulesAtStartRoutesFor",
@@ -7602,6 +7617,7 @@ const MOUNTED = [
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
+  ...createEditingPlaceRoutesFor(databases.main),
   ...createReplayMomentsRoutesFor(databases.main),
   ...createWorkRecordStateRoutesFor(databases.main),
   ...createWorkRulesAtStartRoutesFor(databases.main),

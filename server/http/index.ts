@@ -127,6 +127,7 @@ export {
   createWorkRulesAtStartRoutesFor,
 } from "./work-rules-at-start/index.ts";
 export { createVersionNotesRoutes, createVersionNotesRoutesFor } from "./version-notes/index.ts";
+export { createEditingPlaceRoutes, createEditingPlaceRoutesFor } from "./editing-place/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";

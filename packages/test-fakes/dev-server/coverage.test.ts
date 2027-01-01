@@ -5075,6 +5075,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.rules-at-start.get": {
     request: { path: `/api/v1/works/${IDS.document}/rules-at-start`, as: "nastavnik" },
   },
+  "work.editing-place.get": {
+    request: { path: `/api/v1/works/${IDS.document}/editing-place`, as: "student" },
+  },
+  "work.editing-place.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/works/${IDS.document}/editing-place`,
+      as: "student",
+      headers: ORIGIN,
+      body: { place: { block: "izmisljeni-odlomak", offset: 12 } },
+    },
+  },
   "work.version-notes.get": {
     request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
   },

@@ -122,6 +122,7 @@ export { replayMomentsRoutes } from "./replay-moments.ts";
 export { workRecordStateRoutes } from "./work-record-state.ts";
 export { workRulesAtStartRoutes } from "./work-rules-at-start.ts";
 export { VERSION_NOTE_MAX, versionNotesRoutes } from "./version-notes.ts";
+export { editingPlaceRoutes } from "./editing-place.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
 export { workExportOdtRoutes } from "./work-export-odt.ts";
 export { workExportTextRoutes } from "./work-export-text.ts";

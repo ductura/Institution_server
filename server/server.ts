@@ -94,6 +94,7 @@ import {
   createWorkRecordStateRoutesFor,
   createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
+  createEditingPlaceRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
@@ -766,6 +767,7 @@ async function main(): Promise<void> {
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       ...createVersionNotesRoutesFor(databases.main),
+      ...createEditingPlaceRoutesFor(databases.main),
       ...createReplayMomentsRoutesFor(databases.main),
       // R-203: whether the record of a work could be confirmed.
       ...createWorkRecordStateRoutesFor(databases.main),

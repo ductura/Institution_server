@@ -247,3 +247,16 @@ describe("DOCX pictures (UVOZ-SLIKA)", () => {
     expect(read(pack(body2, smaller)).images).toHaveLength(fit);
   });
 });
+
+describe("a page break before a paragraph that only holds a picture", () => {
+  it("is counted as left out, since no block carries it", () => {
+    const only = pack(para("<w:pPr><w:pageBreakBefore/></w:pPr>" + drawing("rId10")), {
+      "a.png": PNG,
+    });
+    const sha = read(only).images[0]!.sha256;
+    const r = readDocxV4(only, WIDE, uuid, new Map([[sha, STORED]]), true, true);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.content.nodes.map((x) => x.type)).toEqual(["image"]);
+    expect(r.formattingOmitted).toContainEqual({ kind: "pageBreak", count: 1 });
+  });
+});
