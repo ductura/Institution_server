@@ -27,6 +27,7 @@ import {
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
   LIST_STYLES,
+  REFUSED_MACRO_COMMANDS,
   SOURCE_TYPES,
   SOURCE_TYPES_V5,
   type CanonicalDocumentV5,
@@ -101,7 +102,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-42)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-46)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -144,6 +145,10 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "PARAGRAPH_STYLE_INVALID",
       "TABLE_LINE_STYLE_INVALID",
       "TABLE_NOTE_INVALID",
+      "FORMULA_MACROS_INVALID",
+      "FORMULA_MACRO_NAME_INVALID",
+      "FORMULA_MACRO_ARGS_INVALID",
+      "FORMULA_MACRO_BODY_INVALID",
     ]);
   });
 });
@@ -1955,6 +1960,128 @@ describe("the paragraph styles of the student (§2.24)", () => {
     expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
       [PATH, "UNKNOWN_FIELD"],
       ["$.nodes[0].style", "UNKNOWN_FIELD"],
+    ]);
+  });
+});
+
+describe("the macros of the work (§2.27)", () => {
+  const PATH = "$.formulaMacros";
+  const withMacros = (formulaMacros: unknown) => ({ ...doc(paragraph()), formulaMacros });
+  const macro = (fields: object = {}) => ({ name: "\\R", args: 0, body: "\\mathbb{R}", ...fields });
+  const refusesField = (fields: object, field: string, code: string) =>
+    expect(errorsOf(withMacros([macro(fields)])), JSON.stringify(fields)).toEqual([
+      [`${PATH}[0].${field}`, code],
+    ]);
+  const refusesBody = (body: unknown, args = 0) =>
+    refusesField({ body, args }, "body", "FORMULA_MACRO_BODY_INVALID");
+
+  it("takes 1 to 100 macros and returns them as they are, in their order", () => {
+    accepts(withMacros([macro()]));
+    // Names of letters only: a, b, ..., so the hundred differ.
+    const letters = (n: number) => String.fromCharCode(97 + (n % 26), 97 + Math.floor(n / 26));
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, n) => macro({ name: `\\my${letters(n)}` }));
+    accepts(withMacros(many(100)));
+    for (const bad of [[], many(101), {}, null, "\\R", 1]) {
+      expect(errorsOf(withMacros(bad))).toEqual([[PATH, "FORMULA_MACROS_INVALID"]]);
+    }
+    for (const item of [null, "\\R", ["\\R", 0, "x"]]) {
+      expect(errorsOf(withMacros([item]))).toEqual([[`${PATH}[0]`, "FORMULA_MACROS_INVALID"]]);
+    }
+  });
+
+  it("takes a name of 1 to 32 ASCII letters after one backslash, each once", () => {
+    for (const name of ["\\R", `\\${"a".repeat(32)}`, "\\Def"])
+      accepts(withMacros([macro({ name })]));
+    for (const name of [
+      "R",
+      "\\",
+      "\\\\R",
+      "\\R1",
+      "\\R ",
+      "\\R\n",
+      "\\č",
+      "\\@R",
+      `\\${"a".repeat(33)}`,
+      "\\def",
+      "\\href",
+      "",
+      null,
+      1,
+    ]) {
+      refusesField({ name }, "name", "FORMULA_MACRO_NAME_INVALID");
+    }
+    expect(errorsOf(withMacros([macro(), macro({ body: "x" })]))).toEqual([
+      [`${PATH}[1].name`, "FORMULA_MACRO_NAME_INVALID"],
+    ]);
+  });
+
+  it("takes 0 to 9 arguments, always written", () => {
+    for (const args of [0, 9]) accepts(withMacros([macro({ args })]));
+    for (const args of [-1, -0, 10, 1.5, "1", null, undefined]) {
+      refusesField({ args }, "args", "FORMULA_MACRO_ARGS_INVALID");
+    }
+  });
+
+  it("takes a body of 1 to 500 code points that names only its own arguments", () => {
+    accepts(withMacros([macro({ body: "\u{1F600}".repeat(500) })]));
+    accepts(withMacros([macro({ args: 2, body: "\\frac{#1}{#2}_{#1}" })]));
+    // An escaped sign is a sign, not an argument, a brace or a comment.
+    accepts(withMacros([macro({ body: "\\#1 \\{ \\% x^2 \\\\ \\," })]));
+    for (const body of ["", "x".repeat(501), "a\nb", "a\u0000", "\ud800", null, 1]) {
+      refusesBody(body);
+    }
+    for (const body of ["#1", "#", "##", "#0", "#a", "x#"]) refusesBody(body);
+    refusesBody("#1#3", 2);
+    refusesBody("##1", 1);
+  });
+
+  it("refuses a body that is not whole, or hides what it says", () => {
+    for (const body of ["{", "}", "}{", "\\frac{1}{2", "x\\", "\\{}", "x % y", "^^5cdef", "\\@x"]) {
+      refusesBody(body);
+    }
+  });
+
+  it("refuses a body that calls any macro of the list, so none can go round", () => {
+    refusesBody("\\R");
+    refusesBody("x+\\R{}");
+    const pair = [macro({ name: "\\a", body: "\\b" }), macro({ name: "\\b", body: "\\a" })];
+    expect(errorsOf(withMacros(pair))).toEqual([
+      [`${PATH}[0].body`, "FORMULA_MACRO_BODY_INVALID"],
+      [`${PATH}[1].body`, "FORMULA_MACRO_BODY_INVALID"],
+    ]);
+    // Later or earlier in the list alike; `\Rx` is another command than `\R`.
+    accepts(withMacros([macro(), macro({ name: "\\S", body: "\\Rx" })]));
+  });
+
+  it("refuses every command that defines, reads or reaches out, as a name and in a body", () => {
+    for (const word of REFUSED_MACRO_COMMANDS) {
+      refusesBody(`x\\${word} y`);
+      refusesField({ name: `\\${word}` }, "name", "FORMULA_MACRO_NAME_INVALID");
+    }
+  });
+
+  it("refuses an unknown field, and reports every fault beside the others", () => {
+    expect(errorsOf(withMacros([{ name: "R", body: "#", delimiter: "|" }]))).toEqual([
+      [`${PATH}[0].delimiter`, "UNKNOWN_FIELD"],
+      [`${PATH}[0].name`, "FORMULA_MACRO_NAME_INVALID"],
+      [`${PATH}[0].args`, "FORMULA_MACRO_ARGS_INVALID"],
+      [`${PATH}[0].body`, "FORMULA_MACRO_BODY_INVALID"],
+    ]);
+  });
+
+  it("is part of the content: kept by normalizing, seen by equality, unknown to v4", () => {
+    const value = withMacros([macro()]);
+    const outcome = validateDocumentV5(value);
+    if (!outcome.ok) throw new Error("the document is valid");
+    const plain = validateDocumentV5(doc(paragraph()));
+    if (!plain.ok) throw new Error("the document is valid");
+    expect(normalizeDocument(outcome.doc)).toEqual(value);
+    expect(normalizeDocument(plain.doc)).not.toHaveProperty("formulaMacros");
+    expect(documentsEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(contentEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
+      [PATH, "UNKNOWN_FIELD"],
     ]);
   });
 });

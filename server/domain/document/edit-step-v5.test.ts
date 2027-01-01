@@ -615,3 +615,47 @@ describe("paragraphStylesSet and the style of a paragraph (§9, point 10)", () =
     });
   });
 });
+
+describe("formulaMacrosSet (§9, point 11)", () => {
+  const HASH = "a".repeat(64);
+  const set = (formulaMacros: unknown, extra: object = {}) => ({
+    stepType: "formulaMacrosSet",
+    formulaMacros,
+    ...extra,
+  });
+  const macros = [{ name: "\\R", body: "\\mathbb{R}", args: 0 }];
+
+  it("reads the whole list with sorted keys, with or without the hash of the old one", () => {
+    const result = v5(set(macros, { removedSha256: HASH }));
+    expect(result.ok && JSON.stringify(result.steps)).toBe(
+      `[{"formulaMacros":[{"args":0,"body":"\\\\mathbb{R}","name":"\\\\R"}],"removedSha256":"${HASH}","stepType":"formulaMacrosSet"}]`,
+    );
+    expect(v5(set(macros)).ok).toBe(true);
+    expect(v5({ stepType: "formulaMacrosSet", removedSha256: HASH }).ok).toBe(true);
+  });
+
+  it("refuses a bad list with the path of the value, a bad hash and a stray key", () => {
+    expect(v5(set([{ ...macros[0], body: "\\R" }]))).toEqual({
+      ok: false,
+      code: "invalid_value",
+      path: "$[0].formulaMacros[0].body",
+    });
+    for (const bad of [[], null, {}]) {
+      expect(v5(set(bad))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: "$[0].formulaMacros",
+      });
+    }
+    expect(refused(v5(set(macros, { removedSha256: "x" })))).toBe("invalid_removed_hash");
+    expect(refused(v5(set(macros, { cover: {} })))).toBe("unknown_field");
+  });
+
+  it("is no step of v4", () => {
+    expect(v4(set(macros))).toEqual({
+      ok: false,
+      code: "unknown_step_type",
+      path: "$[0].stepType",
+    });
+  });
+});
