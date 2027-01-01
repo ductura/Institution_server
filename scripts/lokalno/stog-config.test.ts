@@ -6,6 +6,7 @@ import {
   databaseFor,
   frontEnv,
   frontScript,
+  frontArgs,
   healthTargets,
   loginLink,
   stogOptions,
@@ -62,7 +63,9 @@ describe("front wiring", () => {
     expect(flags.origin).toBe("http://localhost:3000");
     const stack = stackOptions(false, undefined, flags.origin);
     expect(stack.origin).toBe("http://localhost:3000");
-    expect(loginLink(options)).toBe("http://localhost:3000/api/v1/auth/login?returnTo=/");
+    expect(loginLink(options)).toBe(
+      "http://localhost:3000/api/v1/auth/login?returnTo=/aplikacija/",
+    );
   });
   it("refuses a non-local origin", () => {
     expect(() => parseFlags(["--izvor=http://example.com"])).toThrow("localhost");
@@ -71,6 +74,29 @@ describe("front wiring", () => {
 });
 
 describe("healthTargets", () => {
+  const BASE = "STOG_FRONT_BASE_PATH";
+  const front = (env: Record<string, string>) =>
+    healthTargets(stogOptions("/", env)).find((t) => t.name === "front")?.url;
+
+  it("asks the front under its basePath, on the configured port", () => {
+    expect(front({})).toBe("http://127.0.0.1:3000/aplikacija");
+    expect(front({ STOG_FRONT_PORT: "3100", [BASE]: "/x" })).toBe("http://127.0.0.1:3100/x");
+    expect(front({ [BASE]: "" })).toBe("http://127.0.0.1:3000/");
+  });
+
+  it("refuses a basePath that is not a plain path", () => {
+    for (const path of ["aplikacija", "/aplikacija/", "//host", "/a?b"])
+      expect(() => stogOptions("/", { [BASE]: path })).toThrow("BASE_PATH");
+  });
+
+  it("hands the port to the front's script", () => {
+    expect(frontArgs("dev", stogOptions("/", { STOG_FRONT_PORT: "3100" }))).toEqual([
+      "dev",
+      "--port",
+      "3100",
+    ]);
+  });
+
   it("covers database, simulator, server, local S3, front and the front's proxy", () => {
     const names = healthTargets(stogOptions("/", {})).map((t) => t.name);
     expect(names).toEqual(["postgres", "oidc", "server", "s3", "front", "front→server"]);

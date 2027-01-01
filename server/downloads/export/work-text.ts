@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 
 import { validateVersionedDocument, type CanonicalDocumentV5 } from "../../domain/index.ts";
+import { withoutIndex } from "./index-terms.ts";
 import { buildExportModel, type ExportBlock, type ExportLabels, type ExportRun } from "./model.ts";
 import { writeZip } from "./zip.ts";
 
@@ -43,7 +44,7 @@ function documentOf(body: string): CanonicalDocumentV5 | null {
 
 function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: SavedTextLabels) {
   // No rule of the faculty is read here, so no style either: a citation is the number of its source.
-  const { blocks } = buildExportModel(document, labels, { kind: "legacy" });
+  const { blocks } = buildExportModel(document, withoutIndex(labels), { kind: "legacy" });
   const notes: string[] = [];
   const textOf = (runs: readonly ExportRun[]): string =>
     runs
@@ -54,7 +55,7 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
         return ` [${words.note} ${number}]`;
       })
       .join("");
-  const linesOf = (block: ExportBlock): string => {
+  const linesOf = (block: ExportBlock): string | string[] => {
     switch (block.kind) {
       case "heading":
         return `${block.number} ${textOf(block.runs)}`;
@@ -83,12 +84,17 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
           ...(block.alt === undefined ? [] : [block.alt]),
           ...(block.source === undefined ? [] : [block.source]),
         ].join("\n");
+      case "imageGroup":
+        // One line for each image, as for each node; the title of the figure ends the last one.
+        return block.items.map((item, i) =>
+          [linesOf(item), ...(i === block.items.length - 1 ? [block.caption] : [])].join("\n"),
+        );
       case "pageBreak":
         return "";
     }
   };
   // The model gives one block for each node, then one paragraph for each cited source.
-  const lines = blocks.map(linesOf);
+  const lines = blocks.flatMap(linesOf);
   const text = lines.slice(0, document.nodes.length);
   const sources = lines.slice(document.nodes.length);
   return [

@@ -2,6 +2,7 @@
 // the DOCX (work-docx.ts), written as OpenDocument Text, so the same version gives the same
 // bytes and the same fingerprint as its DOCX. The caller has already checked access.
 import type { RichDocument } from "../../domain/index.ts";
+import { captionLists } from "./caption-lists.ts";
 import { renderOdt } from "./odt.ts";
 import { buildExportModel } from "./model.ts";
 import { citationsOf, freezeWorkSnapshot, type WorkDocxInput } from "./work-docx.ts";
@@ -23,7 +24,13 @@ export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
   );
   return {
     status: "rendered",
-    bytes: renderOdt(model, snapshot.cover, snapshot.pageSetup),
+    bytes: renderOdt(
+      model,
+      snapshot.cover,
+      snapshot.pageSetup,
+      undefined,
+      captionLists(model.blocks, input.lists ?? [], input.labels.lists),
+    ),
     snapshotSha256: snapshot.sha256,
   };
 }
