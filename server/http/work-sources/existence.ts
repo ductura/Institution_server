@@ -26,6 +26,17 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const SOURCE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 const CONTACT = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/u;
 
+/**
+ * ED-FAK-04-SRV: a catalogue of publications holds none of these, and the title of a case or an
+ * interview can name a person, so nothing of such a source is sent to it.
+ */
+const NOT_SEARCHED: ReadonlySet<string> = new Set([
+  "legislation",
+  "caseLaw",
+  "archival",
+  "interview",
+]);
+
 function pathId(segment: string | undefined, pattern: RegExp): string | undefined {
   const id = workIdFromPath(segment ?? "");
   return id !== null && pattern.test(id) ? id : undefined;
@@ -33,15 +44,15 @@ function pathId(segment: string | undefined, pattern: RegExp): string | undefine
 
 /**
  * The reference the domain verdict reads, from the stored record: title, family names (or the
- * name of an organization) and the year, each when the source has it. Publisher, place and
- * journal only tell a domestic source from a foreign one; referenceQuery never sends them.
+ * name of an organization) and the year, each when the source has it. Publisher, place, journal
+ * and the institution of a thesis only tell a domestic source from a foreign one; referenceQuery never sends them.
  */
 export function referenceOfSource(source: Pick<WorkSourceRecordV5, "record">): ReferenceToCheck {
   const record = source.record;
   const authors = (record.authors ?? []).map((author) =>
     author.kind === "person" ? author.family : author.name,
   );
-  const publisher = record.publisher ?? record.journal;
+  const publisher = record.publisher ?? record.journal ?? record.institution;
   const { place, year } = record;
   return {
     title: record.title,
@@ -89,7 +100,7 @@ export function createWorkSourceExistenceRouteFor(
         return sendProblem(response, 404, "not_found");
       }
       try {
-        const list = await workSources.listRecords(token, assignmentId);
+        const list = await workSources.listEntries(token, assignmentId);
         if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
         if (list.status !== "read") return sendProblem(response, 404, "not_found");
         const source = list.sources.find((candidate) => candidate.id === sourceId);
@@ -97,6 +108,9 @@ export function createWorkSourceExistenceRouteFor(
 
         if (source.record.doi !== undefined || source.record.isbn !== undefined) {
           return sendJson(response, 200, { sourceId, outcome: "has_identifier" });
+        }
+        if (NOT_SEARCHED.has(source.record.type)) {
+          return sendJson(response, 200, { sourceId, outcome: "unchecked" });
         }
         const reference = referenceOfSource(source);
         const raw = referenceQuery(reference);

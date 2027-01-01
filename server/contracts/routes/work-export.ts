@@ -1,7 +1,7 @@
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
-import { UncitedInLiterature } from "./work-export-docx.ts";
+import { ExportHighlights, UncitedInLiterature } from "./work-export-docx.ts";
 
 const Hash = Type.String({ pattern: "^[0-9a-f]{64}$" });
 const output = {
@@ -75,4 +75,96 @@ const workExportPdfWithUncitedGet = defineRoute({
   ],
 });
 
-export const workExportRoutes = [workExportPdfGet, workExportPdfWithUncitedGet] as const;
+/** ED-POB-115: the same PDF with the student's choices, as work.export-choice.get has the DOCX. */
+const workExportPdfChoiceGet = defineRoute({
+  id: "work.export-pdf-choice.get",
+  method: "GET",
+  path: "/api/v1/assignments/{assignmentId}/works/{documentId}/export/pdf/choice",
+  inventory: "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/choice/route.ts",
+  access: "signed_in",
+  summary:
+    "The answer of work.export-pdf.get, for the same readers, with the choices of the student. highlights=none leaves out the colors of the marker and nothing else; uncited is as in work.export-pdf-with-uncited.get.",
+  request: {
+    params: workExportPdfGet.request.params,
+    query: closed({
+      highlights: Type.Optional(ExportHighlights),
+      uncited: Type.Optional(UncitedInLiterature),
+    }),
+  },
+  responses: workExportPdfGet.responses,
+  errors: workExportPdfWithUncitedGet.errors,
+});
+
+/**
+ * ED-POB-161: the PDF for printing. A route of its own, since a new query parameter on a published
+ * route breaks its clients. No handler yet (CONTRACT_ONLY).
+ */
+const RANGE = "[1-9][0-9]{0,3}(?:-[1-9][0-9]{0,3})?";
+const workExportPdfPrintGet = defineRoute({
+  id: "work.export-pdf-print.get",
+  method: "GET",
+  path: "/api/v1/assignments/{assignmentId}/works/{documentId}/export/pdf/print",
+  inventory: "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/print/route.ts",
+  access: "signed_in",
+  summary:
+    "The PDF of work.export-pdf.get for printing, for the same readers. It is never PDF/A and carries no report hash. A submitted version never takes the draft mark.",
+  request: {
+    params: workExportPdfGet.request.params,
+    query: closed({
+      highlights: Type.Optional(ExportHighlights),
+      uncited: Type.Optional(UncitedInLiterature),
+      mark: Type.Optional(
+        Type.Literal("draft", {
+          description: "The draft mark on every page; the server gives its text.",
+        }),
+      ),
+      pages: Type.Optional(
+        Type.String({
+          pattern: `^${RANGE}(?:,${RANGE}){0,49}$`,
+          maxLength: 499,
+          description:
+            "Physical pages from 1, as 2-5,8. Each page is printed once, in document order. A page past the end of the work or a range that ends before it starts is 422.",
+        }),
+      ),
+      pagesPerSheet: Type.Optional(Type.Union([Type.Literal("1"), Type.Literal("2")])),
+      comments: Type.Optional(
+        Type.Union([Type.Literal("true"), Type.Literal("false")], {
+          description:
+            "true adds the comments the reader may read in the work anyway, never the private notes of another person. Without it there are none.",
+        }),
+      ),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "The PDF for printing",
+      headers: ["cache-control"],
+      body: closed({
+        ...output,
+        format: Type.Literal("pdf"),
+        reportHash: Type.Null(),
+        mark: Type.Union([Type.Literal("draft"), Type.Null()], {
+          description:
+            "The mark the PDF has; null for a submitted version, also when it was asked.",
+        }),
+        documentPages: Type.Integer({
+          minimum: 1,
+          description: "All the pages of the work, before pages and pagesPerSheet are applied.",
+        }),
+        pageCount: Type.Integer({
+          minimum: 1,
+          description: "The pages of this file: with two pages per sheet, its sheets.",
+        }),
+      }),
+    },
+  ],
+  errors: workExportPdfWithUncitedGet.errors,
+});
+
+export const workExportRoutes = [
+  workExportPdfGet,
+  workExportPdfWithUncitedGet,
+  workExportPdfChoiceGet,
+  workExportPdfPrintGet,
+] as const;

@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 
 import { type Node as PmNode } from "@tiptap/pm/model";
-import { Transform } from "@tiptap/pm/transform";
+import { Step, Transform } from "@tiptap/pm/transform";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -13,6 +13,7 @@ import {
   REVISION_ZERO_V5_SHA256,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_FORMULA_FIELDS,
   TABLE_NOTE_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
@@ -188,7 +189,15 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
         Reflect.deleteProperty(attrs, "listStyle");
         Reflect.deleteProperty(attrs, "start");
         // Every schema without these two came before these as well.
-        for (const field of ["layout", "definition", "section", "checked", "marker"]) {
+        for (const field of [
+          "layout",
+          "definition",
+          "section",
+          "appendix",
+          "checked",
+          "marker",
+          "style",
+        ]) {
           Reflect.deleteProperty(attrs, field);
         }
       }
@@ -259,6 +268,35 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
   });
 
+  it("the mark of an index term replays with its words and goes by removeMark (§3)", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const marked = play(start, (tr) =>
+      tr.addMark(1, 8, schema.marks.indexTerm!.create({ term: "Kompost", seeAlso: "Tlo" })),
+    ).state;
+    expect(canonicalOf(marked).nodes[0]).toMatchObject({
+      children: [{ marks: [{ type: "indexTerm", term: "Kompost", seeAlso: "Tlo" }] }],
+    });
+    expect(validateDocumentV5(replayer.toCanonical(marked)).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(replayer.toCanonical(marked)))).toEqual(
+      replayer.toCanonical(marked),
+    );
+    const plain = play(marked, (tr) => tr.removeMark(1, 8, schema.marks.indexTerm!)).state;
+    expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
+  });
+
+  it("an index term with no fields is deleted and restored (§3)", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const marked = play(start, (tr) => tr.addMark(1, 8, schema.marks.indexTerm!.create())).state;
+    expect(canonicalOf(marked).nodes[0]).toMatchObject({
+      children: [{ marks: [{ type: "indexTerm" }] }],
+    });
+    const removed = marked.doc.slice(1, 8);
+    const gone = play(marked, (tr) => tr.delete(1, 8)).state;
+    const back = play(gone, (tr) => tr.replace(1, 1, removed)).state;
+    expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(marked));
+    expect(validateDocumentV5(replayer.toCanonical(back)).ok).toBe(true);
+  });
+
   it("layout changes by replaceAround, and a schema without it signs its range (§2.18)", () => {
     const plain = withSecond("Odlomak.");
     const layout = {
@@ -285,7 +323,9 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       };
       if (without) {
         for (const { attrs } of range.content) {
-          for (const field of ["layout", "definition"]) Reflect.deleteProperty(attrs, field);
+          for (const field of ["layout", "definition", "style"]) {
+            Reflect.deleteProperty(attrs, field);
+          }
         }
       }
       const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
@@ -322,6 +362,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     const cases: [string, object, object][] = [
       ["paragraph", {}, { definition: "term" }],
       ["heading", { level: 1 }, { section }],
+      ["heading", { level: 1 }, { appendix: true }],
       ["bulletItem", { level: 0 }, { marker: "–", checked: false }],
     ];
     for (const [type, base, fields] of cases) {
@@ -345,7 +386,8 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
           content: { attrs: object }[];
         };
         for (const { attrs } of range.content) {
-          for (const key of Object.keys(fields)) Reflect.deleteProperty(attrs, key);
+          // Every schema without these fields is also one without `style`.
+          for (const key of [...Object.keys(fields), "style"]) Reflect.deleteProperty(attrs, key);
         }
         const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
         return event([{ stepType: "replace", from, to, removedSha256 }]);
@@ -539,6 +581,8 @@ const CHART = { kind: "bar", tableId: A2, tableSha256: "0123456789abcdef".repeat
 type Atom = Record<string, unknown> & { type: string };
 /** Field, the atom without it, its value, another value. */
 const FIELDS: [string, Atom, unknown, unknown][] = [
+  ["usageRight", IMAGE, "own", "licence"],
+  ["license", IMAGE, "CC BY 4.0", "CC0 1.0"],
   ["alt", IMAGE, "Stupčasti grafikon po gradovima", "Drugi opis"],
   ["columnWidths", TABLE, [60, 140], [150, 50]],
   ["widthPercent", TABLE, 60, 45],
@@ -555,6 +599,7 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
+  ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
 ];
 
 /** The canonical document v5 of a paragraph and these atoms. */
@@ -611,9 +656,23 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
   },
+  "the schema with the usage right of an image": {
+    image: ["alt", "chartSource", "usageRight", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
+  "the schema with the licence of an image": {
+    image: ["alt", "chartSource", "license", "usageRight", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
   "the schema with every field": {
-    image: ["alt", "chartSource", "wrap"],
-    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+    image: ["alt", "chartSource", "license", "usageRight", "wrap"],
+    table: [
+      "columnWidths",
+      ...TABLE_LOOK_FIELDS,
+      ...TABLE_CELL_ALIGN_FIELDS,
+      ...TABLE_NOTE_FIELDS,
+      ...TABLE_FORMULA_FIELDS,
+    ],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
@@ -754,6 +813,71 @@ describe("removed images and tables signed by an older schema (ED-POB-64-SRV-2)"
     );
   });
 
+  it("an image with the usage right and a paragraph lacking later fields go together", () => {
+    const after = {
+      type: "paragraph",
+      id: A2,
+      children: [{ type: "text", text: "Kraj.", marks: [] }],
+    };
+    const state = replayer.load(documentOf(image, after));
+    // The browser may bring `usageRight` before `style`, `layout` and the rest.
+    const known = CLIENTS["the schema with the usage right of an image"]!;
+    const removed = sha256(
+      canonicalizeJcs({
+        content: [
+          {
+            type: "image",
+            attrs: {
+              ...imageAttrs(image),
+              align: image.align,
+              widthPercent: image.widthPercent,
+              ...Object.fromEntries(known.image.map((name) => [name, null])),
+            },
+          },
+          {
+            type: "paragraph",
+            attrs: { align: null, indent: null, nodeId: A2, variantGroup: null },
+            content: [{ type: "text", text: "Kraj." }],
+          },
+        ],
+      } as unknown as JcsJsonValue),
+    );
+    const next = replayer.apply(state, event([remove(1 + 7, removed)]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
+  });
+
+  it("so do an image with its licence and that paragraph", () => {
+    const after = {
+      type: "paragraph",
+      id: A2,
+      children: [{ type: "text", text: "Kraj.", marks: [] }],
+    };
+    const state = replayer.load(documentOf(image, after));
+    const known = CLIENTS["the schema with the licence of an image"]!;
+    const removed = sha256(
+      canonicalizeJcs({
+        content: [
+          {
+            type: "image",
+            attrs: {
+              ...imageAttrs(image),
+              align: image.align,
+              widthPercent: image.widthPercent,
+              ...Object.fromEntries(known.image.map((name) => [name, null])),
+            },
+          },
+          {
+            type: "paragraph",
+            attrs: { align: null, indent: null, nodeId: A2, variantGroup: null },
+            content: [{ type: "text", text: "Kraj." }],
+          },
+        ],
+      } as unknown as JcsJsonValue),
+    );
+    const next = replayer.apply(state, event([remove(1 + 7, removed)]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
+  });
+
   it("another atom's hash and a missing hash are refused", () => {
     const state = replayer.load(documentOf(image));
     for (const known of Object.values(CLIENTS)) {
@@ -815,6 +939,26 @@ describe("an incomplete source (§2.12)", () => {
     const v4 = createEditStepsV4Replayer();
     const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
     expect(() => v4.apply(state, event([{ stepType: "sourceSet", source: first }]))).toThrow();
+  });
+
+  it("of an added type is replayed beside the old ones, whose bytes stay (§2.12.1)", () => {
+    const S2 = "cccccccc-cccc-4ccc-8ccc-000000000009";
+    const added = {
+      id: S2,
+      type: "caseLaw",
+      title: "Odluka",
+      court: "Sud Primjer",
+      caseNumber: "Primjer-1/2020",
+      decisionDate: "2020-02-29",
+    };
+    const old = replayer.apply(zero(), event([{ stepType: "sourceSet", source: then }]));
+    const state = replayer.apply(old, event([{ stepType: "sourceSet", source: added }]));
+    expect(replayer.toCanonical(state)).toMatchObject({ sources: [then, added] });
+    const removed = replayer.apply(
+      state,
+      event([{ stepType: "sourceRemove", sourceId: S2, removedSha256: hash(added) }]),
+    );
+    expect(hash(replayer.toCanonical(removed))).toBe(hash(replayer.toCanonical(old)));
   });
 });
 
@@ -961,7 +1105,8 @@ describe("an event applied in parts", () => {
     const { state } = play(zero(), (tr) => tr.insert(1, schema.text("abc")));
     const removal = [{ stepType: "replace", from: 1, to: 3, removedSha256: "0".repeat(64) }];
     const range = canonicalizeJcs(state.doc.slice(1, 3).toJSON() as JcsJsonValue);
-    // Two readings of the event, each with its step and the forms of its range.
+    // Two readings of the event with today's shapes only (the range and two
+    // forms each), then the same two with every form.
     const forms = [range, ...olderRemovedRangeForms(5, range)].length;
     let boundaries = 0;
     let hashes = 0;
@@ -971,7 +1116,242 @@ describe("an event applied in parts", () => {
         else if (part >= claimWork(range)) hashes += 1;
       }
     }).toThrow(/removed_range_hash/);
-    expect(boundaries).toBe(2);
-    expect(hashes).toBeGreaterThanOrEqual(2 * forms);
+    expect(boundaries).toBe(4);
+    expect(hashes).toBeGreaterThanOrEqual(2 * Math.min(forms, 3) + 2 * forms);
+  });
+});
+
+describe("class 115: the line break (§2.23)", () => {
+  const BREAK = { type: "hardBreak" };
+  const children = (state: EditStepsV4Document) =>
+    (canonicalOf(state).nodes[0] as { children: unknown[] }).children;
+  const plain = (value: string, marks: string[] = []) => ({ type: "text", text: value, marks });
+  const broken = () =>
+    play(zero(), (tr) => {
+      tr.insert(1, schema.text("Prvi drugi"));
+      tr.replaceWith(5, 6, schema.nodes.hardBreak!.create());
+    });
+
+  it("goes in, comes back from the document and is written as the client writes it", () => {
+    const { steps, state } = broken();
+    expect(steps[1]).toMatchObject({ slice: { content: [BREAK] } });
+    expect(children(state)).toEqual([plain("Prvi"), BREAK, plain("drugi")]);
+    const canonical = replayer.toCanonical(state);
+    expect(validateDocumentV5(canonical).ok).toBe(true);
+    const loaded = replayer.load(JSON.parse(canonicalizeJcs(canonical)) as JcsJsonValue);
+    expect(loaded.doc.eq(state.doc)).toBe(true);
+  });
+
+  it("is a removed range with its own hash", () => {
+    const { state } = broken();
+    const range = canonicalizeJcs(state.doc.slice(5, 6).toJSON() as JcsJsonValue);
+    expect(range).toBe('{"content":[{"type":"hardBreak"}]}');
+    const removed = play(state, (tr) => tr.delete(5, 6));
+    expect(removed.steps[0]).toMatchObject({ removedSha256: sha256(range) });
+    expect(children(removed.state)).toEqual([plain("Prvidrugi")]);
+    const unsigned = [{ stepType: "replace", from: 5, to: 6 }];
+    expect(() => replayer.apply(state, event(unsigned))).toThrow(/missing_field/);
+  });
+
+  it("takes no mark from a mark over the whole line, and stands in a heading", () => {
+    let { state } = broken();
+    const bold = [{ stepType: "addMark", from: 1, to: 11, mark: { type: "bold" } }];
+    state = replayer.apply(state, event(bold));
+    expect(children(state)).toEqual([plain("Prvi", ["bold"]), BREAK, plain("drugi", ["bold"])]);
+    const { state: titled } = play(zero(), (tr) => {
+      tr.setNodeMarkup(0, schema.nodes.heading!, { nodeId: P0, level: 1 });
+      tr.insert(1, [schema.text("a"), schema.nodes.hardBreak!.create(), schema.text("b")]);
+    });
+    expect(children(titled)).toEqual([plain("a"), BREAK, plain("b")]);
+  });
+
+  it("is no node of the replay of v4", () => {
+    expect(editStepsV4Schema().nodes).not.toHaveProperty("hardBreak");
+  });
+});
+
+describe("the paragraph styles of the student (§9, point 10)", () => {
+  const STYLE = "77777777-7777-4777-8777-000000000001";
+  const styles = (name: string) => [{ align: "center", id: STYLE, name }];
+  const set = (paragraphStyles: unknown, old?: unknown) => ({
+    ...(paragraphStyles === null ? {} : { paragraphStyles }),
+    ...(old === undefined ? {} : { removedSha256: sha256(canonicalizeJcs(old as JcsJsonValue)) }),
+    stepType: "paragraphStylesSet",
+  });
+  const apply = (state: EditStepsV4Document, step: unknown) => replayer.apply(state, event([step]));
+
+  it("sets, replaces and removes the list with the old list's hash", () => {
+    const first = styles("Istaknuto");
+    const second = styles("Naglašeno");
+    const one = apply(zero(), set(first));
+    expect(replayer.toCanonical(one)).toMatchObject({ paragraphStyles: first });
+    expect(() => apply(one, set(second))).toThrow(/removed_range_record/);
+    expect(() => apply(one, set(second, second))).toThrow(/removed_range_hash/);
+    expect(() => apply(one, set(first, first))).toThrow(/not_canonical/);
+    const two = apply(one, set(second, first));
+    expect(replayer.toCanonical(two)).toMatchObject({ paragraphStyles: second });
+    const none = apply(two, set(null, second));
+    // Back to the bytes of a work that never had one.
+    expect(canonicalizeJcs(replayer.toCanonical(none))).toBe(REVISION_ZERO_V5_JCS);
+    expect(() => apply(none, set(null))).toThrow(/not_canonical/);
+    expect(() => apply(none, set(null, second))).toThrow(/removed_range_record/);
+  });
+
+  it("hashes the document in parts as it hashes it whole, and reads it back", () => {
+    const list = styles("Istaknuto");
+    let state = apply(zero(), set(list));
+    state = play(state, (tr) => tr.insert(1, schema.text("abc"))).state;
+    const canonical = replayer.toCanonical(state);
+    expect(replayer.digest(state).sha256).toBe(sha256(canonicalizeJcs(canonical)));
+    expect(replayer.toCanonical(replayer.load(canonical))).toEqual(canonical);
+    // The first block stays, so only the list tells the two texts apart.
+    const without = apply(state, set(null, list));
+    expect(replayer.digest(without).sha256).toBe(
+      sha256(canonicalizeJcs(replayer.toCanonical(without))),
+    );
+    expect(replayer.digest(without).sha256).not.toBe(replayer.digest(state).sha256);
+  });
+
+  it("a paragraph takes a style and loses it, and a schema without it signs its range", () => {
+    const plain = withSecond("Odlomak.");
+    const styled = play(plain, (tr) => markup(tr, P1, { style: STYLE })).state;
+    const saved = replayer.toCanonical(styled);
+    expect(canonicalOf(styled).nodes[1]).toMatchObject({ style: STYLE });
+    expect(validateDocumentV5(saved).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(saved))).toEqual(saved);
+    const back = play(styled, (tr) => markup(tr, P1, { style: null })).state;
+    expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(plain));
+
+    const removal = (state: EditStepsV4Document, without: boolean) => {
+      const from = at(state.doc, P1);
+      const to = from + state.doc.nodeAt(from)!.nodeSize;
+      const range = structuredClone(state.doc.slice(from, to).toJSON()) as {
+        content: { attrs: object }[];
+      };
+      if (without) {
+        for (const { attrs } of range.content) Reflect.deleteProperty(attrs, "style");
+      }
+      const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
+      return event([{ stepType: "replace", from, to, removedSha256 }]);
+    };
+    for (const without of [true, false]) {
+      expect(canonicalOf(replayer.apply(plain, removal(plain, without))).nodes).toHaveLength(1);
+    }
+    expect(canonicalOf(replayer.apply(styled, removal(styled, false))).nodes).toHaveLength(1);
+    // A value is never left out.
+    expect(() => replayer.apply(styled, removal(styled, true))).toThrow(/removed_range_hash/);
+  });
+
+  it("is no step of a work v4", () => {
+    const v4 = createEditStepsV4Replayer();
+    const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+    expect(() => v4.apply(state, event([set(styles("x"))]))).toThrow(/unknown_step_type/);
+  });
+});
+
+describe("the macros of the work (§9, point 11)", () => {
+  const macros = (body: string) => [{ args: 0, body, name: "\\R" }];
+  const set = (formulaMacros: unknown, old?: unknown) => ({
+    ...(formulaMacros === null ? {} : { formulaMacros }),
+    ...(old === undefined ? {} : { removedSha256: sha256(canonicalizeJcs(old as JcsJsonValue)) }),
+    stepType: "formulaMacrosSet",
+  });
+  const apply = (state: EditStepsV4Document, step: unknown) => replayer.apply(state, event([step]));
+
+  it("sets, replaces and removes the list with the old list's hash", () => {
+    const first = macros("\\mathbb{R}");
+    const second = macros("\\mathbf{R}");
+    const one = apply(zero(), set(first));
+    expect(replayer.toCanonical(one)).toMatchObject({ formulaMacros: first });
+    expect(() => apply(one, set(second))).toThrow(/removed_range_record/);
+    expect(() => apply(one, set(second, second))).toThrow(/removed_range_hash/);
+    expect(() => apply(one, set(first, first))).toThrow(/not_canonical/);
+    const two = apply(one, set(second, first));
+    expect(replayer.toCanonical(two)).toMatchObject({ formulaMacros: second });
+    const none = apply(two, set(null, second));
+    // Back to the bytes of a work that never had one.
+    expect(canonicalizeJcs(replayer.toCanonical(none))).toBe(REVISION_ZERO_V5_JCS);
+    expect(() => apply(none, set(null))).toThrow(/not_canonical/);
+    expect(() => apply(none, set(null, second))).toThrow(/removed_range_record/);
+  });
+
+  it("hashes the document in parts as it hashes it whole, and reads it back", () => {
+    const list = macros("\\mathbb{R}");
+    let state = apply(zero(), set(list));
+    state = play(state, (tr) => tr.insert(1, schema.text("abc"))).state;
+    const canonical = replayer.toCanonical(state);
+    expect(canonical).toMatchObject({ formulaMacros: list });
+    expect(replayer.digest(state).sha256).toBe(sha256(canonicalizeJcs(canonical)));
+    expect(replayer.toCanonical(replayer.load(canonical))).toEqual(canonical);
+    // The first block stays, so only the list tells the two texts apart.
+    const without = apply(state, set(null, list));
+    expect(replayer.digest(without).sha256).toBe(
+      sha256(canonicalizeJcs(replayer.toCanonical(without))),
+    );
+    expect(replayer.digest(without).sha256).not.toBe(replayer.digest(state).sha256);
+  });
+
+  it("is no step of a work v4", () => {
+    const v4 = createEditStepsV4Replayer();
+    const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+    expect(() => v4.apply(state, event([set(macros("x"))]))).toThrow(/unknown_step_type/);
+  });
+});
+
+describe("fields of a code block (v5 §2.31)", () => {
+  const withAttrs = (state: EditStepsV4Document, attrs: Record<string, unknown>) => {
+    const tr = new Transform(state.doc);
+    tr.setNodeMarkup(0, null, { ...tr.doc.nodeAt(0)!.attrs, ...attrs });
+    return { tr, steps: record(tr) };
+  };
+  const codeState = () => {
+    let state = play(zero(), (tr) => tr.insert(1, schema.text("a = 1\nb = 2\nc = 3"))).state;
+    state = play(state, (tr) => {
+      tr.setNodeMarkup(0, schema.nodes.codeBlock, { nodeId: P0, language: "python" });
+    }).state;
+    return replayer.apply(
+      state,
+      event(withAttrs(state, { highlightLines: [{ from: 2, to: 3 }] }).steps),
+    );
+  };
+
+  it("changes the language of a block that has highlighted lines", () => {
+    const next = replayer.apply(
+      codeState(),
+      event(withAttrs(codeState(), { language: "java" }).steps),
+    );
+    expect(replayer.toCanonical(next)).toMatchObject({
+      nodes: [{ language: "java", highlightLines: [{ from: 2, to: 3 }] }],
+    });
+  });
+
+  it("undoes a deletion from inside a highlighted block into the next paragraph", () => {
+    const before = play(codeState(), (tr) => {
+      const end = tr.doc.content.size;
+      tr.insert(end, schema.nodes.paragraph!.create({ nodeId: null }, schema.text("iza")));
+      tr.setNodeAttribute(end, "nodeId", P1);
+    }).state;
+    const tr = new Transform(before.doc);
+    tr.delete(9, tr.doc.content.size - 2);
+    markup(tr, P0, { highlightLines: [{ from: 2, to: 2 }] });
+    const deleted = replayer.apply(before, event(record(tr)));
+    const undo = new Transform(tr.doc);
+    undo.step(tr.steps[1]!.invert(tr.docs[1]!));
+    // The deletion is undone as a client does: the divided paragraph comes
+    // back without its id, which is set again afterwards. A copy, since the
+    // JSON of a step shares the attributes of the document's nodes.
+    const inserted = structuredClone(tr.steps[0]!.invert(tr.docs[0]!).toJSON()) as {
+      slice: { content: { attrs: { nodeId: string | null } }[] };
+    };
+    inserted.slice.content.at(-1)!.attrs.nodeId = null;
+    undo.step(Step.fromJSON(schema, inserted));
+    undo.setNodeAttribute(tr.docs[0]!.child(0).nodeSize, "nodeId", P1);
+    const restored = replayer.apply(deleted, event(record(undo)));
+    expect(replayer.toCanonical(restored)).toEqual(replayer.toCanonical(before));
+  });
+
+  it("still refuses a line past the text of the block", () => {
+    const { steps } = withAttrs(codeState(), { highlightLines: [{ from: 2, to: 4 }] });
+    expect(() => replayer.toCanonical(replayer.apply(codeState(), event(steps)))).toThrow();
   });
 });

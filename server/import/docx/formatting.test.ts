@@ -4,6 +4,7 @@ import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
+import { DOCUMENT_COLOR_HEX, type DocumentColor } from "../../domain/index.ts";
 
 import { W_NS } from "./convert.ts";
 import { createFormatting, FORMATTING_OMITTED_KINDS } from "./formatting.ts";
@@ -79,14 +80,14 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["alignment", cell(p(r(), '<w:jc w:val="both"/>')), p("", '<w:jc w:val="both"/>')],
   ["bold", p(r() + NOTE), cell(p(r("<w:b/>"))), note(r("<w:b/>"))],
   ["caps", p(r("<w:caps/>")), p(r('<w:caps w:val="0"/>'))],
-  ["caps", p(r("<w:smallCaps/>")), p()],
+  ["caps", cell(p(r("<w:smallCaps/>"))), p(r("<w:smallCaps/>"))],
   ["color", p(r('<w:color w:val="FF0000"/>')), p(r('<w:color w:val="auto"/>'))],
   ["fontSize", p(r('<w:sz w:val="40"/>')), p(r('<w:szCs w:val="40"/>'))],
   ["headingLevel", p(r(), outline(3)), p(r(), outline(2))],
   ["headingNumber", p(r(), outline(0) + LISTED), p(r(), outline(0)), { numbering }],
   ["hiddenText", p(r("<w:vanish/>")), p(r('<w:vanish w:val="0"/><w:webHidden/>'))],
   ["hiddenText", p(r("<w:specVanish/>")), p(r('<w:specVanish w:val="0"/>'))],
-  ["highlight", p(r('<w:highlight w:val="yellow"/>')), p(r('<w:highlight w:val="none"/>'))],
+  ["highlight", cell(p(r('<w:highlight w:val="yellow"/>'))), p(r('<w:highlight w:val="none"/>'))],
   ["highlight", p(r('<w:shd w:fill="FFFF00"/>')), p(r('<w:shd w:fill="auto"/>'))],
   ["indent", cell(p(r(), '<w:ind w:left="720"/>')), p(r(), '<w:ind w:left="0"/>')],
   ["italic", p(r() + NOTE), cell(p(r("<w:i/>"))), note(r("<w:i/>"))],
@@ -117,6 +118,45 @@ describe("the formatting a DOCX import leaves out", () => {
   it.each(CASES)("counts %s only when the file has it (%#)", (kind, having, without, parts) => {
     expect(lost(having, parts)).toEqual({ [kind]: 1 });
     expect(lost(without, parts)).toEqual({});
+  });
+
+  // What the run has, the marks it gives besides `imported`, and what is counted as left out.
+  const LOOKS: [rPr: string, marks: unknown[], omitted: string[]][] = [
+    ['<w:color w:val="1849DC"/>', [{ type: "textColor", color: "blue" }], []],
+    ['<w:color w:val="FF0000"/>', [], ["color"]],
+    ['<w:smallCaps/><w:caps w:val="0"/>', ["smallCaps"], []],
+    ["<w:caps/><w:smallCaps/>", [], ["caps"]],
+    ['<w:spacing w:val="200"/>', [{ type: "letterSpacing", twips: 200 }], []],
+    ['<w:spacing w:val="-40"/>', [{ type: "letterSpacing", twips: -40 }], []],
+    ['<w:spacing w:val="201"/>', [], []],
+    ['<w:spacing w:val="-41"/>', [], []],
+    ['<w:spacing w:val="0"/>', [], []],
+    ['<w:spacing w:val="1.5"/>', [], []],
+    ['<w:highlight w:val="darkBlue"/>', [{ type: "highlight", color: "FILL:blue" }], []],
+    ['<w:highlight w:val="black"/>', [], ["highlight"]],
+    ['<w:shd w:val="clear" w:fill="C0FFEE"/>', [{ type: "highlight", color: "#c0ffee" }], []],
+    ['<w:shd w:val="clear" w:fill="000080"/>', [], ["highlight"]],
+    ['<w:shd w:val="pct20" w:fill="C0FFEE"/>', [], ["highlight"]],
+    [
+      '<w:highlight w:val="yellow"/><w:shd w:val="clear" w:fill="C0FFEE"/>',
+      [{ type: "highlight", color: "FILL:yellow" }],
+      [],
+    ],
+    [
+      '<w:highlight w:val="none"/><w:shd w:val="clear" w:fill="C0FFEE"/>',
+      [{ type: "highlight", color: "#c0ffee" }],
+      [],
+    ],
+  ];
+  it.each(LOOKS)("reads the look of a run: %s", (rPr, marks, omitted) => {
+    const result = read(p(r(rPr)));
+    const [node] = result.content.nodes as { children: { marks: unknown[] }[] }[];
+    const expected = JSON.stringify([...marks, "imported"]).replace(
+      /FILL:(\w+)/u,
+      (_, name: DocumentColor) => DOCUMENT_COLOR_HEX[name].fill,
+    );
+    expect(node?.children[0]?.marks).toEqual(JSON.parse(expected));
+    expect(result.formattingOmitted.map(({ kind }) => kind)).toEqual(omitted);
   });
 
   it("has a case for every kind, in code unit order", () => {

@@ -324,7 +324,7 @@ jobs:
     if: needs.scope.outputs.profile == 'full' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     strategy:
-      # Three legs split the pgTAP files of the main database
+      # Five legs split the pgTAP files of the main database
       # (scripts/db/native-db.ts, SHARD) and the vitest database and
       # integration-pg projects by measured time (CI-BRZ-SRV-SHARD:
       # .github/workflows/shard-plan.ts, which starts each leg with the time of
@@ -332,7 +332,7 @@ jobs:
       # on every leg.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     env:
       PGBIN: /usr/lib/postgresql/17/bin
       PGPORT: "5499"

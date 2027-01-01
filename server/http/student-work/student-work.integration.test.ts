@@ -63,6 +63,8 @@ const workRow = (overrides: Record<string, unknown> = {}) =>
     examTermName: null,
     examTermStartsOn: null,
     examTermSource: null,
+    gradeTold: true,
+    publishedGrade: null,
     ...overrides,
   });
 
@@ -100,10 +102,10 @@ describe("starting a work", () => {
     const response = await start(ASSIGNMENT.toUpperCase(), STUDENT);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ workId: WORK, rulesVersion: 2, language: "en" });
-    // The id reaches the database in lowercase, and the start always asks to make the work.
+    // The id reaches the database in lowercase; the start always asks to make the work, as v5.
     const open = query.mock.calls.find(([, sql]) => String(sql).includes("open_student_work"))!;
     expect(open[2]).toEqual([ASSIGNMENT]);
-    expect(open[1]).toContain("open_student_work($1::uuid, true)");
+    expect(open[1]).toContain("open_student_work($1::uuid, true, 5)");
   });
 
   it("answers the same work on a second start (acceptance 1)", async () => {
@@ -161,6 +163,12 @@ describe("the student's works", () => {
         language: "en",
         noticeChanged: true,
         afterDeadline: false,
+        publishedGrade: {
+          grade: "pass",
+          points: null,
+          maxPoints: null,
+          publishedAt: "2027-01-25T09:30:00.000Z",
+        },
       }),
       workRow({
         examTermName: "Zimski ispitni rok",
@@ -178,7 +186,14 @@ describe("the student's works", () => {
       submittedAt: "2027-01-19T10:15:00.000Z",
       noticeChangedSinceSeen: true,
       afterDeadline: false,
+      publishedGrade: {
+        official: false,
+        grade: "pass",
+        points: null,
+        publishedAt: "2027-01-25T09:30:00.000Z",
+      },
     });
+    expect(body.works[0]!.publishedGrade).toBeNull();
     expect(body.works[0]).toMatchObject({
       noticeChangedSinceSeen: false,
       // SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term with its source.
@@ -203,6 +218,7 @@ describe("the student's works", () => {
           "assignmentTitle",
           "courseId",
           "facultyExamTerm",
+          "publishedGrade",
           "courseName",
           "dueAt",
           "language",

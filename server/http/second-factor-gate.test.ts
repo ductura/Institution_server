@@ -456,6 +456,8 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "support.problem-report-status.post",
       "support.problem-reports.get",
       "teacher.course-action-log.get",
+      "work.export-pdf-choice.get",
+      "work.export-pdf-print.get",
       "work.export-pdf-with-uncited.get",
       "work.export-pdf.get",
       "work.retention.get",
@@ -613,6 +615,8 @@ describe("the gated routes", () => {
     for (const id of [
       "work.export-pdf.get",
       "work.export-pdf-with-uncited.get",
+      "work.export-pdf-choice.get",
+      "work.export-pdf-print.get",
       "teacher.course-action-log.get",
       "practice.placements.get",
       "practice.entries.get",
@@ -659,7 +663,7 @@ describe("server.ts", () => {
     const code = source.replace(/^\s*\/\/.*$/gmu, "").replace(/\s+/gu, " ");
     expect(code.match(/withSecondFactorGate\(/gu)).toHaveLength(1);
     expect(code).toContain(
-      "withSecondFactorGate( withAdminTrail(options.routes, operatorTrail), databases.main.totp.status, )",
+      "withSecondFactorGate( withFreshSecondFactor( withAdminTrail(options.routes, operatorTrail), createFreshSecondFactorReader(databases.main.withActor), ), databases.main.totp.status, )",
     );
   });
 });

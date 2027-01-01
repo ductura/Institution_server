@@ -71,6 +71,7 @@ export type { PendingReceiptHold, SignPendingReceiptOutcome } from "./settle-att
 export {
   DUCTUS_ASYNC_COMMIT_PROTOCOL,
   DUCTUS_PROTOCOL_VERSION,
+  isClientInterruption,
   MAX_COMMIT_REQUEST_BYTES,
 } from "../domain/index.ts";
 // A student's submission (B-12 step 4b2, SRV-18): the request with the
@@ -125,8 +126,16 @@ export {
   type CompareResult,
 } from "./compare/index.ts";
 export { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "./compare/index.ts";
+// ED-NOV-05-SRV: where a work repeats an earlier work of the same student.
+export {
+  type OwnReuseAnswer,
+  type OwnReuseDeps,
+  readOwnReuse,
+  type ShownReusePlace,
+} from "./own-reuse/index.ts";
 export {
   verifyCanonicalEvidencePayloadV2,
+  holdsOnlyWrittenSources,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
 export { verifyWorkSnapshot, workKindFields } from "./work-snapshot.ts";

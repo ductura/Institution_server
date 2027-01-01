@@ -1,4 +1,4 @@
-// ED-POB-153 (docs/contracts/document-schema-v5.md §2.23, §2.24): a table without vertical lines
+// ED-POB-153 (docs/contracts/document-schema-v5.md §2.25, §2.26): a table without vertical lines
 // and the note under it, in Word and in ODT. Every value is invented.
 import { createHash } from "node:crypto";
 

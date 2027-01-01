@@ -72,6 +72,7 @@ import type {
 import {
   orderedReads,
   canonicalizeJcs,
+  type ClientInterruption,
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_JCS,
@@ -214,7 +215,7 @@ export type ReplayPage = {
    * Per segment on this page whose commit carried the client's statement that
    * earlier steps were not received; absent when no segment of the page has it.
    */
-  stepsNotReceived?: Record<string, { statedBy: "client" }>;
+  stepsNotReceived?: Record<string, { statedBy: "client"; interruption?: ClientInterruption }>;
 };
 
 export type ReplayUnavailableReason =
@@ -591,7 +592,7 @@ export async function readPage(
     const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
     if (notReceived.length > 0) {
       page.stepsNotReceived = Object.fromEntries(
-        notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+        notReceived.map(({ segmentHash, ...statement }) => [segmentHash, statement]),
       );
     }
   }

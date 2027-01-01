@@ -267,3 +267,45 @@ export function createSecondFactorStatusReader(withActor: WithActor): SecondFact
     }
   };
 }
+
+/** Why a sensitive action waits for the second factor; null when it may go on. */
+export type FreshSecondFactorRefusal =
+  "second_factor_required" | "second_factor_enrolment_required";
+export type FreshSecondFactorReader = (
+  token: string,
+) => Promise<
+  | { readonly status: "read"; readonly refusal: FreshSecondFactorRefusal | null }
+  | { readonly status: "unauthenticated" }
+  | Unavailable
+>;
+
+const FRESH_REFUSALS: ReadonlySet<unknown> = new Set<FreshSecondFactorRefusal | null>([
+  null,
+  "second_factor_required",
+  "second_factor_enrolment_required",
+]);
+
+/**
+ * OC-85: whether this session confirmed the second factor in the last 15 minutes
+ * (app.fresh_second_factor_refusal). A person with no factor is not asked, unless
+ * their institution requires it of its teachers.
+ */
+export function createFreshSecondFactorReader(withActor: WithActor): FreshSecondFactorReader {
+  return async (token) => {
+    try {
+      return await withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ refusal: unknown }>(
+          "SELECT app.fresh_second_factor_refusal() AS refusal",
+        );
+        const value = rows.length === 1 ? rows[0]?.refusal : undefined;
+        return FRESH_REFUSALS.has(value)
+          ? { status: "read" as const, refusal: value as FreshSecondFactorRefusal | null }
+          : { status: "unavailable" as const, reason: "status_malformed" };
+      });
+    } catch (error) {
+      if ((error as { code?: unknown } | null)?.code === "ZD401")
+        return { status: "unauthenticated" };
+      throw error;
+    }
+  };
+}

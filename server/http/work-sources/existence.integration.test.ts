@@ -69,7 +69,7 @@ async function open(
   const withActor: WithActor = async (_token, run) =>
     run({
       async query<Row>(sql: string) {
-        const rows = sql.includes("institution.work_source_records(")
+        const rows = sql.includes("institution.work_source_entries(")
           ? sources
           : [
               {
@@ -170,6 +170,19 @@ describe("POST .../sources/{sourceId}/existence", () => {
     await expect((await isbn.ask()).json()).resolves.toMatchObject({ outcome: "has_identifier" });
     expect(isbn.fetcher).not.toHaveBeenCalled();
   });
+
+  it.each(["legislation", "caseLaw", "archival", "interview"])(
+    "answers unchecked for a source of type %s, and sends nothing of it",
+    async (type) => {
+      const record = { id: SOURCE, type, title: "Naslov dovoljno dug za pretragu kataloga" };
+      const { ask, fetcher } = await open([row({ record })]);
+      await expect((await ask()).json()).resolves.toEqual({
+        sourceId: SOURCE,
+        outcome: "unchecked",
+      });
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
 
   it("answers unchecked for a title too short to search, without a call", async () => {
     const { ask, fetcher } = await open([row({ record: { ...RECORD, title: "A b" } })]);

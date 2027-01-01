@@ -31,6 +31,7 @@ export * from "./provenance-share/index.ts";
 // SRV-V19-DNEVNIK-RUTE: the digest and the input checks of the practice journal.
 export * from "./practice-journal/index.ts";
 export * from "./research-attachments/index.ts";
+export * from "./submission-contents/index.ts";
 // PRILOG-CRTEZ-VERZIJE-SRV: the file types and bounds of a work's drawings.
 export * from "./work-drawings/index.ts";
 // SRV-V19-GRUPA-RUTE: order of team members and assembly of the contribution.
@@ -45,6 +46,8 @@ export * from "./bibliography-import/index.ts";
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.
 export * from "./assistant-match/index.ts";
+// ED-NOV-05-SRV: the places where a work repeats an earlier work of the same student.
+export * from "./own-reuse/index.ts";
 // SLICNOST-KATEGORIJE-SRV: the categories of a match in a similarity report.
 export * from "./similarity-categories/index.ts";
 export * from "./calendar/index.ts";
@@ -111,9 +114,14 @@ export * from "./faculty-profiles/index.ts";
 
 // DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
 export {
+  SOURCE_TYPES_WITHOUT_STYLE_RULE,
+  addedDetails,
   hasCitations,
+  kindWordOf,
   uncitedSourceIds,
   isKnownPrintVersion,
+  JUSTIFIED_SINCE,
+  FACULTY_STYLE_SINCE,
   KNOWN_PRINT_VERSIONS,
   PRINTED_STYLE_IDS,
   RECORDED_PRINT_VERSION,

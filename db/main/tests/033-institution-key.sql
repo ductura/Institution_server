@@ -9,7 +9,7 @@ BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(60);
+SELECT plan(61);
 
 -- Every schema of the application; pgTAP lives in public. The pg-boss queue
 -- (DAN-517) is the package's own schema, installed verbatim: its jobs carry
@@ -244,6 +244,14 @@ SELECT is_empty(
        -- 20261229270000 (R-155): the thresholds of an institution, bound at the click on submission.
        AND NOT (
          p.oid = 'app.origin_rules_in_force(uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
+       )
+       -- 20261231200000 (R-122): the same without the kinds the course left out.
+       AND NOT (
+         p.oid = 'app.origin_rules_for_assignment(uuid,uuid)'::regprocedure
          AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
@@ -489,8 +497,18 @@ FROM (VALUES
 ORDER BY v.n;
 -- B9: with the key from a version to its assignment dropped, Z7 moves to
 -- fak-b over its version of fak-a; the pointer to its current version, which
--- carries the key, refuses the move when its deferred check runs (K-f).
+-- carries the key, refuses the move when its deferred check runs (K-f). The record of
+-- its late rule (20261231040000) carries the key too and refuses the move first.
 ALTER TABLE institution.assignment_version DROP CONSTRAINT assignment_version_assignment_institution_fkey;
+SELECT alike(
+  pg_temp.ask_as('ductus_identity', 'anon', $$ WITH x AS (
+    UPDATE institution.assignment SET institution_id = {fak_b}, course_id = {k3}, created_by = {petra}
+    WHERE id = {z7} RETURNING 1) SELECT count(*) FROM x $$),
+  '23503: %"assignment_late_rule_change_assignment_id_institution_id_fkey"%',
+  'the late-rule record of fak-a refuses its assignment moved to fak-b'
+);
+ALTER TABLE institution.assignment_late_rule_change
+  DROP CONSTRAINT assignment_late_rule_change_assignment_id_institution_id_fkey;
 SELECT is(
   pg_temp.ask_as('ductus_identity', 'anon', $$ WITH x AS (
     UPDATE institution.assignment SET institution_id = {fak_b}, course_id = {k3}, created_by = {petra}

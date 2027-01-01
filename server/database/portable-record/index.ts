@@ -15,3 +15,9 @@ export {
   type PortfolioReader,
   type PortfolioWorkKind,
 } from "./portfolio.ts";
+// OC-83: the record of the published grade of the student's own work.
+export {
+  createGradeRecordReader,
+  type GradeRecordRead,
+  type GradeRecordReader,
+} from "./grade-record.ts";

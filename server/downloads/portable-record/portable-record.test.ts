@@ -112,6 +112,7 @@ async function built(
     origin: ORIGIN,
     labels: LABELS,
     confirmationCode,
+    elements: null,
   });
   if (result.status !== "built") throw new Error(`refused: ${result.reason}`);
   return result;
@@ -202,6 +203,7 @@ describe("buildPortableRecord", () => {
         origin: ORIGIN,
         labels: LABELS,
         confirmationCode: null,
+        elements: null,
       }),
     ).toEqual({ status: "refused", reason: "text_mismatch" });
   });
@@ -216,6 +218,7 @@ describe("buildPortableRecord", () => {
         origin: ORIGIN,
         labels: LABELS,
         confirmationCode: null,
+        elements: null,
       });
     expect(await ask({}, "00000000-0000-4000-8000-000000000001")).toMatchObject({
       reason: "receipt_malformed",
@@ -245,6 +248,7 @@ describe("buildPortableRecord", () => {
         origin: ORIGIN,
         labels: LABELS,
         confirmationCode: null,
+        elements: null,
       });
     const without: PortableDailyRootSource = async (entry) => {
       const read = await good(entry);
@@ -485,6 +489,7 @@ describe("the signed list of files (format v2)", () => {
       origin: ORIGIN,
       labels: LABELS,
       confirmationCode: null,
+      elements: null,
       signList,
     });
   const filesOf = async (signList?: PortableListSigner) => {

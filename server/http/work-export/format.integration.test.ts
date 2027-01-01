@@ -50,9 +50,11 @@ const FORMAT: FacultyFormat = {
   ],
 };
 
-const formatOf = (faculty: FacultyFormat | null): WorkExportFormat => ({
+const formatOf = (faculty: FacultyFormat | null, printVersion = 1): WorkExportFormat => ({
   faculty,
   citationStyle: "fpzg",
+  workCitationStyle: { id: null, family: null, confirmed: false },
+  printVersion,
 });
 
 const found: WorkExportReader = async () => ({
@@ -109,6 +111,7 @@ describe.each([
     const before = await (await serve(found))(kind);
     const beforeBytes = Buffer.from(await before.arrayBuffer());
     await running?.close();
+    running = undefined;
     const format = vi.fn<WorkExportFormatReader>(async () => async () => formatOf(null));
     const after = await (await serve(found, format))(kind);
     expect(after.status).toBe(200);
@@ -123,6 +126,7 @@ describe.each([
   it("writes the faculty's page, and the fingerprint follows it", async () => {
     const plain = await (await serve(found))(kind);
     await running?.close();
+    running = undefined;
     const shaped = await (await serve(found, async () => async () => formatOf(FORMAT)))(kind);
     expect(shaped.status).toBe(200);
     const bytes = Buffer.from(await shaped.arrayBuffer());
@@ -131,6 +135,33 @@ describe.each([
     expect(shaped.headers.get("x-export-snapshot-sha256")).not.toBe(
       plain.headers.get("x-export-snapshot-sha256"),
     );
+  });
+
+  it("takes the rule of justified text only under version 2, and changes nothing under 1", async () => {
+    const [margins] = FORMAT.rules;
+    const justify = { ...margins!, ruleId: "demo-profil--justify", value: true };
+    const withRule: FacultyFormat = { ...FORMAT, rules: [...FORMAT.rules, justify] };
+    const bytesOf = async (faculty: FacultyFormat, printVersion: number) => {
+      const format = async () => async () => formatOf(faculty, printVersion);
+      const answer = await (await serve(found, format))(kind);
+      expect(answer.status).toBe(200);
+      const sha = answer.headers.get("x-export-snapshot-sha256");
+      const bytes = Buffer.from(await answer.arrayBuffer());
+      await running?.close();
+      running = undefined;
+      return { sha, bytes };
+    };
+    const before = await bytesOf(FORMAT, 1);
+    expect(await bytesOf(withRule, 1)).toEqual(before);
+    expect(await bytesOf(FORMAT, 2)).toEqual(before);
+    const { sha, bytes } = await bytesOf(withRule, 2);
+    expect(sha).not.toBe(before.sha);
+    const [file, mark] =
+      kind === "docx"
+        ? ["word/document.xml", '<w:jc w:val="both"/>']
+        : ["content.xml", 'fo:text-align="justify"'];
+    expect(entry(bytes, file)).toContain(mark);
+    expect(entry(before.bytes, file)).not.toContain(mark);
   });
 
   it("does not read the format when the text is refused", async () => {

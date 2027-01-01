@@ -18,6 +18,7 @@
   "bulletListStyles": ["disc", "circle", "square", "dash"],
   "maxListStart": 32767,
   "maxImageAltCodePoints": 500,
+  "maxImageLicenseCodePoints": 100,
   "columnWidthUnit": 100,
   "minColumnWidth": 10,
   "minTableWidthPercent": 20,
@@ -28,7 +29,62 @@
   "cellVerticalAlignments": ["top", "center", "bottom"],
   "tableLineStyles": ["noVertical", "none", "outer", "three"],
   "maxTableNoteCodePoints": 1000,
-  "chartKinds": ["bar", "line"],
+  "maxFormulaMacros": 100,
+  "maxFormulaMacroNameLetters": 32,
+  "maxFormulaMacroArgs": 9,
+  "maxFormulaMacroBodyCodePoints": 500,
+  "refusedMacroCommands": [
+    "def",
+    "edef",
+    "gdef",
+    "xdef",
+    "let",
+    "futurelet",
+    "global",
+    "long",
+    "outer",
+    "newcommand",
+    "renewcommand",
+    "providecommand",
+    "newenvironment",
+    "renewenvironment",
+    "DeclareMathOperator",
+    "DeclareRobustCommand",
+    "DeclarePairedDelimiter",
+    "csname",
+    "endcsname",
+    "expandafter",
+    "noexpand",
+    "makeatletter",
+    "makeatother",
+    "catcode",
+    "char",
+    "verb",
+    "special",
+    "directlua",
+    "require",
+    "usepackage",
+    "input",
+    "include",
+    "immediate",
+    "openin",
+    "openout",
+    "read",
+    "write",
+    "href",
+    "url",
+    "includegraphics",
+    "htmlClass",
+    "htmlData",
+    "htmlId",
+    "htmlStyle"
+  ],
+  "musicNotations": ["abc", "musicxml"],
+  "maxMusicSourceCodePoints": 20000,
+  "maxMusicCaptionCodePoints": 500,
+  "chartKinds": ["bar", "line", "scatter", "pie"],
+  "imageUsageRights": ["own", "licence", "permission", "publicDomain"],
+  "chartRegressions": ["linear"],
   "sourceRequired": ["id", "type", "title"],
   "sourceOptional": ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
   "sourceTypeFields": {
@@ -41,8 +97,112 @@
       "complete": ["authors", "year", "title", "editors", "bookTitle", "place", "publisher"],
       "other": []
     },
-    "web": { "complete": ["authors", "year", "title", "url", "accessed"], "other": [] }
+    "web": { "complete": ["authors", "year", "title", "url", "accessed"], "other": ["archiveUrl"] },
+    "thesis": {
+      "complete": ["authors", "year", "title", "institution"],
+      "other": ["place", "thesisKind", "url", "archiveUrl"]
+    },
+    "legislation": {
+      "complete": ["title", "gazette"],
+      "other": ["authors", "year", "gazetteIssue", "celex", "eli", "url", "archiveUrl"]
+    },
+    "caseLaw": {
+      "complete": ["title", "court", "caseNumber", "decisionDate"],
+      "other": ["authors", "year", "ecli", "url", "archiveUrl"]
+    },
+    "archival": {
+      "complete": ["title"],
+      "other": ["authors", "year", "archive", "collection", "signature", "url", "archiveUrl"]
+    },
+    "standard": {
+      "complete": ["title"],
+      "other": ["authors", "year", "standardNumber", "publisher", "url", "archiveUrl"]
+    },
+    "patent": {
+      "complete": ["title"],
+      "other": ["authors", "year", "patentNumber", "office", "url", "archiveUrl"]
+    },
+    "dataset": {
+      "complete": ["title"],
+      "other": ["authors", "year", "repository", "version", "url", "archiveUrl"]
+    },
+    "software": {
+      "complete": ["title"],
+      "other": ["authors", "year", "publisher", "version", "url", "archiveUrl"]
+    },
+    "interview": {
+      "complete": ["title"],
+      "other": ["authors", "year", "interviewer", "interviewDate", "url", "archiveUrl"]
+    },
+    "artwork": {
+      "complete": ["title"],
+      "other": ["authors", "year", "medium", "holder", "url", "archiveUrl"]
+    },
+    "audiovisual": {
+      "complete": ["title"],
+      "other": ["authors", "year", "medium", "publisher", "duration", "url", "archiveUrl"]
+    }
   },
+  "sourceTypesNotWritten": [
+    "thesis",
+    "legislation",
+    "caseLaw",
+    "archival",
+    "standard",
+    "patent",
+    "dataset",
+    "software",
+    "interview",
+    "artwork",
+    "audiovisual"
+  ],
+  "sourceTypesWithoutStyleRule": [
+    "thesis",
+    "legislation",
+    "caseLaw",
+    "archival",
+    "standard",
+    "patent",
+    "dataset",
+    "software",
+    "interview",
+    "artwork",
+    "audiovisual"
+  ],
+  "thesisKinds": ["undergraduate", "graduate", "specialist", "doctoral"],
+  "sourceTextMaxCodePoints": {
+    "title": 1000,
+    "bookTitle": 1000,
+    "journal": 500,
+    "name": 300,
+    "publisher": 300,
+    "family": 200,
+    "given": 200,
+    "place": 200,
+    "acronym": 50,
+    "volume": 50,
+    "issue": 50,
+    "pages": 50,
+    "edition": 100,
+    "series": 300,
+    "institution": 300,
+    "gazette": 300,
+    "gazetteIssue": 100,
+    "court": 300,
+    "caseNumber": 100,
+    "archive": 300,
+    "collection": 300,
+    "signature": 100,
+    "standardNumber": 100,
+    "patentNumber": 100,
+    "office": 300,
+    "repository": 300,
+    "version": 100,
+    "medium": 200,
+    "holder": 300,
+    "duration": 100
+  },
+  "maxSourceInterviewers": 20,
   "maxSourceEditionCodePoints": 100,
   "maxSourceSeriesCodePoints": 300,
   "maxSourceDoiLength": 300,
@@ -70,6 +230,7 @@
   "underlineStyles": ["single", "double", "dotted", "dashed", "wavy"],
   "letterSpacingTwips": { "min": -40, "max": 200 },
   "layoutBlocks": ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+  "hardBreakBlocks": ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
   "layoutNumbers": {
     "lineSpacing": { "min": 50, "max": 500 },
     "spaceBefore": { "min": 0, "max": 2880 },
@@ -81,6 +242,9 @@
   "borderStyles": ["single", "double", "dotted", "dashed"],
   "borderWidthEighths": { "min": 2, "max": 48 },
   "paragraphDefinitions": ["term", "description"],
+  "maxParagraphStyles": 50,
+  "maxParagraphStyleNameCodePoints": 60,
+  "paragraphStyleMarks": ["bold", "italic", "underline", "smallCaps", "textColor", "letterSpacing"],
   "sectionPages": ["default", "first", "even"],
   "sectionSlots": ["left", "center", "right"],
   "sectionFields": ["chapter", "pageNumber", "pageCount"],
@@ -104,6 +268,7 @@
     "highlight",
     "lang",
     "link",
+    "indexTerm",
     "paste",
     "imported"
   ]

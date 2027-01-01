@@ -196,10 +196,14 @@ const SNAPSHOT_INPUT: ExportSnapshotInput = {
 /** Export words; in production they come from the message catalogue (locales/merlin.ts). */
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: {
     citedAfter: "cit. prema",
     missingSource: "(izvor nije u popisu)",
@@ -209,6 +213,13 @@ const LABELS: ExportLabels = {
     pages: "str.",
     locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
     incomplete: "[nepotpuno]",
+    sourceKinds: {
+      undergraduate: "završni rad",
+      graduate: "diplomski rad",
+      specialist: "specijalistički rad",
+      doctoral: "doktorski rad",
+      interview: "razgovor",
+    },
   },
   literature: {
     heading: "Literatura",
@@ -628,7 +639,9 @@ function coverOf(snapshot: ExportSnapshot): Expected[] {
     (node) => node.type === "heading" && node.level === 1,
   );
   const title =
-    firstTitle?.type === "heading" ? firstTitle.children.map((child) => child.text).join("") : "";
+    firstTitle?.type === "heading"
+      ? firstTitle.children.map((child) => (child.type === "text" ? child.text : " ")).join("")
+      : "";
   const lines = [
     cover.institution,
     cover.unit,

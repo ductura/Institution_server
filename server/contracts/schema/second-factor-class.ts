@@ -67,6 +67,8 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["teacher.course-action-log.get", "teacher"],
   ["work.export-pdf.get", "teacher"],
   ["work.export-pdf-with-uncited.get", "teacher"],
+  ["work.export-pdf-choice.get", "teacher"],
+  ["work.export-pdf-print.get", "teacher"],
 
   ["analysis.catalogue.get", "none"],
   ["analysis.runs.post", "none"],
@@ -133,6 +135,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["notifications.retention-warnings.list.get", "none"],
   ["notifications.returned-for-revision.list.get", "none"],
   ["notifications.rubric-changes.list.get", "none"],
+  ["notifications.grades.list.get", "none"],
   ["notifications.snooze.post", "none"],
   ["ops.action-log.get", "none"],
   ["ops.aps-sign-in.get", "none"],

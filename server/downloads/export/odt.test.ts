@@ -14,10 +14,14 @@ import { crc32 } from "./zip.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {
@@ -414,6 +418,17 @@ describe("document v5", () => {
       ' fo:margin-left="0.2500in"',
     ]);
     expect(xml).toContain("<text:p>p6</text:p>");
+  });
+
+  it("writes a line break of the document as an ODF line break", () => {
+    const children = [
+      t("Prvi", ["bold"]),
+      { type: "hardBreak" },
+      { type: "hardBreak" },
+      t("treći"),
+    ];
+    const xml = contentOf(v5({ type: "paragraph", id: id(1), children }));
+    expect(xml).toMatch(/Prvi<\/text:span><text:line-break\/><text:line-break\/>treći<\/text:p>/);
   });
 
   it("strikes text through, together with its other marks", () => {

@@ -2,6 +2,7 @@ import { Type, type TSchema } from "@sinclair/typebox";
 
 import { closed, defineRoute, type ErrorSpec, messageKeyOf } from "../schema/index.ts";
 
+import { ClientInterruption, INTERRUPTION_READ } from "./interruption-shape.ts";
 import { DocumentKind, WorkKind } from "./shared.ts";
 
 // Port of Ductus src/server/evidence/{open,commit}-route.ts and ingest-http.ts at
@@ -202,8 +203,8 @@ export const open = defineRoute({
       }),
       start: Type.Optional(Type.Boolean()),
       // ED-POB-63-SRV (docs/contracts/document-schema-v5.md §11): the newest document version
-      // this client can write. Read only when this request makes a text work: 5 begins it as v5,
-      // 4 or no field as v4. A work that exists keeps its version, whatever is sent here.
+      // this client can write. Read only when this request makes a text work: 5 or no
+      // field begins it as v5, 4 as v4. A work that exists keeps its version, whatever is sent here.
       maxWorkSchemaVersion: Type.Optional(Type.Union([Type.Literal(4), Type.Literal(5)])),
     }),
   },
@@ -316,6 +317,15 @@ const COMMIT_REQUEST = {
           "statement. Every event of such a segment is unattributed (422 invalid otherwise). A " +
           "retry sends the same mark, or none if the first had none (409 txid_reused otherwise).",
       }),
+    ),
+    // R-143: only beside the mark; the retry rule of the mark holds for it too.
+    interruption: Type.Optional(
+      ClientInterruption(
+        "Only with `stepsNotReceived` (422 invalid otherwise): what the client says interrupted " +
+          "the recording before this commit, being offline or a page closed uncleanly. The " +
+          "client's statement, not proof; left out, the cause is unknown. A retry sends the " +
+          "same value, or none if the first had none (409 txid_reused otherwise).",
+      ),
     ),
   }),
 };
@@ -863,13 +873,16 @@ export const replay = defineRoute({
         stepsNotReceived: Type.Optional(
           Type.Record(
             Type.String({ pattern: "^[0-9a-f]{64}$" }),
-            closed({ statedBy: Type.Literal("client") }),
+            closed({
+              statedBy: Type.Literal("client"),
+              interruption: Type.Optional(ClientInterruption(INTERRUPTION_READ)),
+            }),
             {
               additionalProperties: false,
               description:
                 "Per segment hash on this page whose commit carried `stepsNotReceived`: the " +
                 "client stated that earlier steps from the device were not received. It is the " +
-                "client's own statement and names no cause, no number of steps and nothing of " +
+                "client's own statement and names no number of steps and nothing of " +
                 "the writer. Present only when a segment of the page has it; the same for owner " +
                 "and teacher. Since 1.505.0.",
             },

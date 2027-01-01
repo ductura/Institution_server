@@ -17,6 +17,23 @@ const text = (value: string) => ({ type: "text", text: value, marks: [] });
 const doc = (nodes: unknown[]) => JSON.stringify({ schemaVersion: 1, nodes });
 const p = (value: string): CompareBlock => ({ kind: "paragraph", text: value });
 
+describe("a music block of v5 (§2.28)", () => {
+  const work = (fields: object) =>
+    JSON.stringify({
+      schemaVersion: 5,
+      sources: [],
+      nodes: [{ type: "music", id: ID, notation: "abc", source: "X:1\nK:C", ...fields }],
+    });
+
+  it("is shown as its caption, notation and source, so a change of any is a difference", () => {
+    const before = blocksOf(work({}))!;
+    expect(before).toStrictEqual([p("abc\nX:1\nK:C")]);
+    expect(blocksOf(work({ caption: "Ljestvica" }))).toStrictEqual([p("Ljestvica\nabc\nX:1\nK:C")]);
+    for (const fields of [{ caption: "A" }, { notation: "musicxml" }, { source: "X:2" }])
+      expect(JSON.stringify(diffBlocks(before, blocksOf(work(fields))!))).toContain('"added"');
+  });
+});
+
 describe("blocksOf", () => {
   it("reads every block kind in order, text children joined", () => {
     expect(
@@ -48,6 +65,16 @@ describe("blocksOf", () => {
         ]),
       ),
     ).toStrictEqual([p("Prije poslije")]);
+  });
+
+  it("reads a line break of v5 as a line feed, so putting one in is a change", () => {
+    const of = (...children: unknown[]) =>
+      blocksOf(
+        JSON.stringify({ schemaVersion: 5, nodes: [{ type: "paragraph", id: ID, children }] }),
+      );
+    expect(of(text("Prije"), { type: "hardBreak" }, text("poslije"))).toStrictEqual([
+      p("Prije\nposlije"),
+    ]);
   });
 
   it("shows every block of v4 and v5 with no kind of its own as text, one block for one node", () => {
@@ -443,7 +470,7 @@ describe("another picture is a difference", () => {
   });
   const work = (node: object) =>
     JSON.stringify({
-      schemaVersion: 4,
+      schemaVersion: "usageRight" in node || "license" in node ? 5 : 4,
       nodes: [{ type: "paragraph", id: id(1), children: [text("Prije")] }, node],
       sources: [],
     });
@@ -477,9 +504,57 @@ describe("another picture is a difference", () => {
       { type: "paragraph", id: id(2), children: [] },
       replaced,
     ],
+    [
+      "with another usage right",
+      image("a", { usageRight: "own" }),
+      image("a", { usageRight: "licence" }),
+      replaced,
+    ],
+    ["with a usage right added", image("a"), image("a", { usageRight: "own" }), replaced],
+    [
+      "with another licence",
+      image("a", { license: "CC0" }),
+      image("a", { license: "CC BY" }),
+      replaced,
+    ],
+    ["with a licence added", image("a"), image("a", { license: "CC0" }), replaced],
     ["and not the same picture", image("a", titled), image("a", titled), same],
     ["and not its width", image("a"), { ...image("a"), widthPercent: 50 }, same],
   ])("%s", (_, before, after, expected) => {
     expect(changesOf(before, after)).toStrictEqual(expected);
+  });
+});
+
+describe("the border of a table in a structured block", () => {
+  it.each([
+    ["noVertical", { lineStyle: "noVertical" }],
+    ["none", { tableBorder: "none" }],
+    ["outer", { tableBorder: "outer" }],
+    ["three", { tableBorder: "three" }],
+  ])("writes %s without widening the published `lineStyle`", (lineStyle, expected) => {
+    const document = {
+      schemaVersion: 5,
+      nodes: [
+        {
+          type: "table",
+          id: "00000000-0000-4000-8000-000000000001",
+          header: false,
+          landscape: false,
+          stripes: false,
+          rows: [["a"]],
+          lineStyle,
+        },
+      ],
+      sources: [],
+    };
+    const [block] = structuredBlocksOf(JSON.stringify(document))!.blocks;
+    expect(block).toEqual({
+      kind: "table",
+      header: false,
+      landscape: false,
+      stripes: false,
+      rows: [["a"]],
+      ...expected,
+    });
   });
 });

@@ -5,7 +5,11 @@ import { expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
-import { createWorkPdfRoute, createWorkPdfWithUncitedRoute } from "./index.ts";
+import {
+  createWorkPdfChoiceRoute,
+  createWorkPdfRoute,
+  createWorkPdfWithUncitedRoute,
+} from "./index.ts";
 import { readPdfSource, type PdfSource } from "./read-source.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
@@ -78,6 +82,8 @@ function sourceReader(
         expect(args).toEqual(["demo-work", "s1"]);
         return [{ printVersion: 1 }];
       }
+      if (sql.includes("app.work_chosen_citation_style("))
+        return [{ outcome: "found", style: "ieee", own: null }];
       expect(args).toEqual(["demo-work"]);
       // The style of the citations, as a teacher reads it; the student's is in format.test.ts.
       if (sql.includes("app.work_submission_citation_styles("))
@@ -118,6 +124,7 @@ it("uses the owner's assignment profile for saved and submitted work", async () 
     kind: "submitted",
     faculty: { profileId: "agr-diplomski" },
     citationStyle: "apa",
+    workCitationStyle: { id: null, family: "ieee", confirmed: true },
   });
 });
 
@@ -183,6 +190,8 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       student: "Demo Student",
       faculty: null,
       citationStyle: "fpzg",
+      workCitationStyle: { id: null, family: null, confirmed: false },
+      printVersion: 1,
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -272,6 +281,8 @@ function teacherReader(
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
+    if (sql.includes("app.work_chosen_citation_style("))
+      return [{ outcome: "found", style: null, own: null }];
     expect(sql).toContain("app.work_export_format(");
     return [{ outcome: "found", mode: "free", profileId: null }];
   }
@@ -297,6 +308,8 @@ it("gives the teacher the stored version, without a name", async () => {
     student: "",
     faculty: null,
     citationStyle: "apa",
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
   });
 });
 
@@ -412,6 +425,8 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
           student: "Demo Student",
           faculty: null,
           citationStyle: "apa",
+          workCitationStyle: { id: null, family: null, confirmed: false },
+          printVersion: 1,
         },
   );
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -440,6 +455,121 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
     expect((await get(unknown)).status).toBe(422);
     expect((await get(unknown, NO_ACCESS)).status).toBe(404);
     expect(convert).toHaveBeenCalledTimes(3);
+  } finally {
+    await running.close();
+  }
+});
+
+it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB-115)", async () => {
+  const body = JSON.stringify({
+    schemaVersion: 5,
+    sources: [],
+    nodes: [
+      {
+        type: "paragraph",
+        id: "00000000-0000-4000-8000-000000000001",
+        children: [
+          {
+            type: "text",
+            text: "Izmišljeni tekst.",
+            marks: [{ type: "highlight", color: "#ffee00" }],
+          },
+        ],
+      },
+    ],
+  });
+  const read = vi.fn(async (): Promise<PdfSource> => ({
+    status: "found",
+    kind: "saved",
+    body,
+    title: "Demo",
+    institution: "demo",
+    student: "Demo Student",
+    faculty: null,
+    citationStyle: "apa",
+    printVersion: 1,
+    workCitationStyle: { id: null, family: null, confirmed: false },
+  }));
+  const convert = vi.fn(async (_docx: Buffer) => PDF);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute(read, convert), createWorkPdfChoiceRoute(read, convert)],
+  });
+  const path = `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf`;
+  const marked = async (rest: string) => {
+    const answer = await fetch(`${path}${rest}`, {
+      headers: { cookie: `__Host-ductus_session=${OWNER}` },
+    });
+    expect(answer.status, rest).toBe(200);
+    return convert.mock.lastCall![0].includes('w:fill="ffee00"');
+  };
+  try {
+    expect(await marked("")).toBe(true);
+    expect(await marked("/choice")).toBe(true);
+    expect(await marked("/choice?highlights=keep")).toBe(true);
+    expect(await marked("/choice?highlights=none")).toBe(false);
+    const calls = read.mock.calls.length;
+    for (const rest of ["?highlights=no", "?format=pdf"]) {
+      const answer = await fetch(`${path}/choice${rest}`, {
+        headers: { cookie: `__Host-ductus_session=${OWNER}` },
+      });
+      expect(answer.status, rest).toBe(422);
+    }
+    expect(read).toHaveBeenCalledTimes(calls);
+  } finally {
+    await running.close();
+  }
+});
+
+it("keeps the hash of a PDF issued from the submitted text, and only of that (R-94)", async () => {
+  const found = {
+    status: "found",
+    body: BODY,
+    title: "Demo",
+    institution: "demo",
+    student: "",
+    faculty: null,
+    citationStyle: "fpzg",
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
+  } as const;
+  const read = vi.fn(async (token: string): Promise<PdfSource> => {
+    if (token === STALE) return { ...found, kind: "submitted", hash: sha("drugi tekst") };
+    return { ...found, kind: token === OWNER ? "saved" : "submitted", hash: sha(BODY) };
+  });
+  const issued = vi.fn(async (token: string) => {
+    if (token === ENDED) throw new Error("izmišljeni kvar baze");
+  });
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute, createWorkPdfWithUncitedRoute, createWorkPdfChoiceRoute].map(
+      (create) => create(read, async () => PDF, undefined, issued),
+    ),
+  });
+  const get = (token: string, tail = "") =>
+    fetch(
+      `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf${tail}`,
+      { headers: { cookie: `__Host-ductus_session=${token}` } },
+    );
+  try {
+    expect((await get(OWNER)).status).toBe(200);
+    expect((await get(STALE)).status).toBe(503);
+    expect(issued).not.toHaveBeenCalled();
+    for (const tail of ["", "/with-uncited?uncited=all", "/choice?highlights=none"]) {
+      expect((await get(MENTOR, tail)).status).toBe(200);
+      expect(issued).toHaveBeenLastCalledWith(MENTOR, "demo-work", sha(BODY), sha(PDF));
+    }
+    expect(issued).toHaveBeenCalledTimes(3);
+    // The record is not a condition of the download.
+    const kept = await get(ENDED);
+    expect(kept.status).toBe(200);
+    expect(await kept.json()).toMatchObject({ outputSha256: sha(PDF) });
   } finally {
     await running.close();
   }

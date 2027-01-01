@@ -73,6 +73,8 @@ function textOf(node: DocumentNode): string | undefined {
       return node.children.map((child) => textOf(child) ?? "").join("\n");
     case "formula":
       return node.tex;
+    case "music":
+      return node.caption ?? node.source.replace(/\r\n?/gu, "\n");
     case "table":
     case "image":
       return node.title ?? "";
@@ -85,7 +87,8 @@ function textOf(node: DocumentNode): string | undefined {
  * What a comment on the node quotes: the first 500 code points of its text.
  * A text block gives its text (a citation, a footnote and other atoms add
  * nothing, as for a text anchor), a box its paragraphs on separate lines, a
- * formula its source and a table or an image its title, or nothing. undefined
+ * formula its source, a music block its caption or else its source, and a table
+ * or an image its title, or nothing. undefined
  * for a node that is not in the text and for a page break, which takes no
  * comment.
  */

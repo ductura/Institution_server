@@ -6,12 +6,16 @@
 import {
   freezeExportSnapshot,
   validateVersionedDocument,
+  withoutHighlights,
   type ExportCitations,
   type ExportSnapshot,
   type RichDocument,
 } from "../../domain/index.ts";
+import { abbreviationList, type Abbreviation } from "./abbreviation-list.ts";
+import { captionLists, type CaptionListKind } from "./caption-lists.ts";
 import type { ExportImages } from "./image.ts";
 import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
+import { placeComments, type CommentsInput } from "./comments.ts";
 import { buildExportModel, type ExportLabels } from "./model.ts";
 
 /** The snapshot of a version stays valid for a day after the version was stored (as the Merlin link, C-16). */
@@ -28,12 +32,25 @@ export type WorkDocxInput = {
   readonly pageSetup?: PageSetup;
   /** How the citations of the work are printed; there is no default (DAN-1678). */
   readonly citations: ExportCitations;
+  /** ED-POB-115: "none" leaves out the colors of the marker. */
+  readonly highlights?: "none";
+  /**
+   * ED-POB-58: the comments to print in Word at their places. They are not in the snapshot, which
+   * names the text: with them the same snapshotSha256 may come with other bytes.
+   */
+  readonly comments?: CommentsInput;
+  /** ED-POB-129-SRV: the lists of captions to print; none when absent. */
+  readonly lists?: readonly CaptionListKind[];
+  /** ED-POB-51-SRV: the abbreviations to print; no list when absent or empty. */
+  readonly abbreviations?: readonly Abbreviation[];
 };
 
 export type WorkDocx =
   | {
       readonly status: "rendered";
       readonly bytes: Uint8Array;
+      /** The DOCX for the PDF converter, when asked for. */
+      converterBytes?: Uint8Array;
       readonly snapshotSha256: string;
     }
   /** The stored text is not a document the export reads; the reason is a closed code. */
@@ -75,6 +92,7 @@ export function freezeWorkSnapshot(
     },
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
     citations: input.citations,
+    ...(input.highlights === undefined ? {} : { highlights: input.highlights }),
   });
   return { status: "frozen", snapshot };
 }
@@ -83,11 +101,16 @@ export function freezeWorkSnapshot(
  * The frozen style is the only one the files print: a snapshot without it has no citations, or was
  * asked for a legacy export.
  */
-export function citationsOf({ citationStyle, uncitedSources }: ExportSnapshot): ExportCitations {
+export function citationsOf({
+  citationStyle,
+  citationSpec,
+  uncitedSources,
+}: ExportSnapshot): ExportCitations {
   if (citationStyle === undefined) return { kind: "legacy" };
   return {
     kind: "styled",
     style: citationStyle,
+    ...(citationSpec === undefined ? {} : { spec: citationSpec }),
     ...(uncitedSources === undefined ? {} : { uncited: uncitedSources }),
   };
 }
@@ -95,7 +118,15 @@ export function citationsOf({ citationStyle, uncitedSources }: ExportSnapshot): 
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderFrozen(frozen.snapshot, input.labels);
+  return renderFrozen(
+    frozen.snapshot,
+    input.labels,
+    undefined,
+    input.lists,
+    undefined,
+    input.comments,
+    input.abbreviations,
+  );
 }
 
 export type WorkImageLoader = (
@@ -108,7 +139,15 @@ export async function renderWorkDocxWithImages(
 ): Promise<WorkDocx> {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderSnapshotDocx(frozen.snapshot, input.labels, load);
+  return renderSnapshotDocx(
+    frozen.snapshot,
+    input.labels,
+    load,
+    input.lists,
+    undefined,
+    input.comments,
+    input.abbreviations,
+  );
 }
 
 /** One validated snapshot and one set of verified bindings for DOCX and PDF. */
@@ -116,6 +155,10 @@ export async function renderSnapshotDocx(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   load?: WorkImageLoader,
+  lists?: readonly CaptionListKind[],
+  aligns?: "matrix",
+  comments?: CommentsInput,
+  abbreviations?: readonly Abbreviation[],
 ): Promise<Extract<WorkDocx, { status: "rendered" }>> {
   const bindings = snapshot.document.nodes.flatMap((n) =>
     n.type === "image" && n.attachmentId && n.attachmentSha256
@@ -123,24 +166,51 @@ export async function renderSnapshotDocx(
       : [],
   );
   const images = bindings.length ? await load?.(bindings) : undefined;
-  return renderFrozen(snapshot, labels, images);
+  const rendered = renderFrozen(
+    snapshot,
+    labels,
+    images,
+    lists,
+    undefined,
+    comments,
+    abbreviations,
+  );
+  if (!aligns) return rendered;
+  // The same images and snapshot; only how aligned formulas are written differs.
+  const converter = renderFrozen(snapshot, labels, images, lists, aligns, comments, abbreviations);
+  return { ...rendered, converterBytes: converter.bytes };
 }
 
 function renderFrozen(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   images?: ExportImages,
+  asked: readonly CaptionListKind[] = [],
+  aligns?: "matrix",
+  comments?: CommentsInput,
+  abbreviations: readonly Abbreviation[] = [],
 ): Extract<WorkDocx, { status: "rendered" }> {
-  const document = snapshot.document as RichDocument;
-  const model = buildExportModel(
+  const stored = snapshot.document as RichDocument;
+  const document = snapshot.highlights === "none" ? withoutHighlights(stored) : stored;
+  const plain = buildExportModel(
     document,
     labels,
     citationsOf(snapshot),
     snapshot.pageSetup.layout,
   );
+  const model = comments ? placeComments(plain, document, comments) : plain;
   return {
     status: "rendered",
-    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
+    bytes: renderDocx(
+      model,
+      snapshot.cover,
+      snapshot.pageSetup,
+      images,
+      undefined,
+      captionLists(model.blocks, asked, labels.lists),
+      aligns,
+      abbreviationList(abbreviations, labels.abbreviations),
+    ),
     snapshotSha256: snapshot.sha256,
   };
 }

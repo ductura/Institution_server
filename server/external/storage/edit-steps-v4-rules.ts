@@ -3,12 +3,14 @@ import {
   Schema,
   type MarkSpec,
   type Node as PmNode,
+  type NodeSpec,
   type ResolvedPos,
 } from "@tiptap/pm/model";
 import { Step } from "@tiptap/pm/transform";
 
 import {
   BLOCK_ATOM_TYPES_V4,
+  BLOCK_ATOM_TYPES_V5,
   CITATION_ADDED_FIELDS_V5,
   LAYOUT_BLOCKS,
   LAYOUT_BLOCK_TYPES,
@@ -23,6 +25,7 @@ import {
   MAX_DOCUMENT_SOURCES,
   parseEditSteps,
   validateVersionedDocument,
+  type CanonicalDocumentV5,
   type DocumentCover,
   type DocumentNodeV5,
   type DocumentSourceV5,
@@ -32,11 +35,14 @@ import {
   type EditStepSliceV5,
   type EditStepV5,
   type EvidenceEventV5,
+  type FormulaMacro,
+  type ParagraphStyle,
   type InlineNodeV5,
   type JcsJsonValue,
   type MarkV5,
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_FORMULA_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
 } from "../../domain/index.ts";
@@ -87,16 +93,20 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  *      v4, every block has an id and no id repeats (`toCanonical`).
  *
  * The cover changes only by `coverSet` (§9 t. 7), whose old cover is a claim
- * like a removed range; sources change by `sourceSet` and `sourceRemove` as in
- * v2. Marks never stay on an atom (v2 and v3 §3.1), and a code block takes
- * only `paste` and `imported` (§4.2), which ProseMirror itself enforces.
+ * like a removed range, and the paragraph styles and the macros of v5 only by
+ * `paragraphStylesSet` and `formulaMacrosSet` alike; sources change by `sourceSet`
+ * and `sourceRemove` as in v2. Marks never stay on an atom (v2 and v3 §3.1),
+ * and a code block takes only `paste` and `imported` (§4.2), which ProseMirror
+ * itself enforces.
  */
 
-/** The state a v4 replay carries: the ProseMirror document, the sources and the cover. */
+/** The state a v4 replay carries: the ProseMirror document, the sources, the cover, and the paragraph styles and macros of v5. */
 export type EditStepsV4Document = {
   readonly doc: PmNode;
   readonly sources: readonly DocumentSourceV5[];
   readonly cover: DocumentCover | null;
+  readonly paragraphStyles: readonly ParagraphStyle[] | null;
+  readonly formulaMacros: readonly FormulaMacro[] | null;
 };
 
 /**
@@ -130,8 +140,14 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
-  image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+  image: ["alt", "chartSource", "group", "license", "usageRight", "wrap"],
+  table: [
+    "columnWidths",
+    ...TABLE_LOOK_FIELDS,
+    ...TABLE_CELL_ALIGN_FIELDS,
+    ...TABLE_NOTE_FIELDS,
+    ...TABLE_FORMULA_FIELDS,
+  ],
 };
 
 /** Fields that came into a client's schema together, all or none. */
@@ -140,13 +156,18 @@ const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
 const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
 const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
 const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const IMAGE_USAGE: FieldGroup = [["image"], ["usageRight"]];
+const IMAGE_LICENSE: FieldGroup = [["image"], ["license"]];
+const IMAGE_GROUP: FieldGroup = [["image"], ["group"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const TABLE_NOTE: FieldGroup = [["table"], TABLE_NOTE_FIELDS];
+const TABLE_FORMULA: FieldGroup = [["table"], TABLE_FORMULA_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
+const PARAGRAPH_STYLE: FieldGroup = [["paragraph"], ["style"]];
 /** The five fields a citation had before `purpose`. */
 const CITATION_SOURCES: FieldGroup = [
   ["citation"],
@@ -154,8 +175,12 @@ const CITATION_SOURCES: FieldGroup = [
 ];
 const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
 const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].map(
-  ([block, fields]) => [[block], fields],
+  ([block, fields]) => [[block], fields.filter((field) => field !== "appendix")],
 );
+/** `appendix` of a heading (§2.29) came after all the others. */
+const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
+
+const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
 
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
@@ -168,11 +193,33 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * together) with it or after it: a schema that has them lacks nothing but
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
- * fields of lists and sections. The lines and the note of a table
- * come after all of these, or before any of `layout`, the fields of lists and sections and
- * `purpose`. A field added to v5 gets its own entries here, not a choice with
- * every other one.
+ * fields of lists and sections. The `style` of a paragraph comes after all of these but
+ * `purpose`. The lines and the note of a table come after the fields of lists, and before or
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`.
+ * A field `group` of an image and `appendix` of a heading came later, each on its own, so
+ * each entry also stands with and without them. A field added to v5 after these goes to
+ * `OMITTED_WHILE_UNUSED` and `ADDED_LACKED`, not into this list: a choice with every entry
+ * would double the forms, and each one tried counts as work.
  */
+/**
+ * Fields of v5 that today's editor writes only where the range holds a value of one (web
+ * `withoutUnusedKeptAttrs`), with its schema otherwise whole but for `content` of a footnote.
+ */
+const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS];
+const OMITTED_WHILE_UNUSED = [APPENDIX, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
+/**
+ * What a schema may lack of `ADDED_WHILE_UNUSED`, in the order the passes over the older
+ * schemas are tried: all of them or none, then a schema from between, which has `usageRight`,
+ * then `license` too, then also the further fields of a code block.
+ */
+const ADDED_LACKED: readonly (readonly FieldGroup[])[] = [
+  ADDED_WHILE_UNUSED,
+  [],
+  ADDED_WHILE_UNUSED.slice(1),
+  ADDED_WHILE_UNUSED.slice(2),
+  [TABLE_FORMULA],
+];
+
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
 /** What a schema that has every earlier field may still lack beside `purpose`. */
@@ -181,7 +228,9 @@ const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
   [...LISTS_AND_SECTIONS],
   [],
 ];
-const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
+export const LACKED_BY_CLIENTS: Readonly<
+  Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>
+> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
     ...[NEWEST_V5, [TABLE_CELL_ALIGN], [CITATION_SOURCES], []].flatMap((lacked) => [
@@ -196,9 +245,18 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .concat([[...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, CITATION_PURPOSE])
     .concat(WITHOUT_PURPOSE)
+    .map((lacked) => [...lacked, PARAGRAPH_STYLE])
+    .concat([[CITATION_PURPOSE], []])
     .map((lacked) => [...lacked, TABLE_NOTE])
-    .concat(WITHOUT_PURPOSE.flatMap((lacked) => [[...lacked, CITATION_PURPOSE], lacked]))
-    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+    .concat(
+      [...WITHOUT_PURPOSE.map((lacked) => [...lacked, PARAGRAPH_STYLE]), []].flatMap((lacked) => [
+        [...lacked, CITATION_PURPOSE],
+        lacked,
+      ]),
+    )
+    .flatMap((lacked) => [[...lacked, IMAGE_GROUP], lacked])
+    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
+    .flatMap((lacked) => [[...lacked, APPENDIX], lacked]),
 };
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -227,7 +285,9 @@ export function editStepsV5Schema(): Schema {
 }
 
 /** The marks v5 adds, where `MARK_V5_ORDER` has them; `underline` and `underlineStyle` exclude each other (§3). */
-const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, MarkSpec>>> = {
+const MARKS_V5: Readonly<
+  Record<"afterUnderline" | "afterSub" | "afterLink", Record<string, MarkSpec>>
+> = {
   afterUnderline: {
     underlineStyle: {
       attrs: { style: {}, color: { default: null } },
@@ -239,6 +299,16 @@ const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, Ma
   afterSub: {
     textColor: { attrs: { color: {} } },
     letterSpacing: { attrs: { twips: {} } },
+  },
+  afterLink: {
+    indexTerm: {
+      attrs: {
+        term: { default: null },
+        sub: { default: null },
+        see: { default: null },
+        seeAlso: { default: null },
+      },
+    },
   },
 };
 
@@ -257,6 +327,10 @@ function richSchema(version: RichSchemaVersion): Schema {
       ...optional(name === "citation" ? added(name) : []),
     ]),
   });
+  // The line break has no attributes and no marks (v5 §2.23).
+  const lineBreak: Record<string, NodeSpec> = v5
+    ? { hardBreak: { group: "inline", inline: true, atom: true } }
+    : {};
   const layout = v5 ? ["layout"] : [];
   const own = (type: string) => (v5 ? (LIST_AND_SECTION_FIELDS.get(type) ?? []) : []);
   const textBlock = (content: string, opt: readonly string[] = []) => ({
@@ -269,17 +343,23 @@ function richSchema(version: RichSchemaVersion): Schema {
     atom: true,
     attrs: attrsOf(req, opt),
   });
+  // A block only v5 has (v5 §2.28).
+  const music: Record<string, NodeSpec> = v5
+    ? { music: blockAtom(["notation", "source"], ["caption"]) }
+    : {};
   const schema = new Schema({
     topNode: "doc",
     nodes: {
       doc: { content: "block+" },
       paragraph: textBlock(
         "inline*",
-        v5 ? ["align", "indent", "variantGroup", ...layout, ...own("paragraph")] : ["variantGroup"],
+        v5
+          ? ["align", "indent", "variantGroup", ...layout, ...own("paragraph"), "style"]
+          : ["variantGroup"],
       ),
       heading: {
         group: "block",
-        content: "text*",
+        content: v5 ? "(text | hardBreak)*" : "text*",
         attrs: attrsOf(["level"], [...layout, ...own("heading")]),
       },
       bulletItem: textBlock(
@@ -292,7 +372,11 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       quote: textBlock("inline*", layout),
       codeBlock: {
-        ...textBlock("text*", ["caption", "language"]),
+        ...textBlock("text*", [
+          "caption",
+          "language",
+          ...(v5 ? ["highlightLines", "origin", "role"] : []),
+        ]),
         code: true,
         marks: "paste imported",
       },
@@ -307,11 +391,13 @@ function richSchema(version: RichSchemaVersion): Schema {
         ["align", "landscape", "widthPercent"],
         ["attachmentId", "attachmentSha256", "crop", "source", "title", ...added("image")],
       ),
+      ...music,
       text: { group: "inline" },
       citation: inlineAtom("citation"),
       footnote: inlineAtom("footnote"),
       crossReference: inlineAtom("crossReference"),
       inlineFormula: inlineAtom("inlineFormula"),
+      ...lineBreak,
     },
     marks: {
       bold: {},
@@ -324,6 +410,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       highlight: { attrs: { color: {} } },
       lang: { attrs: { lang: {} } },
       link: { attrs: { href: {} } },
+      ...(v5 ? MARKS_V5.afterLink : {}),
       paste: { attrs: { pasteId: {}, sourceId: { default: null } } },
       imported: {},
     },
@@ -384,7 +471,12 @@ function sliceToPm(schema: Schema, slice: EditStepSliceV5): Record<string, unkno
   };
 }
 
-type ContentStep = Exclude<EditStepV5, { stepType: "sourceSet" | "sourceRemove" | "coverSet" }>;
+type ContentStep = Exclude<
+  EditStepV5,
+  {
+    stepType: "sourceSet" | "sourceRemove" | "coverSet" | "paragraphStylesSet" | "formulaMacrosSet";
+  }
+>;
 
 /** The step in ProseMirror's JSON: without `removedSha256`, every attribute written. */
 function stepToPm(schema: Schema, step: ContentStep): Record<string, unknown> {
@@ -484,21 +576,28 @@ export function* olderRemovedRangeForms(
   collect(range.content);
   const absent: FieldGroup[] = [];
   const valued = new Set<FieldGroup>();
-  for (const group of new Set(LACKED_BY_CLIENTS[version].flat())) {
+  const omitted = version === 5 ? OMITTED_WHILE_UNUSED : [];
+  for (const group of new Set([...LACKED_BY_CLIENTS[version].flat(), ...omitted])) {
     const attrs = nodes.flatMap((node) => attrsWith(group, node));
     if (attrs.length === 0) continue;
     if (attrs.every((own) => group[1].every((field) => own[field] === null))) absent.push(group);
     else valued.add(group);
   }
-  // Bit i set: group i of `absent` is left out. A schema without a field the
-  // range has a value of did not sign it.
-  const forms = new Set(
-    LACKED_BY_CLIENTS[version]
-      .filter((lacked) => !lacked.some((group) => valued.has(group)))
-      .map((lacked) =>
-        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
-      ),
-  );
+  // Bit i set: group i of `absent` is left out.
+  const bitsOf = (lacked: readonly FieldGroup[]) =>
+    absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0);
+  const forms = new Set<number>();
+  // Today's editor is tried first.
+  const unused = bitsOf(omitted);
+  if (unused !== 0) forms.add(unused | bitsOf([FOOTNOTE_CONTENT])).add(unused);
+  // Then each older schema. A schema without a field the range has a value of did not sign it.
+  const older = LACKED_BY_CLIENTS[version]
+    .filter((lacked) => !lacked.some((group) => valued.has(group)))
+    .map(bitsOf);
+  for (const added of version === 5 ? ADDED_LACKED : [[]]) {
+    const bits = bitsOf(added);
+    for (const form of older) forms.add(form | bits);
+  }
   forms.delete(0);
   if (forms.size === 0) return;
   const parts = rangeParts(range, absent);
@@ -668,7 +767,7 @@ function* checkReplace(
     only !== null &&
     !slice.openStart &&
     !slice.openEnd &&
-    BLOCK_ATOM_TYPES_V4.has(only.type) &&
+    BLOCK_ATOM_TYPES_V5.has(only.type) &&
     only.attrs.nodeId !== null
   ) {
     const old = document.nodeAt(step.from);
@@ -777,7 +876,8 @@ function normalizeSliceParagraphVariant(
   node: EditStepBlockV5 | EditStepInlineV5,
 ): EditStepBlockV5 | EditStepInlineV5 {
   if (!("attrs" in node)) return node;
-  const { variantGroup, level, listStyle, start, align, indent, layout, ...attrs } = node.attrs;
+  const { variantGroup, level, listStyle, start, align, indent, layout, style, ...attrs } =
+    node.attrs;
   const paragraph = node.type === "paragraph";
   const dropVariant = paragraph && variantGroup === null;
   // The optional list level (§2.3) comes back the same way.
@@ -787,6 +887,8 @@ function normalizeSliceParagraphVariant(
   // And so do a v5 paragraph's alignment and indent (v5 §9 t. 1).
   const dropAlign = paragraph && align === null;
   const dropIndent = paragraph && indent === null;
+  // And its `style` (v5 §2.24).
+  const dropStyle = paragraph && style === null;
   // And the `layout` of a text block (v5 §2.18).
   const dropLayout = LAYOUT_BLOCK_TYPES.has(node.type) && layout === null;
   // And its fields of §2.19 to §2.22.
@@ -804,6 +906,7 @@ function normalizeSliceParagraphVariant(
       ...(dropAlign || align === undefined ? {} : { align }),
       ...(dropIndent || indent === undefined ? {} : { indent }),
       ...(dropLayout || layout === undefined ? {} : { layout }),
+      ...(dropStyle || style === undefined ? {} : { style }),
     },
     ...(node.content && { content: node.content.map(normalizeSliceParagraphVariant) }),
   };
@@ -868,21 +971,22 @@ function* applySourceStep(
 }
 
 /**
- * §9 t. 7: the old cover is a claim over its JCS, like a replaced source; a
- * step that changes nothing (the same cover, or no cover removed) is refused.
+ * §9 t. 7, and v5 §9 for the paragraph styles and the macros: the old value (a cover, a
+ * list of paragraph styles or of macros) is a claim over its JCS, like a replaced source; a step that changes
+ * nothing (the same value, or none removed) is refused.
  */
-function* applyCoverStep(
-  cover: DocumentCover | null,
-  step: Extract<EditStepV5, { stepType: "coverSet" }>,
-): Generator<RemovedRangeClaim, DocumentCover | null, void> {
-  const next = step.cover ?? null;
-  if (cover === null) {
+function* applyWholeValueStep<TValue extends object>(
+  current: TValue | null,
+  next: TValue | null,
+  step: Extract<EditStepV5, { stepType: "coverSet" | "paragraphStylesSet" | "formulaMacrosSet" }>,
+): Generator<RemovedRangeClaim, TValue | null, void> {
+  if (current === null) {
     if ("removedSha256" in step) refuse("removed_range_record");
     if (next === null) refuse("not_canonical");
     return next;
   }
   if (!("removedSha256" in step)) refuse("removed_range_record");
-  const old = jcs(cover);
+  const old = jcs(current);
   yield { canonical: old, recorded: step.removedSha256 };
   if (next !== null && jcs(next) === old) refuse("not_canonical");
   return next;
@@ -904,7 +1008,7 @@ const BLOCK_AND_ATOM_TYPES = [
 /** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
-  [5, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V5_ORDER])],
+  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", "music", ...MARK_V5_ORDER])],
 ]);
 
 const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
@@ -912,7 +1016,7 @@ const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 /**
  * As in v1 to v3 (F-150): true when the refused steps name a node or mark type
  * this replayer knows nowhere, so the event uses content of a later format.
- * Attribute values, a source record and a cover are skipped.
+ * Attribute values, a source record, a cover, the paragraph styles and the macros are skipped.
  */
 function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
   const pending: unknown[] = [steps];
@@ -926,6 +1030,8 @@ function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
         key === "value" ||
         key === "source" ||
         key === "cover" ||
+        key === "paragraphStyles" ||
+        key === "formulaMacros" ||
         own === undefined ||
         !("value" in own)
       )
@@ -971,20 +1077,28 @@ function* runRichEditSteps(
   if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
     refuse("lekta_range");
   }
-  let { doc, sources, cover } = state;
+  let { doc, sources, cover, paragraphStyles, formulaMacros } = state;
   for (const step of parsed.steps) {
     yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
       sources = yield* applySourceStep(sources, step);
     } else if (step.stepType === "coverSet") {
-      cover = yield* applyCoverStep(cover, step);
+      cover = yield* applyWholeValueStep(cover, step.cover ?? null, step);
+    } else if (step.stepType === "paragraphStylesSet") {
+      paragraphStyles = yield* applyWholeValueStep(
+        paragraphStyles,
+        step.paragraphStyles ?? null,
+        step,
+      );
+    } else if (step.stepType === "formulaMacrosSet") {
+      formulaMacros = yield* applyWholeValueStep(formulaMacros, step.formulaMacros ?? null, step);
     } else {
       const before = doc;
       doc = yield* applyContentStep(schema, before, step);
       yield stepWork(before, doc, step.stepType);
     }
   }
-  return { doc, sources, cover };
+  return { doc, sources, cover, paragraphStyles, formulaMacros };
 }
 
 // --- the document and ProseMirror's document --------------------------------
@@ -1047,8 +1161,14 @@ function loadRichDocument(version: RichSchemaVersion, canonical: JcsJsonValue) {
     content: (valid.doc.nodes as DocumentNodeV5[]).map((node) => documentBlockToPm(schema, node)),
   });
   doc.check();
-  const { sources, cover } = valid.doc as { sources: DocumentSourceV5[]; cover?: DocumentCover };
-  return { doc, sources, cover: cover ?? null };
+  const { sources, cover, paragraphStyles, formulaMacros } = valid.doc as CanonicalDocumentV5;
+  return {
+    doc,
+    sources,
+    cover: cover ?? null,
+    paragraphStyles: paragraphStyles ?? null,
+    formulaMacros: formulaMacros ?? null,
+  };
 }
 
 /** A node's attributes in the document form: every `null` left out, keys sorted. */
@@ -1117,6 +1237,8 @@ function richCanonical(version: RichSchemaVersion, state: EditStepsV4Document): 
     nodes,
     sources: state.sources,
     ...(state.cover === null ? {} : { cover: state.cover }),
+    ...(state.paragraphStyles === null ? {} : { paragraphStyles: state.paragraphStyles }),
+    ...(state.formulaMacros === null ? {} : { formulaMacros: state.formulaMacros }),
   });
   if (!valid.ok || valid.doc.schemaVersion !== version) {
     refuse("invalid_document");

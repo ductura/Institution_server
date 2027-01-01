@@ -7,13 +7,6 @@ export {
   isInternalOrigin,
 } from "./config.ts";
 export {
-  createDictationLimits,
-  DICTATION_BUSY_RETRY_SECONDS,
-  DICTATION_RUNNING_MAX,
-  type DictationLimits,
-  type DictationPlace,
-} from "./limits.ts";
-export {
   createSpeechRecognizer,
   type Recognition,
   RECOGNITION_TIMEOUT_MS,

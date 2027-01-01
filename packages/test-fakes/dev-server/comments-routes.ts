@@ -62,6 +62,19 @@ const draftsOf = (state: State) => {
   if (all === undefined) DRAFTS.set(state, (all = []));
   return all;
 };
+/** Whether the account has a draft that opens this thread on this work. */
+export const draftThread = (
+  state: State,
+  account: Account,
+  { documentId, threadId }: { documentId: string; threadId: string },
+): boolean =>
+  draftsOf(state).some(
+    (d) =>
+      d.authorId === account.id &&
+      d.documentId === documentId &&
+      d.threadId === threadId &&
+      d.position === 1,
+  );
 /** NF-N-SKUPNO-SRV: gives away every draft of the author on one work; how many were published. */
 export function publishDraftsOf(state: State, authorId: string, documentId: string): number {
   const drafts = draftsOf(state);
@@ -156,6 +169,9 @@ export const COMMENTS_HANDLERS: Handlers = {
         drafts: own.map(({ authorId: _author, documentId: _document, kind, ...draft }) => ({
           ...draft,
           kind: kind ?? null,
+          // OC-22: on the draft that opens the thread.
+          criterion:
+            draft.position === 1 ? (state.threadCriteria.get(draft.threadId) ?? null) : null,
         })),
       },
     };

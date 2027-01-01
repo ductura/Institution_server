@@ -112,6 +112,9 @@ SELECT bag_eq(
             -- SRV-BILJESKE-RAD (365): a note on a paragraph or a comment.
             ('collaboration.create_teacher_note_v2(text,text,jsonb,uuid,uuid)'),
             ('collaboration.list_teacher_notes_v2(text)'),
+            -- R-3 (576): a note on a step of the replay.
+            ('collaboration.create_teacher_step_note(text,text,text)'),
+            ('collaboration.list_teacher_notes_v3(text)'),
             ('collaboration.create_defence_question(text,text,jsonb)'),
             ('collaboration.list_defence_questions(text)'),
             ('collaboration.create_comment_template(text,text)'),
@@ -182,6 +185,7 @@ SELECT bag_eq(
             ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_expecting(text,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_with_key(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
+            ('collaboration.publish_assessment_explained(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text,jsonb,boolean)'),
             ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
             ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
             ('collaboration.hold_shown_submission(text,uuid)'),
@@ -227,6 +231,9 @@ SELECT bag_eq(
             ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
             ('collaboration.delete_self_note_key()'),
             ('collaboration.delete_self_note_key_checked(uuid,integer)'),
+            ('collaboration.list_work_sealed_hole_notes(text)'),
+            ('collaboration.put_work_sealed_hole_note(text,uuid,uuid,bytea,bytea)'),
+            ('collaboration.delete_work_sealed_hole_note(text,uuid)'),
             ('collaboration.send_revision(text,text)'),
             ('collaboration.create_suggestion(text,jsonb,text,text)'),
             ('collaboration.list_suggestions(text)'),
@@ -240,6 +247,8 @@ SELECT bag_eq(
             ('collaboration.put_work_plan_v(text,text,jsonb,jsonb,bigint)'),
             ('collaboration.get_work_plan_state(text)'),
             ('collaboration.put_work_plan_dues_v(text,text,jsonb,jsonb,jsonb,bigint)'),
+            ('collaboration.own_thread_to_resolve(uuid)'),
+            ('collaboration.resolve_own_thread(uuid,boolean)'),
             ('collaboration.confirm_comment_thread(uuid)'),
             ('collaboration.send_back_comment_thread(uuid,text)'),
             ('collaboration.add_comment_thread_place(text,uuid,jsonb)'),
@@ -248,6 +257,9 @@ SELECT bag_eq(
             ('collaboration.guard_shown_comment(text,bigint,boolean,text)'),
             ('collaboration.list_comments_v2(text)'),
             ('collaboration.list_comments_v3(text)'),
+            ('collaboration.list_comments_v4(text)'),
+            ('collaboration.list_comment_drafts_v2(text)'),
+            ('collaboration.set_comment_thread_criterion(text,uuid,integer,text)'),
             ('collaboration.create_placed_comment(text,text,jsonb,bigint,text)'),
             ('collaboration.record_comment_template_use(uuid)'),
             ('collaboration.list_comment_template_usage()'),
@@ -275,6 +287,8 @@ SELECT bag_eq(
             ('collaboration.save_student_studio(text,bigint,text)'),
             ('collaboration.list_version_notes(text,bigint,integer)'),
             ('collaboration.set_version_note(text,bigint,text)'),
+            ('collaboration.list_change_criteria(text,bigint,bigint)'),
+            ('collaboration.save_change_criterion(text,bigint,bigint,text,text)'),
             ('collaboration.read_work_defence(text)'),
             ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
             ('collaboration.read_work_prep(text)'),
@@ -329,7 +343,7 @@ SELECT bag_eq(
             ('collaboration.work_refs_hide(uuid)'),
             ('collaboration.shown_submission_refs(uuid,uuid[])'),
             ('collaboration.resolve_submission_ref(text,uuid)') $$,
-  'the web role executes exactly the six comment RPCs, the three consultation RPCs of 163 and its two answer RPCs (delete_comment from DAN-215), the two live RPCs of 051, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the eight RPCs of 201 (draft comments, publishing and review marks, the mark with its instant of 20261223360000) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the draft with a kind of 261 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321 and the seven teacher editor RPCs of 356 and the two reading-progress RPCs of 356 and the two version reading-progress RPCs of 384 and the two private-note RPCs of 357 and the two defence question RPCs of 357 and the four closing-review RPCs of 356 and the four closing-review package RPCs of 363 and the five text-note RPCs of 361 and the two anchored note RPCs of 367 and the four marked-plan RPCs of 364 and the three teacher confirmation RPCs of 385 and the two rubric-aid RPCs of 384 and the four anonymous grading RPCs of 420 and its two label RPCs of 428 and the two work label RPCs of 431, the four reference RPCs of 433 and the list form RPC of 434 and the two submission reference RPCs of 444 and the grade for a rubric version of 505');
+  'the web role executes exactly the six comment RPCs, the three consultation RPCs of 163 and its two answer RPCs (delete_comment from DAN-215), the two live RPCs of 051, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the eight RPCs of 201 (draft comments, publishing and review marks, the mark with its instant of 20261223360000) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the draft with a kind of 261 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321 and the seven teacher editor RPCs of 356 and the two reading-progress RPCs of 356 and the two version reading-progress RPCs of 384 and the two private-note RPCs of 357 and the two defence question RPCs of 357 and the four closing-review RPCs of 356 and the four closing-review package RPCs of 363 and the five text-note RPCs of 361 and the two anchored note RPCs of 367 and the four marked-plan RPCs of 364 and the three teacher confirmation RPCs of 385 and the two rubric-aid RPCs of 384 and the four anonymous grading RPCs of 420 and its two label RPCs of 428 and the two work label RPCs of 431, the four reference RPCs of 433 and the list form RPC of 434 and the two submission reference RPCs of 444 and the grade for a rubric version of 505 and the two student resolution RPCs of 572');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.oid IN ('collaboration.create_comment(text,text,jsonb)'::regprocedure,

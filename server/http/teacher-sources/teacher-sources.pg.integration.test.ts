@@ -175,6 +175,69 @@ it("answers as the closed contracts say, writes only as the holder and refuses t
     for (const token of [ANA, DORA])
       expect(await sources.guidanceRecords(token, DOC)).toEqual({ status: "not_found" });
 
+    // ED-FAK-04-SRV: a source of a later type is in the entries alone, and no older call reaches it.
+    const studentList = createWorkSources(withActor);
+    const added = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const caseLaw = { type: "caseLaw", title: "Izmišljena presuda", caseNumber: "Izm-1/2024" };
+    const before = await sources.guidanceRecords(MARKO, DOC);
+    const listed = [await studentList.list(ANA, Z1, null), await studentList.listRecords(ANA, Z1)];
+    await withActor(ANA, (tx) =>
+      tx.query(
+        "SELECT 1 FROM institution.save_work_source_entry($1::uuid, $2::jsonb, NULL, NULL, true, true)",
+        [Z1, JSON.stringify({ id: added, ...caseLaw })],
+      ),
+    );
+    const entries = await studentList.listEntries(ANA, Z1);
+    if (entries.status !== "read") throw new Error("entries");
+    const body = { sources: entries.sources };
+    expect(Value.Check(bodyOf("student.work-source-entries.get"), body)).toBe(true);
+    expect(entries.sources).toMatchObject([
+      { id: SOURCE, hasStyleRule: true },
+      { id: incomplete, hasStyleRule: true },
+      { id: added, record: caseLaw, missing: ["court", "decisionDate"], hasStyleRule: false },
+    ]);
+    const over = { ...record, id: added };
+    expect(await studentList.save(ANA, { assignmentId: Z1, record: over })).toEqual({
+      status: "not_found",
+    });
+    expect(await studentList.saveRecord(ANA, { assignmentId: Z1, record: over })).toEqual({
+      status: "not_found",
+    });
+    expect(await studentList.listEntries(ANA, Z1)).toEqual(entries);
+    expect([await studentList.list(ANA, Z1, null), await studentList.listRecords(ANA, Z1)]).toEqual(
+      listed,
+    );
+    expect(await sources.guidanceRecords(MARKO, DOC)).toEqual(before);
+    expect(await sources.guidance(MARKO, DOC)).toEqual(full);
+    const repeat = { ...record, id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", title: caseLaw.title };
+    expect(await studentList.importSource(ANA, { assignmentId: Z1, record: repeat })).toEqual({
+      status: "duplicate",
+      of: added,
+      by: "title",
+    });
+    for (const [token, writes] of [
+      [VESNA, true],
+      [MARKO, false],
+    ] as const) {
+      const guided = await sources.guidanceEntries(token, DOC);
+      if (guided.status !== "ok") throw new Error("guided");
+      expect(Value.Check(bodyOf("teacher.source-guidance-entries.get"), guided.value)).toBe(true);
+      expect(guided.value).toMatchObject({
+        canWrite: writes,
+        sources: [{ id: SOURCE, proofCount: 1 }, { id: incomplete }, { id: added, proofCount: 0 }],
+      });
+    }
+    for (const token of [ANA, DORA])
+      expect(await sources.guidanceEntries(token, DOC)).toEqual({ status: "not_found" });
+    expect(await studentList.listEntries(VESNA, Z1)).toEqual({ status: "not_found" });
+    // The one removal takes a source of every type.
+    expect(await studentList.remove(ANA, Z1, added)).toMatchObject({
+      status: "removed",
+    });
+    expect(await studentList.listEntries(ANA, Z1)).toMatchObject({
+      sources: [{ id: SOURCE }, { id: incomplete }],
+    });
+
     const course = await sources.putCourseSource(VESNA, K1, {
       record,
       doi: "10.1000/izmisljeno-2",

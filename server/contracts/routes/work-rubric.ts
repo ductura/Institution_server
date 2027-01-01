@@ -313,8 +313,31 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
 
 const PublicationId = Type.String({ pattern: UUID });
 
+// OC-8, OC-133: a text for one criterion. "Not applicable" is one of these, so it always has its
+// reason; a criterion without a text is not in the list.
+export const CriterionExplanation = closed({
+  criterionId: CriterionId,
+  explanation: Type.String({ minLength: 1, maxLength: 2000 }),
+  /** The criterion does not apply to this work; it then has no level. */
+  notApplicable: Type.Boolean(),
+});
+export type CriterionExplanation = Static<typeof CriterionExplanation>;
+
 export const AssessmentPublicationInput = closed({
   ...ExerciseRubricFields,
+  criterionExplanations: Type.Optional(
+    Type.Array(CriterionExplanation, {
+      maxItems: RUBRIC_MAX_CRITERIA,
+      description:
+        "OC-8: the teacher's own text for single criteria, each criterion at most once; notApplicable true says the criterion does not apply to this work, and it must then have no level. The student reads it under the criterion. An empty list is the same as no field.",
+    }),
+  ),
+  unassessedConfirmed: Type.Optional(
+    Type.Boolean({
+      description:
+        "OC-8: false refuses with 422 a publication in which a criterion has neither a level nor notApplicable; true says the teacher left it out on purpose. Without the field nothing is checked. It is not part of the content a requestKey compares.",
+    }),
+  ),
   expectedSubmissionId: ExpectedShownSubmissionId,
   expectedPublicationId: Type.Optional(
     Type.Union([PublicationId, Type.Null()], {
@@ -329,6 +352,14 @@ export type AssessmentPublicationInput = Static<typeof AssessmentPublicationInpu
 export const AssessmentPublication = closed({
   id: PublicationId,
   ...ExerciseRubricFields,
+  criterionExplanations: Type.Optional(
+    Type.Array(CriterionExplanation, {
+      minItems: 1,
+      maxItems: RUBRIC_MAX_CRITERIA,
+      description:
+        "OC-8: the published texts for single criteria, in the rubric's order; absent when there are none.",
+    }),
+  ),
   /** The earlier publication of the same work this one corrects; null for the first one. */
   replaces: Type.Union([PublicationId, Type.Null()]),
   publishedAt: ExercisePublishedAt,
@@ -397,7 +428,7 @@ export const teacherAssessmentPublicationPost = defineRoute({
   summary:
     "The teacher of a submitted graded work publishes selected rubric levels and a justification to its student: exactly {rubricVersion, selectedLevels, feedback}, at most 16 KiB, application/json. rubricVersion must be the current rubric version of the assignment; each level is 0, 1 or 2, a position and never points; feedback is the teacher's own text of 1 to 2000 characters or null; at least one level or feedback. Answers the latest {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt}: the same content as the latest publication adds nothing, a different one is a new correction whose replaces names the earlier one, which stays unchanged. A work not yet submitted and a stale rubric version are 409 conflict. Private marks and notes are never read. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. No grade, points or sum; the submission and the evidence are not changed.",
   description:
-    "The body also takes optional expectedSubmissionId, expectedPublicationId and requestKey (ARH-S9b). The same requestKey with the same content adds nothing, even after a later correction, and answers the publication of the first time; with other content it is 409. expectedPublicationId refuses with 409 a correction of a publication the teacher was not shown, with or without a key.",
+    "The body also takes optional expectedSubmissionId, expectedPublicationId and requestKey (ARH-S9b). The same requestKey with the same content adds nothing, even after a later correction, and answers the publication of the first time; with other content it is 409. expectedPublicationId refuses with 409 a correction of a publication the teacher was not shown, with or without a key. OC-8: optional criterionExplanations (a text for single criteria, or that a criterion does not apply) and unassessedConfirmed; explanations alone, without a level and feedback, are a publication too. All texts together have to fit into the 16 KiB of the body. A later publication without them is a correction that has none.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
@@ -448,6 +479,8 @@ export const studentAssessmentPublicationGet = defineRoute({
   access: "student_owner",
   summary:
     "The student's own graded work: the latest published rubric levels and justification, {publication: {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt, criteria}}, or publication: null before the first publication. replaces is set when the publication corrects an earlier one. criteria are the immutable criteria of the version the teacher used, null for the default version 0. No grade, points, private marks, notes or author. Another student, a teacher, a practice work, an unknown and a malformed id all read the same 404.",
+  description:
+    "OC-8: criterionExplanations, when present, has the teacher's published text for single criteria; notApplicable true means the criterion does not apply to this work. A criterion with neither a level nor notApplicable was not assessed; it is never the lowest level.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -471,7 +504,7 @@ export const studentAssessmentPublicationGet = defineRoute({
 // average, ranking or sanction. Every refusal of a teacher is the same 403 (as the
 // justification); every refusal of a read is the same 404, so a work's existence is not revealed.
 
-const GradeValue = Type.Union([
+export const GradeValue = Type.Union([
   Type.Literal("1"),
   Type.Literal("2"),
   Type.Literal("3"),

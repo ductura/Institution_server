@@ -14,6 +14,7 @@ import {
 import { readAssessmentObjectionNotice } from "./assessment-objection-routes.ts";
 import { readRetentionWarningNotice } from "./retention-warning-routes.ts";
 import { readDeadlineRequestNotice } from "./deadline-request-notification-routes.ts";
+import { readGradeNotice } from "./grade-notification-routes.ts";
 import { readInstitutionAnnouncementNotice } from "./institution-announcement-routes.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
@@ -178,6 +179,8 @@ export const NOTIFICATION_HANDLERS: Handlers = {
     if (readRetentionWarningNotice(state, account.id, id, now)) return { status: 204 };
     // NF-S-PRODULJ-OBAV: a notice of a request for a longer deadline, only by its recipient.
     if (readDeadlineRequestNotice(state, account.id, id, now)) return { status: 204 };
+    // OC-28, OC-16: a notice of a published or changed grade, only by the student of the work.
+    if (readGradeNotice(state, account.id, id, now)) return { status: 204 };
     // NF-A-OBAVIJEST-SRV: an administrator's announcement, only by its recipient.
     if (readInstitutionAnnouncementNotice(state, account.id, id, now)) return { status: 204 };
     // Each demo notification keeps its own read time; reading one never marks another.

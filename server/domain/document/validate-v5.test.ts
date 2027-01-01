@@ -6,7 +6,12 @@ import { canonicalizeJcs } from "../forensics/index.ts";
 import { contentEqual, documentsEqual } from "./equality.ts";
 import { normalizeDocument } from "./normalize.ts";
 import { textBlocksOf } from "./text-blocks.ts";
-import { missingSourceFields } from "./validate-sources.ts";
+import {
+  completeSourceFields,
+  holdsOnlyWrittenSources,
+  isWrittenSourceType,
+  missingSourceFields,
+} from "./validate-sources.ts";
 import {
   VALIDATION_ERROR_CODES,
   validateDocument,
@@ -16,10 +21,16 @@ import {
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
 import {
+  ADDED_SOURCE_TYPES,
+  SOURCE_FIELDS_NOT_WRITTEN,
   DOCUMENT_COLOR_HEX,
+  HARD_BREAK_BLOCKS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
   LIST_STYLES,
+  REFUSED_MACRO_COMMANDS,
+  SOURCE_TYPES,
+  SOURCE_TYPES_V5,
   type CanonicalDocumentV5,
 } from "./schema.ts";
 
@@ -92,7 +103,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-35)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-57)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -126,8 +137,30 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "SECTION_VALUE_INVALID",
       "SECTION_RUNNING_INVALID",
       "CITATION_PURPOSE_INVALID",
+      "SOURCE_DATE_INVALID",
+      "SOURCE_INTERVIEWER_INVALID",
+      "PARAGRAPH_STYLES_INVALID",
+      "PARAGRAPH_STYLE_ID_INVALID",
+      "PARAGRAPH_STYLE_NAME_INVALID",
+      "PARAGRAPH_STYLE_MARKS_INVALID",
+      "PARAGRAPH_STYLE_INVALID",
       "TABLE_LINE_STYLE_INVALID",
       "TABLE_NOTE_INVALID",
+      "FORMULA_MACROS_INVALID",
+      "FORMULA_MACRO_NAME_INVALID",
+      "FORMULA_MACRO_ARGS_INVALID",
+      "FORMULA_MACRO_BODY_INVALID",
+      "IMAGE_GROUP_INVALID",
+      "HEADING_APPENDIX_INVALID",
+      "TABLE_CELL_FORMULAS_INVALID",
+      "CODE_HIGHLIGHT_INVALID",
+      "CODE_ORIGIN_INVALID",
+      "CODE_ROLE_INVALID",
+      "IMAGE_USAGE_RIGHT_INVALID",
+      "IMAGE_LICENSE_INVALID",
+      "MUSIC_NOTATION_INVALID",
+      "MUSIC_SOURCE_INVALID",
+      "MUSIC_CAPTION_INVALID",
     ]);
   });
 });
@@ -452,7 +485,9 @@ describe("image wrap (§2.6)", () => {
 describe("image chartSource (§2.7)", () => {
   it("accepts each kind, a table the document does not hold and one changed since", () => {
     accepts(doc(table(2), image({ chartSource: chart })));
-    accepts(doc(image({ chartSource: { ...chart, kind: "line" } })));
+    for (const kind of ["line", "scatter", "pie"]) {
+      accepts(doc(image({ chartSource: { ...chart, kind } })));
+    }
     accepts(doc(image({ align: "right", alt: "Graf", wrap: true, chartSource: chart })));
   });
 
@@ -466,7 +501,7 @@ describe("image chartSource (§2.7)", () => {
       { tableId, tableSha256 },
       { kind, tableSha256 },
       { kind, tableId },
-      { ...chart, kind: "pie" },
+      { ...chart, kind: "area" },
       { ...chart, kind: "BAR" },
       { ...chart, tableId: "tablica-1" },
       { ...chart, tableId: "ABCDEFAB-2222-4222-8222-222222222222" },
@@ -736,7 +771,7 @@ describe("where the text of a cell stands (§2.14, §2.15)", () => {
   });
 });
 
-describe("the lines and the note of a table (§2.23, §2.24)", () => {
+describe("the lines and the note of a table (§2.25, §2.26)", () => {
   const refuses = (look: object, field: string, code: string) =>
     expect(errorsOf(doc(table(1, look)))).toEqual([[`$.nodes[0].${field}`, code]]);
 
@@ -767,7 +802,7 @@ describe("the lines and the note of a table (§2.23, §2.24)", () => {
   });
 });
 
-describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.23, §2.24)", () => {
+describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.25, §2.26)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
@@ -1052,6 +1087,158 @@ describe("sources of v5 (§2.12)", () => {
     expect(bad({ url: FULL.web.url })).toEqual([["$.sources[0].url", "UNKNOWN_FIELD"]]);
     expect(bad({ journal: "Časopis" })).toEqual([["$.sources[0].journal", "UNKNOWN_FIELD"]]);
     expect(bad({ incomplete: true })).toEqual([["$.sources[0].incomplete", "UNKNOWN_FIELD"]]);
+  });
+});
+
+describe("the source types only v5 has (§2.12.1)", () => {
+  const S = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const person = { kind: "person", family: "Autor", given: "Ana" };
+  const withSource = (source: object, schemaVersion = 5) => ({
+    ...doc(paragraph()),
+    schemaVersion,
+    sources: [{ id: S, title: "Naslov", ...source }],
+  });
+  /** What a source of the type lacks when it has only its title; the contract, written out. */
+  const ASKED: Record<(typeof ADDED_SOURCE_TYPES)[number], string[]> = {
+    thesis: ["authors", "year", "institution"],
+    legislation: ["gazette"],
+    caseLaw: ["court", "caseNumber", "decisionDate"],
+    archival: [],
+    standard: [],
+    patent: [],
+    dataset: [],
+    software: [],
+    interview: [],
+    artwork: [],
+    audiovisual: [],
+  };
+
+  it.each(ADDED_SOURCE_TYPES)("%s: only the title is required, and v2 to v4 refuse it", (type) => {
+    const bare = { id: S, type, title: "Naslov" };
+    accepts(withSource(bare));
+    expect(missingSourceFields(bare)).toEqual(ASKED[type]);
+    expect(completeSourceFields(type).filter((field) => field !== "title")).toEqual(ASKED[type]);
+    accepts(
+      withSource({
+        type,
+        authors: [person],
+        year: 2020,
+        pages: "1-9",
+        accessed: "2026-01-02",
+        doi: "10.1234/a",
+        isbn: "080442957X",
+        edition: "2.",
+        series: "Niz",
+        translator: [person],
+        url: "https://primjer.invalid/a",
+      }),
+    );
+    for (const version of [2, 3, 4]) {
+      const old = withSource({ ...bare, authors: [person], year: 2020 }, version);
+      expect(errorsOf(old, validateVersionedDocument)).toEqual([
+        ["$.sources[0].type", "SOURCE_TYPE_INVALID"],
+      ]);
+    }
+    expect(errorsOf(withSource({ ...bare, url: "ftp://primjer.invalid/a" }))).toEqual([
+      ["$.sources[0].url", "SOURCE_URL_INVALID"],
+    ]);
+  });
+
+  it.each<[string, string, number]>([
+    ["thesis", "institution", 300],
+    ["legislation", "gazette", 300],
+    ["legislation", "gazetteIssue", 100],
+    ["caseLaw", "court", 300],
+    ["caseLaw", "caseNumber", 100],
+    ["archival", "archive", 300],
+    ["archival", "collection", 300],
+    ["archival", "signature", 100],
+    ["standard", "standardNumber", 100],
+    ["patent", "patentNumber", 100],
+    ["patent", "office", 300],
+    ["dataset", "repository", 300],
+    ["dataset", "version", 100],
+    ["software", "version", 100],
+    ["artwork", "medium", 200],
+    ["artwork", "holder", 300],
+    ["audiovisual", "medium", 200],
+    ["audiovisual", "duration", 100],
+  ])("%s.%s: text up to %i code points, of no other type", (type, field, max) => {
+    accepts(withSource({ type, [field]: "\u{1F600}".repeat(max) }));
+    for (const value of ["a".repeat(max + 1), "", " a", 1, null]) {
+      expect(errorsOf(withSource({ type, [field]: value }))).toEqual([
+        [`$.sources[0].${field}`, "SOURCE_FIELD_INVALID"],
+      ]);
+    }
+    expect(errorsOf(withSource({ type: "book", [field]: "a" }))).toEqual([
+      [`$.sources[0].${field}`, "UNKNOWN_FIELD"],
+    ]);
+  });
+
+  it.each<[string, string, readonly unknown[], readonly unknown[], string]>([
+    [
+      "thesis",
+      "thesisKind",
+      ["undergraduate", "graduate", "specialist", "doctoral"],
+      ["Graduate", "", null, 1],
+      "SOURCE_FIELD_INVALID",
+    ],
+    [
+      "legislation",
+      "celex",
+      ["32016R0679", "12012E/TXT", "02016R0679-20160504", "62014CJ0362"],
+      ["2016/679", "32016r0679", "", null],
+      "SOURCE_FIELD_INVALID",
+    ],
+    [
+      "legislation",
+      "eli",
+      ["/eli/primjer/2020/1", "https://primjer.invalid/eli/2020/1"],
+      ["eli/2020/1", "/eli/", "https://primjer.invalid/2020", "/eli/a b", "", null],
+      "SOURCE_FIELD_INVALID",
+    ],
+    [
+      "caseLaw",
+      "ecli",
+      ["ECLI:HR:PRIM:2020:1", "ECLI:EU:C:2020:1.A"],
+      ["HR:PRIM:2020:1", "ecli:hr:prim:2020:1", "ECLI:HR:PRIM:20:1", "", null],
+      "SOURCE_FIELD_INVALID",
+    ],
+    [
+      "caseLaw",
+      "decisionDate",
+      ["2024-02-29"],
+      ["2023-02-29", "2024-2-9", "", null],
+      "SOURCE_DATE_INVALID",
+    ],
+    ["interview", "interviewDate", ["2024-02-29"], ["29. 2. 2024.", null], "SOURCE_DATE_INVALID"],
+    [
+      "interview",
+      "interviewer",
+      [[person], Array.from({ length: 20 }, () => person)],
+      [[], Array.from({ length: 21 }, () => person), "Ana", null],
+      "SOURCE_INTERVIEWER_INVALID",
+    ],
+  ])("%s.%s has a form of its own", (type, field, good, wrong, code) => {
+    for (const value of good) accepts(withSource({ type, [field]: value }));
+    for (const value of wrong) {
+      expect(errorsOf(withSource({ type, [field]: value })), String(value)).toEqual([
+        [`$.sources[0].${field}`, code],
+      ]);
+    }
+  });
+
+  it("none is written into a work until the web reads it", () => {
+    for (const type of SOURCE_TYPES_V5) {
+      const written = (SOURCE_TYPES as readonly string[]).includes(type);
+      expect(isWrittenSourceType(type)).toBe(written);
+      expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [{ type }] })).toBe(written);
+      for (const field of SOURCE_FIELDS_NOT_WRITTEN) {
+        const source = { type, [field]: "https://arhiva.invalid/a" };
+        expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [source] })).toBe(false);
+      }
+    }
+    expect(holdsOnlyWrittenSources({ schemaVersion: 1 })).toBe(true);
   });
 });
 
@@ -1613,5 +1800,330 @@ describe("the section of a heading (§2.22)", () => {
     expect(read.ok && read.doc.nodes[0]).toMatchObject({
       section: { headers: { default: { left: [{ type: "chapter" }] } } },
     });
+  });
+});
+
+describe("the line break of v5 (§2.23)", () => {
+  const BREAK = { type: "hardBreak" };
+  const block = (type: string, ...children: unknown[]) => ({
+    type,
+    id: P,
+    ...(type === "heading" ? { level: 1 } : {}),
+    children,
+  });
+
+  it("is kept at any place and any number in its blocks and in a box", () => {
+    for (const type of HARD_BREAK_BLOCKS) {
+      accepts(doc(block(type, BREAK)));
+      accepts(doc(block(type, BREAK, text("a"), BREAK, BREAK, text("a"), BREAK)));
+    }
+    const inner = { ...block("paragraph", text("a"), BREAK), id: Q };
+    accepts(doc({ type: "box", id: P, kind: "definition", children: [inner] }));
+  });
+
+  it("is refused in code, in a footnote, with any other field and in v4", () => {
+    const at = "$.nodes[0].children[1]";
+    expect(errorsOf(doc(block("codeBlock", text("a"), BREAK)))).toEqual([
+      [at, "CODE_CONTENT_INVALID"],
+    ]);
+    const note = { type: "footnote", text: "a", content: [text("a"), BREAK] };
+    expect(errorsOf(doc(block("paragraph", note)))).not.toEqual([]);
+    for (const field of ["marks", "text", "attrs"]) {
+      const own = { ...BREAK, [field]: null };
+      expect(errorsOf(doc(block("paragraph", text("a"), own)))).toEqual([
+        [`${at}.${field}`, "UNKNOWN_FIELD"],
+      ]);
+    }
+    const old = { ...doc(block("paragraph", text("a"), BREAK)), schemaVersion: 4 };
+    expect(errorsOf(old, validateDocumentV4)).toEqual([[`${at}.type`, "INLINE_TYPE_INVALID"]]);
+  });
+
+  it("is a line feed of the body text, parts words and tells two documents apart", () => {
+    const broken = doc(block("paragraph", text("Prvi"), BREAK, text("drugi")));
+    const plain = doc(block("paragraph", text("Prvidrugi")));
+    const [a, b] = [broken, plain] as unknown as CanonicalDocumentV5[];
+    expect(textBlocksOf(broken as never)).toEqual([{ kind: "paragraph", text: "Prvi\ndrugi" }]);
+    expect([documentWordCount(a!), documentWordCount(b!)]).toEqual([2, 1]);
+    expect(normalizeDocument(a!)).toEqual(broken);
+    expect(contentEqual(a!, b!)).toBe(false);
+  });
+});
+
+describe("the paragraph styles of the student (§2.24)", () => {
+  const PATH = "$.paragraphStyles";
+  const styleId = (n: number) => `77777777-7777-4777-8777-${String(n).padStart(12, "0")}`;
+  const style = (fields: object = {}) => ({ id: styleId(1), name: "Istaknuto", ...fields });
+  const withStyles = (paragraphStyles: unknown, own: object = {}) => ({
+    ...doc(paragraph(own)),
+    paragraphStyles,
+  });
+  const refusesField = (fields: object, field: string, code: string) =>
+    expect(errorsOf(withStyles([style(fields)])), JSON.stringify(fields)).toEqual([
+      [`${PATH}[0].${field}`, code],
+    ]);
+
+  it("takes 1 to 50 styles and returns them as they are, in their order", () => {
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, n) => style({ id: styleId(count - n), name: `Stil ${n}` }));
+    accepts(withStyles(many(50)));
+    for (const bad of [[], many(51), {}, null, "x", 1]) {
+      expect(errorsOf(withStyles(bad))).toEqual([[PATH, "PARAGRAPH_STYLES_INVALID"]]);
+    }
+    for (const item of [null, "x", [style()]]) {
+      expect(errorsOf(withStyles([item]))).toEqual([[`${PATH}[0]`, "PARAGRAPH_STYLES_INVALID"]]);
+    }
+  });
+
+  it("takes every formatting it may give, and refuses the rest by its own rule", () => {
+    accepts(
+      withStyles([
+        style({
+          align: "justify",
+          indent: 5,
+          layout: { spaceAfter: 120, shading: "yellow" },
+          marks: [
+            "bold",
+            "italic",
+            "underline",
+            "smallCaps",
+            { type: "textColor", color: "red" },
+            { type: "letterSpacing", twips: 20 },
+          ],
+        }),
+      ]),
+    );
+    refusesField({ align: "start" }, "align", "PARAGRAPH_ALIGN_INVALID");
+    refusesField({ indent: 6 }, "indent", "PARAGRAPH_INDENT_INVALID");
+    refusesField({ layout: {} }, "layout", "LAYOUT_INVALID");
+    for (const field of ["font", "size", "basedOn", "definition"]) {
+      refusesField({ [field]: "x" }, field, "UNKNOWN_FIELD");
+    }
+    for (const marks of [[], null, "bold"]) {
+      refusesField({ marks }, "marks", "PARAGRAPH_STYLE_MARKS_INVALID");
+    }
+    for (const mark of ["strike", "sup", { type: "link", href: "https://example.org/" }]) {
+      refusesField({ marks: ["bold", mark] }, "marks[1]", "PARAGRAPH_STYLE_MARKS_INVALID");
+    }
+    refusesField({ marks: ["bold", "bold"] }, "marks[1]", "MARKS_DUPLICATE");
+  });
+
+  it("takes a lowercase UUID v4 as the id, each once", () => {
+    for (const bad of ["Istaknuto", styleId(1).replace("-4", "-1"), "", null, 1]) {
+      refusesField({ id: bad }, "id", "PARAGRAPH_STYLE_ID_INVALID");
+    }
+    expect(errorsOf(withStyles([style(), style({ name: "Drugi" })]))).toEqual([
+      [`${PATH}[1].id`, "PARAGRAPH_STYLE_ID_INVALID"],
+    ]);
+  });
+
+  it("takes a name of 1 to 60 code points that Word can hold, each once however it is typed", () => {
+    for (const name of ["a", "\u{1F600}".repeat(60), "Čista crta (2)"]) {
+      accepts(withStyles([style({ name })]));
+    }
+    for (const name of [
+      "",
+      " a",
+      "a ",
+      "x".repeat(61),
+      "a\nb",
+      "a,b",
+      "a;b",
+      "a\\b",
+      "{a}",
+      "a\u2028b",
+      "\ud800",
+      null,
+      1,
+    ]) {
+      refusesField({ name }, "name", "PARAGRAPH_STYLE_NAME_INVALID");
+    }
+    for (const [first, second] of [
+      ["Isticak", "ISTICAK"],
+      ["\u010d", "c\u030c"],
+    ]) {
+      expect(
+        errorsOf(withStyles([style({ name: first }), style({ id: styleId(2), name: second })])),
+      ).toEqual([[`${PATH}[1].name`, "PARAGRAPH_STYLE_NAME_INVALID"]]);
+    }
+  });
+
+  it("lets a paragraph, also in a box, name a style, also one that is gone", () => {
+    accepts(withStyles([style()], { style: styleId(1), align: "left", indent: 0 }));
+    accepts(doc(paragraph({ style: styleId(9) })));
+    accepts(
+      doc({ type: "box", id: Q, kind: "remark", children: [paragraph({ style: styleId(9) })] }),
+    );
+    for (const bad of ["Istaknuto", "", null, 1]) {
+      expect(errorsOf(doc(paragraph({ style: bad })))).toEqual([
+        ["$.nodes[0].style", "PARAGRAPH_STYLE_INVALID"],
+      ]);
+    }
+    expect(errorsOf(doc(paragraph({ style: styleId(1), definition: "term" })))).toEqual([
+      ["$.nodes[0].style", "PARAGRAPH_STYLE_INVALID"],
+    ]);
+    expect(errorsOf(doc({ type: "quote", id: P, style: styleId(1), children: [] }))).toEqual([
+      ["$.nodes[0].style", "UNKNOWN_FIELD"],
+    ]);
+  });
+
+  it("is part of the content: kept by normalizing, seen by equality, unknown to v4", () => {
+    const value = withStyles([style()], { style: styleId(1) });
+    const outcome = validateDocumentV5(value);
+    const plain = validateDocumentV5(doc(paragraph()));
+    if (!outcome.ok || !plain.ok) throw new Error("the documents are valid");
+    expect(normalizeDocument(outcome.doc)).toEqual(value);
+    expect(normalizeDocument(plain.doc)).not.toHaveProperty("paragraphStyles");
+    expect(documentsEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(contentEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
+      [PATH, "UNKNOWN_FIELD"],
+      ["$.nodes[0].style", "UNKNOWN_FIELD"],
+    ]);
+  });
+});
+
+describe("the macros of the work (§2.27)", () => {
+  const PATH = "$.formulaMacros";
+  const withMacros = (formulaMacros: unknown) => ({ ...doc(paragraph()), formulaMacros });
+  const macro = (fields: object = {}) => ({ name: "\\R", args: 0, body: "\\mathbb{R}", ...fields });
+  const refusesField = (fields: object, field: string, code: string) =>
+    expect(errorsOf(withMacros([macro(fields)])), JSON.stringify(fields)).toEqual([
+      [`${PATH}[0].${field}`, code],
+    ]);
+  const refusesBody = (body: unknown, args = 0) =>
+    refusesField({ body, args }, "body", "FORMULA_MACRO_BODY_INVALID");
+
+  it("takes 1 to 100 macros and returns them as they are, in their order", () => {
+    accepts(withMacros([macro()]));
+    // Names of letters only: a, b, ..., so the hundred differ.
+    const letters = (n: number) => String.fromCharCode(97 + (n % 26), 97 + Math.floor(n / 26));
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, n) => macro({ name: `\\my${letters(n)}` }));
+    accepts(withMacros(many(100)));
+    for (const bad of [[], many(101), {}, null, "\\R", 1]) {
+      expect(errorsOf(withMacros(bad))).toEqual([[PATH, "FORMULA_MACROS_INVALID"]]);
+    }
+    for (const item of [null, "\\R", ["\\R", 0, "x"]]) {
+      expect(errorsOf(withMacros([item]))).toEqual([[`${PATH}[0]`, "FORMULA_MACROS_INVALID"]]);
+    }
+  });
+
+  it("takes a name of 1 to 32 ASCII letters after one backslash, each once", () => {
+    for (const name of ["\\R", `\\${"a".repeat(32)}`, "\\Def"])
+      accepts(withMacros([macro({ name })]));
+    for (const name of [
+      "R",
+      "\\",
+      "\\\\R",
+      "\\R1",
+      "\\R ",
+      "\\R\n",
+      "\\č",
+      "\\@R",
+      `\\${"a".repeat(33)}`,
+      "\\def",
+      "\\href",
+      "",
+      null,
+      1,
+    ]) {
+      refusesField({ name }, "name", "FORMULA_MACRO_NAME_INVALID");
+    }
+    expect(errorsOf(withMacros([macro(), macro({ body: "x" })]))).toEqual([
+      [`${PATH}[1].name`, "FORMULA_MACRO_NAME_INVALID"],
+    ]);
+  });
+
+  it("takes 0 to 9 arguments, always written", () => {
+    for (const args of [0, 9]) accepts(withMacros([macro({ args })]));
+    for (const args of [-1, -0, 10, 1.5, "1", null, undefined]) {
+      refusesField({ args }, "args", "FORMULA_MACRO_ARGS_INVALID");
+    }
+  });
+
+  it("takes a body of 1 to 500 code points that names only its own arguments", () => {
+    accepts(withMacros([macro({ body: "\u{1F600}".repeat(500) })]));
+    accepts(withMacros([macro({ args: 2, body: "\\frac{#1}{#2}_{#1}" })]));
+    // An escaped sign is a sign, not an argument, a brace or a comment.
+    accepts(withMacros([macro({ body: "\\#1 \\{ \\% x^2 \\\\ \\," })]));
+    for (const body of ["", "x".repeat(501), "a\nb", "a\u0000", "\ud800", null, 1]) {
+      refusesBody(body);
+    }
+    for (const body of ["#1", "#", "##", "#0", "#a", "x#"]) refusesBody(body);
+    refusesBody("#1#3", 2);
+    refusesBody("##1", 1);
+  });
+
+  it("refuses a body that is not whole, or hides what it says", () => {
+    for (const body of ["{", "}", "}{", "\\frac{1}{2", "x\\", "\\{}", "x % y", "^^5cdef", "\\@x"]) {
+      refusesBody(body);
+    }
+  });
+
+  it("refuses a body that calls any macro of the list, so none can go round", () => {
+    refusesBody("\\R");
+    refusesBody("x+\\R{}");
+    const pair = [macro({ name: "\\a", body: "\\b" }), macro({ name: "\\b", body: "\\a" })];
+    expect(errorsOf(withMacros(pair))).toEqual([
+      [`${PATH}[0].body`, "FORMULA_MACRO_BODY_INVALID"],
+      [`${PATH}[1].body`, "FORMULA_MACRO_BODY_INVALID"],
+    ]);
+    // Later or earlier in the list alike; `\Rx` is another command than `\R`.
+    accepts(withMacros([macro(), macro({ name: "\\S", body: "\\Rx" })]));
+  });
+
+  it("refuses every command that defines, reads or reaches out, as a name and in a body", () => {
+    for (const word of REFUSED_MACRO_COMMANDS) {
+      refusesBody(`x\\${word} y`);
+      refusesField({ name: `\\${word}` }, "name", "FORMULA_MACRO_NAME_INVALID");
+    }
+  });
+
+  it("refuses an unknown field, and reports every fault beside the others", () => {
+    expect(errorsOf(withMacros([{ name: "R", body: "#", delimiter: "|" }]))).toEqual([
+      [`${PATH}[0].delimiter`, "UNKNOWN_FIELD"],
+      [`${PATH}[0].name`, "FORMULA_MACRO_NAME_INVALID"],
+      [`${PATH}[0].args`, "FORMULA_MACRO_ARGS_INVALID"],
+      [`${PATH}[0].body`, "FORMULA_MACRO_BODY_INVALID"],
+    ]);
+  });
+
+  it("is part of the content: kept by normalizing, seen by equality, unknown to v4", () => {
+    const value = withMacros([macro()]);
+    const outcome = validateDocumentV5(value);
+    if (!outcome.ok) throw new Error("the document is valid");
+    const plain = validateDocumentV5(doc(paragraph()));
+    if (!plain.ok) throw new Error("the document is valid");
+    expect(normalizeDocument(outcome.doc)).toEqual(value);
+    expect(normalizeDocument(plain.doc)).not.toHaveProperty("formulaMacros");
+    expect(documentsEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(contentEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
+      [PATH, "UNKNOWN_FIELD"],
+    ]);
+  });
+});
+
+describe("index entry text", () => {
+  const marked = (attrs: Record<string, string>) =>
+    doc(
+      paragraph(undefined, {
+        type: "text",
+        text: "šuma",
+        marks: [{ type: "indexTerm", ...attrs }],
+      }),
+    );
+
+  it.each([0xd800, 0x0009, 0x202e, 0x2028, 0x2029, 0xfffe, 0xffff])(
+    "refuses the code point %d in every field",
+    (code) => {
+      for (const field of ["term", "sub", "see", "seeAlso"]) {
+        expect(errorsOf(marked({ [field]: `a${String.fromCharCode(code)}b` }))).not.toEqual([]);
+      }
+    },
+  );
+
+  it("accepts an ordinary entry", () => {
+    expect(validateDocumentV5(marked({ term: "Šume", sub: "bukove 🌳" })).ok).toBe(true);
   });
 });

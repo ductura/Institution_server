@@ -3,16 +3,20 @@ import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
 import { merlinHr } from "../../../../locales/index.ts";
-import { freezeExportSnapshot } from "../../../domain/index.ts";
+import { freezeExportSnapshot, type FacultyFormat } from "../../../domain/index.ts";
 import { A4_PAGE, renderWorkDocx, renderWorkDocxWithImages, type ExportLabels } from "../index.ts";
 import { createSnapshotPdf, freezePdfSource } from "./index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Listing",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Table",
   image: "Figure",
   source: "Source:",
   imageUnavailable: "Image unavailable.",
+  license: "License:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {
@@ -119,6 +123,35 @@ describe("freezePdfSource without a hash (the text comes straight from the datab
     const snapshot = await freezePdfSource({ ...base, body: BODY });
     expect(snapshot).not.toBeNull();
     expect(snapshot?.versionId).toBe(sha(BODY));
+  });
+
+  // IZVOZ-PORAVNANJE-SRV: the PDF follows the version of our printing of its submission.
+  it("justifies the text by the faculty's rule only under version 2", async () => {
+    const id = "demo-profil--justify";
+    const faculty: FacultyFormat = {
+      profileId: "demo-profil",
+      packageVersion: "1",
+      font: null,
+      size: null,
+      spacing: null,
+      citationStyle: null,
+      titlePageTemplateId: null,
+      declarationId: null,
+      tableLines: "grid",
+      tableWhole: null,
+      rules: [{ ruleId: id, label: id, category: "format", value: true, status: "verified" }],
+    };
+    const under = (printVersion?: number) =>
+      freezePdfSource({
+        ...base,
+        body: BODY,
+        faculty,
+        ...(printVersion === undefined ? {} : { printVersion }),
+      });
+    const first = await under(1);
+    expect(first?.pageSetup).not.toHaveProperty("justified");
+    expect(first).toEqual(await under());
+    expect((await under(2))?.pageSetup).toEqual({ ...first?.pageSetup, justified: true });
   });
 
   it("freezes the print layout without changing the saved revision and returns the very bytes converted", async () => {

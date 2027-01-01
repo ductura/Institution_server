@@ -56,16 +56,23 @@ const withdraw = () => db.exec("SELECT pg_temp.withdraw('ana')");
 
 /** What the export of Ana's work answers: the style it prints, or why there is no file. */
 async function exported(name: string, revision: number | null = null, meanwhile?: () => unknown) {
+  const format = await formatOf(name, revision, meanwhile);
+  return typeof format === "string" ? format : format.citationStyle;
+}
+async function formatOf(name: string, revision: number | null, meanwhile?: () => unknown) {
   const token = await one("SELECT token AS value FROM tok WHERE name = $1", [name]);
   const work = await one("SELECT val AS value FROM ref WHERE name = 'doc_ana'", []);
   const format = await reader(token, work, revision);
   await meanwhile?.();
-  return format("saved").then(
-    ({ citationStyle }) => citationStyle,
-    (error: unknown) => (error instanceof Error ? error.message : "failed"),
+  return format("saved").catch((error: unknown) =>
+    error instanceof Error ? error.message : "failed",
   );
 }
 const UNKNOWN = "work export print version: not known";
+/** The first version this code does not print (KNOWN_PRINT_VERSIONS). */
+const UNKNOWN_VERSION = "4";
+/** What a work with no submission is printed under now (RECORDED_PRINT_VERSION). */
+const RECORDED = 1;
 
 it.each(["ana", "vesna"])("goes by the submission the export follows, for %s", async (name) => {
   expect(await exported(name)).toBe("fpzg");
@@ -74,7 +81,7 @@ it.each(["ana", "vesna"])("goes by the submission the export follows, for %s", a
 
   // The same revision again, by a newer server: that submission decides, not the older one.
   await withdraw();
-  await submit(2, "4 hours", "2");
+  await submit(2, "4 hours", UNKNOWN_VERSION);
   expect(await exported(name)).toBe(UNKNOWN);
   expect(await exported(name, 1)).toBe(UNKNOWN);
 
@@ -86,6 +93,29 @@ it.each(["ana", "vesna"])("goes by the submission the export follows, for %s", a
   await submit(3, "3 hours", "1");
   expect(await exported(name, 1)).toBe("fpzg");
 });
+
+// IZVOZ-PORAVNANJE-SRV: version 2 brings the justified text, so a submission of version 1 has to
+// keep its own version whatever is submitted or recorded later.
+it.each(["ana", "vesna"])(
+  "gives the export the version of its submission, for %s",
+  async (name) => {
+    const versionOf = async (revision: number | null = null) => {
+      const format = await formatOf(name, revision);
+      return typeof format === "string" ? format : format.printVersion;
+    };
+    expect(await versionOf()).toBe(RECORDED);
+    for (const [attempt, ago, version] of [
+      [1, "5 hours", 1],
+      [2, "4 hours", 2],
+      [3, "3 hours", 1],
+    ] as const) {
+      await submit(attempt, ago, String(version));
+      expect([await versionOf(), await versionOf(1)]).toEqual([version, version]);
+      await withdraw();
+      expect([await versionOf(), await versionOf(1)]).toEqual([RECORDED, version]);
+    }
+  },
+);
 
 it("reads a submission that named no version as the first one, and a malformed name as none", async () => {
   await submit(1, "5 hours", "");

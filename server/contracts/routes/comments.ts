@@ -10,6 +10,7 @@ import {
 } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
+import { Criterion } from "./work-interview.ts";
 
 // SRV-1703 (M6.7, Ductus#2052; D-51, N-03, N-05, D-246): delayed publishing of
 // a teacher's comments, the teacher's comment bank and the changes of a work
@@ -87,6 +88,12 @@ const Draft = closed({
   createdWindow: Instant,
   /** Optional in the schema only so older clients stay valid; the server always sends it (null = no kind). */
   kind: Type.Optional(Type.Union([TEMPLATE_KIND, Type.Null()])),
+  /**
+   * Optional in the schema only so older clients stay valid; the server always sends it. The rubric
+   * criterion linked to the thread (OC-22, collaboration.comment-criterion.post), on the draft that
+   * opens it; null for none and on a reply. The comment keeps it when it is published.
+   */
+  criterion: Type.Optional(Type.Union([Criterion, Type.Null()])),
 });
 
 export const workCommentDraftsGet = defineRoute({
@@ -619,16 +626,17 @@ const StructuredChangeBlock = Type.Union([
         { minItems: 1 },
       ),
     ),
-    /** v5 §2.23 and §2.24: absent means every line, and no text under the table. */
-    lineStyle: Type.Optional(
-      Type.Union([
-        Type.Literal("noVertical"),
-        Type.Literal("none"),
-        Type.Literal("outer"),
-        Type.Literal("three"),
-      ]),
-    ),
+    /** v5 §2.25 and §2.26: absent means every line, and no text under the table. */
+    lineStyle: Type.Optional(Type.Literal("noVertical")),
+    /** The other border choices of §2.25; apart, so the published values of `lineStyle` stay. */
+    tableBorder: Type.Optional(literals(["none", "outer", "three"])),
     note: Type.Optional(Type.String()),
+    /** v5 §2.30: the formulas whose values stand in the cells. */
+    cellFormulas: Type.Optional(
+      Type.Array(closed({ column: TableCellIndex, formula: Type.String(), row: TableCellIndex }), {
+        minItems: 1,
+      }),
+    ),
     cellFills: Type.Optional(
       Type.Array(
         closed({
@@ -656,6 +664,17 @@ const StructuredChangeBlock = Type.Union([
     text: Type.String(),
     language: Type.Optional(Type.String()),
     caption: Type.Optional(Type.String()),
+    highlightLines: Type.Optional(Type.Array(closed({ from: Type.Integer(), to: Type.Integer() }))),
+    origin: Type.Optional(
+      closed({
+        fileName: Type.Optional(Type.String()),
+        fromLine: Type.Integer(),
+        toLine: Type.Integer(),
+      }),
+    ),
+    role: Type.Optional(
+      Type.Union([Type.Literal("output"), Type.Literal("before"), Type.Literal("after")]),
+    ),
     change: StructuredChange,
     blockId: BlockId,
   }),

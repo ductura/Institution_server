@@ -214,6 +214,9 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["group", image({ group: { id: "22222222-2222-4222-8222-000000000001", columns: 2 } })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
   ["widthPercent", table({ widthPercent: 60 })],
   ["rowHeights", table({ rowHeights: [24] })],
@@ -273,7 +276,7 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["wrap", image({ align: "center", wrap: true })],
       ["wrap", image({ landscape: true, wrap: true })],
       ["chartSource", image({ chartSource: null })],
-      ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
+      ["chartSource", image({ chartSource: { ...CHART, kind: "area" } })],
       ["columnWidths", table({ columnWidths: null })],
       ["columnWidths", table({ columnWidths: [100] })],
       ["columnWidths", table({ columnWidths: [100, 101] })],
@@ -498,6 +501,7 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
   const FIELDS: [string, object, string, unknown[], unknown[]][] = [
     ["paragraph", {}, "definition", ["term", "description"], ["", "Term", 1, true]],
     ["heading", { level: 1 }, "section", [SECTION, { headers: {} }], [{}, [], "a", { gutter: -1 }]],
+    ["heading", { level: 1 }, "appendix", [true], [false, 1, "da"]],
     ["bulletItem", {}, "marker", ["–", "✓"], ["", "ab", " ", 1]],
     ["bulletItem", {}, "checked", [true, false], ["true", 0]],
   ];
@@ -520,6 +524,7 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
   it("knows each on its own block only, and no stray key in a section", () => {
     for (const [type, field] of [
       ["heading", "definition"],
+      ["paragraph", "appendix"],
       ["paragraph", "section"],
       ["orderedItem", "marker"],
       ["orderedItem", "checked"],
@@ -532,5 +537,128 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
     }
     const stray = { level: 1, section: { ...SECTION, margin: 1 } };
     expect(refused(v5(markup("heading", stray)))).not.toBe("accepted");
+  });
+});
+
+describe("the line break in a step (§9 t. 9)", () => {
+  const BREAK = { type: "hardBreak" };
+
+  it("is read between text and in a block, and only in v5", () => {
+    const step = insert([text([]), BREAK, text([])]);
+    expect(v5(step)).toEqual({ ok: true, steps: [step] });
+    const heading = {
+      type: "heading",
+      attrs: { nodeId: null, level: 1 },
+      content: [text([]), BREAK],
+    };
+    expect(v5(insert([heading]), assignId).ok).toBe(true);
+    expect(refused(v4(step))).toBe("invalid_node");
+  });
+
+  it("is refused with attributes or marks, in code and in a footnote", () => {
+    expect(refused(v5(insert([{ ...BREAK, attrs: {} }])))).toBe("unknown_field");
+    expect(refused(v5(insert([{ ...BREAK, marks: [{ type: "bold" }] }])))).toBe("unknown_field");
+    const code = { type: "codeBlock", attrs: { nodeId: null }, content: [BREAK] };
+    expect(refused(v5(insert([code])))).toBe("invalid_node");
+    const footnote = { type: "footnote", text: "Izmišljeno.", content: [BREAK] };
+    expect(refused(v5(insert([footnote])))).toBe("invalid_node");
+  });
+});
+
+describe("paragraphStylesSet and the style of a paragraph (§9, point 10)", () => {
+  const HASH = "a".repeat(64);
+  const STYLE = "77777777-7777-4777-8777-000000000001";
+  const set = (paragraphStyles: unknown, extra: object = {}) => ({
+    stepType: "paragraphStylesSet",
+    paragraphStyles,
+    ...extra,
+  });
+  const styles = [{ name: "Istaknuto", id: STYLE, align: "center" }];
+
+  it("reads the whole list with sorted keys, with or without the hash of the old one", () => {
+    const result = v5(set(styles, { removedSha256: HASH }));
+    expect(result.ok && JSON.stringify(result.steps)).toBe(
+      `[{"paragraphStyles":[{"align":"center","id":"${STYLE}","name":"Istaknuto"}],"removedSha256":"${HASH}","stepType":"paragraphStylesSet"}]`,
+    );
+    expect(v5(set(styles)).ok).toBe(true);
+    expect(v5({ stepType: "paragraphStylesSet", removedSha256: HASH }).ok).toBe(true);
+  });
+
+  it("refuses a bad list with the path of the value, a bad hash and a stray key", () => {
+    expect(v5(set([{ ...styles[0], name: "a,b" }]))).toEqual({
+      ok: false,
+      code: "invalid_value",
+      path: "$[0].paragraphStyles[0].name",
+    });
+    for (const bad of [[], null, {}]) {
+      expect(v5(set(bad))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: "$[0].paragraphStyles",
+      });
+    }
+    expect(refused(v5(set(styles, { removedSha256: "x" })))).toBe("invalid_removed_hash");
+    expect(refused(v5(set(styles, { cover: {} })))).toBe("unknown_field");
+  });
+
+  it("takes the style of a paragraph, or null, and refuses it elsewhere and in v4", () => {
+    for (const style of [STYLE, null]) {
+      expect(v5(markup("paragraph", { style })).ok).toBe(true);
+      expect(refused(v5(markup("quote", { style })))).toBe("unknown_field");
+      expect(refused(v4(markup("paragraph", { style })))).toBe("unknown_field");
+    }
+    expect(refused(v5(markup("paragraph", { style: "Istaknuto" })))).toBe("invalid_value");
+  });
+
+  it("is no step of v4", () => {
+    expect(v4(set(styles))).toEqual({
+      ok: false,
+      code: "unknown_step_type",
+      path: "$[0].stepType",
+    });
+  });
+});
+
+describe("formulaMacrosSet (§9, point 11)", () => {
+  const HASH = "a".repeat(64);
+  const set = (formulaMacros: unknown, extra: object = {}) => ({
+    stepType: "formulaMacrosSet",
+    formulaMacros,
+    ...extra,
+  });
+  const macros = [{ name: "\\R", body: "\\mathbb{R}", args: 0 }];
+
+  it("reads the whole list with sorted keys, with or without the hash of the old one", () => {
+    const result = v5(set(macros, { removedSha256: HASH }));
+    expect(result.ok && JSON.stringify(result.steps)).toBe(
+      `[{"formulaMacros":[{"args":0,"body":"\\\\mathbb{R}","name":"\\\\R"}],"removedSha256":"${HASH}","stepType":"formulaMacrosSet"}]`,
+    );
+    expect(v5(set(macros)).ok).toBe(true);
+    expect(v5({ stepType: "formulaMacrosSet", removedSha256: HASH }).ok).toBe(true);
+  });
+
+  it("refuses a bad list with the path of the value, a bad hash and a stray key", () => {
+    expect(v5(set([{ ...macros[0], body: "\\R" }]))).toEqual({
+      ok: false,
+      code: "invalid_value",
+      path: "$[0].formulaMacros[0].body",
+    });
+    for (const bad of [[], null, {}]) {
+      expect(v5(set(bad))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: "$[0].formulaMacros",
+      });
+    }
+    expect(refused(v5(set(macros, { removedSha256: "x" })))).toBe("invalid_removed_hash");
+    expect(refused(v5(set(macros, { cover: {} })))).toBe("unknown_field");
+  });
+
+  it("is no step of v4", () => {
+    expect(v4(set(macros))).toEqual({
+      ok: false,
+      code: "unknown_step_type",
+      path: "$[0].stepType",
+    });
   });
 });

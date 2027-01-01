@@ -11,6 +11,8 @@ import {
   beginText,
   endText,
   PageSizes,
+  PDFArray,
+  PDFContentStream,
   PDFDocument,
   PDFOperator,
   PDFOperatorNames,
@@ -33,6 +35,7 @@ import {
 } from "../../../domain/index.ts";
 import {
   buildExportModel,
+  withoutIndex,
   CHECKBOX_MARKERS,
   renderDocx,
   type ExportBlock,
@@ -44,6 +47,7 @@ import {
 } from "../../export/index.ts";
 
 import { DOCUMENT_FONT_BASE64 } from "./document-font.ts";
+import { finish, type Steps } from "./steps.ts";
 import { drawTable, headOf, layoutTable, type Sheet, type Writer } from "./table.ts";
 
 export type WorkFiles = { readonly pdf: Uint8Array; readonly docx: Uint8Array };
@@ -53,6 +57,8 @@ export type WorkFileLabels = ExportLabels & {
   readonly notes: string;
   /** The text of the files of a work this server cannot print (DAN-1684). */
   readonly notPrinted: string;
+  /** The text of the PDF of a work longer than `MAX_PAGES`; its DOCX carries the whole work. */
+  readonly tooLong: string;
 };
 
 export type WorkFilesInput = {
@@ -70,6 +76,15 @@ const INK = rgb(0.12, 0.12, 0.12);
 const BODY_SIZE = 11;
 const LINE = 15;
 const HEADING_SIZE = [18, 15, 13] as const;
+/** More pages than any work has; past it the PDF says where the whole work is. */
+export const MAX_PAGES = 2000;
+/** How long the drawing may hold the process before other requests get their turn, in ms. */
+const TURN_MS = 20;
+
+/** Lets the requests that wait go on. */
+const nextTurn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+class TooManyPages extends Error {}
 
 /**
  * The export model of any accepted document version. A v1 to v3 document has
@@ -89,11 +104,22 @@ export function exportModelOf(
 
 const plain = (text: string): Piece[] => [{ text }];
 const piecesOf = (runs: readonly ExportRun[]): Piece[] =>
-  runs.map(({ text, footnote, strike }) =>
-    footnote === undefined
+  runs.map(({ text, footnote, strike, lineBreak }) => {
+    if (lineBreak) return { text: "", lineBreak };
+    return footnote === undefined
       ? { text, ...(strike ? { struck: true } : {}) }
-      : { text: String(footnote.number), raised: true },
-  );
+      : { text: String(footnote.number), raised: true };
+  });
+
+/** The parts between the line breaks the student put in; the pieces themselves without one. */
+function partsOf(pieces: readonly Piece[]): Piece[][] {
+  const parts: Piece[][] = [[]];
+  for (const piece of pieces) {
+    if (piece.lineBreak) parts.push([]);
+    else parts.at(-1)!.push(piece);
+  }
+  return parts;
+}
 
 type BlockText = {
   size: number;
@@ -124,7 +150,9 @@ function blockText(block: ExportBlock): BlockText {
     case "quote":
       return { size: BODY_SIZE, lines: [piecesOf(block.runs)], indent: 24 };
     case "code":
-      return { size: BODY_SIZE - 1, lines: [...block.lines, block.caption].map(plain), indent: 12 };
+      return { size: BODY_SIZE - 1, lines: codeLines(block), indent: 12 };
+    case "music":
+      return { size: BODY_SIZE - 1, lines: [block.label, ...block.lines].map(plain), indent: 12 };
     case "box":
       return {
         size: BODY_SIZE,
@@ -133,9 +161,25 @@ function blockText(block: ExportBlock): BlockText {
         layouts: [undefined, ...(block.layouts ?? [])],
       };
     case "formula":
-      return { size: BODY_SIZE, lines: [plain(`${block.tex} (${block.number})`)], indent: 24 };
+      return {
+        size: BODY_SIZE,
+        lines: [plain(`${block.tex} (${block.letter ?? ""}${block.number})`)],
+        indent: 24,
+      };
     case "pageBreak":
       return { size: BODY_SIZE, lines: [], indent: 0 };
+    case "imageGroup":
+      return {
+        size: BODY_SIZE,
+        lines: [
+          ...block.items.flatMap((item) => [
+            item.caption,
+            ...(item.source === undefined ? [] : [item.source]),
+          ]),
+          block.caption,
+        ].map(plain),
+        indent: 0,
+      };
     case "table": // The words around it; the table itself is drawn (table.ts).
       return {
         size: BODY_SIZE,
@@ -159,12 +203,26 @@ function notesOf(block: ExportBlock): NonNullable<ExportRun["footnote"]>[] {
 
 /**
  * A part of a line: `raised` is the number of a note, small and above the text it follows, and
- * `struck` is text the student crossed out (v5).
+ * `struck` is text the student crossed out (v5). `lineBreak` ends the line (v5 §2.23).
  */
-export type Piece = { readonly text: string; readonly raised?: true; readonly struck?: true };
+export type Piece = {
+  readonly text: string;
+  readonly raised?: true;
+  readonly struck?: true;
+  readonly lineBreak?: true;
+};
 
 /** One step of the indent of a paragraph (v5): 360 twips, as in the DOCX. */
 const INDENT_STEP = 18;
+
+/** In a block with highlighted lines each line has a margin mark: "> " on the highlighted ones. */
+function codeLines(block: Extract<ExportBlock, { kind: "code" }>): Piece[][] {
+  const { highlighted } = block;
+  const lines = highlighted
+    ? block.lines.map((line, i) => `${highlighted.has(i + 1) ? "> " : "  "}${line}`)
+    : block.lines;
+  return [...lines, block.caption].map(plain);
+}
 
 /** The font of the PDF has no "☒"; a finished task prints as "☑", which it draws without colour. */
 const markerText = (block: Extract<ExportBlock, { kind: "bullet" | "ordered" }>): string =>
@@ -181,12 +239,19 @@ const RAISED_BY = 0.35;
  * A character the embedded subset has no glyph for prints as "?", never as nothing. A letter typed
  * with its accent apart ("c" and U+030C) is joined first, so it prints as one letter.
  */
-function printable(known: ReadonlySet<number>, text: string): string {
+function* printable(known: ReadonlySet<number>, text: string): Steps<string> {
   let out = "";
-  for (const ch of nfcInParts(text).replace(/\s+/gu, " "))
+  let count = 0;
+  for (const ch of nfcInParts(text).replace(/\s+/gu, " ")) {
     out += known.has(ch.codePointAt(0)!) ? ch : "?";
+    count += 1;
+    if (count % STEP === 0) yield;
+  }
   return out;
 }
+
+/** So many characters are read in one step; a longer text is read in several. */
+const STEP = 2000;
 
 const widthOf = (font: PDFFont, { text, raised }: Piece, size: number): number =>
   font.widthOfTextAtSize(text, raised ? size * RAISED : size);
@@ -203,28 +268,55 @@ function unitWidthsOf(font: PDFFont): (ch: string) => number {
   };
 }
 
-/** The words of the pieces; a note number belongs to the word it follows. */
-function wordsOf(pieces: readonly Piece[]): Piece[][] {
-  const words: Piece[][] = [[]];
+/** The words of the pieces, one by one; a note number belongs to the word it follows. */
+function* wordsOf(pieces: readonly Piece[]): Generator<Piece[], void, void> {
+  let word: Piece[] = [];
   for (const piece of pieces) {
-    for (const [i, text] of piece.text.split(" ").entries()) {
-      if (i > 0) words.push([]);
-      if (text !== "") words.at(-1)!.push({ ...piece, text });
+    for (let from = 0; ;) {
+      const space = piece.text.indexOf(" ", from);
+      const text = piece.text.slice(from, space === -1 ? undefined : space);
+      if (text !== "") word.push({ ...piece, text });
+      if (space === -1) break;
+      yield word;
+      word = [];
+      from = space + 1;
     }
   }
-  return words;
+  yield word;
+}
+
+/** The width of a word. A very long one is added up by characters, as `split` does it. */
+function* wordWidth(font: PDFFont, word: readonly Piece[], size: number): Steps<number> {
+  let sum = 0;
+  for (const piece of word) {
+    yield;
+    if (piece.text.length <= STEP) {
+      sum += widthOf(font, piece, size);
+      continue;
+    }
+    const unitWidth = unitWidthsOf(font);
+    let units = 0;
+    let count = 0;
+    for (const ch of piece.text) {
+      units += unitWidth(ch);
+      count += 1;
+      if (count % STEP === 0) yield;
+    }
+    sum += units * ((piece.raised ? size * RAISED : size) / 1000);
+  }
+  return sum;
 }
 
 /**
  * A word wider than the line is split by code points, so nothing is drawn past the margin. The
  * width of a part is the sum of its characters: the font of the work neither kerns nor joins them.
  */
-function split(font: PDFFont, word: Piece[], size: number, width: number): Piece[][] {
-  const total = word.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
-  if (total <= width) return [word];
+function* split(font: PDFFont, word: Piece[], size: number, width: number): Steps<Piece[][]> {
+  if ((yield* wordWidth(font, word, size)) <= width) return [word];
   const unitWidth = unitWidthsOf(font);
   const out: Piece[][] = [[]];
   let used = 0;
+  let count = 0;
   for (const piece of word) {
     // Added up at size 1000 and scaled once, as the font itself measures a text.
     const scale = (piece.raised ? size * RAISED : size) / 1000;
@@ -242,6 +334,8 @@ function split(font: PDFFont, word: Piece[], size: number, width: number): Piece
       }
       part += ch;
       units += wide;
+      count += 1;
+      if (count % STEP === 0) yield;
     }
     out.at(-1)!.push({ ...piece, text: part });
     used += units * scale;
@@ -250,33 +344,43 @@ function split(font: PDFFont, word: Piece[], size: number, width: number): Piece
 }
 
 /** The lines of one paragraph, none wider than `width` (a single glyph excepted). */
-export function wrap(
+function* wrapped(
   font: PDFFont,
   pieces: readonly Piece[],
   size: number,
   width: number,
-): Piece[][] {
+): Steps<Piece[][]> {
   const space = font.widthOfTextAtSize(" ", size);
   const lines: Piece[][] = [];
   let line: Piece[] = [];
   let used = 0;
-  for (const word of wordsOf(pieces).flatMap((w) => split(font, w, size, width))) {
-    const wide = word.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
-    if (line.length > 0 && used + space + wide > width) {
-      lines.push(line);
-      line = [];
+  for (const whole of wordsOf(pieces)) {
+    for (const word of yield* split(font, whole, size, width)) {
+      const wide = yield* wordWidth(font, word, size);
+      if (line.length > 0 && used + space + wide > width) {
+        lines.push(joined(line));
+        line = [];
+      }
+      used = line.length > 0 ? used + space + wide : wide;
+      // The line through two words also crosses the space between them.
+      if (line.length > 0)
+        line.push(
+          line.at(-1)!.struck && word[0]?.struck ? { text: " ", struck: true } : { text: " " },
+        );
+      for (const piece of word) line.push(piece);
     }
-    used = line.length > 0 ? used + space + wide : wide;
-    // The line through two words also crosses the space between them.
-    if (line.length > 0)
-      line.push(
-        line.at(-1)!.struck && word[0]?.struck ? { text: " ", struck: true } : { text: " " },
-      );
-    line.push(...word);
   }
-  lines.push(line);
-  return lines.map(joined);
+  lines.push(joined(line));
+  return lines;
 }
+
+/** The same lines, done at once: for a short text. */
+export const wrap = (
+  font: PDFFont,
+  pieces: readonly Piece[],
+  size: number,
+  width: number,
+): Piece[][] => finish(wrapped(font, pieces, size, width));
 
 /** Neighbouring pieces of the same kind as one, so a line without a note is drawn at once. */
 function joined(line: readonly Piece[]): Piece[] {
@@ -343,6 +447,21 @@ function placed(
   return { start: 0, gap: Math.max(0, free) / spaces };
 }
 
+/**
+ * Closes a page nothing more is drawn on: its content is packed now, as saving would pack it, and
+ * the drawing operators, many times larger, are let go.
+ */
+function closePage(page: PDFPage): void {
+  const contents = page.node.Contents();
+  if (!(contents instanceof PDFArray)) return;
+  for (const ref of contents.asArray()) {
+    const stream = page.doc.context.lookup(ref);
+    if (!(stream instanceof PDFContentStream)) continue;
+    stream.getContents();
+    stream["operators"].length = 0;
+  }
+}
+
 /** The PDF of the work: a cover line with the student and title, the blocks, then the notes. */
 export async function renderWorkPdf(
   model: ExportModel,
@@ -357,9 +476,25 @@ export async function renderWorkPdf(
   let [width, height] = PageSizes.A4;
   let page: PDFPage = pdf.addPage([width, height]);
   let y = height - MARGIN;
+  let pages = 1;
+  const drawn: PDFPage[] = [];
   const newPage = () => {
+    if (pages === MAX_PAGES) throw new TooManyPages();
+    pages += 1;
+    drawn.push(page);
     page = pdf.addPage([width, height]);
     y = height - MARGIN;
+  };
+  let since = performance.now();
+  /** Draws the work, closes the pages behind the one being written, and lets other requests go on. */
+  const run = async (steps: Steps) => {
+    while (!steps.next().done || drawn.length > 0) {
+      const done = drawn.shift();
+      if (done !== undefined) closePage(done);
+      if (performance.now() - since < TURN_MS) continue;
+      await nextTurn();
+      since = performance.now();
+    }
   };
   /** The next block stands on a page of this orientation; a page still empty is turned. */
   const turn = (landscape: boolean) => {
@@ -373,7 +508,7 @@ export async function renderWorkPdf(
   const writer: Writer = {
     font,
     ink: INK,
-    printable: (text) => printable(known, text),
+    printable: (text) => finish(printable(known, text)),
     wrap: (text, size, room) =>
       wrap(font, plain(text), size, room).map((line) => line.map((piece) => piece.text).join("")),
   };
@@ -395,9 +530,9 @@ export async function renderWorkPdf(
     newPage,
   };
   /** A table on the page the student gave it, its caption with its first rows. */
-  const writeTable = (block: Extract<ExportBlock, { kind: "table" }>) => {
+  function* writeTable(block: Extract<ExportBlock, { kind: "table" }>): Steps {
     const room = width - 2 * MARGIN;
-    const table = layoutTable(block, room, writer);
+    const table = yield* layoutTable(block, room, writer);
     const heightOf = (text: string | undefined) =>
       text === undefined
         ? 0
@@ -408,21 +543,30 @@ export async function renderWorkPdf(
     const start =
       caption + headOf(table, sheet.full, caption) + (table.rows.length < 3 ? source : 0);
     if (y - start < MARGIN && y < height - MARGIN) newPage();
-    write(plain(block.caption), BODY_SIZE, 0);
+    yield* write(plain(block.caption), BODY_SIZE, 0);
     y -= LINE / 3;
-    drawTable(sheet, table, writer, caption, source);
+    yield* drawTable(sheet, table, writer, caption, source);
     y -= LINE / 3;
-    for (const text of under) write(plain(text), BODY_SIZE, 0);
-  };
-  const write = (pieces: readonly Piece[], size: number, base: number, layout?: Layout) => {
-    const shown = pieces.map((piece) => ({ ...piece, text: printable(known, piece.text) }));
-    const indent = base + INDENT_STEP * (layout?.indent ?? 0);
+    for (const text of under) yield* write(plain(text), BODY_SIZE, 0);
+  }
+  function* write(pieces: readonly Piece[], size: number, base: number, layout?: Layout): Steps {
+    const shown: Piece[] = [];
+    for (const piece of pieces) {
+      yield;
+      shown.push({ ...piece, text: yield* printable(known, piece.text) });
+    }
+    const indent = base + INDENT_STEP * (layout?.indent ?? layout?.style?.layout.indent ?? 0);
     const room = width - 2 * MARGIN - indent;
-    const lines = wrap(font, shown, size, room);
-    for (const [i, line] of lines.entries()) {
+    const lines: { line: Piece[]; last: boolean }[] = [];
+    for (const part of partsOf(shown)) {
+      const all = yield* wrapped(font, part, size, room);
+      for (const [i, line] of all.entries()) lines.push({ line, last: i === all.length - 1 });
+    }
+    for (const { line, last } of lines) {
+      yield;
       if (y - size < MARGIN) newPage();
       const free = room - line.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
-      const { start, gap } = placed(line, layout?.align, free, i === lines.length - 1);
+      const { start, gap } = placed(line, layout?.align ?? layout?.style?.layout.align, free, last);
       let x = MARGIN + indent + start;
       for (const piece of line) {
         const { text, raised } = piece;
@@ -445,42 +589,54 @@ export async function renderWorkPdf(
       }
       y -= Math.max(LINE, size + 4);
     }
-  };
-  if (student !== "") write(plain(student), BODY_SIZE, 0);
-  if (model.title !== "") write(plain(model.title), HEADING_SIZE[0], 0);
-  y -= LINE;
-  for (const block of model.blocks) {
-    if (block.kind === "pageBreak") {
-      newPage();
-      continue;
-    }
-    turn(block.kind === "table" && block.landscape);
-    if (block.kind === "table") writeTable(block);
-    else {
-      const { size, lines, indent, layouts } = blockText(block);
-      for (const [i, line] of lines.entries()) write(line, size, indent, layouts?.[i]);
-    }
-    y -= LINE / 2;
   }
-  const notes = model.blocks.flatMap(notesOf);
-  if (notes.length > 0) {
-    turn(false);
+  function* draw(): Steps {
+    if (student !== "") yield* write(plain(student), BODY_SIZE, 0);
+    if (model.title !== "") yield* write(plain(model.title), HEADING_SIZE[0], 0);
     y -= LINE;
-    write(plain(notesHeading), HEADING_SIZE[1], 0);
-    y -= LINE / 2;
+    for (const block of model.blocks) {
+      yield;
+      if (block.kind === "pageBreak") {
+        newPage();
+        continue;
+      }
+      turn(block.kind === "table" && block.landscape);
+      if (block.kind === "table") yield* writeTable(block);
+      else {
+        const { size, lines, indent, layouts } = blockText(block);
+        for (const [i, line] of lines.entries()) yield* write(line, size, indent, layouts?.[i]);
+      }
+      y -= LINE / 2;
+    }
+    const notes = model.blocks.flatMap(notesOf);
+    if (notes.length > 0) {
+      turn(false);
+      y -= LINE;
+      yield* write(plain(notesHeading), HEADING_SIZE[1], 0);
+      y -= LINE / 2;
+    }
+    for (const { number, runs } of notes) {
+      yield;
+      yield* write(
+        [{ text: String(number), raised: true }, { text: " " }, ...piecesOf(runs)],
+        BODY_SIZE - 1,
+        0,
+      );
+    }
   }
-  for (const { number, runs } of notes) {
-    write(
-      [{ text: String(number), raised: true }, { text: " " }, ...piecesOf(runs)],
-      BODY_SIZE - 1,
-      0,
-    );
-  }
+  await run(draw());
   return pdf.save();
 }
 
-/** Both files of one submitted work. */
-export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
+/** One paragraph that stands in place of the work. */
+const noticeOf = (text: string): ExportBlock[] => [
+  {
+    kind: "paragraph",
+    runs: [{ text, bold: false, italic: false, superscript: false, subscript: false }],
+  },
+];
+
+async function renderFiles(input: WorkFilesInput): Promise<WorkFiles> {
   const model = exportModelOf(input.document, input.labels, input.citationStyle);
   const docx = renderDocx(model, {
     institution: "",
@@ -489,5 +645,23 @@ export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles>
     student: input.student,
     mentor: "",
   });
-  return { pdf: await renderWorkPdf(model, input.student, input.labels.notes), docx };
+  // The index of terms is Word's: the PDF is laid out without it.
+  const printed = exportModelOf(input.document, withoutIndex(input.labels), input.citationStyle);
+  const pdfOf = (of: ExportModel) => renderWorkPdf(of, input.student, input.labels.notes);
+  try {
+    return { pdf: await pdfOf(printed), docx };
+  } catch (error) {
+    if (!(error instanceof TooManyPages)) throw error;
+    return { pdf: await pdfOf({ ...printed, blocks: noticeOf(input.labels.tooLong) }), docx };
+  }
+}
+
+/** The work being written; the next one starts when it is done, also when it failed. */
+let writing: Promise<unknown> = Promise.resolve();
+
+/** Both files of one submitted work. One work is written at a time in a process. */
+export function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
+  const files = writing.then(() => renderFiles(input));
+  writing = files.catch(() => undefined);
+  return files;
 }

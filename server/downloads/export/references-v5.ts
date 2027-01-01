@@ -1,3 +1,5 @@
+import { continuesImageGroup } from "../../domain/index.ts";
+import { appendixNumberer, captionCounter } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -6,7 +8,13 @@ import type {
   PageSetup,
   SourceAuthor,
 } from "../../domain/index.ts";
-import { citedSourcesOf, missingSourceFields } from "../../domain/index.ts";
+import {
+  addedDetails,
+  citedSourcesOf,
+  isSourceType,
+  kindWordOf,
+  missingSourceFields,
+} from "../../domain/index.ts";
 import { printHeadingNumberer } from "./docx-pages.ts";
 import type { ExportLabels } from "./model.ts";
 
@@ -17,9 +25,16 @@ function author(a: SourceAuthor): string {
 }
 
 /** What is there of the details; a source without all of its fields has the mark after them. */
-function details(s: DocumentSourceV5): string {
+function details(s: DocumentSourceV5, words: ExportLabels["citations"]["sourceKinds"]): string {
+  const kindWord = kindWordOf(s, words);
+  const source = kindWord === undefined ? s : { ...s, kindWord };
+  const { type } = source;
+  if (!isSourceType(type)) {
+    const own = addedDetails(type, source, { date: (iso) => iso, person: author }).join(", ");
+    return [own, s.url, s.accessed && `(${s.accessed})`].filter(Boolean).join(" ");
+  }
   const where = [s.place, s.publisher].filter(Boolean).join(": ");
-  switch (s.type) {
+  switch (type) {
     case "book":
       return where;
     case "article":
@@ -46,15 +61,22 @@ export function referencesOf(
   const boxCounts = new Map<string, number>();
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
-  let tables = 0,
-    images = 0,
-    formulas = 0,
-    listings = 0;
-  for (const n of doc.nodes) {
+  const appendixOf = appendixNumberer(labels.appendix ?? "");
+  const captions = captionCounter();
+  let image = "";
+  // A cross reference to any image of a group goes to the caption of the figure.
+  const figureOf = new Map<string, string>();
+  let figure = "";
+  for (const [index, n] of doc.nodes.entries()) {
+    const previous = doc.nodes[index - 1];
     if (n.type === "heading") {
-      if (printed) {
+      const appendix = appendixOf(n.level, n.appendix === true);
+      captions.heading(n.level, appendix);
+      if (appendix !== undefined) {
+        targets.set(n.id, appendix);
+      } else if (printed) {
         const text = n.children
-          .map((r) => r.text)
+          .map((r) => (r.type === "text" ? r.text : " "))
           .join("")
           .trim();
         targets.set(n.id, printed(n.level, text).reference);
@@ -67,10 +89,18 @@ export function referencesOf(
       const count = (boxCounts.get(n.kind) ?? 0) + 1;
       boxCounts.set(n.kind, count);
       targets.set(n.id, `${labels.boxes[n.kind]} ${count}`);
-    } else if (n.type === "table") targets.set(n.id, `${labels.table} ${++tables}`);
-    else if (n.type === "image") targets.set(n.id, `${labels.image} ${++images}`);
-    else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
-    else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
+    } else if (n.type === "table")
+      targets.set(n.id, `${labels.table} ${captions.next("table").text}`);
+    else if (n.type === "image") {
+      if (continuesImageGroup(previous, n)) figureOf.set(n.id, figure);
+      else {
+        image = captions.next("image").text;
+        figure = n.id;
+      }
+      targets.set(n.id, `${labels.image} ${image}`);
+    } else if (n.type === "formula") targets.set(n.id, `(${captions.next("formula").text})`);
+    else if (n.type === "codeBlock")
+      targets.set(n.id, `${labels.listing} ${captions.next("listing").text}`);
   }
   const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
   const sources = new Map(doc.sources.map((s) => [s.id, s]));
@@ -79,7 +109,7 @@ export function referencesOf(
   return {
     target: (id: string) => targets.get(id) ?? "[?]",
     /** The bookmark of a target in the DOCX; none for a missing target. */
-    anchor: (id: string) => anchors.get(id),
+    anchor: (id: string) => anchors.get(figureOf.get(id) ?? id),
     entries: () => entries,
     citation(c: CitationNodeV5): string {
       return `[${citedSourcesOf(c).map(one).join("; ")}]`;
@@ -95,7 +125,9 @@ export function referencesOf(
       const lead = [s.authors?.map(author).join("; "), s.year && `(${s.year})`]
         .filter(Boolean)
         .join(" ");
-      const parts = [lead, s.title, details(s)].filter(Boolean).join(". ");
+      const parts = [lead, s.title, details(s, labels.citations.sourceKinds)]
+        .filter(Boolean)
+        .join(". ");
       const mark = missingSourceFields(s).length > 0 ? ` ${labels.citations.incomplete}` : "";
       entries.push(`[${number}] ${parts}${mark}`);
     }

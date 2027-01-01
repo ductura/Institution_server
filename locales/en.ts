@@ -2237,6 +2237,83 @@ const en = {
       "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys, your explanations of events and your notes beside parts added at once. The time of a single change and your own history of the work are not in the record.",
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
+    gradeRecord: {
+      notice: {
+        contents:
+          "The package holds the record of the published grade of your work. The file zapis-ocjene.txt is read without any program. The same data is in ocjena.json (grade, points and submission), rubrika.json (criteria, chosen levels and feedback), komentari.json and izjava.json. If the work is submitted, rad.json is the exact submitted text. The file manifest.json is the table of contents: it names every file with its size and hash (SHA-256).",
+        notIncluded:
+          "The package does not hold unpublished grades and comments, a draft declaration, attached files or names of people. It does not hold the signed submission receipt either: that is in the portable submission record, downloaded separately.",
+        official: "This is the working grade from Ductura. The official grade is the one in ISVU.",
+        integrity:
+          "The hashes show only that the files match the table of contents. The table is not signed, so it does not prove who put the package together or that it was not changed later. If the grade, the comments or the submission change, a new download gives a different package.",
+        check:
+          "The check needs no network and no account: compute the SHA-256 of every file and compare it with the one in manifest.json.",
+      },
+      grades: {
+        "5": "excellent (5)",
+        "4": "very good (4)",
+        "3": "good (3)",
+        "2": "sufficient (2)",
+        "1": "insufficient (1)",
+        pass: "passed",
+        fail: "not passed",
+      },
+      criteria: {
+        topic: "Topic, aim and research question",
+        structure: "Structure and logic",
+        sources: "Sources and citation",
+        method: "Method and analysis",
+        language: "Language and style",
+        formatting: "Formatting",
+      },
+      levels: { low: "needs work", mid: "good", high: "very good" },
+      kinds: { must: "must be fixed", sugg: "suggestion", q: "question", praise: "praise" },
+      roles: { teacher: "teacher", student: "student author" },
+      states: { open: "open", answered: "answered", resolved: "resolved" },
+      lines: {
+        title: "Grade record: {title}",
+        course: "Course: {course}, academic year {year}",
+        gradeHeading: "GRADE",
+        grade: "Grade: {grade}",
+        points: "{value} of {max} points",
+        published: "Published: {at}",
+        reason: "Reason for the change: {reason}",
+        earlierHeading: "GRADES PUBLISHED EARLIER",
+        earlier: "On {at}: {grade}",
+        unofficial: "The official grade is the one in ISVU.",
+        submissionHeading: "SUBMISSION",
+        submission: "Submitted version: {revision}, {at}, text hash (SHA-256) {sha256}",
+        receiptPending: "The submission receipt is not issued yet.",
+        noSubmission: "The work has no valid submission now.",
+        submittedLater:
+          "This submission is newer than the grade, so the grade may not be about it.",
+        rubricHeading: "RUBRIC (version {version})",
+        builtInRubricHeading: "CRITERIA",
+        otherRubric: "The grade was given by rubric version {version}.",
+        criterion: "Criterion {title}: {level}",
+        notMarked: "not marked",
+        feedbackHeading: "FEEDBACK",
+        noFeedback: "The teacher wrote no feedback.",
+        otherJustification: "The feedback was published after this grade.",
+        commentsHeading: "COMMENTS",
+        noComments: "No comments.",
+        comment: "On {at}, {who}, {state}: {body}",
+        deleted: "the comment is deleted",
+        quote: "  on the text: “{quote}”",
+        suggestion: "  suggested text: {text}",
+        declarationHeading: "DECLARATION",
+        noDeclaration: "There is no declaration with the submission.",
+        confirmed: "Confirmed: {at}",
+        aiUsed: "AI tool: used",
+        aiNotUsed: "AI tool: not used",
+        tool: "Named tool: {tool}",
+        help: "Named help: {text}",
+        question: "Teacher's question: {text}",
+        answer: "Answer: {text}",
+        explanation: "Explanation of the difference: {text}",
+        reflection: "Reflection: {text}",
+      },
+    },
     portfolio: {
       notice: {
         contents:
@@ -2268,9 +2345,9 @@ const en = {
       "You have asked for three exports in the last 24 hours. You can ask for a new export later.",
     notice: {
       contents:
-        "The package holds all your works. For each submission: the submitted text, the DOCX, the PDF when conversion is available, the portable record of the submission with its receipt and signature, the declaration and your notes. For a work you did not submit: its last version saved on the server and the server's receipts of the segments it received. For a team's shared work: the submissions made while you were a member and the receipts of your own segments only; segments of other members are listed by their hash alone.",
+        "The package holds all your works. For each submission: the submitted text, the DOCX, the PDF when conversion is available, the portable record of the submission with its receipt and signature, the declaration and your notes. For a work you did not submit: its last version saved on the server and the server's receipts of the segments it received. For a team's shared work: the submissions made while you were a member and the receipts of your own segments only; segments of other members are listed by their hash alone. With each work are the pictures, the drawings in all their versions and the attachments you added. The folder “povijest” holds every version of the work saved on the server and a list of the versions.",
       notIncluded:
-        "The history of the work, earlier versions saved on the server and the time of a single change are not in the package.",
+        "The history of a team's shared work is not in the package, because it also holds the text of other members. If a file is missing, the reason is in the file manifest.json.",
       signatures:
         "The signatures and hashes (SHA-256) show only that the record has not been changed since the server received it. They do not show who wrote the text.",
       check:

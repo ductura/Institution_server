@@ -6,10 +6,12 @@ import type { PageSetup } from "./docx.ts";
 import { xmlEscape } from "./xml.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { numberedText } from "./docx-fields.ts";
-import { tableFitOf } from "./table-fit.ts";
+import { cellPlacesOf } from "./table-align.ts";
+import { tableFitOf, type Sheet } from "./table-fit.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
+type GroupBlock = Extract<ExportBlock, { kind: "imageGroup" }>;
 
 export const STRIPE_FILL = "#f2f2f2";
 const EMU_PER_TWIP = 635;
@@ -26,7 +28,7 @@ const cellPara = (
 };
 
 /** `keepNext`: something of the same block follows the caption, on the same page. */
-const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
+const captionPara = (b: TableBlock | ImageBlock | GroupBlock, keepNext: boolean): string =>
   `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}</w:pPr>${b.seq ? numberedText(b.caption, b.seq, b.anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(b.caption)}</w:t></w:r>`}</w:p>`;
 
 const sourcePara = (text: string, keepNext = false): string =>
@@ -82,13 +84,19 @@ const SIDES: Readonly<Record<DrawnLines, readonly string[]>> = {
  * where the faculty asks for it (NATPIS-SRV); the source is last. `whole`: a table that fits a page
  * is not divided (TABLICA-CIJELA).
  */
-export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup): string {
+export function tableXml(
+  b: TableBlock,
+  textWidthTwips: number,
+  page: PageSetup,
+  /** The page it stands on, where a section of the student changes it. */
+  sheet?: Sheet,
+): string {
   const captionBelow = page.captions?.table === "below";
   const lines = drawnLinesOf(b, page);
   const under = textsUnder(b);
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
-  const fit = tableFitOf(b, grid, page);
+  const fit = tableFitOf(b, grid, page, sheet);
   // Beside a row taller than a page LibreOffice can lose text of a table kept whole, too.
   const whole = page.tableWhole === true && fit.rows;
   // With an area merged over rows, LibreOffice can lose text for the sake of a repeated heading row,
@@ -100,6 +108,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
       (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
     );
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
+  const placeOf = cellPlacesOf(b);
   const rows = b.rows
     .map((row, r) => {
       const isHeader = b.header && r === 0;
@@ -129,6 +138,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
             : top !== undefined
               ? '<w:vMerge w:val="restart"/>'
               : "<w:vMerge/>";
+        const { horizontal, vertical } = placeOf(merge?.row ?? r, c);
         const props =
           (b.columnWidths || b.widthPercent !== undefined
             ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>`
@@ -136,10 +146,11 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
           (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
-          (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
+          (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "") +
+          (vertical === "top" ? "" : `<w:vAlign w:val="${vertical}"/>`);
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         cells.push(
-          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, b.columnAligns?.[c])}</w:tc>`,
+          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, horizontal)}</w:tc>`,
         );
       }
       const minHeight = b.rowHeights?.[r] ?? 0;
@@ -223,4 +234,31 @@ export function imageXml(
     `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
     `</pic:pic></a:graphicData></a:graphic></wp:${b.wrapText ? "anchor" : "inline"}></w:drawing>`;
   return `${head}<w:p><w:pPr><w:keepNext/><w:jc w:val="${jc}"/></w:pPr><w:r>${drawing}</w:r></w:p>${tail}`;
+}
+
+/** A group of images: a table without lines, one image and its own caption in a cell. */
+export function imageGroupXml(
+  b: GroupBlock,
+  textWidthTwips: number,
+  image: (item: ImageBlock, width: number) => string,
+  captionAbove: boolean,
+): string {
+  const column = Math.floor(textWidthTwips / b.columns);
+  // Word puts 108 twips of margin on each side of a cell.
+  const inner = column - 216;
+  const rows: string[] = [];
+  for (let at = 0; at < b.items.length; at += b.columns) {
+    const cells = Array.from({ length: b.columns }, (_, i) => {
+      const item = b.items[at + i];
+      return `<w:tc><w:tcPr><w:tcW w:w="${column}" w:type="dxa"/></w:tcPr>${item ? image(item, inner) : "<w:p></w:p>"}</w:tc>`;
+    });
+    rows.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.join("")}</w:tr>`);
+  }
+  const sides = ["top", "left", "bottom", "right", "insideH", "insideV"];
+  return (
+    (captionAbove ? captionPara(b, true) : "") +
+    `<w:tbl><w:tblPr><w:tblW w:w="${column * b.columns}" w:type="dxa"/><w:tblBorders>${sides.map((side) => `<w:${side} w:val="nil"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>` +
+    `<w:tblGrid>${`<w:gridCol w:w="${column}"/>`.repeat(b.columns)}</w:tblGrid>${rows.join("")}</w:tbl>` +
+    (captionAbove ? "<w:p></w:p>" : captionPara(b, false))
+  );
 }

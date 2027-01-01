@@ -8,7 +8,7 @@ const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
   revision, kind, confirmed, also, suggestion_id AS "suggestionId", suggestion_text AS "suggestionText",
-  suggestion_state AS "suggestionState", place FROM collaboration.list_comments_v3($1)`;
+  suggestion_state AS "suggestionState", place, criterion FROM collaboration.list_comments_v4($1)`;
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
@@ -18,6 +18,11 @@ const CREATE_WITH_SUGGESTION =
   "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
 const CREATE_WITH_KIND =
   "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
+// OC-40 (20261231210000): one row for the student who owns the work, none for
+// its teacher; then the student's own way to resolve.
+const OWN_THREAD =
+  'SELECT document_id AS "documentId", explained, anchors FROM collaboration.own_thread_to_resolve($1)';
+const RESOLVE_OWN = "SELECT collaboration.resolve_own_thread($1, $2)";
 export const ACTS = {
   create: {
     keys: ["documentId", "body", "anchor"],
@@ -261,6 +266,41 @@ async function createKeyedThread(
   return { status: 200, body };
 }
 
+/**
+ * OC-40: the marked text changed when no anchored quote stands in its block any
+ * more. A comment on the whole work, its title or a node has no anchor, and a
+ * work without a saved text shows no change: both need the student's word.
+ */
+async function markedTextChanged(
+  tx: ActorTransaction,
+  documentId: unknown,
+  anchors: readonly Anchor[],
+): Promise<boolean | undefined> {
+  if (anchors.length === 0) return false;
+  const shown = await readShownText(tx, documentId);
+  if (!("document" in shown)) return shown.status === 409 ? false : undefined;
+  return anchors.every(
+    ({ nodeId, quote }) => !(anchorText(shown.document, nodeId)?.includes(quote) ?? false),
+  );
+}
+
+/** The teacher resolves as before; the student only after a change of the marked text or with a reply. */
+async function resolveThread(tx: ActorTransaction, threadId: unknown): Promise<Answer> {
+  const { rows } = await tx.query(OWN_THREAD, [threadId]);
+  const own = rows[0];
+  if (own === undefined) {
+    await tx.query(ACTS.resolve.sql, [threadId]);
+    return { status: 204 };
+  }
+  const changed =
+    own.explained === true
+      ? false
+      : await markedTextChanged(tx, own.documentId, own.anchors as readonly Anchor[]);
+  if (changed === undefined) return { status: 503 };
+  await tx.query(RESOLVE_OWN, [threadId, changed]);
+  return { status: 204 };
+}
+
 export async function execute(
   tx: ActorTransaction,
   action: Action,
@@ -280,6 +320,7 @@ export async function execute(
     ]);
     return { status: 200, body: rows[0] };
   }
+  if (action === "resolve") return resolveThread(tx, input.threadId);
   const { keys, sql } = ACTS[action];
   const { rows } = await tx.query(
     sql,
@@ -312,6 +353,9 @@ export async function execute(
         // ED-OGL-18-MJESTO-SRV (20261227280000): the title or the node the
         // thread stands on, on the opening comment; its anchor is then null.
         place: row.place ?? null,
+        // OC-22 (20270102030000): the linked rubric criterion, on the opening
+        // comment; null for a student who does not read it in the rubric.
+        criterion: row.criterion ?? null,
         // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the
         // thread, on the opening comment; also after the student decided it.
         suggestion:

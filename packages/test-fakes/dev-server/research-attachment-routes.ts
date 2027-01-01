@@ -70,6 +70,12 @@ const shape = (row: Row) => ({
   citation: citation(row),
 });
 
+/** The attachments that go with a submission of a work, as its elements (TEH-54). */
+export const submittedAttachmentsOf = (state: State, documentId: string) =>
+  rowsOf(state)
+    .filter((r) => r.documentId === documentId && r.description.includeInSubmission)
+    .map(({ kind, fileName, version, sha256 }) => ({ kind, name: fileName, version, sha256 }));
+
 function listOf(state: State, work: Work) {
   const rows = rowsOf(state).filter((r) => r.documentId === work.documentId);
   const submitted = work.state === "submitted" && work.submittedAt !== null;
@@ -112,6 +118,22 @@ function listOf(state: State, work: Work) {
         },
   };
 }
+
+/** The files handed in with a work, as the package for the repository lists them. */
+export const handedInOf = (state: State, documentId: string) =>
+  rowsOf(state)
+    .filter((row) => row.documentId === documentId && row.description.includeInSubmission)
+    .map((row) => ({
+      attachmentId: row.id,
+      kind: row.kind,
+      fileName: row.fileName,
+      mediaType: row.mediaType as never,
+      byteSize: row.bytes.length,
+      sha256: row.sha256,
+      title: row.description.title,
+      authors: row.description.authors,
+      license: row.description.license,
+    }));
 
 function descriptionOf(body: Description): Description {
   return {

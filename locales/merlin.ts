@@ -17,10 +17,23 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+    codeLines: "redci",
+    lists: {
+      tables: "Popis tablica",
+      figures: "Popis slika",
+      listings: "Popis ispisa",
+      formulas: "Popis jednadžbi",
+    },
+    abbreviations: "Popis kratica",
+    appendix: "Prilog",
+    index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    license: "Licencija:",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",
@@ -41,18 +54,38 @@ export const merlinHr = {
       // Before a locator of another kind (document v5 §2.13).
       locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
       incomplete: "[nepotpuno]",
+      // In the entry of a thesis and an interview (document v5 §2.12.1).
+      sourceKinds: {
+        undergraduate: "završni rad",
+        graduate: "diplomski rad",
+        specialist: "specijalistički rad",
+        doctoral: "doktorski rad",
+        interview: "razgovor",
+      },
     },
     // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
     notes: "Bilješke",
     // The files of a work submitted under a version of the printing the server does not know (DAN-1684).
     notPrinted:
       "Rad je predan i sačuvan, ali ga trenutačno nije moguće ispisati, pa ova datoteka ne sadrži tekst rada. Zatražite datoteke ponovno kasnije.",
+    // The PDF of a work with more pages than the server prints; the Word file next to it has it whole.
+    tooLong:
+      "Rad ima previše stranica za ispis u PDF, pa ova datoteka ne sadrži tekst rada. Cijeli rad je u Word datoteci istog naziva.",
     // The list of literature at the end of an export. A work whose last heading is one of
     // `ownHeadings` already has the title, so the list goes under it.
     literature: {
       heading: "Literatura",
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
+  },
+  // ED-POB-58: the comments of a work in its Word file.
+  exportComments: {
+    student: "Student",
+    teacher: "Nastavnik",
+    deleted: "Komentar je obrisan.",
+    about: "O tekstu:",
+    suggestion: "Prijedlog:",
+    suggestedDeletion: "Prijedlog: obrisati označeni tekst.",
   },
   // In the readme of a person's package of all their works, by a work with a text under a version of the
   // printing the server does not know (DAN-1684).

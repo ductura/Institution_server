@@ -2224,6 +2224,89 @@ export const hr = {
       "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda, Vaša objašnjenja događaja i Vaše bilješke uz dijelove dodane odjednom. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
+    // OC-83: the words of the record of a published grade
+    // (student.grade-record.get, server/domain/export-snapshot/grade-record.ts).
+    gradeRecord: {
+      notice: {
+        contents:
+          "U paketu je zapis objavljene ocjene Vašeg rada. Datoteku zapis-ocjene.txt čitate bez ikakvog programa. Isti su podaci u datotekama ocjena.json (ocjena, bodovi i predaja), rubrika.json (kriteriji, odabrane razine i obrazloženje), komentari.json i izjava.json. Ako je rad predan, rad.json je točan predani tekst. Datoteka manifest.json je popis sadržaja: navodi svaku datoteku s njezinom veličinom i otiskom (SHA-256).",
+        notIncluded:
+          "U paketu nisu neobjavljene ocjene i komentari, skica izjave, priložene datoteke ni imena osoba. Nije ni potpisana potvrda predaje: ona je u prenosivom zapisu predaje koji preuzimate zasebno.",
+        official: "Ovo je radna ocjena iz Ducture. Službena ocjena je ona u ISVU-u.",
+        integrity:
+          "Otisci pokazuju samo da se datoteke slažu s popisom sadržaja. Popis nije potpisan, pa ne dokazuje tko je paket sastavio ni da nije naknadno mijenjan. Ako se ocjena, komentari ili predaja promijene, novo preuzimanje daje drukčiji paket.",
+        check:
+          "Provjera ne traži mrežu ni račun: izračunajte SHA-256 svake datoteke i usporedite ga s onim u manifest.json.",
+      },
+      grades: {
+        "5": "izvrstan (5)",
+        "4": "vrlo dobar (4)",
+        "3": "dobar (3)",
+        "2": "dovoljan (2)",
+        "1": "nedovoljan (1)",
+        pass: "položeno",
+        fail: "nije položeno",
+      },
+      criteria: {
+        topic: "Tema, cilj i istraživačko pitanje",
+        structure: "Struktura i logika izlaganja",
+        sources: "Izvori i citiranje",
+        method: "Metoda i analiza",
+        language: "Jezik i stil",
+        formatting: "Tehnička obrada",
+      },
+      levels: { low: "treba doraditi", mid: "dobro", high: "vrlo dobro" },
+      kinds: {
+        must: "mora se popraviti",
+        sugg: "prijedlog",
+        q: "pitanje",
+        praise: "pohvala",
+      },
+      roles: { teacher: "nastavnik", student: "student" },
+      states: { open: "otvoreno", answered: "odgovoreno", resolved: "riješeno" },
+      lines: {
+        title: "Zapis ocjene: {title}",
+        course: "Kolegij: {course}, akademska godina {year}",
+        gradeHeading: "OCJENA",
+        grade: "Ocjena: {grade}",
+        points: "{value} od {max} bodova",
+        published: "Objavljena: {at}",
+        reason: "Razlog promjene: {reason}",
+        earlierHeading: "RANIJE OBJAVLJENE OCJENE",
+        earlier: "{at}: {grade}",
+        unofficial: "Službena ocjena je ona u ISVU-u.",
+        submissionHeading: "PREDAJA",
+        submission: "Predana verzija: {revision}, {at}, otisak teksta (SHA-256) {sha256}",
+        receiptPending: "Potvrda predaje još nije izdana.",
+        noSubmission: "Rad sada nema važeću predaju.",
+        submittedLater: "Ova je predaja novija od ocjene, pa se ocjena možda ne odnosi na nju.",
+        rubricHeading: "RUBRIKA (verzija {version})",
+        builtInRubricHeading: "KRITERIJI",
+        otherRubric: "Ocjena je dana po verziji rubrike {version}.",
+        criterion: "{title}: {level}",
+        notMarked: "nije označeno",
+        feedbackHeading: "OBRAZLOŽENJE",
+        noFeedback: "Nastavnik nije napisao obrazloženje.",
+        otherJustification: "Obrazloženje je objavljeno nakon ove ocjene.",
+        commentsHeading: "KOMENTARI",
+        noComments: "Nema komentara.",
+        comment: "{at}, {who}, {state}: {body}",
+        deleted: "komentar je izbrisan",
+        quote: "  uz tekst: „{quote}”",
+        suggestion: "  prijedlog teksta: {text}",
+        declarationHeading: "IZJAVA",
+        noDeclaration: "Uz predaju nema izjave.",
+        confirmed: "Potvrđena: {at}",
+        aiUsed: "AI alat: korišten",
+        aiNotUsed: "AI alat: nije korišten",
+        tool: "Navedeni alat: {tool}",
+        help: "Navedena pomoć: {text}",
+        question: "Pitanje nastavnika: {text}",
+        answer: "Odgovor: {text}",
+        explanation: "Objašnjenje razlike: {text}",
+        reflection: "Osvrt: {text}",
+      },
+    },
     // NF-PORTFELJ: the words of the student's process portfolio across the whole study
     // (student.process-portfolio.post, server/http/portable-record/process-portfolio.ts).
     portfolio: {
@@ -2260,9 +2343,9 @@ export const hr = {
       "U posljednja 24 sata zatražili ste tri izvoza. Novi izvoz možete zatražiti kasnije.",
     notice: {
       contents:
-        "U paketu su svi Vaši radovi. Za svaku predaju: predani tekst, DOCX, PDF kad je pretvorba dostupna, prenosivi zapis predaje s potvrdom i potpisom, izjava i Vaše napomene. Za rad koji niste predali: zadnja verzija spremljena na poslužitelju i potvrde poslužitelja o primljenim odsječcima. Za zajednički rad tima: predaje nastale dok ste bili član i potvrde samo Vaših odsječaka; odsječci drugih članova navedeni su samo otiskom.",
+        "U paketu su svi Vaši radovi. Za svaku predaju: predani tekst, DOCX, PDF kad je pretvorba dostupna, prenosivi zapis predaje s potvrdom i potpisom, izjava i Vaše napomene. Za rad koji niste predali: zadnja verzija spremljena na poslužitelju i potvrde poslužitelja o primljenim odsječcima. Za zajednički rad tima: predaje nastale dok ste bili član i potvrde samo Vaših odsječaka; odsječci drugih članova navedeni su samo otiskom. Uz svaki rad su slike, crteži sa svim verzijama i prilozi koje ste dodali. Mapa „povijest” sadrži svaku verziju rada spremljenu na poslužitelju i popis verzija.",
       notIncluded:
-        "Povijest rada, ranije verzije spremljene na poslužitelju i vrijeme pojedine promjene nisu u paketu.",
+        "Povijest zajedničkog rada tima nije u paketu jer sadrži i tekst drugih članova. Ako neke datoteke nema, razlog piše u datoteci manifest.json.",
       signatures:
         "Potpisi i otisci (SHA-256) pokazuju samo da zapis nije mijenjan otkad ga je poslužitelj primio. Ne pokazuju tko je tekst napisao.",
       check:

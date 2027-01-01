@@ -82,6 +82,15 @@ export function recordVersionSaved(
   savedAtOf(state, documentId).set(revision, at);
 }
 
+/** Whether the versions list of this work names this revision. */
+export function listedRevision(state: State, work: Work, revision: number): boolean {
+  return revision === work.revision
+    ? revision > 0 && work.lastChangeAt !== null
+    : revision < work.revision &&
+        work.versionSnapshots.has(revision) &&
+        savedAtOf(state, work.documentId).has(revision);
+}
+
 type Checkpoint = {
   kind: "checkpoint";
   revision: number;
@@ -301,6 +310,19 @@ export const VERSIONS_HANDLERS: Handlers = {
         return { threadId, commentId: id, revision: shown };
       });
     return { status: 200, body: { comments, declarations: [] } };
+  },
+  // R-155, as app.work_rules_at_start. The fake binds no assignment to a version of the faculty rules.
+  "work.rules-at-start.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const assignment = state.assignments.find((a) => a.id === work?.assignmentId);
+    if (work === undefined || assignment === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    const evidenceProfile = assignment.profileAtStart ?? assignment.content.evidenceProfile;
+    return {
+      status: 200,
+      body: { documentId: work.documentId, rulesVersion: null, evidenceProfile },
+    };
   },
   // ED-POB-54: only the owner reads and writes, as collaboration.list_version_notes and set_version_note.
   "work.version-notes.get": ({ state, account, params, query }) => {

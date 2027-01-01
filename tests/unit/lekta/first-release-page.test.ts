@@ -37,6 +37,9 @@ it("lays out every profile of the first release as it did when works were submit
   // change needs a new version.
   // Second named exception, of the same day and for the same reason (TABLICA-CIJELA): a table that
   // fits a page stays whole on it for the profiles in WHOLE_TABLES.
+  // Third named exception, owner's decision of 2026-12-31 (no old works, ductura/.github#383): where
+  // the margins rule is not verified, the verified rulebook margins print. Eight profiles change:
+  // efzg-seminarski and the seven ffos ones.
   // Both hold only while there is no real submitted work. Once the lock of the printing version is in
   // there are no more exceptions, and the lock has to be in before the first students (D-339).
   const three = new Set<string>();
@@ -84,6 +87,6 @@ it("lays out every profile of the first release as it did when works were submit
     }
   `);
   expect(createHash("sha256").update(JSON.stringify(all)).digest("hex")).toMatchInlineSnapshot(
-    `"b381e1ca947a8912fada86378bd13c561661e2f0470a8fb71b14e49acc7b8050"`,
+    `"5fe639cdbfe1849fd05a82ecdc41d3145d31af81cd9096b4da0e4319777db413"`,
   );
 });

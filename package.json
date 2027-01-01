@@ -41,6 +41,7 @@
     "test:equality": "vitest run --project unit server/tests/equality",
     "test:integration:pg": "vitest run --project integration-pg",
     "test:database": "vitest run --project database && pnpm test:integration:pg",
+    "cuvari": "node scripts/cuvari/cli.ts",
     "contracts:generate": "tsx scripts/generate-contracts.ts",
     "contracts:breaking": "tsx scripts/check-breaking.ts",
     "release:stage": "node scripts/release/check.ts --stage-only",

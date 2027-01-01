@@ -233,7 +233,7 @@ export async function reconstructRecordedSubmission(
     let outcome = sheet.outcome;
     if (outcome.status === "match" || outcome.status === "match_across_gaps") {
       const check = checkSheetSubmission(sheet.document);
-      // A document the validator refuses never lets a submission through.
+      // A document the validator refuses never confirms the record.
       if (check.status === "invalid")
         outcome = { status: "mismatch", reason: "target_mismatch", index: null };
       else if (outcome.status === "match")
