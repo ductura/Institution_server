@@ -320,6 +320,15 @@ export const VERSIONS_HANDLERS: Handlers = {
       });
     return { status: 200, body: { comments, declarations: [] } };
   },
+  // R-203, as app.read_work_record_state. The fake checks a submitted record at once and finds it whole.
+  "work.record-state.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    const name = work.submittedAt === null ? "not_submitted" : "complete";
+    return { status: 200, body: { state: name, affected: null } };
+  },
   // R-155, as app.work_rules_at_start. The fake binds no assignment to a version of the faculty rules.
   "work.rules-at-start.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

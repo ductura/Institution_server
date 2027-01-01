@@ -85,6 +85,24 @@ describe("teacher.fast-path.post", () => {
     expect(Value.Check(body, answer({ ...student, surname: null }))).toBe(false);
     expect(Value.Check(body, answer({ ...student, work: "writing" }))).toBe(false);
   });
+
+  it("names a work with an unreadable record with its text and nothing of the record (R-203)", () => {
+    const body = success("teacher.fast-path.post");
+    const entry = {
+      id: "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+      givenName: "Izmišljena",
+      surname: "Anić",
+      documentId: "izmisljeni-rad-0002",
+      work: "submitted",
+      blocks: [{ kind: "paragraph", text: "Odlomak teksta." }],
+    };
+    const answer = (unreadable: unknown) => ({ kind: "ok", students: [], unreadable });
+    expect(Value.Check(body, answer([entry]))).toBe(true);
+    expect(Value.Check(body, answer([]))).toBe(false);
+    expect(Value.Check(body, answer([{ ...entry, givenName: null }]))).toBe(false);
+    expect(Value.Check(body, answer([{ ...entry, work: "notice_pending" }]))).toBe(false);
+    expect(Value.Check(body, answer([{ ...entry, lastChangeAt: null }]))).toBe(false);
+  });
 });
 
 describe("work id and name patterns hold the Ductus rules exactly", () => {

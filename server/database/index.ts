@@ -1539,6 +1539,11 @@ export {
   type ReplayMoments,
 } from "./replay-moments/index.ts";
 export {
+  createWorkRecordState,
+  type WorkRecordState,
+  type WorkRecordStateName,
+} from "./work-record-state/index.ts";
+export {
   createWorkRulesAtStart,
   type ReadWorkRulesAtStart,
   type WorkRulesAtStart,

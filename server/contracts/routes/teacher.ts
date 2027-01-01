@@ -283,18 +283,19 @@ const PendingWork = {
   lastChangeAt: Type.Null(),
   record: Type.Null(),
 };
+const FastPathBlocks = Type.Array(
+  closed({
+    kind: literals(["heading", "paragraph", "bulletItem", "quote"]),
+    text: Type.String(),
+  }),
+);
 const StartedWork = {
   documentId: WorkId,
   work: literals(["writing", "submitted"]),
   lastChangeAt: Type.Union([SummaryMinute, Type.Null()]),
   record: closed({
     pastesWithoutSource: Count(0),
-    blocks: Type.Array(
-      closed({
-        kind: literals(["heading", "paragraph", "bulletItem", "quote"]),
-        text: Type.String(),
-      }),
-    ),
+    blocks: FastPathBlocks,
     summary: ProcessSummaryV1,
   }),
 };
@@ -303,6 +304,19 @@ const StartedWork = {
 const FastPathStudent = Type.Union(
   NAMES.flatMap((names) =>
     [PendingWork, StartedWork].map((work) => closed({ id: Uuid, ...names, ...work })),
+  ),
+);
+
+/** R-203: a work whose record cannot be read; its text, and nothing that only the record says. */
+const FastPathUnreadable = Type.Union(
+  NAMES.map((names) =>
+    closed({
+      id: Uuid,
+      ...names,
+      documentId: WorkId,
+      work: literals(["writing", "submitted"]),
+      blocks: FastPathBlocks,
+    }),
   ),
 );
 
@@ -327,7 +341,12 @@ export const teacherFastPathPost = defineRoute({
     {
       status: 200,
       description: "the students, possibly none",
-      body: closed({ kind: Type.Literal("ok"), students: Type.Array(FastPathStudent) }),
+      body: closed({
+        kind: Type.Literal("ok"),
+        students: Type.Array(FastPathStudent),
+        // Present only when a record could not be read; those students are not in `students`.
+        unreadable: Type.Optional(Type.Array(FastPathUnreadable, { minItems: 1 })),
+      }),
     },
   ],
   errors: [

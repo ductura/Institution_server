@@ -207,6 +207,8 @@ const ownExport = (body: string, revision: number, savedAt: string, style: Print
     savedAt,
     labels: options.docxLabels,
     citations: { kind: "styled", style },
+    // As the work's own export, which reads the title for a cover without a level 1 heading.
+    fields: { title: "Demo", mentor: null },
   });
   if (docx.status !== "rendered") throw new Error(docx.reason);
   return sha(docx.bytes);

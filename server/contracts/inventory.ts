@@ -1462,6 +1462,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "server/contracts/routes/replay-moments.ts",
   },
+  // R-203: whether the record of a work could be confirmed; Ductus has no such route.
+  "app/api/works/[documentId]/record-state/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/work-record-state.ts",
+  },
   // R-155 (docs/contracts/work-rules-at-start-v1.md): the rules and the profile a work started under.
   "app/api/works/[documentId]/rules-at-start/route.ts": {
     methods: ["GET"],
