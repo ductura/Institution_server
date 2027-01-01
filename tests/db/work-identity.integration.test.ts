@@ -116,6 +116,7 @@ const fillers = (days: number, digit: string) => {
     "2026/2027",
     "a".repeat(64),
     `1.${"a".repeat(43)}`,
+    "tables",
   ];
 };
 /** A range starts before it ends, so `from` has its own values. */
@@ -143,6 +144,9 @@ function urlOf(route: Route, course: Course, refs: Refs): string {
     "assignments/id": scene.assignment,
     "courses/id": world.course,
     "students/id": refs.student,
+    // A pair of versions, the first before the second.
+    fromRevision: "1",
+    toRevision: "2",
   };
   const parameters = contract.paths[route.path]?.get?.parameters ?? [];
   const valueOf = (name: string) =>
@@ -286,15 +290,18 @@ const ANSWER_THE_LABEL = [
   "teacher.late-submissions.get",
   "teacher.private-notes.get",
   "teacher.reading-progress.get",
+  "teacher.source-guidance-entries.get",
   "teacher.source-guidance-records.get",
   "teacher.source-guidance.get",
   "teacher.studio.get",
   "teacher.submission-confirmation-code.get",
+  "teacher.submission-contents.get",
   "teacher.submission-detail-second.get",
   "teacher.submission-history-second.get",
   "teacher.submission-history-third.get",
   "teacher.submission-notes.get",
   "teacher.submission-receipt-second.get",
+  "teacher.submission-reflections.get",
   "teacher.text-notes.get",
   "teacher.two-mentors.get",
   "teacher.work-citation-style-second.get",
@@ -308,10 +315,12 @@ const ANSWER_THE_LABEL = [
   "teacher.work.get",
   "teacher.working-criteria.get",
   "work.agreements.get",
+  "work.ai-transfers.get",
   "work.assistant-match.get",
   "work.autotyper-flag.get",
   "work.changes-since-review-structured.get",
   "work.changes-since-review.get",
+  "work.citation-style.get",
   "work.comment-drafts.get",
   "work.consultation-records.get",
   "work.consultation-slot-details.get",
@@ -341,6 +350,7 @@ const ANSWER_THE_LABEL = [
   "work.page-shape.get",
   "work.prep.get",
   "work.reading-notes.get",
+  "work.replay-drawing-versions.get",
   "work.replay-moments.get",
   "work.report-exclusions.get",
   "work.retention.get",
@@ -348,8 +358,10 @@ const ANSWER_THE_LABEL = [
   "work.revision-due.get",
   "work.revision-plan-marks.get",
   "work.revision-plans.get",
+  "work.rules-at-start.get",
   "work.seen-by-student.get",
   "work.similarity.get",
+  "work.source-checks.get",
   "work.studio-assessments.get",
   "work.studio-exchange.get",
   "work.submission-acceptance.get",

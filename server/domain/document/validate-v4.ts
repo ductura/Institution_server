@@ -14,6 +14,7 @@
 
 import { isPlainObject } from "../json/index.ts";
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
+import { validateCodeExtras } from "./validate-code-v5.ts";
 import {
   BOX_KINDS,
   CODE_LANGUAGES,
@@ -70,6 +71,7 @@ import {
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
 import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
+import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
@@ -97,7 +99,10 @@ const DOCUMENT_FIELDS_V4: ReadonlySet<string> = new Set([
 ]);
 const DOCUMENT_FIELDS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [DOCUMENT_SCHEMA_VERSION_V4, DOCUMENT_FIELDS_V4],
-  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles"])],
+  [
+    DOCUMENT_SCHEMA_VERSION_V5,
+    new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles", "formulaMacros"]),
+  ],
 ]);
 const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
@@ -136,7 +141,7 @@ const BLOCK_FIELDS: ReadonlyMap<
           "style",
         ]),
       ],
-      ["heading", new Set(["type", "id", "level", "layout", "section", "children"])],
+      ["heading", new Set(["type", "id", "level", "layout", "section", "appendix", "children"])],
       [
         "bulletItem",
         new Set(["type", "id", "level", "listStyle", "marker", "checked", "layout", "children"]),
@@ -145,6 +150,10 @@ const BLOCK_FIELDS: ReadonlyMap<
       ["quote", new Set(["type", "id", "layout", "children"])],
       ["table", TABLE_FIELDS_V5],
       ["image", IMAGE_FIELDS_V5],
+      [
+        "codeBlock",
+        new Set([...BLOCK_FIELDS_V4.get("codeBlock")!, "highlightLines", "origin", "role"]),
+      ],
     ]),
   ],
 ]);
@@ -179,6 +188,8 @@ export function validateDocumentV5(doc: unknown): V5ValidationOutcome {
 export function validateRichDocument(
   doc: unknown,
   version: RichSchemaVersion,
+  /** `partialText`: the blocks of a slice, whose text does not bound `highlightLines`. */
+  { partialText = false }: { partialText?: boolean } = {},
 ): RichValidationOutcome {
   if (!isPlainObject(doc)) {
     return { ok: false, errors: [{ path: "$", code: "DOCUMENT_NOT_OBJECT" }] };
@@ -200,6 +211,11 @@ export function validateRichDocument(
     fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
       ? validateParagraphStyles(doc.paragraphStyles, errors)
       : null;
+  // v5 §2.27: in v4 the field is UNKNOWN_FIELD above.
+  const formulaMacros =
+    fields.has("formulaMacros") && Object.hasOwn(doc, "formulaMacros")
+      ? validateFormulaMacros(doc.formulaMacros, errors)
+      : null;
   if (!Array.isArray(doc.nodes)) {
     errors.push({ path: "$.nodes", code: "NODES_NOT_ARRAY" });
     return { ok: false, errors };
@@ -210,7 +226,7 @@ export function validateRichDocument(
   const seenIds = new Set<string>();
   const nodes: DocumentNodeV5[] = [];
   Array.from(doc.nodes).forEach((raw, index) => {
-    const node = validateBlock(raw, `$.nodes[${index}]`, version, seenIds, errors);
+    const node = validateBlock(raw, `$.nodes[${index}]`, version, seenIds, errors, partialText);
     if (node) nodes.push(node);
   });
   if (errors.length > 0) {
@@ -225,6 +241,7 @@ export function validateRichDocument(
       sources,
       ...(cover ? { cover } : {}),
       ...(paragraphStyles ? { paragraphStyles } : {}),
+      ...(formulaMacros ? { formulaMacros } : {}),
     } as RichDocument,
   };
 }
@@ -235,6 +252,7 @@ function validateBlock(
   version: RichSchemaVersion,
   seenIds: Set<string>,
   errors: ValidationError[],
+  partialText = false,
 ): DocumentNodeV5 | null {
   if (!isPlainObject(raw)) {
     errors.push({ path, code: "NODE_NOT_OBJECT" });
@@ -347,9 +365,27 @@ function validateBlock(
   if (has("style") && (!isSourceId(raw.style) || has("definition"))) {
     errors.push({ path: `${path}.style`, code: "PARAGRAPH_STYLE_INVALID" });
   }
+  if (has("appendix") && (raw.appendix !== true || raw.level !== 1)) {
+    errors.push({ path: `${path}.appendix`, code: "HEADING_APPENDIX_INVALID" });
+  }
   const section = has("section")
     ? validateSection(raw.section, `${path}.section`, errors)
     : undefined;
+  // v5 §2.31, likewise: in v4 and on another block the fields are UNKNOWN_FIELD above.
+  const code =
+    type === "codeBlock" && fields.has("role")
+      ? validateCodeExtras(
+          raw,
+          path,
+          partialText
+            ? Number.MAX_SAFE_INTEGER
+            : (children as TextNodeV4[])
+                .map((child) => child.text)
+                .join("")
+                .split("\n").length,
+          errors,
+        )
+      : {};
   if (id === null || errors.length > before) {
     return null;
   }
@@ -362,6 +398,7 @@ function validateBlock(
         level: raw.level as 1 | 2 | 3,
         ...withLayout,
         ...(section === undefined ? {} : { section }),
+        ...(has("appendix") ? { appendix: true as const } : {}),
         children: children as TextNodeV5[],
       };
     case "codeBlock":
@@ -371,6 +408,7 @@ function validateBlock(
         children: children as TextNodeV4[],
         ...(Object.hasOwn(raw, "language") ? { language: language as CodeLanguage } : {}),
         ...(caption !== undefined ? { caption } : {}),
+        ...code,
       };
     case "paragraph":
       return {

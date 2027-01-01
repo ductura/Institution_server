@@ -12,6 +12,7 @@ import { assertLocal, baseEnv, PORTS } from "./config.ts";
 import { LOCAL_DIR } from "./lokalno.ts";
 import {
   databaseFor,
+  frontArgs,
   frontEnv,
   frontScript,
   healthTargets,
@@ -19,6 +20,7 @@ import {
   loginLink,
   pidFile,
   stogOptions,
+  stackEnv,
 } from "./stog-config.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -132,7 +134,7 @@ async function gore(): Promise<void> {
     process.execPath,
     [join(ROOT, "scripts", "lokalno", "lokalno.ts"), `--izvor=${options.origin}`],
     ROOT,
-    { ...base, DATABASE_URL: url },
+    stackEnv(process.env, url),
   );
   const backend = healthTargets(options).filter((t) => t.name === "server" || t.name === "oidc");
   if (!(await waitFor(backend, stack, 300_000))) {
@@ -140,7 +142,13 @@ async function gore(): Promise<void> {
     throw new Error("the server stack did not come up (see [server] output above)");
   }
 
-  const front = prefixed("front", "pnpm", [script], options.frontDir, frontEnv(options, base));
+  const front = prefixed(
+    "front",
+    "pnpm",
+    frontArgs(script, options),
+    options.frontDir,
+    frontEnv(options, base),
+  );
   const frontUp = healthTargets(options).filter((t) => t.name === "front");
   if (!(await waitFor(frontUp, front, 180_000))) {
     front.kill();

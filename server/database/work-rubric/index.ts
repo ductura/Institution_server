@@ -23,7 +23,9 @@ export {
   type ExerciseRubricPublicationInput,
 } from "./publication.ts";
 export {
+  AssessmentMalformed,
   createAssessmentPublication,
+  readStudentAssessmentIn,
   type AssessmentDraftItem,
   type AssessmentPublicationInput,
   type AssessmentPublicationRecord,
@@ -32,6 +34,8 @@ export {
 export { createCourseWorkGrades } from "./course-grades.ts";
 export {
   createWorkGrade,
+  readStudentGradeIn,
+  WorkGradeMalformed,
   type StudentWorkGrade,
   type TeacherWorkGrade,
   type WorkGradeInput,

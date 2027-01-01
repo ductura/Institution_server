@@ -176,6 +176,22 @@ describe("readProcessSummary: the client's statement that earlier steps were not
     expect(await ask(marks(record.hashes[2]!))).toBe(plain);
   });
 
+  it("shows the interruption the client stated in the item of its segment (R-143)", async () => {
+    const record = await buildRecord(WORK);
+    const interruption = { cause: "offline", statedBy: "client" } as const;
+    const read = await readProcessSummary(
+      deps(sourceFor(found(record, 2)), await storeOf(record), THRESHOLDS, {
+        status: "found",
+        marks: [{ segmentHash: record.hashes[1]!, statedBy: "client", interruption }],
+      }),
+      DOCUMENT,
+    );
+    if (read.status !== "ok") throw new Error(read.status);
+    expect(JSON.parse(read.body).stepsNotReceived.items).toStrictEqual([
+      { previousEndedAt: at("10:05"), nextStartedAt: at("10:20"), interruption },
+    ]);
+  });
+
   it("asks with the reference of the request, which its transaction resolves again", async () => {
     const record = await buildRecord(WORK);
     const readSource = async () => found(record);

@@ -18,7 +18,12 @@ import { gunzipSync } from "node:zlib";
 
 import { parseLektaPackage, type LektaCatalog } from "../server/domain/lekta/index.ts";
 import { LEKTA_PROFILE_IDS } from "../server/domain/settings/index.ts";
-import { rewriteBoundary, rewriteCatalog } from "./lekta-katalog.ts";
+import {
+  CITATION_SPECS,
+  citationSpecsFile,
+  rewriteBoundary,
+  rewriteCatalog,
+} from "./lekta-katalog.ts";
 import { pastRelease } from "./lekta-povijest.ts";
 
 const REPO_API = "https://api.github.com/repos/danielrisavi77-create/Lekta";
@@ -323,6 +328,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   writeFileSync(SETTINGS, settings.replace(current, profileIds.join(newline)));
   writeFileSync(CATALOG, rewriteCatalog(readFileSync(CATALOG, "utf8"), ids.sort()));
   writeFileSync(BOUNDARY, rewriteBoundary(readFileSync(BOUNDARY, "utf8"), ids));
+  writeFileSync(CITATION_SPECS, citationSpecsFile());
   const report = option("izvjestaj");
   if (report !== undefined) writeFileSync(report, ruleReport(before, files));
   console.log(

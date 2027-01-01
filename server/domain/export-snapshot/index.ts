@@ -26,3 +26,20 @@ export {
   type ProcessPortfolioCheck,
   type ProcessPortfolioManifest,
 } from "./process-portfolio.ts";
+// OC-83: the files of the record of one published grade and their offline check.
+export {
+  buildGradeRecordFiles,
+  GRADE_RECORD_FILENAME,
+  GRADE_RECORD_FILES,
+  GRADE_RECORD_FORMAT,
+  verifyGradeRecord,
+  type GradeRecordBuild,
+  type GradeRecordComment,
+  type GradeRecordCriterion,
+  type GradeRecordDeclaration,
+  type GradeRecordFile,
+  type GradeRecordGrade,
+  type GradeRecordInput,
+  type GradeRecordLabels,
+  type GradeRecordManifest,
+} from "./grade-record.ts";

@@ -59,6 +59,7 @@ import {
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   type DocumentCover,
+  type FormulaMacro,
   type ParagraphStyle,
   type DocumentSource,
   type DocumentSourceV5,
@@ -78,6 +79,7 @@ import {
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { validateSources } from "./validate-sources.ts";
 import { validateCover } from "./validate-image-v4.ts";
+import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
 import { TABLE_ADDED_FIELDS_V5 } from "./validate-table-v4.ts";
 import { validateRichDocument } from "./validate-v4.ts";
@@ -1227,6 +1229,12 @@ export type EditStepParagraphStylesSet = {
   removedSha256?: string;
   stepType: "paragraphStylesSet";
 };
+/** Sets the whole `formulaMacros` of a document v5 or, without them, removes the list (v5 §9). */
+export type EditStepFormulaMacrosSet = {
+  formulaMacros?: FormulaMacro[];
+  removedSha256?: string;
+  stepType: "formulaMacrosSet";
+};
 /** The steps of a rich format (v4, v5) over its own slice and mark. */
 type EditStepRichOf<Slice, StepMark, Source = DocumentSource> =
   | {
@@ -1274,7 +1282,9 @@ export type EditStepSliceV5 = {
   openStart?: 1 | 2;
 };
 export type EditStepV5 =
-  EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5> | EditStepParagraphStylesSet;
+  | EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5>
+  | EditStepParagraphStylesSet
+  | EditStepFormulaMacrosSet;
 export type EditStepsV5Result =
   { ok: true; steps: EditStepV5[] } | { ok: false; code: EditStepRejection; path: string };
 
@@ -1322,7 +1332,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
- * code, the `definition` and `style` of a paragraph, the `section` of a heading and the
+ * code, the `definition` and `style` of a paragraph, the `section` and `appendix` of a heading and the
  * `marker` and `checked` of a bullet item, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
@@ -1330,12 +1340,16 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", withOptional("paragraph", ["align", "indent", "layout", "definition", "style"])],
-  ["heading", withOptional("heading", ["layout", "section"])],
+  ["heading", withOptional("heading", ["layout", "section", "appendix"])],
   ["bulletItem", withOptional("bulletItem", ["listStyle", "marker", "checked", "layout"])],
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
+  ["codeBlock", withOptional("codeBlock", ["highlightLines", "origin", "role"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
-  ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
+  [
+    "image",
+    withOptional("image", ["alt", "chartSource", "group", "license", "usageRight", "wrap"]),
+  ],
 ]);
 
 /** The rule of a v4 block with further optional fields. */
@@ -1366,10 +1380,10 @@ export const LIST_ITEM_TYPES: ReadonlySet<string> = new Set(["bulletItem", "orde
 /** The blocks of v5 whose optional `layout` (v5 §2.18) ProseMirror writes as `null` when absent. */
 export const LAYOUT_BLOCK_TYPES: ReadonlySet<string> = new Set(LAYOUT_BLOCKS);
 
-/** The fields of §2.19 to §2.22 of v5, by block, which ProseMirror likewise writes as `null` when absent. */
+/** The fields of §2.19 to §2.23 of v5, by block, which ProseMirror likewise writes as `null` when absent. */
 export const LIST_AND_SECTION_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
   ["paragraph", ["definition"]],
-  ["heading", ["section"]],
+  ["heading", ["section", "appendix"]],
   ["bulletItem", ["checked", "marker"]],
 ]);
 
@@ -1390,6 +1404,7 @@ const MARK_ATTRS: ReadonlyMap<string, { required: string[]; optional: string[] }
   ["underlineStyle", { required: ["style"], optional: ["color"] }],
   ["textColor", { required: ["color"], optional: [] }],
   ["letterSpacing", { required: ["twips"], optional: [] }],
+  ["indexTerm", { required: [], optional: ["term", "sub", "see", "seeAlso"] }],
 ]);
 
 /** Marks that enter and leave only with their text (§3.1, ✓ B-7, §9 t. 6). */
@@ -1412,6 +1427,11 @@ function markV4(value: unknown, path: string, version: Budget["version"]): EditS
   const rule = MARK_ATTRS.get(type as string);
   if (rule === undefined) {
     // A mark without attributes is `{type}` only.
+    fields(value, path, ["type"]);
+    return { type: type as MarkV5Type };
+  }
+  // A mark whose attributes are all optional and absent is `{type}` (§9, end).
+  if (rule.required.length === 0 && isPlainObject(value) && !Object.hasOwn(value, "attrs")) {
     fields(value, path, ["type"]);
     return { type: type as MarkV5Type };
   }
@@ -1530,6 +1550,9 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
   if (type === "codeBlock") {
     if (nodeAttrs.caption === null) delete nodeAttrs.caption;
     if (nodeAttrs.language === null) delete nodeAttrs.language;
+    for (const field of ["highlightLines", "origin", "role"]) {
+      if (nodeAttrs[field] === null) delete nodeAttrs[field];
+    }
   }
   // Field values are counted here and judged by the validator below.
   spend(budget, JSON.stringify(nodeAttrs)?.length ?? 0, `${path}.attrs`);
@@ -1676,7 +1699,8 @@ function placeholderIds(parsed: SliceV4): () => string {
 }
 
 function documentMark(mark: EditStepMarkV5): unknown {
-  return mark.attrs === undefined ? mark.type : { ...mark.attrs, type: mark.type };
+  if (mark.attrs !== undefined) return { ...mark.attrs, type: mark.type };
+  return MARK_ATTRS.has(mark.type) ? { type: mark.type } : mark.type;
 }
 
 function documentInline(node: InlineV4): unknown {
@@ -1738,7 +1762,11 @@ function checkSliceFields(parsed: SliceV4, path: string, version: RichSchemaVers
         },
       ]
     : (parsed.content as BlockV4[]).map((node) => documentBlock(node, nextId));
-  const outcome = validateRichDocument({ nodes, schemaVersion: version, sources: [] }, version);
+  // A slice can carry a code block with only part of its text, or none, so
+  // the lines of `highlightLines` are bounded by the resulting document (§2.31).
+  const outcome = validateRichDocument({ nodes, schemaVersion: version, sources: [] }, version, {
+    partialText: true,
+  });
   if (outcome.ok) return;
   const error = outcome.errors[0]!;
   // Only the part inside the slice is rewritten, never the step's own path.
@@ -1920,6 +1948,27 @@ function paragraphStylesSetStep(value: unknown, path: string, budget: Budget): E
   };
 }
 
+/** As `coverSetStep`, for the macros of a document v5. */
+function formulaMacrosSetStep(value: unknown, path: string, budget: Budget): EditStepV5 {
+  const own = fields(value, path, ["stepType"], ["formulaMacros", "removedSha256"]);
+  const hash =
+    "removedSha256" in own ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
+  let formulaMacros: FormulaMacro[] | null = null;
+  if ("formulaMacros" in own) {
+    spend(budget, MIN_OBJECT_BYTES, `${path}.formulaMacros`);
+    const errors: ValidationError[] = [];
+    formulaMacros = validateFormulaMacros(own.formulaMacros, errors);
+    if (formulaMacros === null) {
+      reject("invalid_value", `${path}${errors[0]!.path.slice("$".length)}`);
+    }
+  }
+  return {
+    ...(formulaMacros === null ? {} : { formulaMacros }),
+    ...(hash === null ? {} : { removedSha256: hash }),
+    stepType: "formulaMacrosSet",
+  };
+}
+
 function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
   if (!isPlainObject(value)) {
     reject("not_object", path);
@@ -1946,6 +1995,11 @@ function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
       // v5 §9: v4 has no such field, so no such step either.
       return budget.version === 5
         ? paragraphStylesSetStep(value, path, budget)
+        : unknownStep(value, path);
+    case "formulaMacrosSet":
+      // v5 §9: v4 has no such field, so no such step either.
+      return budget.version === 5
+        ? formulaMacrosSetStep(value, path, budget)
         : unknownStep(value, path);
     default:
       return unknownStep(value, path);

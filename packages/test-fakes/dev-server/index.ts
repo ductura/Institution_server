@@ -4,7 +4,12 @@
 import "../guard/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
-import { hasListedSources, highlightsOf, uncitedOf } from "../../../server/downloads/index.ts";
+import {
+  hasListedSources,
+  highlightsOf,
+  printOptionsOf,
+  uncitedOf,
+} from "../../../server/downloads/index.ts";
 import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
@@ -31,6 +36,7 @@ import { INSTITUTION_HANDLERS } from "./institution-routes.ts";
 import { SETTINGS_HANDLERS } from "./settings-routes.ts";
 import { STUDENT_HANDLERS } from "./student-routes.ts";
 import { STUDENT_WORK_HANDLERS } from "./student-work-routes.ts";
+import { SOURCE_CHECK_HANDLERS } from "./source-check-routes.ts";
 import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
 import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
@@ -86,6 +92,7 @@ import { ASSIGNMENT_MILESTONES_HANDLERS } from "./assignment-milestones-routes.t
 import { ASSIGNMENT_CODE_TESTS_HANDLERS } from "./assignment-code-tests-routes.ts";
 import { QUESTIONNAIRE_HANDLERS } from "./questionnaire-routes.ts";
 import { WORK_RUBRIC_HANDLERS } from "./work-rubric-routes.ts";
+import { CHANGE_CRITERIA_HANDLERS } from "./change-criteria-routes.ts";
 import { MILESTONE_TEMPLATE_HANDLERS } from "./milestone-template-routes.ts";
 import { WORK_TEMPLATE_HANDLERS } from "./work-template-routes.ts";
 import { ASSIGNMENT_TEMPLATE_HANDLERS } from "./assignment-template-routes.ts";
@@ -93,6 +100,8 @@ import { ASSIGNMENT_TITLE_PAGE_HANDLERS } from "./assignment-title-page-routes.t
 import { ANONYMOUS_GRADING_HANDLERS } from "./anonymous-grading-routes.ts";
 import { FORMAT_RULES_HANDLERS } from "./format-rules-routes.ts";
 import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
+import { SUBMISSION_CONTENTS_HANDLERS } from "./submission-contents-routes.ts";
+import { SUBMISSION_REFLECTION_HANDLERS } from "./submission-reflections-routes.ts";
 import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
 import { DECLARATION_REQUIRED_HANDLERS } from "./declaration-required-routes.ts";
 import { PROFILE_TOOLS_HANDLERS } from "./profile-tools-routes.ts";
@@ -178,6 +187,7 @@ import { STUDY_CONFIRMATION_HANDLERS } from "./study-confirmation-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { REPOSITORY_DETAILS_HANDLERS } from "./repository-details-routes.ts";
 import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
 import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
 import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
@@ -246,6 +256,7 @@ export const DEV_HANDLERS: Handlers = {
   ...STUDENT_HANDLERS,
   ...STUDENT_WORK_HANDLERS,
   ...SOURCE_NOTE_HANDLERS,
+  ...SOURCE_CHECK_HANDLERS,
   ...SOURCE_ANNOTATION_HANDLERS,
   ...TEACHER_HANDLERS,
   ...SETTINGS_HANDLERS,
@@ -274,6 +285,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ANALYSIS_HANDLERS,
   ...THESIS_HANDLERS,
   ...THESIS_TOPIC_HANDLERS,
+  ...REPOSITORY_DETAILS_HANDLERS,
   ...THESIS_COMMITTEE_HANDLERS,
   ...REPOSITORY_PACKAGE_HANDLERS,
   ...THESIS_OVERVIEW_HANDLERS,
@@ -336,6 +348,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_CODE_TESTS_HANDLERS,
   ...QUESTIONNAIRE_HANDLERS,
   ...WORK_RUBRIC_HANDLERS,
+  ...CHANGE_CRITERIA_HANDLERS,
   ...WORK_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TITLE_PAGE_HANDLERS,
@@ -366,6 +379,8 @@ export const DEV_HANDLERS: Handlers = {
   ...LATE_RULE_HANDLERS,
   ...SOURCE_RULE_HANDLERS,
   ...OWN_REUSE_HANDLERS,
+  ...SUBMISSION_CONTENTS_HANDLERS,
+  ...SUBMISSION_REFLECTION_HANDLERS,
   // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
   ...DEADLINE_REQUEST_HANDLERS,
   // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
@@ -501,6 +516,40 @@ export const DEV_HANDLERS: Handlers = {
       ) as Operations["work.export-pdf-choice.get"]["success"]["body"],
     };
   },
+  // ED-POB-161: an invented PDF of one page, whatever the work holds.
+  "work.export-pdf-print.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.assignmentId === params.assignmentId && item.documentId === params.documentId,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const mentorsWork =
+      account.roles.includes("teacher") &&
+      state.mentorships.some(
+        (item) =>
+          item.assignmentId === work.assignmentId &&
+          item.documentId === work.documentId &&
+          item.mentorId === account.id,
+      );
+    if (work.studentId !== account.id && !mentorsWork) return { error: "not_found" };
+    const asked = new URLSearchParams(query);
+    const uncited = asked.has("uncited") ? uncitedOf(asked) : undefined;
+    const print = printOptionsOf(asked);
+    const text = Buffer.from(work.document, "base64").toString("utf8");
+    if (
+      highlightsOf(asked) === "invalid" ||
+      uncited === "invalid" ||
+      print === "invalid" ||
+      !hasListedSources(text, uncited)
+    )
+      return { error: "invalid_input" };
+    const body = successBody(
+      "work.export-pdf-print.get",
+    ) as Operations["work.export-pdf-print.get"]["success"]["body"];
+    if (print.pages?.some(({ to }) => to > body.documentPages)) return { error: "invalid_input" };
+    const submitted = work.submittedAt !== null;
+    return { status: 200, body: { ...body, mark: submitted ? null : print.mark } };
+  },
   "sources.lookup.post": ({ account, body }) => {
     if (!account?.roles.includes("student")) return { error: "forbidden" };
     const match =
@@ -559,4 +608,13 @@ export const DEV_HANDLERS: Handlers = {
     const known = successBody("public.verification-code.post") as PublicVerificationBody;
     return { status: 200, body: body.code === "DK7M-4Q9P-X2HT-R8VN" ? known : { match: false } };
   },
+  // TEH-135: only the invented pair of the contract's "match" vector matches.
+  "public.drawing-verification.post": ({ body }) => ({
+    status: 200,
+    body: {
+      match:
+        body.versionId === "00000000-0000-4000-8000-0000000d4a11" &&
+        body.sha256 === "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    },
+  }),
 };

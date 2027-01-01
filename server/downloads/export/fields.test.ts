@@ -15,6 +15,9 @@ const LABELS: ExportLabels = {
   imageUnavailable: "Slika nije dostupna.",
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
+  license: "License:",
   boxes: {
     definition: "D",
     theorem: "T",
@@ -78,7 +81,7 @@ const runsOfBlock = (index: number) => {
   return "runs" in shown ? shown.runs.map((run) => run.text) : [];
 };
 
-describe("fields in an export (§2.24)", () => {
+describe("fields in an export (§2.32)", () => {
   it("prints the date of the saved version and the chapter above", () => {
     expect(runsOfBlock(0)).toEqual(["Prije:", ""]);
     expect(runsOfBlock(2)).toEqual(["Dan ", "1. 1. 2027.", " u ", "Uvod "]);

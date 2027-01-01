@@ -19,6 +19,7 @@ export {
   type LektaSkipped,
   type LektaSkipReason,
 } from "./catalog.ts";
+export { citationPackageOf, LEKTA_CITATION_PACKAGE_IDS } from "./citation-packages.ts";
 // LEKTA-PRAVILA-PRI-PREDAJI: the rules of the releases served before the one in paketi/.
 export {
   LEKTA_FIRST_RELEASE,
@@ -54,3 +55,17 @@ export {
 } from "./format.ts";
 export { THREE_LINES, tableLinesOf, type TableLines } from "./table-lines.ts";
 export { WHOLE_TABLES, tableWholeOf, type TableWhole } from "./table-whole.ts";
+// FAK-4-SRV: the citation style of a work from its faculty.
+export {
+  LEKTA_CITATION_SPECS,
+  lektaCitationStyleOf,
+  workCitationStyleOf,
+  type LektaCitationSpec,
+  type WorkCitationStyle,
+} from "./citation-style.ts";
+export {
+  REPOSITORY_REQUIRED_MAX,
+  REPOSITORY_REQUIRED_TEXT_MAX,
+  repositoryRequiredOf,
+  type RepositoryRequired,
+} from "./repository-required.ts";

@@ -69,6 +69,7 @@ async function serve(answer: object[] | Error) {
   const format: WorkExportFormatReader = async () => async () => ({
     faculty: null,
     citationStyle: "fpzg",
+    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
   });
   running = await startServer({

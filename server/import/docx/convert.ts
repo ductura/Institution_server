@@ -12,11 +12,13 @@
 import {
   type BulletListStyle,
   canonicalMarks,
+  type CitationNodeV5,
   type DocumentNodeV2,
   type HeadingLevel,
   type InlineNode,
   isForbiddenCodePoint,
   type ListLevelV5,
+  type BlockLayout,
   type Mark,
   MAX_PARAGRAPH_INDENT,
   type ParagraphAlignment,
@@ -27,7 +29,9 @@ import {
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
+import type { CommentTracker } from "./comments.ts";
 import type { Formatting, FormattingKind } from "./formatting.ts";
+import { cancelsStyle, paragraphLookOf, type OwnStyles } from "./paragraph-styles.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -59,7 +63,9 @@ export type FootnoteRun = { footnote: string };
  * paragraph (`m:oMathPara`), otherwise it stands in the line.
  */
 export type FormulaRun = { formula: string; display: boolean };
-export type Run = TextRun | FootnoteRun | FormulaRun;
+/** A citation of Zotero or Mendeley in place of its text; only with `V4Sink.cite`. */
+export type CitationRun = { citation: CitationNodeV5 };
+export type Run = TextRun | FootnoteRun | FormulaRun | CitationRun;
 export type StyleInfo = {
   /** The kind its name gives, read once per style. */
   heading: number | undefined;
@@ -71,6 +77,9 @@ export type StyleInfo = {
   numId: string | undefined;
   ilvl: string | undefined;
 };
+
+/** The tag of the content control Mendeley Cite puts around a citation; base64 follows. */
+export const MENDELEY_TAG = "MENDELEY_CITATION_v3_";
 
 export const isW = (element: XmlElement, local: string) =>
   element.ns === W_NS && element.local === local;
@@ -202,12 +211,37 @@ export type V4Sink = {
   readonly formatting?: Formatting;
   /** The paragraphs of this sink keep `align` and `indent` (the body of document v5). */
   readonly layout?: boolean;
+  /** The student's own styles of the file (paragraph-styles.ts); only with `layout`. */
+  readonly ownStyles?: OwnStyles;
   /** For a published answer that has no `strike`, `sup` or `sub`: they are counted instead. */
   readonly narrow?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
   readonly footnote?: boolean;
+  /**
+   * The citation of a field instruction or a content control tag whose text is `shown`, or null to
+   * keep that text, which is then counted as a field left out (citations.ts).
+   */
+  readonly cite?: Cite;
   /** A table, in place of reading its cells as paragraphs. */
   table(table: XmlElement, context: Context): void;
+};
+
+type Cite = (code: string, shown: string) => CitationNodeV5 | null;
+
+/** A place that takes no citation atom (a heading, a cell, a footnote): its text stays. */
+export const KEEP_CITATION_TEXT: Cite = () => null;
+
+/** An instruction longer than this is no citation (MAX_CITATION_CODE_LENGTH); the rest is dropped. */
+const MAX_INSTRUCTION_LENGTH = 256 * 1024 + 1;
+
+/** The outermost open field of a paragraph, followed until its end says whether it is a citation. */
+type FollowedField = {
+  readonly outer: OpenField | undefined;
+  /** Where its text starts in the runs of the paragraph. */
+  readonly from: number;
+  code: string;
+  /** A field inside its instruction: what the instruction says is not known. */
+  nested: boolean;
 };
 
 /**
@@ -224,6 +258,11 @@ export type Context = {
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
   readonly v4?: V4Sink;
+  /** Follows the comments of the file to their place (comments.ts); without it none is read. */
+  readonly comments?: CommentTracker;
+  /** How this paragraph reads citations; absent when they are not asked for. */
+  cite?: Cite;
+  followed?: FollowedField;
   /** The runs of the paragraph under the bookmark of our own heading number. */
   ownNumber?: { readonly id: string | undefined; readonly from: number; to?: number };
 };
@@ -245,6 +284,18 @@ function dropOwnNumber(context: Context, runs: Run[]): void {
   if (/^\d+(\.\d+)* ?$/u.test(text)) runs.splice(own.from, own.to - own.from);
 }
 
+/** Puts the citation in place of the text from `from` on, or counts the field as left out. */
+function settleField(context: Context, runs: Run[], from: number, code: string | null): void {
+  const text = runs.slice(from);
+  const shown = text.map((run) => ("text" in run ? run.text : "")).join("");
+  const citation =
+    code !== null && shown.trim() !== "" && text.every((run) => "text" in run)
+      ? (context.cite?.(code, shown) ?? null)
+      : null;
+  if (citation === null) context.v4?.omit("field");
+  else runs.splice(from, text.length, { citation });
+}
+
 export function collectRuns(element: XmlElement, context: Context, runs: Run[]): void {
   for (const child of elementsOf(element)) {
     if (child.ns !== W_NS) {
@@ -262,10 +313,17 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
       case "del":
         context.traces.deletion += 1;
         break;
-      case "fldSimple":
-        context.v4?.omit("field");
+      case "fldSimple": {
+        if (context.cite === undefined) {
+          context.v4?.omit("field");
+          collectRuns(child, context, runs);
+          break;
+        }
+        const from = runs.length;
         collectRuns(child, context, runs);
+        settleField(context, runs, from, attributeOf(child, W_NS, "instr") ?? null);
         break;
+      }
       case "bookmarkStart":
         if (attributeOf(child, W_NS, "name")?.startsWith(OWN_NUMBER) === true)
           context.ownNumber = { id: attributeOf(child, W_NS, "id"), from: runs.length };
@@ -290,10 +348,17 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
         break;
       case "sdt": {
         const content = childW(child, "sdtContent");
-        if (content !== undefined) collectRuns(content, context, runs);
+        if (content === undefined) break;
+        const from = runs.length;
+        collectRuns(content, context, runs);
+        if (context.cite === undefined) break;
+        const sdtPr = childW(child, "sdtPr");
+        const tag = valOf(sdtPr === undefined ? undefined : childW(sdtPr, "tag"));
+        if (tag?.startsWith(MENDELEY_TAG) === true) settleField(context, runs, from, tag);
         break;
       }
       default:
+        context.comments?.marker(child);
         break;
     }
   }
@@ -346,19 +411,47 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       case "fldChar": {
         const type = attributeOf(child, W_NS, "fldCharType");
         const { open } = context.fields;
+        const { followed } = context;
         if (type === "begin") {
           context.fields.open = { instruction: true, outer: open };
-          context.v4?.omit("field");
+          if (followed !== undefined && open?.instruction === true) followed.nested = true;
+          if (context.cite === undefined || followed !== undefined || open?.instruction === true)
+            context.v4?.omit("field");
+          else {
+            flush();
+            context.followed = { outer: open, from: runs.length, code: "", nested: false };
+          }
         } else if (type === "separate" && open !== undefined) {
           const { outer } = open;
           context.fields.open = { instruction: outer?.instruction === true, outer };
-        } else if (type === "end") context.fields.open = open?.outer;
+        } else if (type === "end") {
+          context.fields.open = open?.outer;
+          if (followed !== undefined && open !== undefined && open.outer === followed.outer) {
+            flush();
+            delete context.followed;
+            const { code, nested, from } = followed;
+            settleField(context, runs, from, nested || open.instruction ? null : code);
+          }
+        }
+        break;
+      }
+      case "instrText": {
+        const { followed } = context;
+        if (followed !== undefined && context.fields.open?.outer === followed.outer) {
+          const left = MAX_INSTRUCTION_LENGTH - followed.code.length;
+          for (const part of child.children)
+            if (typeof part === "string") followed.code += part.slice(0, left);
+        }
+        context.comments?.marker(child);
         break;
       }
       case "t":
         if (!inInstruction()) {
           const typed = child.children.filter((c): c is string => typeof c === "string").join("");
           lost?.typed(typed);
+          // The number our own export put before a heading is not text of the work.
+          if (context.ownNumber === undefined || context.ownNumber.to !== undefined)
+            context.comments?.typed(typed);
           text += typed;
         }
         break;
@@ -367,6 +460,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       case "cr":
         if (inInstruction()) break;
         text += " ";
+        context.comments?.typed(" ");
         if (child.local === "tab") lost?.lose("tab");
         else {
           const type = attributeOf(child, W_NS, "type");
@@ -381,7 +475,10 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         if (!inInstruction()) text += "­"; // U+00AD
         break;
       case "noBreakHyphen":
-        if (!inInstruction()) text += "‑"; // U+2011
+        if (!inInstruction()) {
+          text += "‑"; // U+2011
+          context.comments?.typed("‑");
+        }
         break;
       case "footnoteReference": {
         const id = attributeOf(child, W_NS, "id");
@@ -399,6 +496,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         context.v4?.other(child);
         break;
       default:
+        context.comments?.marker(child);
         break;
     }
   }
@@ -443,6 +541,9 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
 export type ParagraphLayout = {
   readonly align?: ParagraphAlignment;
   readonly indent?: ParagraphIndent;
+  /** The id of the paragraph's own style, and what it sets over it (v5 §2.24). */
+  readonly style?: string;
+  readonly layout?: BlockLayout;
 };
 
 const ALIGNMENTS: ReadonlyMap<string, ParagraphAlignment> = new Map([
@@ -461,6 +562,15 @@ const INDENT_TWIPS = 360;
  * style's are not taken, so the look a file gets from its styles is not frozen into the text.
  * An indent is taken only when it is whole steps of the left side and nothing else.
  */
+function directLookOf(pPr: XmlElement | undefined): ParagraphLayout {
+  const { align, indent, layout } = paragraphLookOf(pPr);
+  return {
+    ...(align === undefined ? {} : { align }),
+    ...(indent === undefined ? {} : { indent }),
+    ...(layout === undefined ? {} : { layout }),
+  };
+}
+
 function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
   if (pPr === undefined) return {};
   const align = ALIGNMENTS.get(valOf(childW(pPr, "jc")) ?? "");
@@ -486,21 +596,45 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   const kind = blockKind(paragraph, context.styles);
   const formatting = context.v4?.formatting;
   const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
-  formatting?.open(pPr, kind, context.v4?.footnote);
+  const named = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
+  // A heading, a list item and a quote have their look from the document's type, not from a style.
+  const candidate =
+    context.v4?.layout === true && kind.kind === "paragraph"
+      ? context.v4.ownStyles?.of(named)
+      : undefined;
+  // A paragraph that takes away something of its style goes without it, and the loss is counted.
+  const own = candidate && cancelsStyle(paragraph, candidate) ? undefined : candidate;
+  formatting?.open(pPr, kind, context.v4?.footnote, own);
   delete context.ownNumber;
+  const cite = context.v4?.cite;
+  if (cite === undefined) delete context.cite;
+  else context.cite = kind.kind === "heading" ? KEEP_CITATION_TEXT : cite;
   collectRuns(paragraph, context, runs);
+  if (context.followed !== undefined) {
+    // It ends in another paragraph, so it is no citation in the line.
+    delete context.followed;
+    context.v4?.omit("field");
+  }
+  context.comments?.typed(" ");
   if (kind.kind === "heading") dropOwnNumber(context, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
     // Only a paragraph of the body keeps its own alignment and indent (document v5).
+    // Over a style every key the paragraph sets counts, also one that takes the style's away.
     const layout =
-      context.v4.layout === true && listed.kind === "paragraph" ? layoutOf(pPr) : undefined;
+      context.v4.layout === true && listed.kind === "paragraph"
+        ? own === undefined
+          ? layoutOf(pPr)
+          : { style: own.id, ...directLookOf(pPr) }
+        : undefined;
     formatting?.paragraph(pPr, runs, layout);
     context.v4.paragraph(listed, runs, layout);
     return;
   }
   const children = inlineOf(runs);
   const id = newNodeId(context.uuid);
+  // An empty paragraph says nothing to a reader: its comments go on to the next block with text.
+  if (children.length > 0) context.comments?.placed(id);
   // An empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 && kind.kind !== "paragraph") {
     context.blocks.push({ type: "paragraph", id, children });
@@ -531,6 +665,7 @@ export function readBlocks(container: XmlElement, context: Context): void {
       context.traces.insertion += 1;
       readBlocks(child, context);
     } else if (child.local === "del") context.traces.deletion += 1;
+    else context.comments?.marker(child);
   }
 }
 
@@ -557,6 +692,7 @@ export function walkDocument(
   parts: MainParts,
   uuid: (() => string) | undefined,
   v4?: V4Sink,
+  comments?: CommentTracker,
 ): { context: Context; traces: ImportTraceV1[] } | null {
   const { document } = parts;
   if (!isW(document, "document")) return null;
@@ -569,11 +705,12 @@ export function walkDocument(
     blocks: [],
     uuid,
     ...(v4 === undefined ? {} : { v4 }),
+    ...(comments === undefined ? {} : { comments }),
   };
   readBlocks(body, context);
-  const comments = commentCount(parts.comments);
+  const commented = commentCount(parts.comments);
   const counts: [ImportTraceV1["traceKind"], number][] = [
-    ["comment", comments],
+    ["comment", commented],
     ["deletion", context.traces.deletion],
     ["insertion", context.traces.insertion],
   ];
@@ -586,8 +723,12 @@ export function walkDocument(
 }
 
 /** null when the main part is not a WordprocessingML document (Strict OOXML included). */
-export function convertDocument(parts: MainParts, uuid?: () => string): Converted | null {
-  const walked = walkDocument(parts, uuid);
+export function convertDocument(
+  parts: MainParts,
+  uuid?: () => string,
+  comments?: CommentTracker,
+): Converted | null {
+  const walked = walkDocument(parts, uuid, undefined, comments);
   if (walked === null) return null;
   const { context, traces } = walked;
   if (context.blocks.length === 0) {

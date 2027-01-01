@@ -29,7 +29,7 @@ import {
 } from "../../downloads/index.ts";
 
 import {
-  codeForRecord,
+  additionsForRecord,
   INSTITUTION_BODY_TIMEOUT_MS,
   readInstitutionJson,
   reportServerError,
@@ -37,6 +37,7 @@ import {
   sendProblem,
   type Route,
   type SubmissionConfirmationCode,
+  type SubmissionElementsReader,
 } from "../index.ts";
 
 const CONTRACT = (() => {
@@ -69,6 +70,8 @@ export type ProcessPortfolioRouteDeps = {
   readonly origin: string | null;
   /** The bound confirmation code of a submission, under the same session (Dizajn 1.1). */
   readonly code: SubmissionConfirmationCode;
+  /** TEH-54: what the submission was made of, for the pages after the receipt. */
+  readonly elements: SubmissionElementsReader;
   /** The words of the receipt PDF and of the portfolio, from the catalogue (index.ts gives them). */
   readonly labels: {
     readonly receiptPdf: Parameters<typeof buildPortableRecord>[0]["labels"];
@@ -120,8 +123,8 @@ export function createProcessPortfolioRoute(deps: ProcessPortfolioRouteDeps): Ro
         }
         const entries: PortfolioEntry[] = [];
         for (const item of read.items) {
-          const confirmation = await codeForRecord(
-            deps.code,
+          const confirmation = await additionsForRecord(
+            deps,
             input.token,
             item.submissionId,
             item.record.receiptPayload,
@@ -136,6 +139,7 @@ export function createProcessPortfolioRoute(deps: ProcessPortfolioRouteDeps): Ro
             origin: deps.origin,
             labels: deps.labels.receiptPdf,
             confirmationCode: confirmation.code,
+            elements: confirmation.elements,
           });
           if (built.status === "refused") {
             unavailable(response, built.reason);

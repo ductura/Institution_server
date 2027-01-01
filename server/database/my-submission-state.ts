@@ -170,6 +170,11 @@ export function storedStateOf(row: object): StoredSubmissionState | typeof NOT_F
   return { state, revision, receiptPayload: payload, payloadDigestSha256: digest, signature };
 }
 
+/** The caller's own state on `assignmentId` within the caller's transaction (OC-83); null when malformed. */
+export async function readMySubmissionStateIn(tx: ActorTransaction, assignmentId: string) {
+  return stateOf((await tx.query(STATE_SQL, [assignmentId])).rows);
+}
+
 const boundOf = (value: unknown): number | null | undefined =>
   value === null
     ? null

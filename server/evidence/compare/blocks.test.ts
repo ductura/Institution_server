@@ -75,6 +75,7 @@ describe("blocksOf", () => {
           ["A", "B"],
           ["1", ""],
         ],
+        note: "Bilješka",
         source: "Izvor",
       },
       { type: "formula", id: ID, tex: "a^2" },
@@ -86,7 +87,7 @@ describe("blocksOf", () => {
       p("Ispis\na\nb"),
       p("c"),
       p("Prvi\nDrugi"),
-      p("Naslov\nA\tB\n1\t\nIzvor"),
+      p("Naslov\nA\tB\n1\t\nBilješka\nIzvor"),
       p("a^2"),
       p("Slika\nOpis"),
       p(""),
@@ -452,7 +453,7 @@ describe("another picture is a difference", () => {
   });
   const work = (node: object) =>
     JSON.stringify({
-      schemaVersion: 4,
+      schemaVersion: "usageRight" in node || "license" in node ? 5 : 4,
       nodes: [{ type: "paragraph", id: id(1), children: [text("Prije")] }, node],
       sources: [],
     });
@@ -486,6 +487,20 @@ describe("another picture is a difference", () => {
       { type: "paragraph", id: id(2), children: [] },
       replaced,
     ],
+    [
+      "with another usage right",
+      image("a", { usageRight: "own" }),
+      image("a", { usageRight: "licence" }),
+      replaced,
+    ],
+    ["with a usage right added", image("a"), image("a", { usageRight: "own" }), replaced],
+    [
+      "with another licence",
+      image("a", { license: "CC0" }),
+      image("a", { license: "CC BY" }),
+      replaced,
+    ],
+    ["with a licence added", image("a"), image("a", { license: "CC0" }), replaced],
     ["and not the same picture", image("a", titled), image("a", titled), same],
     ["and not its width", image("a"), { ...image("a"), widthPercent: 50 }, same],
   ])("%s", (_, before, after, expected) => {

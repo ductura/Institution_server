@@ -14,7 +14,8 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
 - Oblik dokumenta v5 (ED-OGL-POPISI-SRV): `@ductura/contracts/document/format-v5.json`, podatak bez koda. `format` je `ductura-document-format-v5`.
   - `schemaVersion` (5), `stepFormat` (`ductus-edit-steps-v5`), `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `orderedListStyles`, `bulletListStyles`, `maxListStart` i `markOrder` su konstante dokumenta v5 ([ugovor](../../docs/contracts/document-schema-v5.md)).
   - `maxImageAltCodePoints` (500), `columnWidthUnit` (100), `minColumnWidth` (10) i `chartKinds` (`bar`, `line`) su granice neobaveznih polja tablice i slike (ED-POB-64-SRV). Klijent ta polja ne šalje dok ih ne zna i replay (ugovor, odjeljak 11.1).
-  - Izvor je [server/contracts/routes/document-format-v5.json](../../server/contracts/routes/document-format-v5.json); test ga veže za konstante domene. Vrijednost se ne mijenja bez nove verzije sheme.
+  - Izvor je [server/contracts/routes/document-format-v5.json](../../server/contracts/routes/document-format-v5.json); test ga veže za konstante domene. Vrijednost se ne mijenja bez nove verzije sheme, a popisi izvora smiju dobiti novu vrstu ili polje.
+  - `sourceTypeFields` nosi svih petnaest vrsta izvora (ED-FAK-04-SRV). `sourceTypesNotWritten` su vrste koje server čita, ali ih u rad još ne prima: klijent ih ne nudi. Taj se popis samo skraćuje i smije biti prazan. Ispis vrste iz `sourceTypesWithoutStyleRule` ne slijedi pravilo nijednog stila i klijent ga tako ne smije nazvati.
 - Vektori ruta i lažni server nisu ovdje: to su testne zamjene u `@ductura/test-fakes`.
 - Glavna verzija paketa nije niža od glavne verzije `API_VERSION` (DAN-869). Paket 2.0.0 nosi lomljive promjene TypeScript tipova (`SharedErrorCode`, `SHARED_ERRORS`, novi članovi postojećih tipova); API ostaje v1 (`API_VERSION` 1.x, rute `/api/v1`).
 - Objava: [scripts/release](../../scripts/release/README.md). U repou je paket `private`; objavljuje se samo pripremljena kopija.
@@ -69,7 +70,8 @@ Glavno izdanje nakon `contracts-v6.0.0` (OpenAPI 1.444.0 → 1.452.0). API ostaj
   - `work.input-rhythm.delete` uvijek odgovara 404: ritam briše fakultet svojim rokom, a ne student (D-338);
   - `institution.origin-threshold.put` za `typed`, a `institution.origin-threshold-second.put` i za `unknown_input`, odgovara 422, jer te vrste više nemaju prag (D-343, D-345);
   - čitanja pragova te vrste više ne vraćaju, ni kad je prag prije bio postavljen: `institution.origin-thresholds.get` i `work.origin-thresholds.get` bez `typed`, a `institution.origin-thresholds-second.get` i `work.origin-thresholds-second.get` bez `typed` i `unknown_input`;
-  - u `work.origin-thresholds.get` `measuredPercent` za `pasted_unknown` više ne sadrži `unknown_input`, pa može biti manji od udjela iste vrste u `work.origin-composition.get`. Tko oba broja prikazuje zajedno, treba objasniti razliku.
+  - u `work.origin-thresholds.get` `measuredPercent` za `pasted_unknown` više ne sadrži `unknown_input`, pa može biti manji od udjela iste vrste u `work.origin-composition.get`. Tko oba broja prikazuje zajedno, treba objasniti razliku;
+  - usporedba rada (`work.origin-thresholds.get` i `work.origin-thresholds-second.get`) izostavlja vrste koje je kolegij isključio (`teacher.course-origin-threshold-kinds.put`, R-122), pa prazna usporedba više ne znači nužno da fakultet nema pragova.
 - **Nove rute:** `institution.admin-ai-records.get`, `institution.admin-ai-record.put`, `institution.admin-ai-record-check.post`, `institution.admin-rhythm-units.get`, `institution.admin-rhythm-unit.put`, `sources.hrcak-search.post`, `work.export-rules.get`, `work.export-text.get`.
 
 ## Izdanje 6.0.0

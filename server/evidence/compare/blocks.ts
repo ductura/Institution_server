@@ -11,6 +11,7 @@
 
 import {
   canonicalizeJcs,
+  type CodeBlockNodeV5,
   type TableNodeV5,
   validateVersionedDocument,
 } from "../../domain/index.ts";
@@ -35,6 +36,9 @@ export type StructuredCompareBlock =
       readonly text: string;
       readonly language?: string;
       readonly caption?: string;
+      readonly highlightLines?: CodeBlockNodeV5["highlightLines"];
+      readonly origin?: CodeBlockNodeV5["origin"];
+      readonly role?: CodeBlockNodeV5["role"];
     };
 /**
  * One entry of the structured difference. `blockId` is the id of the node the
@@ -152,14 +156,18 @@ function plainBlockOf(value: unknown): CompareBlock | null {
       const isRow = (row: unknown): row is string[] =>
         Array.isArray(row) && row.every((cell) => typeof cell === "string");
       return rows.every(isRow)
-        ? linesOf(value.title, ...rows.map((row) => row.join("\t")), value.source)
+        ? linesOf(value.title, ...rows.map((row) => row.join("\t")), value.note, value.source)
         : null;
     }
     case "formula":
       return typeof value.tex === "string" ? linesOf(value.tex) : null;
     case "image": {
       const block = linesOf(value.title, value.alt, value.source);
-      if (typeof value.attachmentSha256 === "string") IMAGES.set(block, value.attachmentSha256);
+      const { attachmentSha256, usageRight, license } = value;
+      if (typeof attachmentSha256 === "string") {
+        // What the student says about the picture is part of it, without becoming its text.
+        IMAGES.set(block, JSON.stringify([attachmentSha256, usageRight, license]));
+      }
       return block;
     }
     case "pageBreak":
@@ -207,12 +215,11 @@ export function structuredBlocksOf(canonical: string): {
       const { id, type, ...table } = node;
       blocks.push({ kind: "table", ...table });
     } else if (node.type === "codeBlock") {
-      const { language, caption, children } = node;
+      const { type, id, children, ...code } = node;
       blocks.push({
         kind: "codeBlock",
         text: children.map((child) => child.text).join(""),
-        ...(language === undefined ? {} : { language }),
-        ...(caption === undefined ? {} : { caption }),
+        ...code,
       });
     } else {
       const block = textBlockOf(node) ?? plainBlockOf(node);

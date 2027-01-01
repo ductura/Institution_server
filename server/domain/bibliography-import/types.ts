@@ -1,3 +1,4 @@
+import type { AddedEntry } from "./added-read.ts";
 import type { DocumentSource, DocumentSourceV5, SourcePerson } from "../document/index.ts";
 
 /** The three file formats of a reference manager (Zotero, Mendeley). */
@@ -109,6 +110,8 @@ export type Neutral = {
   translatorLost?: boolean | undefined;
   /** A serial number that may be an ISBN or an ISSN (an article in RIS). */
   serial?: string | undefined;
+  /** The entry as a type only v5 has; read by `finishEntry` only (ED-FAK-04-SRV). */
+  added?: AddedEntry | undefined;
 };
 
 export type SourceAuthorLike = DocumentSource["authors"][number];
