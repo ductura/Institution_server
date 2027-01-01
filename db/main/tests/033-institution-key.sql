@@ -259,7 +259,7 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
        )
-       -- 20270102090000 (ED-POB-132-SRV): the moment a printed version is read
+       -- 20270102100000 (ED-POB-132-SRV): the moment a printed version is read
        -- as of, called only by app.print_fields_of.
        AND NOT (
          p.oid = 'app.submission_print_moment(uuid,uuid,uuid,uuid)'::regprocedure
@@ -269,7 +269,7 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
        )
-       -- 20270102090000: the print fields of a work. Nobody but the owner may execute it.
+       -- 20270102100000: the print fields of a work. Nobody but the owner may execute it.
        AND NOT (
          p.oid = 'app.print_fields_of(uuid,uuid,uuid,text,uuid)'::regprocedure
          AND p.proowner = 'ductus_identity'::regrole AND p.prosecdef AND p.proacl IS NOT NULL
