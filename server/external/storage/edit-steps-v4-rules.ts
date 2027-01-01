@@ -204,6 +204,18 @@ const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
   [...LISTS_AND_SECTIONS],
   [],
 ];
+/**
+ * The groups listed with and without each of the others (`// On their own`
+ * below). Each doubles the list, so another one belongs with the newest fields
+ * instead (edit-steps-range-forms.test.ts holds the count).
+ */
+const ON_THEIR_OWN = [TABLE_FORMULA, CODE_EXTRAS, IMAGE_USAGE, IMAGE_LICENSE];
+/**
+ * What a claim may hash past the forms that split no group of `ON_THEIR_OWN`,
+ * in characters: every form of a range up to some 400 000, the first few
+ * hundred of the largest one.
+ */
+export const MAX_RANGE_FORM_CHARACTERS = 400_000_000;
 const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
@@ -545,19 +557,27 @@ export function* olderRemovedRangeForms(
     else valued.add(group);
   }
   // Bit i set: group i of `absent` is left out. A schema without a field the
-  // range has a value of did not sign it.
-  const forms = new Set(
-    LACKED_BY_CLIENTS[version]
-      .filter((lacked) => !lacked.some((group) => valued.has(group)))
-      .map((lacked) =>
-        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
-      ),
-  );
+  // range has a value of did not sign it. The tier of a form: how far its
+  // schema is from having all or none of the groups on their own.
+  const own = ON_THEIR_OWN.filter((group) => absent.includes(group));
+  const forms = new Map<number, number>();
+  for (const lacked of LACKED_BY_CLIENTS[version]) {
+    if (lacked.some((group) => valued.has(group))) continue;
+    const bits = absent.reduce((set, group, i) => set | (lacked.includes(group) ? 1 << i : 0), 0);
+    const lackedOwn = own.filter((group) => lacked.includes(group)).length;
+    const tier = Math.min(lackedOwn, own.length - lackedOwn);
+    forms.set(bits, Math.min(tier, forms.get(bits) ?? tier));
+  }
   forms.delete(0);
   if (forms.size === 0) return;
   const parts = rangeParts(range, absent);
-  for (const form of forms) {
-    yield parts.map((part) => (typeof part === "string" ? part : part(form))).join("");
+  // The likeliest first; the order within a tier is that of the list.
+  let characters = 0;
+  for (const [bits, tier] of [...forms].sort(([, a], [, b]) => a - b)) {
+    const form = parts.map((part) => (typeof part === "string" ? part : part(bits))).join("");
+    characters += form.length;
+    if (tier > 0 && characters > MAX_RANGE_FORM_CHARACTERS) return;
+    yield form;
   }
 }
 
