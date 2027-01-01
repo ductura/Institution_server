@@ -860,6 +860,7 @@ export {
   createEvidenceExportRoute,
   createEvidenceExportRouteFor,
 } from "./portable-record/index.ts";
+export { createGradeRecordRoute, createGradeRecordRouteFor } from "./portable-record/index.ts";
 export {
   createProcessPortfolioRoute,
   createProcessPortfolioRouteFor,

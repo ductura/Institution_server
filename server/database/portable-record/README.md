@@ -24,9 +24,15 @@ Rad koji nije u pozivateljevoj arhivi, nema potvrđenu predaju ili nema prenosiv
 
 Poznata granica: `app.my_submission_state` i `app.read_work_export` traže otvoreno članstvo u kolegiju, pa rad iz kolegija iz kojeg je student izašao zasad daje `not_found`. Proširenje traži novu funkciju baze (nova prava) i ide zasebno uz odluku.
 
+## Zapis ocjene (OC-83)
+
+`createGradeRecordReader` (`grade-record.ts`) u jednoj transakciji pod `withActor` čita samo ono što student već smije čitati: objavljene ocjene, zadnje objavljeno obrazloženje s njegovom rubrikom, podatke iz arhive, važeću predaju i njezin tekst, objavljene komentare i izjavu vezanu uz predaju. Nova funkcija baze nije dodana. Neobjavljena ocjena, tuđi i nepoznat rad i nastavnik rada čitaju se jednako, kao `not_found` (C-23). Redak neočekivanog oblika je `unavailable` sa zatvorenim razlogom, nikad kraći zapis.
+
+Poznata granica: kao i kod portfelja, nakon izlaska iz kolegija daje `not_found`.
+
 ## Tko ga zove
 
-`server/http/portable-record` s tokenom sesije iz kolačića (`index.ts` i `process-portfolio.ts`).
+`server/http/portable-record` s tokenom sesije iz kolačića (`index.ts`, `process-portfolio.ts` i `grade-record.ts`).
 
 ## Koje podatke dira
 
@@ -34,7 +40,7 @@ Samo čita, kroz navedene funkcije. Nikad ne piše.
 
 ## Što izvozi
 
-`createPortableRecordReader`, `createPortfolioReader`, `MAX_PORTFOLIO_WORKS`, `portfolioSelectionOf` i tipove iz `index.ts`.
+`createPortableRecordReader`, `createPortfolioReader`, `createGradeRecordReader`, `MAX_PORTFOLIO_WORKS`, `portfolioSelectionOf` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

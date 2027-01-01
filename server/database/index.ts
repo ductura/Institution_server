@@ -509,6 +509,8 @@ export {
   MY_SUBMISSION_STATE_NOT_FOUND,
   MY_SUBMISSION_STATE_ROW_MALFORMED,
   MY_SUBMISSION_STATE_UNAUTHENTICATED,
+  NOT_FOUND as MY_SUBMISSION_STATE_ABSENT,
+  readMySubmissionStateIn,
 } from "./my-submission-state.ts";
 export type {
   MySubmissionStateReader,
@@ -924,6 +926,12 @@ export {
   type PortfolioItemRows,
   type PortfolioRead,
   type PortfolioReader,
+} from "./portable-record/index.ts";
+// OC-83: the record of the published grade of the student's own work.
+export {
+  createGradeRecordReader,
+  type GradeRecordRead,
+  type GradeRecordReader,
 } from "./portable-record/index.ts";
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {

@@ -128,6 +128,7 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createGradeRecordRouteFor,
   createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
@@ -1600,6 +1601,13 @@ const SESSION_ROUTES = {
   "student.evidence-export.get": {
     method: "GET",
     path: `/api/v1/student/works/${randomUUID()}/evidence-export`,
+    body: () => undefined,
+    live: 404,
+  },
+  // OC-83: the grade record of a work that is not the caller's is 404, as a missing one.
+  "student.grade-record.get": {
+    method: "GET",
+    path: `/api/v1/student/works/${randomUUID()}/grade-record`,
     body: () => undefined,
     live: 404,
   },
@@ -6911,6 +6919,7 @@ const FACTORIES = [
   "createPortableRecordRouteFor",
   "createSignedPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
+  "createGradeRecordRouteFor",
   "createOwnReuseRouteFor",
   "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
@@ -7295,6 +7304,7 @@ const MOUNTED = [
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createSignedPortableRecordRouteFor(databases.main, ORIGIN, evidenceDeps.signer),
   createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+  createGradeRecordRouteFor(databases.main),
   createOwnReuseRouteFor(databases.main, evidenceDeps),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),

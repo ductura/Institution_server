@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.592.0",
+    "version": "1.601.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -128977,6 +128977,132 @@
         },
         "x-errors": [
           { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
+    "/api/v1/student/works/{documentId}/grade-record": {
+      "get": {
+        "operationId": "student.grade-record.get",
+        "summary": "Download the record of the published grade of the caller's own work as application/zip (zapis-ocjene.zip), readable without Ductura and without an account. manifest.json (format ductura.grade-record.v1) is the table of contents: it names every other file with its size and SHA-256 and is not signed. zapis-ocjene.txt says everything in words; ocjena.json holds the published grades with their points, reasons and rubric version (official is always false: the official grade is the one in ISVU) and the submission that holds now with its revision, time, text hash and receipt digest; rubrika.json holds the latest published justification with the criteria and levels of the rubric version it was given by, the chosen levels and the feedback, and says whether it is the one the grade names; komentari.json holds the published comments of the work by role, without names, with times in five-minute windows; izjava.json holds the declaration bound to the submission or null; rad.json is the exact submitted text, left out when there is no submission; procitaj-me.txt says what the package holds and what it does not show. A draft grade, an unpublished justification or comment, a draft declaration and uploaded files never go in, and nothing says that one exists. The signed receipt itself is in the portable record (student.portable-record.get). Nothing is stored; the same data gives the same bytes, and a later comment, grade or submission changes them. X-Content-SHA256 is the SHA-256 of the ZIP. A work without a published grade, another's or an unknown work and a teacher of the work are the same 404.",
+        "x-access": "student_owner",
+        "x-inventory": "app/api/student/works/[documentId]/grade-record/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": { "minLength": 1, "maxLength": 256, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ZIP bytes (application/zip); the contract format has no binary body",
+            "headers": {
+              "content-disposition": {
+                "schema": { "type": "string" }
+              },
+              "cache-control": {
+                "schema": { "type": "string" }
+              },
+              "x-content-sha256": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" },
           { "status": 404, "code": "not_found", "key": "errors.not_found" },
           { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
         ]

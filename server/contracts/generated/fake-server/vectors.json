@@ -118582,7 +118582,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.592.0",
+        "apiVersion": "1.601.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -118598,7 +118598,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.592.0",
+        "apiVersion": "1.601.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -157716,6 +157716,162 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-00000000e503"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "zip",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-disposition": "attachment; filename=\"zapis-ocjene.zip\"",
+        "cache-control": "private, no-store",
+        "x-content-sha256": "7b2f0c3e5b7d9a2c4e6f8a0b1c3d5e7f9a1b2c3d4e5f60718293a4b5c6d7e8f9"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "no-session",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000711"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000712"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "another-students-work",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-b-00000000000002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000713"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "teacher-of-the-work",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000714"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "no-published-grade",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000716"
+      }
+    }
+  },
+  {
+    "route": "student.grade-record.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-zapis-ocjene-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000715"
       }
     }
   },

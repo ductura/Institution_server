@@ -307,7 +307,10 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "declaration.read_statement",
     why: "owner_only",
     note: "the student's own declaration on their assignment",
-    callers: ["server/database/statement/index.ts"],
+    callers: [
+      "server/database/portable-record/grade-record.ts",
+      "server/database/statement/index.ts",
+    ],
   },
   {
     fn: "declaration.submission_gate",

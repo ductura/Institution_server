@@ -143,3 +143,8 @@ export function ownWorksExportNotice(): string {
 export function processPortfolioLabels() {
   return messagesHr.evidenceExport.portfolio;
 }
+
+/** OC-83: the words of the record of a published grade, from the same catalogue section. */
+export function gradeRecordLabels() {
+  return messagesHr.evidenceExport.gradeRecord;
+}

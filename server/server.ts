@@ -135,6 +135,7 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createGradeRecordRouteFor,
   createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
@@ -958,6 +959,8 @@ async function main(): Promise<void> {
       createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+      // OC-83: the record of the published grade of the student's own work, a deterministic ZIP.
+      createGradeRecordRouteFor(databases.main),
       // ED-NOV-05-SRV: where a student's work repeats their own earlier work, for the student alone.
       createOwnReuseRouteFor(databases.main, evidenceDeps),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
