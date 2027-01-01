@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import {
+  ELEMENTS,
   LABELS,
   ORIGIN,
   PAYLOAD,
@@ -135,6 +136,7 @@ async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
           signature: source.signature,
         },
         confirmationCode: CODE,
+        elements: ELEMENTS,
       },
     ],
     declarations: [
@@ -310,6 +312,7 @@ describe("buildOwnWorksPackage", () => {
       origin: ORIGIN,
       labels: LABELS,
       confirmationCode: CODE,
+      elements: ELEMENTS,
     });
     if (direct.status !== "built") throw new Error("direct build refused");
     const record = files.get("radovi/001/predaja-01/prenosivi-zapis.zip")!;

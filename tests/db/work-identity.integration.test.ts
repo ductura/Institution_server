@@ -291,6 +291,7 @@ const ANSWER_THE_LABEL = [
   "teacher.source-guidance.get",
   "teacher.studio.get",
   "teacher.submission-confirmation-code.get",
+  "teacher.submission-contents.get",
   "teacher.submission-detail-second.get",
   "teacher.submission-history-second.get",
   "teacher.submission-history-third.get",

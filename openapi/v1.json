@@ -142148,6 +142148,174 @@
         ]
       }
     },
+    "/api/v1/student/assignments/{assignmentId}/submission-contents": {
+      "get": {
+        "operationId": "student.submission-contents.get",
+        "summary": "What each of the caller's own submissions of the assignment was made of, by attempt, withdrawn ones too; a team's for its current members. The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it. An inaccessible, unknown or malformed assignment id returns 404.",
+        "x-access": "student_enrolled",
+        "x-inventory": "app/api/student/assignments/[assignmentId]/submission-contents/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": { "minLength": 1, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the submissions with what each was made of, possibly none",
+            "headers": {
+              "cache-control": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["submissions"],
+                  "properties": {
+                    "submissions": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["attempt", "revision", "contents"],
+                        "properties": {
+                          "attempt": { "minimum": 1, "type": "integer" },
+                          "revision": { "minimum": 1, "type": "integer" },
+                          "contents": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["elements", "listSha256"],
+                                "properties": {
+                                  "elements": {
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": ["kind", "name", "version", "sha256"],
+                                      "properties": {
+                                        "kind": {
+                                          "anyOf": [
+                                            { "const": "picture", "type": "string" },
+                                            { "const": "drawing", "type": "string" },
+                                            { "const": "dataset", "type": "string" },
+                                            { "const": "questionnaire", "type": "string" },
+                                            { "const": "code", "type": "string" }
+                                          ]
+                                        },
+                                        "name": {
+                                          "anyOf": [
+                                            { "minLength": 1, "maxLength": 255, "type": "string" },
+                                            { "type": "null" }
+                                          ]
+                                        },
+                                        "version": { "minimum": 1, "type": "integer" },
+                                        "sha256": {
+                                          "pattern": "^[0-9a-f]{64}$",
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "listSha256": {
+                                    "pattern": "^[0-9a-f]{64}$",
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              { "type": "null" }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
     "/api/v1/student/assignments/{assignmentId}/submission/history": {
       "get": {
         "operationId": "student.submission-history.get",
@@ -214047,6 +214215,217 @@
           { "status": 403, "code": "forbidden", "key": "errors.forbidden" },
           { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
           { "status": 404, "code": "not_found", "key": "errors.not_found" }
+        ]
+      }
+    },
+    "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-contents": {
+      "get": {
+        "operationId": "teacher.submission-contents.get",
+        "summary": "What each submission of one student was made of, by attempt, for a reader of the work; a withdrawn submission is not given. The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it. While the names of the assignment are hidden every name is null, since a file name may name its student. An inaccessible, unknown or malformed id returns 404.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-contents/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": { "minLength": 1, "type": "string" }
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": { "minLength": 1, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the submissions with what each was made of, possibly none",
+            "headers": {
+              "cache-control": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["submissions"],
+                  "properties": {
+                    "submissions": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["attempt", "revision", "contents"],
+                        "properties": {
+                          "attempt": { "minimum": 1, "type": "integer" },
+                          "revision": { "minimum": 1, "type": "integer" },
+                          "contents": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["elements", "listSha256"],
+                                "properties": {
+                                  "elements": {
+                                    "maxItems": 500,
+                                    "type": "array",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": ["kind", "name", "version", "sha256"],
+                                      "properties": {
+                                        "kind": {
+                                          "anyOf": [
+                                            { "const": "picture", "type": "string" },
+                                            { "const": "drawing", "type": "string" },
+                                            { "const": "dataset", "type": "string" },
+                                            { "const": "questionnaire", "type": "string" },
+                                            { "const": "code", "type": "string" }
+                                          ]
+                                        },
+                                        "name": {
+                                          "anyOf": [
+                                            { "minLength": 1, "maxLength": 255, "type": "string" },
+                                            { "type": "null" }
+                                          ]
+                                        },
+                                        "version": { "minimum": 1, "type": "integer" },
+                                        "sha256": {
+                                          "pattern": "^[0-9a-f]{64}$",
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "listSha256": {
+                                    "pattern": "^[0-9a-f]{64}$",
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              { "type": "null" }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
         ]
       }
     },

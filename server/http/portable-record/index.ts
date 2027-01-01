@@ -28,14 +28,15 @@ import type { SigningKeyProvider } from "../../external/keys/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
-  codeForRecord,
-  createSubmissionConfirmationCodeFor,
+  additionsForRecord,
+  createReceiptAdditionsFor,
   reportServerError,
   requestIdOf,
   sendProblem,
   type Databases,
   type Route,
   type SubmissionConfirmationCode,
+  type SubmissionElementsReader,
 } from "../index.ts";
 
 function contractOf(id: string): Route["contract"] {
@@ -73,6 +74,8 @@ export type PortableRecordRouteDeps = {
   readonly origin: string | null;
   /** The bound confirmation code of the submission, under the same session; none if not live (Dizajn 1.1). */
   readonly code: SubmissionConfirmationCode;
+  /** TEH-54: what the submission was made of, for the pages after the receipt. */
+  readonly elements: SubmissionElementsReader;
   /** R-25: with a signer the route is student.portable-record-second.get and its list is signed. */
   readonly signList?: PortableListSigner;
 };
@@ -102,8 +105,8 @@ export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route 
           unavailable(response, read.reason);
           return sendProblem(response, 503, "unavailable");
         }
-        const confirmation = await codeForRecord(
-          deps.code,
+        const confirmation = await additionsForRecord(
+          deps,
           token,
           submissionId,
           read.rows.receiptPayload,
@@ -118,6 +121,7 @@ export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route 
           origin: deps.origin,
           labels: receiptPdfHr,
           confirmationCode: confirmation.code,
+          elements: confirmation.elements,
           ...(deps.signList === undefined ? {} : { signList: deps.signList }),
         });
         if (built.status === "refused") {
@@ -150,7 +154,7 @@ export function createPortableRecordRouteFor(
     read: createPortableRecordReader(main.withActor),
     dailyRoot: PENDING_DAILY_ROOT,
     origin,
-    code: createSubmissionConfirmationCodeFor(main.withActor),
+    ...createReceiptAdditionsFor(main.withActor),
   });
 }
 
@@ -180,7 +184,7 @@ export function createSignedPortableRecordRouteFor(
     read: createPortableRecordReader(main.withActor),
     dailyRoot: PENDING_DAILY_ROOT,
     origin,
-    code: createSubmissionConfirmationCodeFor(main.withActor),
+    ...createReceiptAdditionsFor(main.withActor),
     signList: listSignerOf(signer),
   });
 }
@@ -210,7 +214,7 @@ export function createProcessPortfolioRouteFor(
     read: createPortfolioReader(main.withActor),
     dailyRoot: PENDING_DAILY_ROOT,
     origin,
-    code: createSubmissionConfirmationCodeFor(main.withActor),
+    ...createReceiptAdditionsFor(main.withActor),
     labels: { receiptPdf: receiptPdfHr, portfolio: processPortfolioLabels() },
   });
 }

@@ -353,6 +353,7 @@ export const WORK_IDENTITY = {
     "teacher.studio.get",
     "teacher.studio.put",
     "teacher.submission-confirmation-code.get",
+    "teacher.submission-contents.get",
     "teacher.submission-detail-second.get",
     "teacher.submission-detail.get",
     "teacher.submission-history-second.get",

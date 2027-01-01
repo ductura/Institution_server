@@ -265,6 +265,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_receipt', '067-submission-receipt.sql'),
     ('evidence', 'submission_receipt_issuance', '063-submission-receipt-issuance.sql'),
     ('evidence', 'submission_request', '060-submission-request.sql'),
+    ('evidence', 'submission_request_contents', '567-submission-contents.sql'),
     ('evidence', 'submission_request_message', '411-submission-message.sql'),
     ('evidence', 'submission_request_origin_rules', '550-submission-origin-rules.sql'),
     ('evidence', 'submission_request_retention', '500-submission-retention.sql'),

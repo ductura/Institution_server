@@ -935,6 +935,8 @@ describe("route inventory", () => {
       "teacher.assignment-source-rule.get: app/api/teacher/assignments/[assignmentId]/source-rule/route.ts is not in the inventory",
       "student.assignment-source-rule.get: app/api/student/assignments/[assignmentId]/source-rule/route.ts is not in the inventory",
       "student.work-own-reuse.get: app/api/student/works/[documentId]/own-reuse/[earlierDocumentId]/route.ts is not in the inventory",
+      "teacher.submission-contents.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-contents/route.ts is not in the inventory",
+      "student.submission-contents.get: app/api/student/assignments/[assignmentId]/submission-contents/route.ts is not in the inventory",
       "student.assignment-submission-reconstruction.get: app/api/student/assignments/[assignmentId]/submission-reconstruction/route.ts is not in the inventory",
       "teacher.course-assistant.get: app/api/teacher/courses/[courseId]/assistant/route.ts is not in the inventory",
       "teacher.course-assistant.put: app/api/teacher/courses/[courseId]/assistant/route.ts is not in the inventory",

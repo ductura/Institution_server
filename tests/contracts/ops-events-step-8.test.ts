@@ -81,6 +81,7 @@ import {
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
   createSourceRuleRoutesFor,
+  createSubmissionContentsRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -996,6 +997,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createLateSubmissionRoutesFor", () => createLateSubmissionRoutesFor(STAND_IN)],
   ["createLateRuleRoutesFor", () => createLateRuleRoutesFor(STAND_IN)],
   ["createSourceRuleRoutesFor", () => createSourceRuleRoutesFor(STAND_IN)],
+  ["createSubmissionContentsRoutesFor", () => createSubmissionContentsRoutesFor(STAND_IN)],
   [
     "createSubmissionReconstructionRoutesFor",
     () => createSubmissionReconstructionRoutesFor(STAND_IN),
