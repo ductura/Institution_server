@@ -41,6 +41,7 @@ import {
   type ExportModel,
   type ExportRun,
   type Layout,
+  textsUnder,
 } from "../../export/index.ts";
 
 import { DOCUMENT_FONT_BASE64 } from "./document-font.ts";
@@ -160,6 +161,11 @@ function blockText(block: ExportBlock): BlockText {
         indent: 0,
       };
     case "table": // The words around it; the table itself is drawn (table.ts).
+      return {
+        size: BODY_SIZE,
+        lines: [block.caption, ...textsUnder(block)].map(plain),
+        indent: 0,
+      };
     case "image":
       return {
         size: BODY_SIZE,
@@ -426,7 +432,8 @@ export async function renderWorkPdf(
         ? 0
         : LINE * writer.wrap(writer.printable(text), BODY_SIZE, room).length + LINE / 3;
     const caption = heightOf(block.caption);
-    const source = heightOf(block.source);
+    const under = textsUnder(block);
+    const source = under.reduce((all, text) => all + heightOf(text), 0);
     const start =
       caption + headOf(table, sheet.full, caption) + (table.rows.length < 3 ? source : 0);
     if (y - start < MARGIN && y < height - MARGIN) newPage();
@@ -434,7 +441,7 @@ export async function renderWorkPdf(
     y -= LINE / 3;
     drawTable(sheet, table, writer, caption, source);
     y -= LINE / 3;
-    if (block.source !== undefined) write(plain(block.source), BODY_SIZE, 0);
+    for (const text of under) write(plain(text), BODY_SIZE, 0);
   };
   const write = (pieces: readonly Piece[], size: number, base: number, layout?: Layout) => {
     const shown = pieces.map((piece) => ({ ...piece, text: printable(known, piece.text) }));

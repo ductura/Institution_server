@@ -1,4 +1,4 @@
-/** Numbering of appendix chapters (v5 §2.26): "Prilog A", and "A.1" below it. */
+/** Numbering of appendix chapters (v5 §2.29): "Prilog A", and "A.1" below it. */
 export function appendixNumberer(label: string) {
   let chapters = 0;
   let letter = "";

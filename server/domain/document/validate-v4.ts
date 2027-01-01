@@ -69,6 +69,7 @@ import {
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
 import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
+import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
@@ -96,7 +97,10 @@ const DOCUMENT_FIELDS_V4: ReadonlySet<string> = new Set([
 ]);
 const DOCUMENT_FIELDS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [DOCUMENT_SCHEMA_VERSION_V4, DOCUMENT_FIELDS_V4],
-  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles"])],
+  [
+    DOCUMENT_SCHEMA_VERSION_V5,
+    new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles", "formulaMacros"]),
+  ],
 ]);
 const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
@@ -198,6 +202,11 @@ export function validateRichDocument(
     fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
       ? validateParagraphStyles(doc.paragraphStyles, errors)
       : null;
+  // v5 §2.27: in v4 the field is UNKNOWN_FIELD above.
+  const formulaMacros =
+    fields.has("formulaMacros") && Object.hasOwn(doc, "formulaMacros")
+      ? validateFormulaMacros(doc.formulaMacros, errors)
+      : null;
   if (!Array.isArray(doc.nodes)) {
     errors.push({ path: "$.nodes", code: "NODES_NOT_ARRAY" });
     return { ok: false, errors };
@@ -223,6 +232,7 @@ export function validateRichDocument(
       sources,
       ...(cover ? { cover } : {}),
       ...(paragraphStyles ? { paragraphStyles } : {}),
+      ...(formulaMacros ? { formulaMacros } : {}),
     } as RichDocument,
   };
 }

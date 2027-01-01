@@ -173,6 +173,12 @@ function previewOf(
       traces: [...preview.traces],
       omitted: [...preview.omitted],
       ...(review ? { formattingOmitted: [...preview.formattingOmitted] } : {}),
+      ...(withLists
+        ? {
+            comments: [...preview.comments.comments],
+            commentsUnread: [...preview.comments.unread],
+          }
+        : {}),
       rawByteLength: preview.rawByteLength,
       fileName: preview.fileName,
     },
@@ -290,6 +296,7 @@ export const IMPORT_HANDLERS: Handlers = {
       limits: IMPORT_READ_LIMITS,
       importId: ids.importId,
       uuid: ids.uuid,
+      withComments: true,
     });
     if (!prepared.ok) {
       return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
@@ -318,6 +325,8 @@ export const IMPORT_HANDLERS: Handlers = {
         fileFormat: "docx",
         content: preview.content as PreviewContent,
         traces: [...preview.traces],
+        comments: [...preview.comments.comments],
+        commentsUnread: [...preview.comments.unread],
         rawByteLength: preview.rawByteLength,
         fileName: preview.fileName,
         baseRevision: row.baseRevision,

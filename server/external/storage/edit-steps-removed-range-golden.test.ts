@@ -15,7 +15,7 @@ import { editStepJsonV4, editStepsV5Schema } from "./edit-steps-v4-rules.ts";
 
 /**
  * The shared example for the web (v5 §9 t. 4): one deletion of a paragraph and
- * the image of a figure (`group`, §2.24) after it, with the text the removed
+ * the image of a figure (`group`, §2.28) after it, with the text the removed
  * range is signed as. Synthetic only. `UPDATE_GOLDEN=1` writes the file.
  */
 const FILE = fileURLToPath(new URL("./edit-steps-removed-range-golden.json", import.meta.url));
