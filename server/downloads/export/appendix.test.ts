@@ -6,7 +6,7 @@ import { appendixNumberer, captionCounter } from "./appendix.ts";
 import { seqField } from "./docx-fields.ts";
 import { buildExportModel } from "./model.ts";
 import { renderWorkText } from "./work-text.ts";
-import { renderWorkPdf } from "../merlin/files/render.ts";
+import { renderWorkPdf } from "../merlin/files/index.ts";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const heading = (n: number, level: number, text: string, extra: object = {}) => ({
