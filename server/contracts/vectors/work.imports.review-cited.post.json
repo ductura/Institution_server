@@ -24,7 +24,7 @@
         "contentType": "application/json",
         "body": {
           "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
-          "manifestSha256": "e197db0818c978e957989090d2cc8c47a10d353bf824f76da8ebb9aa65b9916d",
+          "manifestSha256": "40a7a7c2b1b7b3fdc75fb772812564b7cd6557e89ed2a2e4258bb99891af073a",
           "source": "import",
           "evidenceKind": "imported",
           "fileFormat": "docx",
@@ -42,7 +42,7 @@
                   },
                   {
                     "type": "citation",
-                    "sourceId": "02a4cb94-41f4-4659-8887-7bc1c2458fd1",
+                    "sourceId": "a85f3f6f-034d-4c31-971a-64f1fcfac77c",
                     "locator": "12",
                     "locatorKind": "page"
                   },
@@ -53,7 +53,7 @@
                   },
                   {
                     "type": "citation",
-                    "sourceId": "14af3b71-67ce-440a-937e-c42cccecf4c4"
+                    "sourceId": "17f4efdc-8ffa-4169-b410-6ea718c2a8b7"
                   },
                   {
                     "type": "text",
@@ -65,7 +65,7 @@
             ],
             "sources": [
               {
-                "id": "02a4cb94-41f4-4659-8887-7bc1c2458fd1",
+                "id": "a85f3f6f-034d-4c31-971a-64f1fcfac77c",
                 "type": "book",
                 "authors": [
                   {
@@ -80,7 +80,7 @@
                 "publisher": "Ogledna naklada"
               },
               {
-                "id": "14af3b71-67ce-440a-937e-c42cccecf4c4",
+                "id": "17f4efdc-8ffa-4169-b410-6ea718c2a8b7",
                 "type": "article",
                 "authors": [
                   {

@@ -521,6 +521,7 @@ describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {
   const CITED = docx(
     field(
       JSON.stringify({
+        properties: { plainCitation: SHOWN },
         citationItems: [
           { id: 1, uris: ["https://ne-otvaraj.example.invalid/1"], itemData: record },
         ],

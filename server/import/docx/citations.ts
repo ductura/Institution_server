@@ -6,7 +6,6 @@
 // taken only when it says exactly what document v5 can say. Otherwise the answer is null and the
 // caller keeps the text Word shows, so no word of the student is lost.
 import {
-  canonicalizeJcs,
   type CitationLocatorKind,
   type CitationNodeV5,
   type CitedSourceV5,
@@ -101,8 +100,9 @@ function parse(code: string): Json | null {
 }
 
 /**
- * Whether the student changed the words of the citation by hand: the program says so, or the text
- * in the document is no longer the one it wrote. Those words stay as text.
+ * Whether the student may have changed the words of the citation by hand: the program says so, the
+ * text in the document is no longer the one it wrote, or the record does not say what it wrote.
+ * Those words stay as text.
  */
 function isEdited(citation: Json, shown: string): boolean {
   const properties = objectAt(citation, "properties");
@@ -120,15 +120,32 @@ function isEdited(citation: Json, shown: string): boolean {
     own(mendeley, "plainTextFormattedCitation"),
     own(manual, "citeprocText"),
   ].find((text) => typeof text === "string" && text !== "");
-  return typeof written === "string" && tidy(written) !== tidy(shown);
+  return typeof written !== "string" || tidy(written) !== tidy(shown);
 }
 
-type Cited = { readonly draft: SourceRecordDraft; readonly uris: readonly string[] };
+/** Whether the author stands in the sentence or alone, which document v5 cannot show. */
+const namesAuthor = (how: Json): boolean => {
+  const mode = own(how, "mode") ?? own(how, "displayAs");
+  return (
+    isOn(own(how, "author-only")) ||
+    isOn(own(how, "composite")) ||
+    mode === "author-only" ||
+    mode === "composite"
+  );
+};
+
+type Cited = {
+  readonly draft: SourceRecordDraft;
+  /** The names that make two records surely the same: its addresses, and its DOI with its title. */
+  readonly names: readonly string[];
+  /** Everything the file says of the record, also what the draft has no field for. */
+  readonly print: string;
+};
 type Shown = Omit<CitedSourceV5, "sourceId">;
 
 /** How one source is shown, or null when document v5 cannot show it so. */
 function shownOf(item: Json): Shown | null {
-  if (isOn(own(item, "author-only"))) return null;
+  if (namesAuthor(item)) return null;
   const shown: Shown = {};
   const locator = own(item, "locator");
   if (typeof locator === "string" || typeof locator === "number") {
@@ -161,16 +178,12 @@ function recordOf(item: Json): Cited | null {
   const uris = [own(item, "uris"), own(item, "uri")]
     .flatMap((list) => (Array.isArray(list) ? list.slice(0, MAX_URIS) : []))
     .filter((uri): uri is string => typeof uri === "string" && uri.length <= MAX_URI_LENGTH);
-  return { draft: entry.draft, uris };
-}
-
-/** The same work by its title only when its type, year and first author agree too. */
-function workKey(draft: SourceRecordDraft): string | null {
-  const title = titleKey(draft.title);
-  const [author] = draft.authors ?? [];
-  if (title === "" || draft.year === undefined || author === undefined) return null;
-  const name = titleKey(author.kind === "person" ? author.family : author.name);
-  return JSON.stringify([draft.type, draft.year, name, title]);
+  const { draft } = entry;
+  const doi = normalizeDoi(draft.doi);
+  // A chapter may carry the DOI of its book, so the DOI joins two records only under one title.
+  const names = doi === null ? uris : [...uris, JSON.stringify([doi, titleKey(draft.title)])];
+  const fields = Object.entries(data).filter(([key]) => key !== "id");
+  return { draft, names, print: JSON.stringify([fields, uris]) };
 }
 
 export type CitationReader = {
@@ -189,52 +202,38 @@ export function createCitationReader(
   charge: (source: DocumentSourceV5) => void,
 ): CitationReader {
   const sources: DocumentSourceV5[] = [];
-  const byId = new Set<string>();
-  const byUri = new Map<string, string>();
-  const byDoi = new Map<string, string>();
-  const byWork = new Map<string, { readonly id: string; readonly doi: string | null }>();
+  const byName = new Map<string, string>();
+  const ids = new Set<string>();
 
   return {
     sources,
     cite(code, shown) {
       const citation = parse(code);
       if (citation === null || isEdited(citation, shown)) return null;
+      if (namesAuthor(citation) || namesAuthor(objectAt(citation, "properties"))) return null;
       const items = own(citation, "citationItems");
       if (!Array.isArray(items) || items.length === 0 || items.length > 1 + MAX_CITATION_ALSO)
         return null;
 
       // Nothing is kept until the whole citation stands: a refused one leaves no source behind.
       const added: DocumentSourceV5[] = [];
-      const keys: (() => void)[] = [];
-      const pending = new Map<string, string>();
+      const addedNames = new Map<string, string>();
       const cited: CitedSourceV5[] = [];
       for (const item of items as unknown[]) {
         if (!isObject(item)) return null;
         const how = shownOf(item);
         const record = recordOf(item);
         if (how === null || record === null) return null;
-        const { draft, uris } = record;
-        const doi = normalizeDoi(draft.doi);
-        const work = workKey(draft);
-        const sameWork = work === null ? undefined : byWork.get(work);
-        const fresh = sourceId(canonicalizeJcs(draft));
-        const id =
-          uris.map((uri) => byUri.get(uri) ?? pending.get(uri)).find((known) => known) ??
-          (doi === null ? undefined : (byDoi.get(doi) ?? pending.get(doi))) ??
-          // Two different DOIs are two works, however alike their titles are.
-          (sameWork !== undefined && (doi === null || sameWork.doi === null)
-            ? sameWork.id
-            : undefined) ??
-          fresh;
-        if (id === fresh && !byId.has(id) && !added.some((source) => source.id === id))
+        const { draft, names, print } = record;
+        const known = names
+          .map((name) => byName.get(name) ?? addedNames.get(name))
+          .find((id) => id !== undefined);
+        // Two issues of one column may look alike here and still be 2019a and 2019b in the text, so
+        // a record that differs in anything the file says stays a source of its own.
+        const id = known ?? sourceId(print);
+        if (!ids.has(id) && !added.some((source) => source.id === id))
           added.push({ ...draft, id } as DocumentSourceV5);
-        for (const uri of uris) pending.set(uri, id);
-        if (doi !== null) pending.set(doi, id);
-        keys.push(() => {
-          for (const uri of uris) if (!byUri.has(uri)) byUri.set(uri, id);
-          if (doi !== null && !byDoi.has(doi)) byDoi.set(doi, id);
-          if (work !== null && !byWork.has(work)) byWork.set(work, { id, doi });
-        });
+        for (const name of names) if (!byName.has(name)) addedNames.set(name, id);
         cited.push({ sourceId: id as CitedSourceV5["sourceId"], ...how });
       }
       if (sources.length + added.length > MAX_DOCUMENT_SOURCES) return null;
@@ -253,9 +252,9 @@ export function createCitationReader(
       for (const source of added) {
         charge(source);
         sources.push(source);
-        byId.add(source.id);
+        ids.add(source.id);
       }
-      for (const keep of keys) keep();
+      for (const [name, id] of addedNames) byName.set(name, id);
       return node as CitationNodeV5;
     },
   };

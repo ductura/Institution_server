@@ -106,7 +106,7 @@ const mendeley = (items: unknown[], shown: string, more: object = {}) =>
     ...more,
   })}`;
 const control = (citation: object, shown: string) =>
-  `<w:sdt><w:sdtPr><w:tag w:val="MENDELEY_CITATION_v3_${Buffer.from(JSON.stringify(citation)).toString("base64")}"/></w:sdtPr><w:sdtContent>${t(shown)}</w:sdtContent></w:sdt>`;
+  `<w:sdt><w:sdtPr><w:tag w:val="MENDELEY_CITATION_v3_${Buffer.from(JSON.stringify({ manualOverride: { isManuallyOverridden: false, citeprocText: shown }, ...citation })).toString("base64")}"/></w:sdtPr><w:sdtContent>${t(shown)}</w:sdtContent></w:sdt>`;
 
 describe("citations of Zotero and Mendeley", () => {
   it("become citations in the same place, each record one source", () => {
@@ -192,7 +192,7 @@ describe("citations of Zotero and Mendeley", () => {
     ]);
   });
 
-  it("join a record by its address, its DOI or the whole work, never by the title alone", () => {
+  it("join a record by its address, by its DOI with its title, and when nothing in it differs", () => {
     const cite = (data: object, uri: string) =>
       p(field(zotero([item(data, { uris: [uri] })], "(x)"), "(x)"));
     const other = { ...BOOK, author: [{ family: "Drugi", given: "Ante" }] };
@@ -201,15 +201,57 @@ describe("citations of Zotero and Mendeley", () => {
         cite({ ...BOOK, title: "Ispravljen naslov" }, "a") +
         cite({ ...BOOK, publisher: "Druga naklada" }, "b") +
         cite(ARTICLE, "c") +
-        cite({ ...ARTICLE, title: "Drukčije upisan članak" }, "d") +
+        cite({ ...ARTICLE, publisher: "Druga naklada" }, "d") +
+        cite({ ...ARTICLE, title: "Drugo poglavlje s istim DOI-jem" }, "d2") +
         cite({ ...ARTICLE, ...doi("10.1234/izmisljeno.2") }, "e") +
         cite(other, "f"),
     );
-    const order = [0, 1, 2, 3, 4, 5, 6].map((block) => {
+    const order = [0, 1, 2, 3, 4, 5, 6, 7].map((block) => {
       const [node] = inline(converted, block) as unknown as { sourceId: string }[];
       return converted.sources.findIndex(({ id }) => id === node!.sourceId);
     });
-    expect(order).toEqual([0, 0, 0, 1, 1, 2, 3]);
+    expect(order).toEqual([0, 0, 1, 2, 2, 3, 4, 5]);
+  });
+
+  const EDITORIAL = {
+    ...Object.fromEntries(Object.entries(ARTICLE).filter(([key]) => key !== "DOI")),
+    title: "Uvodnik",
+    volume: "4",
+  };
+  it.each([
+    ["the issue", { issue: "1", page: "1-19" }, { issue: "2", page: "2-29" }],
+    ["the journal", {}, { "container-title": "Drugi časopis" }],
+    ["the volume", {}, { volume: "5" }],
+    ["a field only one of them has", {}, { issue: "2" }],
+    ["the day, which a source has no field for", {}, { issued: { "date-parts": [[2021, 3, 2]] } }],
+    ["the address alone", {}, {}],
+  ])("keep two works of one title, author and year apart: %s", (_name, a, b) => {
+    const cite = (data: object, uri: string, text: string) =>
+      field(zotero([item({ ...EDITORIAL, ...data }, { uris: [uri] })], text), text);
+    const first = cite(a, "a", "(Rijekić, 2021a)");
+    const second = cite(b, "b", "(Rijekić, 2021b)");
+    const converted = read(p(first + t(" i ") + second + t(" i ") + first + second));
+    const [one, two] = converted.sources.map(({ id }) => id);
+    expect(converted.sources).toHaveLength(2);
+    expect(
+      inline(converted).flatMap((node) => ("sourceId" in node ? [node.sourceId] : [])),
+    ).toEqual([one, two, one, two]);
+    // The same two in one citation.
+    const both = zotero(
+      [
+        item({ ...EDITORIAL, ...a }, { uris: ["a"] }),
+        item({ ...EDITORIAL, ...b }, { uris: ["b"] }),
+      ],
+      "(x)",
+    );
+    expect(read(p(field(both, "(x)"))).sources).toHaveLength(2);
+  });
+
+  it("join a record without an address only to one that says the same", () => {
+    const cite = (data: object) => p(field(mendeley([{ id: "x", itemData: data }], "(x)"), "(x)"));
+    const again = { ...EDITORIAL, id: "drugi" };
+    expect(read(cite(EDITORIAL) + cite(again)).sources).toHaveLength(1);
+    expect(read(cite(EDITORIAL) + cite({ ...again, issue: "2" })).sources).toHaveLength(2);
   });
 
   const shown = "(Šumić, 2019)";
@@ -233,6 +275,23 @@ describe("citations of Zotero and Mendeley", () => {
     ["a prefix with markup", zotero([item(BOOK, { prefix: "<i>vidi</i>" })], shown)],
     ["a prefix that is too long", zotero([item(BOOK, { prefix: "a".repeat(201) })], shown)],
     ["the author alone", zotero([item(BOOK, { "author-only": true })], shown)],
+    ["the author in the sentence", mendeley([item(BOOK, { composite: true })], shown)],
+    [
+      "the author in the sentence, as a mode",
+      zotero([item(BOOK)], shown, { properties: { plainCitation: shown, mode: "composite" } }),
+    ],
+    [
+      "the author in the sentence, as a display",
+      mendeley([item(BOOK, { displayAs: "composite" })], shown),
+    ],
+    [
+      "no word of what the program wrote",
+      mendeley([item(BOOK)], shown, { mendeley: { previouslyFormattedCitation: shown } }),
+    ],
+    [
+      "an empty text the program wrote",
+      zotero([item(BOOK)], shown, { properties: { formattedCitation: shown, plainCitation: "" } }),
+    ],
     [
       "words the student wrote in Zotero",
       zotero([item(BOOK)], shown, { properties: { custom: "x" } }),
@@ -249,6 +308,25 @@ describe("citations of Zotero and Mendeley", () => {
     expect(inline(converted).map(({ text }) => text)).toEqual([`a ${shown} b`]);
     expect(converted.sources).toEqual([]);
     expect(fieldsLeft(converted)).toBe(1);
+  });
+
+  it("keep the sentence whose author the citation names, and the words added to it", () => {
+    const named = control(
+      {
+        citationItems: [item(BOOK, { composite: true })],
+        manualOverride: { isManuallyOverridden: false, citeprocText: "Šumić (2019)" },
+      },
+      "Šumić (2019)",
+    );
+    const added = "(Šumić, 2019; suprotno tvrdi drugi autor)";
+    const converted = read(
+      p(named + t(" tvrdi da")) +
+        p(control({ citationItems: [item(BOOK)], manualOverride: { citeprocText: "" } }, added)),
+    );
+    expect(inline(converted).map(({ text }) => text)).toEqual(["Šumić (2019) tvrdi da"]);
+    expect(inline(converted, 1).map(({ text }) => text)).toEqual([added]);
+    expect(converted.sources).toEqual([]);
+    expect(fieldsLeft(converted)).toBe(2);
   });
 
   it("stay text when a content control does not hold one", () => {
