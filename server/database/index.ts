@@ -1115,8 +1115,15 @@ export type {
   OperatorApsCodes,
   OperatorApsRedeemed,
 } from "./operator-aps-code.ts";
-export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp.ts";
+export {
+  createFreshSecondFactorReader,
+  createSecondFactorStatusReader,
+  createTotpAuth,
+  TOTP_SQL,
+} from "./totp.ts";
 export type {
+  FreshSecondFactorReader,
+  FreshSecondFactorRefusal,
   SecondFactorStatus,
   SecondFactorStatusReader,
   TotpUnavailableReason,

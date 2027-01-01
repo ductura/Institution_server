@@ -6,7 +6,12 @@
 // 503 and the throw is reported.
 import { Value } from "@sinclair/typebox/value";
 
-import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
+import {
+  ADMIN_FORBIDDEN,
+  ROUTES,
+  secondFactorReasonKey,
+  workIdFromPath,
+} from "../../contracts/index.ts";
 import {
   createAssessmentPublication,
   createCourseWorkGrades,
@@ -31,6 +36,7 @@ import {
   requestIdOf,
   sendJson,
   sendProblem,
+  sendProblemWith,
   type Route,
   type TeachingRecord,
 } from "../index.ts";
@@ -494,6 +500,16 @@ export function createWorkRubricRoutesFor(
           ...(rubricVersion === undefined ? {} : { rubricVersion }),
         };
         const result = await grade.put(token, documentId, input);
+        // OC-85: a change of a published grade asks for a confirmation at most 15 minutes old.
+        if (
+          result.kind === "second_factor_required" ||
+          result.kind === "second_factor_enrolment_required"
+        ) {
+          return sendProblemWith(response, ADMIN_FORBIDDEN, {
+            reason: result.kind,
+            reasonKey: secondFactorReasonKey(result.kind),
+          });
+        }
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);
         if (!Value.Check(PUT_GRADE_BODY, result.value)) {
           return unavailable(response, PUT_GRADE.id, new Error("invalid work grade"));
