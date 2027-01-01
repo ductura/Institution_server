@@ -7,7 +7,7 @@
 // A refusal of the thesis RPCs (ZD404: not a thesis or not the caller's) and of
 // the owner test is one `not_found`, so another's work reads like a missing one
 // (C-23); ZD401 is `unauthenticated`. The rows are checked before they leave.
-import type { PrintedStyleId } from "../../domain/index.ts";
+import type { PrintedStyleId, WorkFields } from "../../domain/index.ts";
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
 import {
   readSubmittedAttachments,
@@ -15,7 +15,12 @@ import {
 } from "../research-attachments/index.ts";
 import { REPOSITORY_DETAILS_EMPTY, REPOSITORY_DETAILS_READ } from "../repository-details/index.ts";
 import { readExportCitationStyle } from "../settings/index.ts";
-import { printedStyleOf, readFollowed, requireKnownPrintVersion } from "../work-export/index.ts";
+import {
+  printedStyleOf,
+  readFollowed,
+  readWorkFields,
+  requireKnownPrintVersion,
+} from "../work-export/index.ts";
 import { resolveWork } from "../work-ref/index.ts";
 
 type Found = {
@@ -44,6 +49,8 @@ type Found = {
   readonly savedAt: string;
   /** The style of the submission of that revision, also after the institution chose another. */
   readonly citationStyle: PrintedStyleId;
+  /** What the fields of the text print, of the same submission as its style. */
+  readonly fields: WorkFields;
 };
 type Refused =
   | { readonly status: "not_found" }
@@ -239,6 +246,7 @@ function readerWith<More extends object>(
         if (followed === null) throw new Error("repository package: no submission");
         await requireKnownPrintVersion(tx, id, followed);
         const style = await readExportCitationStyle(tx, id, followed.submissionId);
+        const fields = await readWorkFields(tx, id, followed);
         return {
           ...(await more(tx, documentId)),
           status: "found",
@@ -256,6 +264,7 @@ function readerWith<More extends object>(
           body: saved.body,
           savedAt: saved.savedAt.toISOString(),
           citationStyle: printedStyleOf(style),
+          fields,
         };
       });
     } catch (error) {

@@ -70,6 +70,8 @@ describe("createSubmittedWorksReader", () => {
     submissionId: "00000000-0000-4000-8000-0000000000d1",
     style: "apa",
     printVersion: 1,
+    title: "Ogledna tema",
+    mentor: "Demo Mentor",
   };
   const actorWith =
     (styles: object[]): WithActor =>
@@ -119,12 +121,14 @@ describe("createSubmittedWorksReader", () => {
       requestedMinute,
       citationStyle: "apa",
       printVersion: 1,
+      fields: { title: "Ogledna tema", mentor: "Demo Mentor" },
     });
     // A style this code cannot print is FPZG, as in the other exports.
     expect(await submissionFor([{ ...style, style: "buduci-stil" }])).toEqual({
       requestedMinute,
       citationStyle: "fpzg",
       printVersion: 1,
+      fields: { title: "Ogledna tema", mentor: "Demo Mentor" },
     });
     // 0: no version was recorded. The style of the others is not lost with it (DAN-1684).
     expect(await submissionFor([{ ...style, printVersion: 0 }])).toMatchObject({
@@ -140,6 +144,8 @@ describe("createSubmittedWorksReader", () => {
     ["a submission without a style", [{ ...style, style: null }]],
     ["no submission named", [{ ...style, submissionId: null }]],
     ["no print version read", [{ ...style, printVersion: null }]],
+    ["no title for the fields", [{ ...style, title: null }]],
+    ["a mentor that is not text", [{ ...style, mentor: 7 }]],
     ["no minute", [{ ...style, requestedMinute: null }]],
     ["two styles for one student", [style, style]],
   ])("throws on %s", async (_, styles) => {

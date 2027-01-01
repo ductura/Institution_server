@@ -102,6 +102,16 @@ export function wallParts(
   return { minuteOfDay: wall.getUTCHours() * 60 + wall.getUTCMinutes(), weekday: wall.getUTCDay() };
 }
 
+/** The wall date of an instant in a zone of the list; null for an instant or zone that is none. */
+export function wallDate(
+  epochMs: number,
+  zone: string,
+): { readonly day: number; readonly month: number; readonly year: number } | null {
+  if (!Number.isFinite(epochMs) || !TIME_ZONES.includes(zone)) return null;
+  const wall = new Date(epochMs + offsetMs(epochMs, zone));
+  return { day: wall.getUTCDate(), month: wall.getUTCMonth() + 1, year: wall.getUTCFullYear() };
+}
+
 /**
  * The instant of a wall time ("YYYY-MM-DDTHH:MM") in a zone of the list, as
  * ISO 8601 UTC; null for text that is not a real wall time or a zone off the

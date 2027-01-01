@@ -129,8 +129,9 @@ const INLINE_ATOMS: Readonly<Record<string, { required: string[]; optional: stri
   inlineFormula: { required: ["tex"], optional: [] },
 };
 
+// `field` (v5 §2.32) is not one of them: only v5 has it.
 const isInlineAtom = (type: unknown): type is string =>
-  typeof type === "string" && Object.hasOwn(INLINE_ATOMS, type);
+  type === "field" || (typeof type === "string" && Object.hasOwn(INLINE_ATOMS, type));
 
 const required = (names: readonly string[]) => names.map((name) => [name, {}] as const);
 const optional = (names: readonly string[]) =>
@@ -337,7 +338,10 @@ function richSchema(version: RichSchemaVersion): Schema {
   });
   // The line break has no attributes and no marks (v5 §2.23).
   const lineBreak: Record<string, NodeSpec> = v5
-    ? { hardBreak: { group: "inline", inline: true, atom: true } }
+    ? {
+        hardBreak: { group: "inline", inline: true, atom: true },
+        field: { group: "inline", inline: true, atom: true, attrs: { field: {} } },
+      }
     : {};
   const layout = v5 ? ["layout"] : [];
   const own = (type: string) => (v5 ? (LIST_AND_SECTION_FIELDS.get(type) ?? []) : []);
@@ -367,7 +371,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       heading: {
         group: "block",
-        content: v5 ? "(text | hardBreak)*" : "text*",
+        content: v5 ? "(text | hardBreak | field)*" : "text*",
         attrs: attrsOf(["level"], [...layout, ...own("heading")]),
       },
       bulletItem: textBlock(
@@ -1019,7 +1023,7 @@ const BLOCK_AND_ATOM_TYPES = [
 /** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
-  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", "music", ...MARK_V5_ORDER])],
+  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", "music", "field", ...MARK_V5_ORDER])],
 ]);
 
 const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;

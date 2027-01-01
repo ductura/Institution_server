@@ -60,6 +60,7 @@ it.each([
     citationStyle: style,
     citationSpec: spec,
     workCitationStyle: { id: spec, family: style, confirmed: true },
+    fields: { title: "Demo", mentor: null },
     printVersion: 3,
   };
   const read: WorkExportReader = async () => ({

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import { createWorkFiles, type WorkFiles } from "../../database/index.ts";
 import {
+  type PrintedFacts,
   createSnapshotPdf,
   freezePdfSource,
   hasListedSources,
@@ -25,7 +26,7 @@ import {
 } from "../index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
 import { createWorkImageLoaderFor, type ScopedImageLoader } from "../work-export/index.ts";
-import { readPdfSource, type ReadPdfSource } from "./read-source.ts";
+import { readPdfSource, type PdfSource, type ReadPdfSource } from "./read-source.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -74,6 +75,18 @@ export const createWorkPdfChoiceRoute = (...deps: PdfDeps): Route =>
     },
     ...deps,
   );
+
+/** What the fields of a PDF print; undefined: the snapshot's own, with the time a draft was asked for. */
+function printedFacts({
+  kind,
+  savedAt,
+  dateHidden,
+  fields,
+}: Extract<PdfSource, { status: "found" }>): PrintedFacts | undefined {
+  if (dateHidden) return {};
+  if (savedAt !== undefined) return { savedAt, ...fields };
+  return kind === "submitted" ? { ...fields } : undefined;
+}
 
 type PdfChoice = {
   readonly uncited?: UncitedSources | undefined;
@@ -132,6 +145,7 @@ function pdfRoute(
           convert,
           undefined,
           images?.(token, document),
+          printedFacts(source),
         );
         if (source.kind === "submitted" && issued !== undefined) {
           const content = source.hash ?? createHash("sha256").update(source.body).digest("hex");

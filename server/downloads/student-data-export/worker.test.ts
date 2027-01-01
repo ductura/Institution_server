@@ -322,7 +322,11 @@ describe("createStudentDataExportJobWorker with own exports", () => {
               submissionId: "00000000-0000-4000-8000-00000000e0c1",
               documentId: "izmisljeni-rad",
               artifactSha256: "a".repeat(64),
-              print: { citationStyle: "fpzg" as const, printVersion: 1 },
+              print: {
+                citationStyle: "fpzg" as const,
+                printVersion: 1,
+                fields: { title: "Demo", mentor: null },
+              },
             },
           ],
           declarations: [],

@@ -43,8 +43,9 @@ async function serve(
     return {
       faculty,
       citationStyle: "fpzg",
-      workCitationStyle: { id: null, family: null, confirmed: false },
       printVersion: 1,
+      fields: { title: "Demo", mentor: null },
+      workCitationStyle: { id: null, family: null, confirmed: false },
     };
   });
   running = await startServer({
