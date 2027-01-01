@@ -6919,6 +6919,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.decide_work_thesis_topic(text,integer,text,text)'), ('app.delete_qual_code(uuid,boolean)'),
   ('app.delete_qual_material(uuid)'), ('app.delete_qual_segment(uuid)'), ('app.delete_work_milestone(text,uuid)'),
   ('app.evidence_commit_context(text,text)'), ('app.fast_path_works(uuid)'),
+  -- R-194: every actor and case is in 596-refused-transition.sql.
+  ('app.record_refused_transition(text,text,bigint,text,bigint,text)'),
   ('app.input_rhythm_course_switch(uuid,boolean)'), ('app.input_rhythm_course_switch_read(uuid)'),
   -- EF-217: every actor and case is in 587-course-analytics-switch.sql.
   ('app.course_analytics_read(uuid)'), ('app.course_analytics_switch(uuid,text,boolean)'),

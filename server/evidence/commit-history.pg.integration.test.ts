@@ -10,6 +10,7 @@ import { DOMAIN, testSigner } from "../../test-support/pending-receipt/index.ts"
 import {
   createEvidenceCommitHistory,
   createEvidenceCommitter,
+  createRefusedTransitionRecorder,
   createWorkOpener,
   type WithActor,
 } from "../database/index.ts";
@@ -149,6 +150,10 @@ it("checks a commit's steps and its keep_local against the rows earlier commits 
       payloads,
       history,
       textReplayerOf: (version) => (version === 4 ? replayer : null),
+      recordRefusedTransition: createRefusedTransitionRecorder(withActor),
+      onUnrecorded: (error) => {
+        throw error;
+      },
     });
     const base = { documentId, evidenceProfileId };
     const zero = {
@@ -220,6 +225,35 @@ it("checks a commit's steps and its keep_local against the rows earlier commits 
         sessionId: "sesija-a",
       }),
     ).toBe(false);
+
+    // R-194: every transition the record cannot make is refused before storage.
+    // At the current revision it leaves one row of fault; a stale base leaves none.
+    const refusedRows = async () =>
+      (
+        await db.query(
+          "SELECT revision::int, kind FROM evidence.refused_transition WHERE document_id = $1 ORDER BY kind",
+          [documentId],
+        )
+      ).rows;
+    expect(await commit2(await next({}), { baseRevision: 0 })).toMatchObject({
+      status: "stale_base",
+    });
+    expect(await refusedRows()).toEqual([]);
+    const refused: [Partial<Edit>, string][] = [
+      [{ predecessor: null }, "chain_conflict"],
+      [{ sequence: 1 }, "invalid"],
+      [{ sequence: 3 }, "not_continuous"],
+      [{ before: zero }, "not_continuous"],
+    ];
+    for (const [change, status] of refused) {
+      expect(await commit2(await next(change))).toMatchObject({ status });
+    }
+    expect(await refusedRows()).toEqual([
+      { revision: 1, kind: "chain_conflict" },
+      { revision: 1, kind: "not_continuous" },
+      { revision: 1, kind: "sequence_back" },
+    ]);
+    expect(put.mock.calls.length).toBe(puts);
 
     // The same keep_local from session B stands on a revision of another session.
     expect(await commit2(await next({ session: "sesija-b" }), keepLocal)).toMatchObject({

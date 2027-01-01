@@ -444,6 +444,10 @@ export { createCommitContextReader } from "./commit-context.ts";
 export { createEvidenceCommitter } from "./commit-evidence.ts";
 export { createEvidenceCommitHistory, type EvidenceCommitHistory } from "./commit-history.ts";
 export {
+  createRefusedTransitionRecorder,
+  type RefusedTransitionRecorder,
+} from "./refused-transition.ts";
+export {
   createWorkOpener,
   OPEN_WORK_DATABASE_ERROR,
   OPEN_WORK_ERRORS,

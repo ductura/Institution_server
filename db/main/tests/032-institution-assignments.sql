@@ -410,6 +410,7 @@ ALTER TABLE declaration.reflection DISABLE TRIGGER reflection_no_truncate;
 -- The record of a restore (INT-21) references the revisions of a work; it is append only.
 ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_truncate;
 ALTER TABLE evidence.paragraph_restore DISABLE TRIGGER paragraph_restore_no_truncate;
+ALTER TABLE evidence.refused_transition DISABLE TRIGGER refused_transition_no_truncate;
 -- The names of saved points (SRV-ED-VERZIJA-TOCKA) reference the checkpoints of a work; append only.
 ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 -- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
@@ -508,6 +509,7 @@ SELECT is(
 );
 ALTER TABLE evidence.revision_restore ENABLE TRIGGER revision_restore_no_truncate;
 ALTER TABLE evidence.paragraph_restore ENABLE TRIGGER paragraph_restore_no_truncate;
+ALTER TABLE evidence.refused_transition ENABLE TRIGGER refused_transition_no_truncate;
 ALTER TABLE evidence.revision_point ENABLE TRIGGER revision_point_no_truncate;
 ALTER TABLE institution.addin_link ENABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
