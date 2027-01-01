@@ -6705,6 +6705,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_work_thesis_topic_history(text)'), ('app.record_submission(uuid,text)'),
   ('app.release_legal_hold(uuid,text)'), ('app.request_student_data_export(uuid,boolean,text)'),
   ('app.request_submission(text,bigint)'),
+  -- R-203: every actor and case is in 590-submission-recorded-first.sql.
+  ('app.record_requested_submission(uuid)'),
   ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),

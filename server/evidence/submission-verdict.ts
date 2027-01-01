@@ -5,7 +5,7 @@ import {
 } from "../domain/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
 
-import { decideSubmission } from "./submission-decision.ts";
+import type { EvidenceReconstructionOutcome } from "./evidence-reconstruction.ts";
 import { reconstructRecordedSubmission, type SubmittedKind } from "./submission-record.ts";
 import type { SubmissionRecord } from "./submission-reconstruction.ts";
 
@@ -16,11 +16,18 @@ import type { SubmissionRecord } from "./submission-reconstruction.ts";
  * without a verdict, reads the record of each, reconstructs the revision with
  * the very same checks as the route and hands the database the hash it got.
  * The database, not the worker, says `verified` or `mismatch`, by comparing
- * that hash with the one the submission was recorded with. An outage (storage,
- * keys, record) keeps no verdict, so the submission is tried again in a later
- * pass; so does a segment payload the storage does not find (F4S-06), since a
- * permanent `mismatch` would stand on a fault of the environment. Counts only
- * leave this module: no id, text or hash.
+ * that hash with the one the submission was recorded with.
+ *
+ * R-203: a submission is recorded whatever the state of its record of origin,
+ * so the pass also says which state that is (app.worker_keep_submission_record_check):
+ * complete; incomplete, when segments do not continue one another, with the
+ * segments the part starts and ends at; or unreadable. An outage (storage,
+ * record), a payload the storage does not find (F4S-06) and a segment whose
+ * receipt is not signed yet are no verdict on the record: the submission is
+ * tried again in a later pass. The database counts those checks, at most one an
+ * hour, and after a limited number of them keeps the record as unreadable. Keys
+ * that cannot be read are a fault of the whole domain and are never counted.
+ * Counts only leave this module: no id, text or hash.
  */
 
 /** One statement on the worker's connection, as the checkpoint store takes it. */
@@ -44,11 +51,59 @@ export type SubmissionVerdictDeps = {
 
 export type SubmissionVerdictPass = {
   listed: number;
-  verified: number;
-  mismatch: number;
+  /** The record gives the submitted text. */
+  complete: number;
+  incomplete: number;
+  /** Operations look into these: the record does not give the submitted text. */
+  unreadable: number;
   /** Left for a later pass: an outage or a record the worker cannot take whole. */
   unavailable: number;
 };
+
+type RecordState = "complete" | "incomplete" | "unreadable" | "unavailable";
+/** What one check says: the state, the reconstructed hash, the first and the last break. */
+type RecordCheck = readonly [
+  state: RecordState,
+  contentHash: string | null,
+  breakFrom: string | null,
+  breakTo: string | null,
+];
+const UNAVAILABLE: RecordCheck = ["unavailable", null, null, null];
+const UNREADABLE: RecordCheck = ["unreadable", null, null, null];
+
+/** The state of the record from the outcome of its reconstruction. */
+function recordCheck(
+  outcome: EvidenceReconstructionOutcome,
+  segments: SubmissionRecord["segments"],
+): RecordCheck {
+  const at = (index: number | undefined) =>
+    index === undefined ? null : (segments[index]?.segmentHash ?? null);
+  switch (outcome.status) {
+    case "match":
+      return ["complete", outcome.documentSha256, null, null];
+    // The breaks are known and the record still gives the text across them.
+    case "match_across_gaps": {
+      const from = at(outcome.breaks[0]?.index);
+      const to = at(outcome.breaks.at(-1)?.index);
+      return from === null || to === null
+        ? UNREADABLE
+        : ["incomplete", outcome.documentSha256, from, to];
+    }
+    // Only the first break is known: the part is open to the submission.
+    case "discontinuity": {
+      const from = at(outcome.discontinuity.index);
+      return from === null ? UNREADABLE : ["incomplete", null, from, null];
+    }
+    case "mismatch":
+      return outcome.reason === "missing_payload" || outcome.reason === "receipt_missing"
+        ? UNAVAILABLE
+        : UNREADABLE;
+    case "no_evidence":
+      return UNREADABLE;
+    case "unavailable":
+      return UNAVAILABLE;
+  }
+}
 
 const LIST_SQL =
   'SELECT submission_id AS "submissionId" FROM app.worker_submissions_to_reconstruct($1::uuid, $2::integer, $3::uuid)';
@@ -58,11 +113,13 @@ const RECORD_SQL = `SELECT outcome, institution_id AS "institutionId", evidence_
        segment_count AS "segmentCount", segments, document_kind AS "documentKind"
   FROM app.worker_submission_record($1::uuid, $2::uuid)`;
 const KEEP_SQL =
-  "SELECT app.worker_record_submission_reconstruction($1::uuid, $2::uuid, $3) AS outcome";
+  "SELECT app.worker_keep_submission_record_check($1::uuid, $2::uuid, $3, $4, $5, $6) AS outcome";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 type ReadRecord =
-  { status: "found"; record: SubmissionRecord; kind: SubmittedKind } | { status: "unavailable" };
+  | { status: "found"; record: SubmissionRecord; kind: SubmittedKind }
+  /** `unreadable`: the database says that the record cannot be put together. */
+  | { status: "unavailable" | "unreadable" };
 
 const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/u;
 const SHA256_HEX = /^[0-9a-f]{64}$/u;
@@ -139,9 +196,30 @@ async function readRecord(deps: SubmissionVerdictDeps, submissionId: string): Pr
     return { status: "unavailable" };
   }
   const row = rows.length === 1 && plain(rows[0]) ? rows[0] : undefined;
+  if (row?.outcome === "unavailable") return { status: "unreadable" };
   if (row === undefined || row.outcome !== "found") return { status: "unavailable" };
   const read = recordFromRow(row);
   return read === null ? { status: "unavailable" } : { status: "found", ...read };
+}
+
+/** Reads and reconstructs the record of one submission. Never throws. */
+async function checkRecord(
+  deps: SubmissionVerdictDeps,
+  keys: EvidenceDomainKey[],
+  submissionId: string,
+): Promise<RecordCheck> {
+  const read = await readRecord(deps, submissionId);
+  if (read.status !== "found") return read.status === "unreadable" ? UNREADABLE : UNAVAILABLE;
+  try {
+    const outcome = await reconstructRecordedSubmission(
+      { payloads: deps.payloads, keys, log: () => undefined },
+      read.record,
+      read.kind,
+    );
+    return recordCheck(outcome, read.record.segments);
+  } catch {
+    return UNAVAILABLE;
+  }
 }
 
 /** One pass over the submissions without a verdict. Never throws: a fault is a count. */
@@ -149,7 +227,13 @@ export async function runSubmissionVerdictPass(
   deps: SubmissionVerdictDeps,
   after: string | null = null,
 ): Promise<{ pass: SubmissionVerdictPass; next: string | null }> {
-  const pass: SubmissionVerdictPass = { listed: 0, verified: 0, mismatch: 0, unavailable: 0 };
+  const pass: SubmissionVerdictPass = {
+    listed: 0,
+    complete: 0,
+    incomplete: 0,
+    unreadable: 0,
+    unavailable: 0,
+  };
   const limit = deps.batchLimit ?? 100;
   if (
     !isEvidenceDomainId(deps.evidenceDomainId) ||
@@ -179,39 +263,12 @@ export async function runSubmissionVerdictPass(
     return { pass, next: after };
   }
   for (const id of ids) {
-    const read = await readRecord(deps, id);
-    if (read.status !== "found") {
-      pass.unavailable += 1;
-      continue;
-    }
-    let hash: string | null;
+    const check = await checkRecord(deps, keys.keys, id);
     try {
-      const outcome = await reconstructRecordedSubmission(
-        { payloads: deps.payloads, keys: keys.keys, log: () => undefined },
-        read.record,
-        read.kind,
-      );
-      // F4S-06: a payload the storage does not find now may be found later (a
-      // wrong domain, replication): no verdict is kept, the next pass tries again.
-      if (outcome.status === "mismatch" && outcome.reason === "missing_payload") {
-        pass.unavailable += 1;
-        continue;
-      }
-      const decision = decideSubmission(outcome);
-      if (decision.decision === "retry") {
-        pass.unavailable += 1;
-        continue;
-      }
-      hash = decision.decision === "submit" ? decision.artifactSha256 : null;
-    } catch {
-      pass.unavailable += 1;
-      continue;
-    }
-    try {
-      const { rows } = await deps.query(KEEP_SQL, [deps.evidenceDomainId, id, hash]);
+      const { rows } = await deps.query(KEEP_SQL, [deps.evidenceDomainId, id, ...check]);
       const outcome = rows.length === 1 ? (rows[0] as { outcome?: unknown }).outcome : undefined;
-      if (outcome === "verified") pass.verified += 1;
-      else if (outcome === "mismatch") pass.mismatch += 1;
+      if (outcome === "complete" || outcome === "incomplete" || outcome === "unreadable")
+        pass[outcome] += 1;
       else if (outcome !== "exists") pass.unavailable += 1;
     } catch {
       pass.unavailable += 1;
