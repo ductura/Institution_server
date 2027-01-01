@@ -981,7 +981,8 @@ function modelOf(
           fields.chapter = name;
           // A heading with a field of its own has no name a bookmark could mark alone.
           chapterAt = node.children.some((c) => c.type === "field") ? undefined : blocks.length;
-          if (!titleSeen) {
+          // An appendix is level 1 in a work whose chapters are not: its name is not the title.
+          if (!titleSeen && appendix === undefined) {
             titleSeen = true;
             title = name;
           }

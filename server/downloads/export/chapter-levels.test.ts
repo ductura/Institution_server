@@ -62,6 +62,12 @@ describe("a work without a level 1 heading", () => {
     expect(all[all.indexOf("\f") + 1]).toBe("1 Uvod");
   });
 
+  it("does not take the name of an appendix for the title on the cover", () => {
+    const appendix = { ...heading(2, 1, "Prvi"), appendix: true };
+    const all = paragraphs([heading(1, 2, "Uvod"), appendix], "Izmišljeni rad");
+    expect(all.slice(0, all.indexOf("\f")).filter(Boolean)).toEqual(["Izmišljeni rad"]);
+  });
+
   it("keeps the numbering of a work with level 1 headings", () => {
     const text = paragraphs([heading(1, 1, "Uvod"), heading(2, 2, "Cilj")], "Naslov").join("\n");
     expect(text).toContain("1 Uvod");
