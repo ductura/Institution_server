@@ -661,7 +661,7 @@ describe("server.ts", () => {
     const code = source.replace(/^\s*\/\/.*$/gmu, "").replace(/\s+/gu, " ");
     expect(code.match(/withSecondFactorGate\(/gu)).toHaveLength(1);
     expect(code).toContain(
-      "withSecondFactorGate( withAdminTrail(options.routes, operatorTrail), databases.main.totp.status, )",
+      "withSecondFactorGate( withFreshSecondFactor( withAdminTrail(options.routes, operatorTrail), createFreshSecondFactorReader(databases.main.withActor), ), databases.main.totp.status, )",
     );
   });
 });
