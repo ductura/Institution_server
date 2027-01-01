@@ -57,6 +57,15 @@ function versionNotesOf(state: State, documentId: string): Map<number, string> {
   works.set(documentId, notes);
   return notes;
 }
+/** ED-POB-10: where each person last edited a work: work and person -> the kept place. */
+type KeptPlace = { place: { block: string; offset: number }; savedAt: string };
+const PLACES = new WeakMap<object, Map<string, KeptPlace>>();
+function placesOf(state: State): Map<string, KeptPlace> {
+  const places = PLACES.get(state) ?? new Map<string, KeptPlace>();
+  PLACES.set(state, places);
+  return places;
+}
+const placeKey = (documentId: string, accountId: string) => JSON.stringify([documentId, accountId]);
 /** Whether the versions list shows a name for this revision: cut at the submitted one. */
 const isNamed = (state: State, work: Work, revision: number): boolean =>
   pointsOf(state, work.documentId).has(revision) &&
@@ -351,6 +360,27 @@ export const VERSIONS_HANDLERS: Handlers = {
     if (body.note === null) notes.delete(revision);
     else notes.set(revision, body.note);
     return { status: 200, body: { revision, note: body.note } };
+  },
+  // ED-POB-10: everyone keeps an own place, as collaboration.get_editing_place and set_editing_place.
+  "work.editing-place.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || work.studentId !== account.id) return { error: "not_found" };
+    const kept = placesOf(state).get(placeKey(work.documentId, account.id));
+    return { status: 200, body: kept ?? { place: null, savedAt: null } };
+  },
+  "work.editing-place.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || work.studentId !== account.id) return { error: "not_found" };
+    const key = placeKey(work.documentId, account.id);
+    if (body.place === null) {
+      placesOf(state).delete(key);
+      return { status: 200, body: { place: null, savedAt: null } };
+    }
+    const kept = { place: body.place, savedAt: new Date().toISOString() };
+    placesOf(state).set(key, kept);
+    return { status: 200, body: kept };
   },
   // SRV-2004: the owner and the teacher get the same difference; only the teacher is held to sent revisions.
   "work.compare.get": ({ state, account, params, query }) => {

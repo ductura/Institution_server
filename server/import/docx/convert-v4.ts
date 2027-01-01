@@ -433,22 +433,30 @@ function paragraphNode(
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);
+  const formatted = layout.layout === undefined ? {} : { layout: layout.layout };
   // As in v2: an empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 || kind.kind === "paragraph") {
     return {
       type: "paragraph" as const,
       id,
       children,
-      ...(kind.kind === "paragraph" ? layout : {}),
+      ...layout,
     };
   }
   if (kind.kind === "heading") {
-    return { type: "heading" as const, id, level: kind.level, children: children as TextNodeV4[] };
+    return {
+      type: "heading" as const,
+      id,
+      level: kind.level,
+      children: children as TextNodeV4[],
+      ...formatted,
+    };
   }
-  if (!("level" in kind)) return { type: kind.kind, id, children };
+  if (!("level" in kind)) return { type: kind.kind, id, children, ...formatted };
   const shown = {
     id,
     children,
+    ...formatted,
     ...(kind.level === 0 ? {} : { level: kind.level }),
   };
   // Two branches, so each item type keeps only the styles of its own.
@@ -456,6 +464,12 @@ function paragraphNode(
     ? { type: kind.kind, ...shown, ...(kind.listStyle ? { listStyle: kind.listStyle } : {}) }
     : { type: kind.kind, ...shown, ...(kind.listStyle ? { listStyle: kind.listStyle } : {}) };
 }
+
+/** The layout of a block that goes on after an equation: it starts no new page of its own. */
+const goingOn = (layout?: ParagraphLayout): ParagraphLayout | undefined =>
+  layout?.layout?.pageBreakBefore === true
+    ? { ...layout, layout: { ...layout.layout, pageBreakBefore: false } }
+    : layout;
 
 /**
  * A paragraph as blocks. An equation paragraph (`m:oMathPara`) outside a heading becomes a
@@ -480,7 +494,8 @@ function paragraphNodes(
   let own = kind;
   const flush = () => {
     if (buffer.length === 0) return;
-    const node = paragraphNode(own, buffer, reader, layout);
+    // Only the first block starts on the new page; an equation before it cannot carry the break.
+    const node = paragraphNode(own, buffer, reader, nodes.length === 0 ? layout : goingOn(layout));
     buffer = [];
     if (node.type === "paragraph" && node.children.length === 0) return;
     nodes.push(node);
@@ -799,6 +814,13 @@ export function convertDocumentV4(
         first.children.length === 0;
       const shown = bare && pending.length > 0 ? pending[0] : first;
       if (shown !== undefined) comments?.placed(shown.id);
+      const broken =
+        !(bare && pending.length > 0) &&
+        first !== undefined &&
+        "layout" in first &&
+        first.layout?.pageBreakBefore === true;
+      // A break no block carries is left out, and is counted.
+      if (layout?.layout?.pageBreakBefore === true && !broken) formatting?.lose("pageBreak");
       if (!(bare && pending.length > 0)) {
         for (const node of nodes) {
           // The inline nodes and their separators were counted as they were emitted.
