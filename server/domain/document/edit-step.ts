@@ -65,6 +65,8 @@ import {
   type ParagraphStyle,
   type DocumentSource,
   type DocumentSourceV5,
+  FIELD_KINDS,
+  type FieldNode,
   type HardBreakNode,
   type HeadingLevel,
   type Mark,
@@ -1271,7 +1273,7 @@ export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
 export type EditStepMarkV5 = { attrs?: Record<string, string | number>; type: MarkV5Type };
 export type EditStepTextV5 = { marks?: EditStepMarkV5[]; text: string; type: "text" };
 export type EditStepInlineV5 =
-  Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5 | HardBreakNode;
+  Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5 | HardBreakNode | FieldNode;
 export type EditStepBlockV5 = {
   attrs: { nodeId: NodeId | null; [field: string]: unknown };
   content?: (EditStepBlockV5 | EditStepInlineV5)[];
@@ -1481,7 +1483,7 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     spend(budget, MIN_OBJECT_BYTES, path);
     return { type: "hardBreak" };
   }
-  // What v5 adds to the two atoms (§2.32) is read here; the rest is the atom of v3 or v4.
+  // What v5 adds to the two atoms (§2.33) is read here; the rest is the atom of v3 or v4.
   if (type === "crossReference" && budget.version === 5) {
     const { form, ...rest } = fields(value, path, ["type", "targetId"], ["form"]);
     const reference = crossReference(rest, path, budget);
@@ -1494,6 +1496,13 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     const { id, ...rest } = value as Record<string, unknown>;
     if (!isStepNodeId(id)) return reject("invalid_node_id", `${path}.id`);
     return sortKeys({ ...(inlineV4(rest, path, budget) as EditStepFootnoteV4), id });
+  }
+  if (type === "field" && budget.version === 5) {
+    const own = fields(value, path, ["type", "field"]);
+    const field = FIELD_KINDS.find((kind) => kind === own.field);
+    if (field === undefined) return reject("invalid_value", `${path}.field`);
+    spend(budget, MIN_OBJECT_BYTES, path);
+    return { field, type: "field" };
   }
   if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
     return footnoteV4(value, path, budget);

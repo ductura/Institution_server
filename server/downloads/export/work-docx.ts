@@ -10,13 +10,14 @@ import {
   type ExportCitations,
   type ExportSnapshot,
   type RichDocument,
+  type WorkFields,
 } from "../../domain/index.ts";
 import { abbreviationList, type Abbreviation } from "./abbreviation-list.ts";
 import { captionLists, type CaptionListKind } from "./caption-lists.ts";
 import type { ExportImages } from "./image.ts";
 import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
 import { placeComments, type CommentsInput } from "./comments.ts";
-import { buildExportModel, type ExportLabels } from "./model.ts";
+import { buildExportModel, type PrintedFacts, type ExportLabels } from "./model.ts";
 
 /** The snapshot of a version stays valid for a day after the version was stored (as the Merlin link, C-16). */
 const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -27,6 +28,8 @@ export type WorkDocxInput = {
   readonly revision: number;
   /** When the version was stored, an ISO instant. */
   readonly savedAt: string;
+  /** The names of the assignment are withheld from the caller: the time is not printed. */
+  readonly dateHidden?: true | undefined;
   readonly labels: ExportLabels;
   /** ED-PAPIR-WORD-SRV: the page of the faculty's rules (pageSetupOf); A4_PAGE when absent. */
   readonly pageSetup?: PageSetup;
@@ -34,6 +37,8 @@ export type WorkDocxInput = {
   readonly citations: ExportCitations;
   /** ED-POB-115: "none" leaves out the colors of the marker. */
   readonly highlights?: "none";
+  /** What the fields "title" and "mentor" print, from the reader of the export's format. */
+  readonly fields?: WorkFields;
   /**
    * ED-POB-58: the comments to print in Word at their places. They are not in the snapshot, which
    * names the text: with them the same snapshotSha256 may come with other bytes.
@@ -93,6 +98,7 @@ export function freezeWorkSnapshot(
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
     citations: input.citations,
     ...(input.highlights === undefined ? {} : { highlights: input.highlights }),
+    ...(input.fields === undefined ? {} : { fields: input.fields }),
   });
   return { status: "frozen", snapshot };
 }
@@ -126,8 +132,13 @@ export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
     undefined,
     input.comments,
     input.abbreviations,
+    factsOf(input),
   );
 }
+
+/** A hidden date is no fact; otherwise the snapshot gives the time. */
+const factsOf = ({ dateHidden }: WorkDocxInput): PrintedFacts | undefined =>
+  dateHidden ? {} : undefined;
 
 export type WorkImageLoader = (
   bindings: readonly { id: string; sha256: string }[],
@@ -147,6 +158,7 @@ export async function renderWorkDocxWithImages(
     undefined,
     input.comments,
     input.abbreviations,
+    factsOf(input),
   );
 }
 
@@ -159,6 +171,8 @@ export async function renderSnapshotDocx(
   aligns?: "matrix",
   comments?: CommentsInput,
   abbreviations?: readonly Abbreviation[],
+  /** What is printed of the work's time, where the end of the snapshot's life does not say it. */
+  facts?: PrintedFacts,
 ): Promise<Extract<WorkDocx, { status: "rendered" }>> {
   const bindings = snapshot.document.nodes.flatMap((n) =>
     n.type === "image" && n.attachmentId && n.attachmentSha256
@@ -174,10 +188,20 @@ export async function renderSnapshotDocx(
     undefined,
     comments,
     abbreviations,
+    facts,
   );
   if (!aligns) return rendered;
   // The same images and snapshot; only how aligned formulas are written differs.
-  const converter = renderFrozen(snapshot, labels, images, lists, aligns, comments, abbreviations);
+  const converter = renderFrozen(
+    snapshot,
+    labels,
+    images,
+    lists,
+    aligns,
+    comments,
+    abbreviations,
+    facts,
+  );
   return { ...rendered, converterBytes: converter.bytes };
 }
 
@@ -189,6 +213,7 @@ function renderFrozen(
   aligns?: "matrix",
   comments?: CommentsInput,
   abbreviations: readonly Abbreviation[] = [],
+  facts?: PrintedFacts,
 ): Extract<WorkDocx, { status: "rendered" }> {
   const stored = snapshot.document as RichDocument;
   const document = snapshot.highlights === "none" ? withoutHighlights(stored) : stored;
@@ -197,6 +222,11 @@ function renderFrozen(
     labels,
     citationsOf(snapshot),
     snapshot.pageSetup.layout,
+    // The stored time of the version, back from the end of the snapshot's life.
+    facts ?? {
+      savedAt: new Date(Date.parse(snapshot.expiresAt) - SNAPSHOT_TTL_MS).toISOString(),
+      ...snapshot.fields,
+    },
   );
   const model = comments ? placeComments(plain, document, comments) : plain;
   return {

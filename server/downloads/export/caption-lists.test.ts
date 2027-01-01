@@ -168,3 +168,39 @@ describe("ED-POB-129-SRV: lists of captions", () => {
       expect(of(bad)).toBe("invalid");
   });
 });
+
+describe("ED-POB-130: the list of appendices", () => {
+  const appendix = (n: number, value: string) => ({ ...heading(n, value), appendix: true });
+  const work = [
+    heading(1, "Uvod"),
+    appendix(2, 'Upitnik "A" \\ <1>'),
+    { ...heading(3, "Pitanja"), level: 2 },
+    appendix(4, "Tablice"),
+  ];
+
+  it("Word: a TOC over hidden TC fields of the headings that open an appendix", () => {
+    const xml = word(input(work, ["appendices"]));
+    expect(xml).toContain("TOC \\h \\z \\f p <");
+    expect(xml).toContain(">Popis priloga<");
+    expect(xml.match(/ TC "/g)).toHaveLength(2);
+    expect(xml).toContain('TC "Prilog A Upitnik \\&quot;A\\&quot; \\\\ &lt;1&gt;" \\f p \\l 1 ');
+    expect(xml).toContain("Prilog B Tablice</w:t></w:r></w:hyperlink>");
+    for (const anchor of xml.matchAll(/PAGEREF (_Ref\d+) /g))
+      expect(xml).toContain(`w:name="${anchor[1]}"`);
+  });
+
+  it("ODT: a user index over marks in those headings", () => {
+    const xml = odt(input(work, ["appendices"]));
+    expect(xml.match(/<text:user-index /g)).toHaveLength(1);
+    expect(xml.match(/<text:user-index-mark [^>]*text:index-name="Popis priloga"/g)).toHaveLength(
+      2,
+    );
+    expect(xml).toContain("<text:p>Prilog B Tablice</text:p>");
+  });
+
+  it("marks nothing when the list is not asked for, and is left out without an appendix", () => {
+    for (const xml of [word(input(work, ["tables"])), odt(input(work, ["tables"]))])
+      expect(xml).not.toMatch(/ TC "|user-index/);
+    expect(word(input(NODES, ["appendices"]))).not.toContain("Popis priloga");
+  });
+});

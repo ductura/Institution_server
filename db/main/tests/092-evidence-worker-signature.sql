@@ -122,6 +122,7 @@ SELECT bag_eq(
             ('app.worker_own_student_data_export_pictures(uuid)'), ('app.worker_own_student_data_export_drawings(uuid)'),
             ('app.worker_own_student_data_export_research_attachments(uuid)'),
             ('app.worker_own_student_data_export_versions(uuid,bigint)'),
+            ('app.worker_own_student_data_export_print_fields(uuid)'),
             ('app.worker_submissions_to_reconstruct(uuid,integer,uuid)'), ('app.worker_submission_record(uuid,uuid)'),
             ('app.worker_record_submission_reconstruction(uuid,uuid,text)'),
             ('app.worker_keep_submission_record_check(uuid,uuid,text,text,text,text)'),

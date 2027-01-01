@@ -55,6 +55,7 @@ const formatOf = (faculty: FacultyFormat | null, printVersion = 1): WorkExportFo
   citationStyle: "fpzg",
   workCitationStyle: { id: null, family: null, confirmed: false },
   printVersion,
+  fields: { title: "Demo", mentor: null },
 });
 
 const found: WorkExportReader = async () => ({

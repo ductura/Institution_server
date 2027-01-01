@@ -392,13 +392,14 @@ describe("fake server over HTTP", () => {
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
     // EF-217: teacher.course-analytics.put five.
+    // R-146: student.source-self-reports.post five.
     // R-122: teacher.course-origin-threshold-kinds.put five.
     // EF-14: student.submission-reflection.post five.
     // ED-NOV-02-SRV: work.repository-details.put five.
     // institution.withheld-items.post: five framing vectors.
     // OC-60: teacher.change-criterion.put five.
     // TEH-135: public.drawing-verification.post four framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2312);
+    expect(VECTORS.length - overHttp.length).toBe(2317);
     expect(
       VECTORS.filter(
         (v) =>

@@ -30,12 +30,14 @@ import {
 import {
   nfcInParts,
   type PrintedStyleId,
+  type WorkFields,
   type RichDocument,
   type VersionedDocument,
 } from "../../../domain/index.ts";
 import {
   buildExportModel,
   withoutIndex,
+  type PrintedFacts,
   CHECKBOX_MARKERS,
   renderDocx,
   type ExportBlock,
@@ -68,6 +70,10 @@ export type WorkFilesInput = {
   readonly labels: WorkFileLabels;
   /** The style of the submission the document is of. */
   readonly citationStyle: PrintedStyleId;
+  /** When the work was handed in, an ISO instant: what a date field prints (v5 §2.32). */
+  readonly submittedAt?: string;
+  /** What the fields "title" and "mentor" print, of the same submission. */
+  readonly fields?: WorkFields;
 };
 
 const FONT_BYTES = Buffer.from(DOCUMENT_FONT_BASE64, "base64");
@@ -95,11 +101,15 @@ export function exportModelOf(
   document: VersionedDocument,
   labels: ExportLabels,
   citationStyle: PrintedStyleId,
+  facts?: PrintedFacts,
 ): ExportModel {
-  return buildExportModel(document as RichDocument, labels, {
-    kind: "styled",
-    style: citationStyle,
-  });
+  return buildExportModel(
+    document as RichDocument,
+    labels,
+    { kind: "styled", style: citationStyle },
+    undefined,
+    facts,
+  );
 }
 
 const plain = (text: string): Piece[] => [{ text }];
@@ -628,6 +638,9 @@ export async function renderWorkPdf(
   return pdf.save();
 }
 
+const asksPageCount = (document: VersionedDocument): boolean =>
+  JSON.stringify(document).includes('"field":"pageCount"');
+
 /** One paragraph that stands in place of the work. */
 const noticeOf = (text: string): ExportBlock[] => [
   {
@@ -637,7 +650,16 @@ const noticeOf = (text: string): ExportBlock[] => [
 ];
 
 async function renderFiles(input: WorkFilesInput): Promise<WorkFiles> {
-  const model = exportModelOf(input.document, input.labels, input.citationStyle);
+  const facts: PrintedFacts = {
+    ...(input.submittedAt === undefined ? {} : { savedAt: input.submittedAt }),
+    ...input.fields,
+  };
+  const modelOf = (labels: ExportLabels, pageCount?: number) =>
+    exportModelOf(input.document, labels, input.citationStyle, {
+      ...facts,
+      ...(pageCount === undefined ? {} : { pageCount }),
+    });
+  const model = modelOf(input.labels);
   const docx = renderDocx(model, {
     institution: "",
     unit: "",
@@ -646,10 +668,17 @@ async function renderFiles(input: WorkFilesInput): Promise<WorkFiles> {
     mentor: "",
   });
   // The index of terms is Word's: the PDF is laid out without it.
-  const printed = exportModelOf(input.document, withoutIndex(input.labels), input.citationStyle);
+  const pdfLabels = withoutIndex(input.labels);
+  const printed = modelOf(pdfLabels);
   const pdfOf = (of: ExportModel) => renderWorkPdf(of, input.student, input.labels.notes);
   try {
-    return { pdf: await pdfOf(printed), docx };
+    let pdf = await pdfOf(printed);
+    // A PDF cannot count its own pages: a work that asks for the count is laid out once more.
+    if (asksPageCount(input.document)) {
+      const pages = (await PDFDocument.load(pdf)).getPageCount();
+      pdf = await pdfOf(modelOf(pdfLabels, pages));
+    }
+    return { pdf, docx };
   } catch (error) {
     if (!(error instanceof TooManyPages)) throw error;
     return { pdf: await pdfOf({ ...printed, blocks: noticeOf(input.labels.tooLong) }), docx };

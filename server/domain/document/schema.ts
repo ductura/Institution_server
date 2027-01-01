@@ -600,7 +600,7 @@ export type FootnoteNode = { type: "footnote"; text: string };
  */
 export type CrossReferenceNode = { type: "crossReference"; targetId: NodeId };
 
-/** How a reference of v5 reads (v5 §2.32); absent is the full name ("Slika 3"). */
+/** How a reference of v5 reads (v5 §2.33); absent is the full name ("Slika 3"). */
 export const CROSS_REFERENCE_FORMS = ["short", "number", "page"] as const;
 export type CrossReferenceForm = (typeof CROSS_REFERENCE_FORMS)[number];
 export function isCrossReferenceForm(value: unknown): value is CrossReferenceForm {
@@ -727,7 +727,7 @@ export const MAX_FOOTNOTE_CONTENT_NODES = 200;
 // The fields v5 adds to a citation are optional; the validator refuses them under v4.
 export type FootnoteContentNode = TextNodeV4 | CitationNodeV5;
 export type FootnoteNodeV4 = FootnoteNode & { content?: FootnoteContentNode[] };
-/** With an `id` a cross reference may point at the footnote (v5 §2.32); it is an id of the document, like a block's. */
+/** With an `id` a cross reference may point at the footnote (v5 §2.33); it is an id of the document, like a block's. */
 export type FootnoteNodeV5 = FootnoteNodeV4 & { id?: NodeId };
 
 /**
@@ -1315,13 +1315,27 @@ export const HARD_BREAK_BLOCKS = [
   "orderedItem",
   "quote",
 ] as const;
+/** A value the printed work fills in (v5 §2.32): an atom with the name of the value only. */
+export const FIELD_KINDS = [
+  "date",
+  "chapter",
+  "pageCount",
+  "wordCount",
+  "title",
+  "mentor",
+] as const;
+export type FieldKind = (typeof FIELD_KINDS)[number];
+export type FieldNode = { type: "field"; field: FieldKind };
+/** The blocks whose text may hold a `field`. */
+export const FIELD_BLOCKS = HARD_BREAK_BLOCKS;
 export type InlineNodeV5 =
   | TextNodeV5
   | CitationNodeV5
   | FootnoteNodeV5
   | CrossReferenceNodeV5
   | InlineFormulaNode
-  | HardBreakNode;
+  | HardBreakNode
+  | FieldNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";
@@ -1352,7 +1366,7 @@ export type HeadingNodeV5 = {
   section?: DocumentSection;
   /** The chapter is an appendix (v5 §2.29); only on level 1. */
   appendix?: true;
-  children: (TextNodeV5 | HardBreakNode)[];
+  children: (TextNodeV5 | HardBreakNode | FieldNode)[];
 };
 export type BulletItemNodeV5 = {
   type: "bulletItem";

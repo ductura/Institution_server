@@ -59,7 +59,7 @@ function blockwiseCanonical<TState extends object>(
     const ids = [String(block.attrs.nodeId).toLowerCase()];
     block.descendants((child) => {
       if (child.isInline) {
-        // A footnote of v5 may have an id among those of the blocks (v5 §2.32).
+        // A footnote of v5 may have an id among those of the blocks (v5 §2.33).
         if (typeof child.attrs.id === "string") ids.push(child.attrs.id.toLowerCase());
         return false;
       }

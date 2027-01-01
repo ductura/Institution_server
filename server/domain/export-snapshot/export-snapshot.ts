@@ -74,6 +74,12 @@ export type ExportCitations =
 /** Every uncited source of the document, or the ones with these ids. */
 export type UncitedSources = "all" | readonly string[];
 
+/**
+ * What the fields "title" and "mentor" of a work print (v5 §2.32), as the database gives them for
+ * the submission the print follows, or for now; mentor null: no name is known.
+ */
+export type WorkFields = { readonly title: string; readonly mentor: string | null };
+
 type SnapshotFacts = {
   document: RichDocument;
   versionId: string;
@@ -87,11 +93,13 @@ export type ExportSnapshotInput = SnapshotFacts & {
   citations: ExportCitations;
   /** ED-POB-115: "none" prints the text without the colors of the marker; as written when absent. */
   highlights?: "none";
+  /** What the fields of the work print; without it a "title" and a "mentor" are empty. */
+  fields?: WorkFields;
 };
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
 type CapabilityMap = Record<
-  Exclude<ExportNode["type"], "orderedItem" | "hardBreak" | "music">,
+  Exclude<ExportNode["type"], "orderedItem" | "hardBreak" | "field" | "music">,
   ExportCapability
 > &
   Partial<Record<string, ExportCapability>>;
@@ -108,6 +116,8 @@ type SnapshotPayload = SnapshotFacts & {
   uncitedSources?: string[];
   /** Stands only when the student asked for no marker colors and the text has one. */
   highlights?: "none";
+  /** Only the values the text asks for, so every other export keeps its bytes. */
+  fields?: Partial<WorkFields>;
 };
 
 export type ExportSnapshot = DeepReadonly<SnapshotPayload> & {
@@ -134,14 +144,16 @@ const DOCX_CAPABILITIES = {
   footnote: "omitted",
   crossReference: "omitted",
   hardBreak: "exported",
+  field: "exported",
   music: "degraded",
 } satisfies Record<ExportNode["type"], ExportCapability>;
 
-// `orderedItem` (v4 §2.2), `hardBreak` (v5 §2.23) and `music` (v5 §2.28) are listed only for a document that has one,
+// `orderedItem` (v4 §2.2), `hardBreak` (v5 §2.23), `music` (v5 §2.28) and `field` (v5 §2.32) are listed only for a document that has one,
 // so the frozen bytes and hash of every other export stay as they were.
 const {
   orderedItem: ORDERED_ITEM_CAPABILITY,
   hardBreak: HARD_BREAK_CAPABILITY,
+  field: FIELD_CAPABILITY,
   music: MUSIC_CAPABILITY,
   ...BASE_CAPABILITIES
 } = DOCX_CAPABILITIES;
@@ -154,6 +166,7 @@ function capabilityMapFor(document: RichDocument, styledCitations: boolean): Cap
   let hasImage = false;
   let hasFootnote = false;
   let hasHardBreak = false;
+  let hasField = false;
   let hasMusic = false;
   const pending: unknown[] = [...nodes];
   const visited = new WeakSet<object>();
@@ -166,6 +179,7 @@ function capabilityMapFor(document: RichDocument, styledCitations: boolean): Cap
     if ("type" in node && node.type === "image") hasImage = true;
     if ("type" in node && node.type === "footnote") hasFootnote = true;
     if ("type" in node && node.type === "hardBreak") hasHardBreak = true;
+    if ("type" in node && node.type === "field") hasField = true;
     if ("type" in node && node.type === "music") hasMusic = true;
     if (
       "type" in node &&
@@ -202,6 +216,7 @@ function capabilityMapFor(document: RichDocument, styledCitations: boolean): Cap
     // v5 §2.24: the student's own paragraph styles, beside the nodes; as above, only where there are any.
     ...("paragraphStyles" in document ? { paragraphStyles: "exported" as const } : {}),
     ...(hasHardBreak ? { hardBreak: HARD_BREAK_CAPABILITY } : {}),
+    ...(hasField ? { field: FIELD_CAPABILITY } : {}),
     // The notation is printed as its source text, not as a staff.
     ...(hasMusic ? { music: MUSIC_CAPABILITY } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),
@@ -242,6 +257,21 @@ function hasHighlight(value: unknown): boolean {
   );
 }
 
+/** Of the known values the ones a field of the document prints; undefined without any. */
+function usedFields(document: RichDocument, known: WorkFields | undefined) {
+  if (known === undefined) return undefined;
+  const asks = (value: unknown, name: string): boolean =>
+    value !== null &&
+    typeof value === "object" &&
+    (("type" in value && value.type === "field" && "field" in value && value.field === name) ||
+      Object.values(value).some((child) => asks(child, name)));
+  const used = {
+    ...(asks(document.nodes, "title") ? { title: known.title } : {}),
+    ...(asks(document.nodes, "mentor") ? { mentor: known.mentor } : {}),
+  };
+  return Object.keys(used).length === 0 ? undefined : used;
+}
+
 /** Capture an already selected revision and the export parameters as plain JSON. */
 export function freezeExportSnapshot({
   document,
@@ -252,6 +282,7 @@ export function freezeExportSnapshot({
   expiresAt,
   citations,
   highlights,
+  fields,
 }: ExportSnapshotInput): ExportSnapshot {
   const uncitedSources = listedUncited(document, citations);
   // Without citations and literature the style changes nothing, so the fingerprint does not depend on it.
@@ -259,6 +290,7 @@ export function freezeExportSnapshot({
     citations.kind === "styled" && (hasCitations(document) || uncitedSources.length > 0)
       ? citations.style
       : undefined;
+  const printedFields = usedFields(document, fields);
   const canonicalJson = canonicalizeJcs({
     document,
     versionId,
@@ -275,6 +307,7 @@ export function freezeExportSnapshot({
     ...(uncitedSources.length === 0 ? {} : { uncitedSources }),
     // Likewise: nothing changes for a text without marker colors.
     ...(highlights === "none" && hasHighlight(document) ? { highlights } : {}),
+    ...(printedFields === undefined ? {} : { fields: printedFields }),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;

@@ -855,6 +855,7 @@ export {
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
   createWorkExportWithAbbreviationsRouteFor,
+  createWorkExportWithAllListsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

@@ -130,8 +130,9 @@ beforeEach(async () => {
   formatOf.mockReset().mockResolvedValue({
     faculty: null,
     citationStyle: "fpzg",
-    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
+    workCitationStyle: { id: null, family: null, confirmed: false },
   });
   read.mockResolvedValue({
     status: "found",
@@ -241,8 +242,9 @@ it("prints the citations in the style of the submission the export follows, as W
   formatOf.mockResolvedValue({
     faculty: null,
     citationStyle: "ieee",
-    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
+    workCitationStyle: { id: null, family: null, confirmed: false },
   });
   expect((await exportWork({ versionId: "3" })).status).toBe(200);
   expect(format).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", 3);
@@ -257,6 +259,7 @@ it("prints the citations in the style of the submission the export follows, as W
       faculty: null,
       citationStyle: "apa",
       workCitationStyle: { id: citationSpec ?? null, family: "apa", confirmed: true },
+      fields: { title: "Demo", mentor: null },
       ...(citationSpec && { citationSpec }),
       printVersion: 1,
     });
@@ -313,6 +316,7 @@ it("gives the Google document the page of the faculty, as Word has it", async ()
     citationStyle: "fpzg" as const,
     workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
   };
   formatOf.mockResolvedValue(shaped);
   const faculty = await page();

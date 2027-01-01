@@ -82,6 +82,12 @@ function sourceReader(
         expect(args).toEqual(["demo-work", "s1"]);
         return [{ printVersion: 1 }];
       }
+      if (sql.includes("app.work_export_print_fields(")) {
+        expect(args).toEqual(["demo-work", outcome === "submitted" ? "s1" : null]);
+        return [{ title: "Demo", mentor: null }];
+      }
+      // A submitted work prints the time of its stored version.
+      if (sql.includes("app.read_work_export(")) return [stored()];
       if (sql.includes("app.work_chosen_citation_style("))
         return [{ outcome: "found", style: "ieee", own: null }];
       expect(args).toEqual(["demo-work"]);
@@ -125,6 +131,7 @@ it("uses the owner's assignment profile for saved and submitted work", async () 
     faculty: { profileId: "agr-diplomski" },
     citationStyle: "apa",
     workCitationStyle: { id: null, family: "ieee", confirmed: true },
+    fields: { title: "Demo", mentor: null },
   });
 });
 
@@ -192,6 +199,7 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       citationStyle: "fpzg",
       workCitationStyle: { id: null, family: null, confirmed: false },
       printVersion: 1,
+      fields: { title: "Demo", mentor: null },
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -244,10 +252,18 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
   }
 });
 
+/** What the fields "title" and "mentor" of the text print for the work of teacherReader. */
+const FIELDS = { title: "Ogledni naslov polja", mentor: "Demo Mentor" };
+
 /** The teacher of the assignment, whom only app.read_work_export knows; `stored` is its row. */
 function teacherReader(
   stored: Record<string, unknown>,
-  { style = "apa", after = "s1", work = {} as Record<string, unknown> | Error } = {},
+  {
+    style = "apa",
+    after = "s1",
+    work = {} as Record<string, unknown> | Error,
+    labels = {} as Record<string, string>,
+  } = {},
 ) {
   const sent: string[] = [];
   let looks = 0;
@@ -278,6 +294,7 @@ function teacherReader(
         },
       ];
     if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
+    if (sql.includes("app.work_export_print_fields(")) return [FIELDS];
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
@@ -286,7 +303,7 @@ function teacherReader(
     expect(sql).toContain("app.work_export_format(");
     return [{ outcome: "found", mode: "free", profileId: null }];
   }
-  return { read: readPdfSource(withRefs(withActor)), sent, looks: () => looks };
+  return { read: readPdfSource(withRefs(withActor, labels)), sent, looks: () => looks };
 }
 const stored = (body = BODY, kind = "submitted") => ({
   outcome: "found",
@@ -310,6 +327,8 @@ it("gives the teacher the stored version, without a name", async () => {
     citationStyle: "apa",
     workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: FIELDS,
+    savedAt: "2026-12-01T10:00:00.000Z",
   });
 });
 
@@ -334,6 +353,94 @@ it("gives no file when the work is submitted again between the reads, or a row i
     teacherReader(stored(), { work: new Error("secret detail") }),
   ])
     expect(await read(TEACHER, ASSIGNMENT, "demo-work")).toEqual({ status: "unavailable" });
+});
+
+it("prints the stored time of a submitted work on every day, and none while names are withheld", async () => {
+  const dated = JSON.stringify({
+    nodes: [
+      {
+        children: ["date", "title", "mentor"].map((field) => ({ field, type: "field" })),
+        id: "00000000-0000-4000-8000-000000000001",
+        type: "paragraph",
+      },
+    ],
+    schemaVersion: 5,
+    sources: [],
+  });
+  const convert = vi.fn(async (_docx: Buffer) => PDF);
+  let current = teacherReader(stored(dated)).read;
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute((...args) => current(...args), convert, undefined)],
+  });
+  const path = `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf`;
+  const printed = async (day: string) => {
+    vi.setSystemTime(new Date(day));
+    const response = await fetch(path, {
+      headers: { cookie: `__Host-ductus_session=${TEACHER}` },
+    });
+    expect(response.status).toBe(200);
+    return convert.mock.lastCall![0].toString("utf8");
+  };
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    for (const day of ["2027-03-01T08:00:00.000Z", "2027-04-15T08:00:00.000Z"]) {
+      const shown = await printed(day);
+      for (const value of ["1. 12. 2026.", FIELDS.title, FIELDS.mentor])
+        expect(shown).toContain(value);
+    }
+    // A label stands for the work exactly while the names are withheld.
+    const labels = { "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81": "demo-work" };
+    current = teacherReader(stored(dated), { labels }).read;
+    const hidden = await printed("2027-03-01T08:00:00.000Z");
+    for (const value of ["1. 12. 2026.", FIELDS.title, FIELDS.mentor])
+      expect(hidden).not.toContain(value);
+    expect(hidden).not.toContain("1. 3. 2027.");
+  } finally {
+    vi.useRealTimers();
+    await running.close();
+  }
+});
+
+/** The reader of a student's submitted work: the live state and, of read_work_export, a row. */
+function ownerReader(storedBody: string) {
+  const withActor: WithActor = (_token, run) =>
+    run({
+      async query<Row>(sql: string) {
+        const rows = sql.includes("read_live_state")
+          ? [
+              {
+                outcome: "submitted",
+                body: BODY,
+                hash: sha(BODY),
+                title: "Demo",
+                institution: "demo",
+                student: "Demo Student",
+              },
+            ]
+          : [stored(storedBody)];
+        return { rows: rows as Row[], rowCount: rows.length };
+      },
+    });
+  const format = async () => async () => ({
+    faculty: null,
+    citationStyle: "fpzg" as const,
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
+    fields: { title: "Demo", mentor: null },
+  });
+  return readPdfSource(withRefs(withActor), format);
+}
+
+it("gives a submitted work the time of the stored version only when it holds the same text", async () => {
+  const same = await ownerReader(BODY)(OWNER, ASSIGNMENT, "demo-work");
+  expect(same).toMatchObject({ savedAt: "2026-12-01T10:00:00.000Z" });
+  const other = await ownerReader(`${BODY} `)(OWNER, ASSIGNMENT, "demo-work");
+  expect(other).toMatchObject({ status: "found" });
+  expect(other).not.toHaveProperty("savedAt");
 });
 
 it("renders every kind of stored text for the teacher and frees the renderer after a failure", async () => {
@@ -427,6 +534,7 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
           citationStyle: "apa",
           workCitationStyle: { id: null, family: null, confirmed: false },
           printVersion: 1,
+          fields: { title: "Demo", mentor: null },
         },
   );
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -488,6 +596,7 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     faculty: null,
     citationStyle: "apa",
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
     workCitationStyle: { id: null, family: null, confirmed: false },
   }));
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -534,6 +643,7 @@ it("keeps the hash of a PDF issued from the submitted text, and only of that (R-
     faculty: null,
     citationStyle: "fpzg",
     workCitationStyle: { id: null, family: null, confirmed: false },
+    fields: { title: "Demo", mentor: null },
     printVersion: 1,
   } as const;
   const read = vi.fn(async (token: string): Promise<PdfSource> => {

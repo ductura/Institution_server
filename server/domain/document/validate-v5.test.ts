@@ -102,7 +102,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-58)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-59)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -160,6 +160,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "MUSIC_NOTATION_INVALID",
       "MUSIC_SOURCE_INVALID",
       "MUSIC_CAPTION_INVALID",
+      "FIELD_KIND_INVALID",
       "CROSS_REFERENCE_FORM_INVALID",
     ]);
   });
@@ -2122,7 +2123,7 @@ describe("index entry text", () => {
   });
 });
 
-describe("a cross reference and a footnote that may be its target (§2.32)", () => {
+describe("a cross reference and a footnote that may be its target (§2.33)", () => {
   const N1 = "aaaaaaaa-aaaa-4aaa-8aaa-0000000000f1";
   const reference = (extra: object = {}) => ({ type: "crossReference", targetId: N1, ...extra });
   const note = (extra: object = {}) => ({ type: "footnote", text: "Bilješka.", ...extra });

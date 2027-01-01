@@ -251,6 +251,10 @@ SELECT is(pg_temp.ask('nina', format('SELECT outcome FROM app.record_submission(
 SELECT is((SELECT count(*)::integer FROM evidence.submission WHERE assignment_id = pg_temp.id('z1')), 0, 'nothing was submitted');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
   'recorded', 'Ana, the holder, records the submission Dora asked for');
+-- R-146: every current member may report a source left out of the team's submission.
+SELECT is(pg_temp.ask(a.who, $$ SELECT revision::text FROM app.add_source_self_report({z1}, NULL, 'Izostavljen izvor') $$),
+  a.result, a.who || ' reports an omitted source: ' || a.result)
+FROM (VALUES ('ana', '1'), ('dora', '1'), ('nina', 'ZD410: not submitted'), ('boris', 'ZD410: not submitted')) AS a (who, result);
 INSERT INTO ref SELECT 'submission', id::text FROM evidence.submission WHERE assignment_id = pg_temp.id('z1');
 
 -- The signer receives the same stored facts from either current member at

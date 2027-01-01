@@ -49,7 +49,7 @@ const NEWEST: Group[] = [
   [["heading"], ["section"]],
   [["bulletItem"], ["checked", "marker"]],
 ];
-/** Written by every client only in a range that has a value of it, each apart from the other (v5 §2.32). */
+/** Written by every client only in a range that has a value of it, each apart from the other (v5 §2.33). */
 const WITH_A_VALUE: Record<4 | 5, Group[]> = {
   4: [],
   5: [
