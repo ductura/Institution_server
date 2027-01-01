@@ -146,6 +146,7 @@ function asTodaysEditorSigns(range: unknown, spelling: "as written" | "respelled
   const later = [
     "appendix",
     "cellFormulas",
+    "decimalColumns",
     "form",
     "group",
     "highlightLines",

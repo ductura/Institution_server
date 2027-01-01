@@ -363,6 +363,19 @@ describe("the forms of a removed range signed by an older schema", () => {
     expect(forms).toContain(range({}, {}));
   });
 
+  it("write `decimalColumns` of a table only where an older schema could", () => {
+    const range = (attrs: Attrs) =>
+      canonical({ type: "table", attrs: { nodeId: "t", cellFormulas: null, ...attrs } });
+    const unused = [...olderRemovedRangeForms(5, range({ decimalColumns: null }))];
+    expect(unused).toContain(range({}));
+    expect(unused).toContain(canonical({ type: "table", attrs: { nodeId: "t" } }));
+    expect(unused).toContain(
+      canonical({ type: "table", attrs: { nodeId: "t", decimalColumns: null } }),
+    );
+    for (const form of olderRemovedRangeForms(5, range({ decimalColumns: [1] })))
+      expect(form).toContain('"decimalColumns":[1]');
+  });
+
   it("write the range once, however many forms it has", () => {
     const range = canonical(
       ...Array.from({ length: 50 }, () => [
