@@ -251,7 +251,7 @@ it.each(["records", "entries"] as const)("refuses the %s import alike", async (w
 // (bibliography-entries.integration.test.ts has the types taken).
 it("imports to the list of all types as the records route does, with hasStyleRule", async () => {
   const thesis = ["TY  - THES", "TI  - Rad o kompostu", "ER  - "].join("\n");
-  const file = { format: "ris", text: `${INCOMPLETE_FILE}\n${thesis}\n${FILE}` };
+  const file = { format: "ris", text: `${INCOMPLETE_FILE}\n${FILE}` };
   const first = await fixture([stored()]);
   const old = (await (await post(first.records, file)).json()) as Row & { imported: Row[] };
   await running?.close();
@@ -273,6 +273,11 @@ it("imports to the list of all types as the records route does, with hasStyleRul
   expect(saves.every(([sql]) => String(sql).includes("save_work_source_entry("))).toBe(true);
   // The same file again adds nothing.
   expect(await (await post(entries, file)).json()).toMatchObject({ imported: [] });
+  // A thesis is kept as one here, which the records route has no type for.
+  const kept = (await (await post(entries, { format: "ris", text: thesis })).json()) as {
+    imported: Row[];
+  };
+  expect(kept.imported).toMatchObject([{ record: { type: "thesis" }, hasStyleRule: false }]);
 });
 
 it("refuses a bad session, media type, JSON, shape or file without saving anything", async () => {

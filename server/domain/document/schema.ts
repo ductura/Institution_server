@@ -421,10 +421,11 @@ export const SOURCE_TYPES_V5 = [...SOURCE_TYPES, ...ADDED_SOURCE_TYPES] as const
 export type SourceTypeV5 = (typeof SOURCE_TYPES_V5)[number];
 
 /**
- * The types of v5 the server reads and prints but does not take in a new state of a work yet. A
- * type leaves the list once the web reads it, and never comes back: stored works then hold it.
+ * The types of v5 the server reads and prints but does not take in a new state of a work yet. It is
+ * empty since the web reads every type (ED-FAK-05-SRV); a type that left it never comes back, as
+ * stored works may hold it. A type added later waits here until the web reads it.
  */
-export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = ADDED_SOURCE_TYPES;
+export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = [];
 
 /**
  * The fields of a source the server reads but does not take in a new state of a work or in the
