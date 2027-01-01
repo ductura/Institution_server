@@ -533,6 +533,7 @@ it("keeps the hash of a PDF issued from the submitted text, and only of that (R-
     student: "",
     faculty: null,
     citationStyle: "fpzg",
+    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
   } as const;
   const read = vi.fn(async (token: string): Promise<PdfSource> => {
