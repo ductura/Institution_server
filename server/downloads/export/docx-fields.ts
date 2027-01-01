@@ -1,6 +1,8 @@
 // Word fields of a v5 work (ED-FAK-01): caption numbers are SEQ fields and cross
 // references are REF fields to a bookmark, so Word can renumber them after an
 // edit. The cached result of every field is the number the model derived.
+import type { FieldKind } from "../../domain/index.ts";
+import { FIELD_PROPERTIES } from "./model.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** The number of a caption or a box label, counted per label. */
@@ -13,7 +15,13 @@ export type Sequence = {
   readonly letter?: string;
   /** The field is set to `number` here instead of counting on. */
   readonly restart?: true;
+  /** The SEQ identifier, where it is not the label: boxes of several kinds share a counter. */
+  readonly name?: string;
+  /** Text right after the number that belongs to the name a reference shows. */
+  readonly title?: string;
 };
+
+export const seqId = ({ label, name }: Sequence): string => name ?? seqName(label);
 
 /** "3", or "A3" in an appendix. */
 export const sequenceText = ({ letter, number }: Sequence): string => `${letter ?? ""}${number}`;
@@ -26,22 +34,22 @@ const textRun = (text: string, bold = false): string =>
 /** A SEQ identifier is one word: letters, digits and underscores. */
 export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
 
-export function seqField(
-  { label, number, anchor, letter, restart }: Sequence,
-  bold = false,
-): string {
+export function seqField(sequence: Sequence, bold = false): string {
+  const { number, anchor, letter, restart } = sequence;
   const reset = restart ? ` \\r ${number}` : "";
   return bookmark(
     anchor,
     (letter ? textRun(letter, bold) : "") +
-      `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
+      `<w:fldSimple w:instr="SEQ ${seqId(sequence)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
   );
 }
 
 /** `anchor` is "_Ref<n>" (hidden in Word). Ids start high so they never meet those of the contents. */
 export function bookmark(anchor: string | undefined, inner: string): string {
   if (anchor === undefined) return inner;
-  const id = 100000 + Number(anchor.slice("_Ref".length));
+  const id = anchor.startsWith("_Chapter")
+    ? 300000 + Number(anchor.slice("_Chapter".length))
+    : 100000 + Number(anchor.slice("_Ref".length));
   return `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${inner}<w:bookmarkEnd w:id="${id}"/>`;
 }
 
@@ -62,10 +70,15 @@ export function numberedText(
   bold = false,
 ): string {
   const head = `${seq.label} ${sequenceText(seq)}`;
-  return (
-    bookmark(anchor, textRun(`${seq.label} `, bold) + seqField(seq, bold)) +
-    textRun(text.slice(head.length), bold)
-  );
+  const title = seq.title ?? "";
+  const named = textRun(`${seq.label} `, bold) + seqField(seq, bold) + textRun(title, bold);
+  return bookmark(anchor, named) + textRun(text.slice(head.length + title.length), bold);
+}
+
+/** The label of a box without a number: a reference shows it without its full stop. */
+export function namedText(label: string, anchor: string | undefined): string {
+  const name = anchor === undefined ? label : label.replace(/\.$/u, "");
+  return bookmark(anchor, textRun(name, true)) + textRun(label.slice(name.length), true);
 }
 
 export function refField(anchor: string, run: string): string {
@@ -125,4 +138,24 @@ export function v5Styles(hasNotes: boolean): string {
         )
       : "")
   );
+}
+
+/** The instruction of the Word field that prints what a field of the work prints (v5 §2.32). */
+export function fieldInstruction(field: FieldKind, anchor: string | undefined): string {
+  switch (field) {
+    case "pageCount":
+      return "NUMPAGES";
+    case "wordCount":
+      return "NUMWORDS";
+    // The date the file was created, which is the date the printed version was saved; DATE and
+    // SAVEDATE would print the day the reader opens or saves the file.
+    case "date":
+      return 'CREATEDATE \\@ "d. M. yyyy."';
+    case "title":
+    case "mentor":
+      return `DOCPROPERTY "${FIELD_PROPERTIES[field]}"`;
+    // The name of the chapter without its number; a bookmark marks it.
+    case "chapter":
+      return `REF ${anchor} \\h`;
+  }
 }

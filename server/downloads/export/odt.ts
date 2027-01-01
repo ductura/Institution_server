@@ -6,7 +6,7 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { odtEntryMark, odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
-import { seqName, sequenceText, type Sequence } from "./docx-fields.ts";
+import { seqId, seqName, sequenceText, type Sequence } from "./docx-fields.ts";
 import { cellPlacesOf, type CellPlace } from "./table-align.ts";
 import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import {
@@ -143,15 +143,16 @@ function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }):
 
 /** The number as a text:sequence when a list collects it; plain text otherwise. */
 function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): string {
-  const name = seqName(seq.label);
+  const name = seqId(seq);
   const collected = ctx.sequences.has(name);
   if (!collected && seq.anchor === undefined) return span(ctx, plainRun(head, bold));
   const number = collected ? sequenceField(ctx, seq) : span(ctx, plainRun(sequenceText(seq), bold));
   return span(ctx, plainRun(`${seq.label} `, bold)) + bookmark(seq.anchor, number);
 }
 
-function sequenceField(ctx: Context, { label, number, letter, restart }: Sequence): string {
-  const name = seqName(label);
+function sequenceField(ctx: Context, seq: Sequence): string {
+  const { number, letter, restart } = seq;
+  const name = seqId(seq);
   const formula = restart ? `ooow:${number}` : `ooow:${name}+1`;
   const field = `<text:sequence text:ref-name="ref${name}${letter ?? ""}${number}" text:name="${name}" text:formula="${formula}" style:num-format="1">${number}</text:sequence>`;
   return (letter ? span(ctx, plainRun(letter, false)) : "") + field;
@@ -171,11 +172,22 @@ function headingNumber(ctx: Context, text: string, anchor: string | undefined): 
 
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
-  if (b.anchor === undefined || b.seq === undefined) return span(ctx, plainRun(text, bold));
+  if (b.anchor === undefined) return span(ctx, plainRun(text, bold));
+  if (b.seq === undefined) {
+    // A box without a number: a reference shows its name without the full stop.
+    const name = text.replace(/\.$/u, "");
+    const stop = text.slice(name.length);
+    return (
+      bookmark(b.anchor, span(ctx, plainRun(name, bold))) +
+      (stop === "" ? "" : span(ctx, plainRun(stop, bold)))
+    );
+  }
   const head = `${b.seq.label} ${sequenceText(b.seq)}`;
-  const rest = text.slice(head.length);
+  const title = b.seq.title ?? "";
+  const rest = text.slice(head.length + title.length);
+  const named = title === "" ? "" : span(ctx, plainRun(title, bold));
   return (
-    bookmark(b.anchor, counted(ctx, b.seq, head, bold)) +
+    bookmark(b.anchor, counted(ctx, b.seq, head, bold) + named) +
     (rest === "" ? "" : span(ctx, plainRun(rest, bold)))
   );
 }
@@ -194,8 +206,14 @@ function reference(ctx: Context, r: ExportRun, anchor: string, text: string): st
 
 function span(ctx: Context, r: ExportRun): string {
   const style = runStyle(ctx, r);
-  const count = r.field === "pageCount" ? "text:page-count" : "text:word-count";
-  const text = r.field === undefined ? textParts(r.text) : `<${count}>${r.text || "1"}</${count}>`;
+  // Only the counts are ODF fields; the other fields of the work are written as their text.
+  const count =
+    r.field === "pageCount"
+      ? "text:page-count"
+      : r.field === "wordCount"
+        ? "text:word-count"
+        : undefined;
+  const text = count === undefined ? textParts(r.text) : `<${count}>${r.text || "1"}</${count}>`;
   const body = r.ref === undefined ? text : reference(ctx, r, r.ref, text);
   return style === undefined ? body : `<text:span text:style-name="${style}">${body}</text:span>`;
 }

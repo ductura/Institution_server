@@ -546,6 +546,38 @@ describe("footnotes in the export", () => {
     expect(parts.get("[Content_Types].xml")).toContain('PartName="/word/footnotes.xml"');
   });
 
+  // ED-POB-182-SRV: an index and an exponent inside a note are Word's own vertAlign.
+  it("writes subscript and superscript inside a footnote as vertAlign", () => {
+    const work: CanonicalDocumentV4 = {
+      ...doc,
+      nodes: [
+        {
+          type: "paragraph",
+          id: id(1),
+          children: [
+            { type: "text", text: "Voda", marks: [] },
+            {
+              type: "footnote",
+              text: "H2O i x2",
+              content: [
+                { type: "text", text: "H", marks: [] },
+                { type: "text", text: "2", marks: ["sub"] },
+                { type: "text", text: "O i x", marks: [] },
+                { type: "text", text: "2", marks: ["sup"] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const parts = entries(renderDocx(buildExportModel(work, LABELS, { kind: "legacy" }), COVER));
+    const notes = parts.get("word/footnotes.xml")!;
+    const run = (align: string) =>
+      `<w:r><w:rPr><w:vertAlign w:val="${align}"/></w:rPr><w:t xml:space="preserve">2</w:t></w:r>`;
+    expect(notes).toContain(run("subscript"));
+    expect(notes).toContain(run("superscript"));
+  });
+
   it("writes no footnote part for a work without footnotes, byte for byte as before", () => {
     const plain: CanonicalDocumentV4 = {
       ...doc,

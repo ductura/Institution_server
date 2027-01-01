@@ -39,7 +39,9 @@ import { MATH_NS, texToOmml } from "./omml.ts";
 import { workBudget, type WorkBudget } from "./tex-limit.ts";
 import {
   bookmark,
+  fieldInstruction,
   headingNumber,
+  namedText,
   noteField,
   numberedText,
   pageField,
@@ -157,7 +159,7 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
         }
         // Word counts again; the cached value is what it shows until then.
         if (r.field !== undefined) {
-          const instr = r.field === "pageCount" ? "NUMPAGES" : "NUMWORDS";
+          const instr = xmlEscape(fieldInstruction(r.field, r.fieldAnchor));
           return `<w:fldSimple w:instr=" ${instr} ">${run({ ...r, text: r.text || "1" })}</w:fldSimple>`;
         }
         if (r.ref !== undefined) return reference(r, r.ref);
@@ -242,7 +244,7 @@ function block(
           : headingNumber(++notes.headingNumbers, typed);
       const marked = b.anchor === undefined ? undefined : notes.appendixMarks?.get(b.anchor);
       const mark = marked === undefined ? "" : wordEntryMark(marked);
-      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${mark}${number}${bookmark(b.headingAnchor, runs(b.runs, links, notes))}</w:p>`;
+      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${mark}${number}${bookmark(b.chapterAnchor, bookmark(b.headingAnchor, runs(b.runs, links, notes)))}</w:p>`;
     }
     case "paragraph": {
       const xml = `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
@@ -272,7 +274,7 @@ function block(
       );
     case "box":
       return (
-        `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${b.seq ? numberedText(b.label, b.seq, b.anchor, true) : run({ text: b.label, bold: true, italic: false, superscript: false, subscript: false })}</w:p>` +
+        `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${b.seq ? numberedText(b.label, b.seq, b.anchor, true) : namedText(b.label, b.anchor)}</w:p>` +
         b.paragraphs
           .map(
             (p, i) => `<w:p>${paragraphProperties(b.layouts?.[i])}${runs(p, links, notes)}</w:p>`,
@@ -620,11 +622,31 @@ export function renderDocx(
   // ED-NOV-02: the title of the work in the properties of the file, as the ODT and the PDF state
   // it. Only a v5 work with a title has the part, so every other DOCX keeps its bytes.
   const named = styled && model.title.trim() !== "";
-  const coreParts: [string, string][] = named
+  // v5 §2.32: a date field reads when the file was created, and a field of the title or the
+  // mentor reads a property of the file.
+  const created =
+    model.createdAt === undefined
+      ? ""
+      : new Date(model.createdAt).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const core = named || created !== "";
+  const customParts: [string, string][] = model.properties
+    ? [
+        [
+          "docProps/custom.xml",
+          `${head}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">${model.properties
+            .map(
+              ([name, value], i) =>
+                `<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="${i + 2}" name="${xmlEscape(name)}"><vt:lpwstr>${xmlEscape(value)}</vt:lpwstr></property>`,
+            )
+            .join("")}</Properties>`,
+        ],
+      ]
+    : [];
+  const coreParts: [string, string][] = core
     ? [
         [
           "docProps/core.xml",
-          `${head}<cp:coreProperties xmlns:cp="${PACKAGE}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xmlEscape(model.title)}</dc:title></cp:coreProperties>`,
+          `${head}<cp:coreProperties xmlns:cp="${PACKAGE}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"${created === "" ? "" : ' xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'}>${named ? `<dc:title>${xmlEscape(model.title)}</dc:title>` : ""}${created === "" ? "" : `<dcterms:created xsi:type="dcterms:W3CDTF">${created}</dcterms:created>`}</cp:coreProperties>`,
         ],
       ]
     : [];
@@ -633,11 +655,11 @@ export function renderDocx(
     [
       [
         "[Content_Types].xml",
-        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${nums ? '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' : ""}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}${named ? '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' : ""}${comments.types}${sectionTypes}</Types>`,
+        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${nums ? '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' : ""}${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}${core ? '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' : ""}${model.properties ? '<Override PartName="/docProps/custom.xml" ContentType="application/vnd.openxmlformats-officedocument.custom-properties+xml"/>' : ""}${comments.types}${sectionTypes}</Types>`,
       ],
       [
         "_rels/.rels",
-        `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/>${named ? `<Relationship Id="rId2" Type="${PACKAGE}/relationships/metadata/core-properties" Target="docProps/core.xml"/>` : ""}</Relationships>`,
+        `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/>${core ? `<Relationship Id="rId2" Type="${PACKAGE}/relationships/metadata/core-properties" Target="docProps/core.xml"/>` : ""}${model.properties ? `<Relationship Id="rId3" Type="${REL}/custom-properties" Target="docProps/custom.xml"/>` : ""}</Relationships>`,
       ],
       ["word/_rels/document.xml.rels", docRels],
       ["word/styles.xml", stylesXml],
@@ -658,6 +680,7 @@ export function renderDocx(
         : []),
       ...noteParts,
       ...coreParts,
+      ...customParts,
       ...comments.parts,
     ]
       .map(([name, xml]): ZipEntry => ({ name: name!, data: enc.encode(xml) }))
