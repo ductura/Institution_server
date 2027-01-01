@@ -11,6 +11,7 @@ import { createDatabases, createLayers, startServer, type Running } from "../ind
 import {
   createWorkExportChoiceRoute,
   createWorkExportRoute,
+  createWorkExportWithListsRoute,
   createWorkExportWithUncitedRoute,
 } from "./index.ts";
 
@@ -67,6 +68,7 @@ async function serve(answer: object[] | Error) {
       createWorkExportRoute,
       createWorkExportWithUncitedRoute,
       createWorkExportChoiceRoute,
+      createWorkExportWithListsRoute,
     ].map((create) =>
       create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
         faculty: null,
@@ -265,4 +267,37 @@ it("keeps or leaves out the marker colors on the choice route only (ED-POB-115)"
   for (const search of ["?highlights=no", "?highlights=none&highlights=none", "?format=docx"])
     expect((await get(at(search))).status, search).toBe(422);
   expect(spy).toHaveBeenCalledTimes(calls);
+});
+
+it("ED-POB-129-SRV: serves DOCX and ODT with lists under the snapshot of the plain export", async () => {
+  const { url } = await serve([FOUND]);
+  const plain = await get(url(DOCUMENT, "?format=docx"));
+  const at = (search: string) =>
+    url(DOCUMENT, "").replace(/export$/u, `export/with-lists${search}`);
+  for (const [format, type] of [
+    ["docx", "wordprocessingml"],
+    ["odt", "opendocument.text"],
+  ]) {
+    const listed = await get(at(`?format=${format}&lists=tables,figures`));
+    expect(listed.status, format).toBe(200);
+    expect(listed.headers.get("content-type")).toContain(type);
+    expect(listed.headers.get("x-export-snapshot-sha256")).toBe(
+      plain.headers.get("x-export-snapshot-sha256"),
+    );
+  }
+  for (const search of [
+    "",
+    "?format=docx",
+    "?lists=tables",
+    "?format=pdf&lists=tables",
+    "?format=docx&lists=all",
+    "?format=docx&lists=tables,tables",
+    "?format=docx&lists=tables&lists=figures",
+    "?format=odt&lists=tables&uncited=all",
+  ])
+    expect(await problem(await get(at(search))), search).toEqual([422, "invalid_input"]);
+  expect(await problem(await get(at("?format=docx&lists=tables"), null))).toEqual([
+    401,
+    "unauthorized",
+  ]);
 });

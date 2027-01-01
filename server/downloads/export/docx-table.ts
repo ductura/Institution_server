@@ -11,6 +11,7 @@ import { tableFitOf } from "./table-fit.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
+type GroupBlock = Extract<ExportBlock, { kind: "imageGroup" }>;
 
 export const STRIPE_FILL = "#f2f2f2";
 const EMU_PER_TWIP = 635;
@@ -27,7 +28,7 @@ const cellPara = (
 };
 
 /** `keepNext`: something of the same block follows the caption, on the same page. */
-const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
+const captionPara = (b: TableBlock | ImageBlock | GroupBlock, keepNext: boolean): string =>
   `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}</w:pPr>${b.seq ? numberedText(b.caption, b.seq, b.anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(b.caption)}</w:t></w:r>`}</w:p>`;
 
 const sourcePara = (text: string, keepNext = false): string =>
@@ -225,4 +226,31 @@ export function imageXml(
     `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
     `</pic:pic></a:graphicData></a:graphic></wp:${b.wrapText ? "anchor" : "inline"}></w:drawing>`;
   return `${head}<w:p><w:pPr><w:keepNext/><w:jc w:val="${jc}"/></w:pPr><w:r>${drawing}</w:r></w:p>${tail}`;
+}
+
+/** A group of images: a table without lines, one image and its own caption in a cell. */
+export function imageGroupXml(
+  b: GroupBlock,
+  textWidthTwips: number,
+  image: (item: ImageBlock, width: number) => string,
+  captionAbove: boolean,
+): string {
+  const column = Math.floor(textWidthTwips / b.columns);
+  // Word puts 108 twips of margin on each side of a cell.
+  const inner = column - 216;
+  const rows: string[] = [];
+  for (let at = 0; at < b.items.length; at += b.columns) {
+    const cells = Array.from({ length: b.columns }, (_, i) => {
+      const item = b.items[at + i];
+      return `<w:tc><w:tcPr><w:tcW w:w="${column}" w:type="dxa"/></w:tcPr>${item ? image(item, inner) : "<w:p></w:p>"}</w:tc>`;
+    });
+    rows.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.join("")}</w:tr>`);
+  }
+  const sides = ["top", "left", "bottom", "right", "insideH", "insideV"];
+  return (
+    (captionAbove ? captionPara(b, true) : "") +
+    `<w:tbl><w:tblPr><w:tblW w:w="${column * b.columns}" w:type="dxa"/><w:tblBorders>${sides.map((side) => `<w:${side} w:val="nil"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>` +
+    `<w:tblGrid>${`<w:gridCol w:w="${column}"/>`.repeat(b.columns)}</w:tblGrid>${rows.join("")}</w:tbl>` +
+    (captionAbove ? "<w:p></w:p>" : captionPara(b, false))
+  );
 }
