@@ -552,6 +552,7 @@ export {
   studentWorkOwnReuseGet,
 } from "./own-reuse.ts";
 export { submissionContentsRoutes } from "./submission-contents.ts";
+export { submissionReflectionRoutes } from "./submission-reflections.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {

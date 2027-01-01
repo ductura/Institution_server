@@ -3543,6 +3543,20 @@ export type Operations = {
     success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-content-sha256"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "not_allowed" | "unavailable";
   };
+  "student.submission-reflection.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "submissionId": string; "text": string; "threadIds": (string)[]; "requestKey"?: string };
+    success: { status: 201; body: { "attempt": number; "revision": number; "text": string; "threadIds": (string)[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input";
+  };
+  "student.submission-reflections.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "reflections": ({ "attempt": number; "revision": number; "text": string; "threadIds": (string)[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.submission-withdrawal.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -5054,6 +5068,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "state": "none" } | { "state": "ceka"; "revision": number; "requestedAt": string } | { "state": "potvrdeno"; "receipt": { "payload": { "receiptSchema": "ductus-submission-receipt-v2"; "submissionId": string; "evidenceDomainId": string; "principalId": string; "assignmentId": string; "assignmentVersion": number; "documentId": string; "evidencePackageId": string; "revision": number; "artifactSha256": string; "evidenceHeadSegmentHash": string; "evidenceRecord": "continuous" | "with_gaps"; "requestedAt": string; "dueAt": string; "afterDeadline": boolean; "signedAt": string }; "payloadDigestSha256": string; "signature": { "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string }; "hybridSignature"?: { "hybridSchema": "ductura-hybrid-signature-v1"; "algorithm": ("Ed25519" | "ML-DSA-65")[]; "components": ({ "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string } | { "algorithm": "ML-DSA-65"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string })[] } } }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable" | "not_found";
+  };
+  "teacher.submission-reflections.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "reflections": ({ "attempt": number; "revision": number; "text": string; "threadIds": (string)[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.submission-withdrawal.get": {
     params: { "assignmentId": string };

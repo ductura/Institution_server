@@ -270,6 +270,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_request_origin_rules', '550-submission-origin-rules.sql'),
     ('evidence', 'submission_request_retention', '500-submission-retention.sql'),
     ('evidence', 'submission_reconstruction', '262-submission-reconstruction.sql'),
+    ('evidence', 'submission_reflection', '568-submission-reflection.sql'),
     ('evidence', 'submission_return', '206-work-return-for-revision.sql'),
     ('evidence', 'submission_acceptance', '206-work-return-for-revision.sql'),
     ('evidence', 'submission_withdrawal', '205-submission-withdrawal.sql'),

@@ -1433,6 +1433,14 @@ export {
   type SubmissionContentsResult,
 } from "./submission-contents/index.ts";
 export {
+  createSubmissionReflectionsPort,
+  type SubmissionReflection,
+  type SubmissionReflectionAdd,
+  type SubmissionReflectionInput,
+  type SubmissionReflectionsPort,
+  type SubmissionReflectionsRead,
+} from "./submission-reflections/index.ts";
+export {
   createLateSubmissionPort,
   type LateSubmissionPort,
   type LateSubmissionSetting,

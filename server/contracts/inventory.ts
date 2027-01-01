@@ -1231,6 +1231,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/PLAN.md",
   },
+  // EF-14: a student's reflection on one submission, with the comment threads it answers.
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-reflections/route.ts":
+    {
+      methods: ["GET"],
+      source: "ductura/.github@main:docs/plan/PLAN.md",
+    },
+  "app/api/student/assignments/[assignmentId]/submission-reflections/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // SRV-IZJAVA-PITANJE (Ductus#2055 c.7114546002, owner decision of 23. 11. 2026): the
   // teacher's optional question with the declaration.
   "app/api/teacher/assignments/[assignmentId]/declaration-question/route.ts": {

@@ -347,6 +347,7 @@ import {
   createLateRuleRoutesFor,
   createSourceRuleRoutesFor,
   createSubmissionContentsRoutesFor,
+  createSubmissionReflectionRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -1051,6 +1052,8 @@ async function main(): Promise<void> {
       ...createSourceRuleRoutesFor(databases.main, recordTeaching),
       // TEH-54: what each submission was made of, with versions and hashes.
       ...createSubmissionContentsRoutesFor(databases.main),
+      // EF-14: a student's reflection on a submission.
+      ...createSubmissionReflectionRoutesFor(databases.main),
       ...createSubmissionReconstructionRoutesFor(databases.main),
       // SRV-ASIST-PREKIDAC: the assistant switch per course and its availability.
       ...createCourseAssistantRoutesFor(databases.main, assistantProvider),

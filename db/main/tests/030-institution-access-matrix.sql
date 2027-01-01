@@ -6636,6 +6636,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_late_submissions(uuid)'), ('app.teacher_late_submissions(uuid,uuid)'),
   -- TEH-54: every actor and case is in 567-submission-contents.sql.
   ('app.my_submission_contents(uuid)'), ('app.teacher_submission_contents(uuid,uuid)'),
+  -- EF-14: every actor and case is in 568-submission-reflection.sql.
+  ('app.my_submission_reflections(uuid)'), ('app.teacher_submission_reflections(uuid,uuid)'),
+  ('app.add_submission_reflection(uuid,uuid,text,uuid[],uuid)'),
   -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
   ('app.assignment_similarity_settings(uuid)'), ('app.work_similarity_settings(text)'),
   ('app.set_assignment_similarity_settings(uuid,text[],integer,numeric,text)'),
