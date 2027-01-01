@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { WorkId } from "./collaboration.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074): technical drawings of a work as
@@ -226,6 +227,48 @@ export const workDrawingFileGet = defineRoute({
   errors: READ_ERRORS,
 });
 
+/** The most versions one work has: 50 drawings with 100 versions each. */
+const MAX_VERSIONS_OF_WORK = 5_000;
+
+// R-11: the replay shows a drawing as it was at that point of the record. The
+// place is the server's (app.read_replay_drawing_versions, 20270101130000).
+export const replayDrawingVersionsGet = defineRoute({
+  id: "work.replay-drawing-versions.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/replay-drawing-versions",
+  inventory: "app/api/works/[documentId]/replay-drawing-versions/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The versions of the work's drawings in the order the server recorded them, each with its place in the record the replay shows: afterSegmentHash names the last segment of that record received before the version, null when the version came before the first one. The place follows the order of receipt by the server, so a segment written without a connection and received later stands after the version. No time is sent. The image opens through work.work-drawing-preview.get with versionId. In a shared work only the drawings of the student the work is kept under are listed. The list is empty when the work has no drawing. The student of the work and its reader get the same list; everyone else, an unknown and a malformed work get one 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the versions with their places, possibly none",
+      headers: ["cache-control"],
+      body: closed({
+        drawingVersions: Type.Array(
+          closed({
+            afterSegmentHash: Type.Union([Sha256, Type.Null()]),
+            drawingId: Uuid,
+            versionId: Uuid,
+            title: Title,
+            version: Type.Integer({ minimum: 1, maximum: 100 }),
+            summary: Type.Union([Summary, Type.Null()]),
+            preview: closed({
+              mediaType: PreviewType,
+              byteSize: Type.Integer({ minimum: 1, maximum: MAX_PREVIEW_BYTES }),
+              sha256: Sha256,
+            }),
+          }),
+          { maxItems: MAX_VERSIONS_OF_WORK },
+        ),
+      }),
+    },
+  ],
+  errors: READ_ERRORS,
+});
+
 export const workDrawingRoutes = [
   studentWorkDrawingsPost,
   studentWorkDrawingVersionsPost,
@@ -233,4 +276,5 @@ export const workDrawingRoutes = [
   teacherWorkDrawingsGet,
   workDrawingPreviewGet,
   workDrawingFileGet,
+  replayDrawingVersionsGet,
 ] as const;

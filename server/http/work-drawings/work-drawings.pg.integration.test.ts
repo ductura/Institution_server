@@ -21,7 +21,7 @@ import type { WithActor } from "../../database/index.ts";
 import { attachmentStorage } from "../attachments/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { createWorkDrawingRoutes } from "./index.ts";
+import { createWorkDrawingRoutes, replayDrawingVersionsRoute } from "./index.ts";
 import { createWorkDrawingService } from "./service.ts";
 
 const fixture = (name: string) =>
@@ -114,13 +114,16 @@ async function start() {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkDrawingRoutes(createWorkDrawingService(withActor, storage), {
-      currentActor,
-      currentActorWithInstitution: async (sessionToken) => ({
-        ...(await currentActor(sessionToken)),
-        institutionSlug: null,
+    routes: [
+      ...createWorkDrawingRoutes(createWorkDrawingService(withActor, storage), {
+        currentActor,
+        currentActorWithInstitution: async (sessionToken) => ({
+          ...(await currentActor(sessionToken)),
+          institutionSlug: null,
+        }),
       }),
-    }),
+      replayDrawingVersionsRoute(withActor),
+    ],
   });
   const api = `http://127.0.0.1:${running.port}/api/v1`;
   const post = (path: string, who: Who, body: unknown) =>
@@ -172,6 +175,8 @@ async function start() {
     preview: (versionId: string, who: Who) =>
       get(`/work-drawing-versions/${versionId}/preview`, who),
     file: (versionId: string, who: Who) => get(`/work-drawing-versions/${versionId}/file`, who),
+    places: (who: Who, documentId = "doc-a") =>
+      get(`/works/${documentId}/replay-drawing-versions`, who),
   };
 }
 
@@ -347,4 +352,61 @@ it("adds nothing while the work has a live submission", async () => {
   expect((await (await api.teacher("vesna")).json()) as unknown).toMatchObject({
     drawings: [{ versions: [{ version: 1 }] }],
   });
+});
+
+it("R-11: places each version after the last segment received before it, for both readers alike", async () => {
+  const api = await start();
+  expect(await (await api.places("ana")).json()).toEqual({ drawingVersions: [] });
+  const { drawing } = await drawingOf(await api.create("tlocrt.dwg", DWG, PDF));
+  // Everything here is one transaction, whose now() stands still: the first
+  // version is moved a minute back, and the segment stands between the two.
+  await api.base.exec(`
+    SET LOCAL session_replication_role = replica;
+    UPDATE evidence.work_drawing_record SET recorded_at = recorded_at - interval '2 minutes';
+    SET LOCAL session_replication_role = origin;`);
+  const segmentHash = "1".repeat(64);
+  const committed = await api.base.query<{ answer: string }>(
+    `SELECT pg_temp.ask('ana', format(
+       'SELECT outcome FROM app.commit_evidence_segment(%L, %L, 0, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
+       'pkg-a', 'r-1', pg_temp.sha(repeat('a', 64)), pg_temp.sha('tekst 1'),
+       pg_temp.descriptor('pkg-a', 'doc-a', 'seg-1', 1, 1, 1, $1, NULL)::text, $1, 'synthetic://pkg-a/r-1', 'tekst 1')) AS answer`,
+    [segmentHash],
+  );
+  expect(committed.rows).toEqual([{ answer: "reserved" }]);
+  await api.base.exec(`
+    SET LOCAL session_replication_role = replica;
+    UPDATE evidence.receipt SET created_at = created_at - interval '1 minute' WHERE segment_id = 'seg-1';
+    SET LOCAL session_replication_role = origin;`);
+  const second = await drawingOf(await api.next(drawing.drawingId, 1, DWG_2));
+
+  const shown = { mediaType: "application/pdf", byteSize: PDF.length, sha256: sha256(PDF) };
+  const same = { drawingId: drawing.drawingId, title: "Tlocrt prizemlja", preview: shown };
+  const expected = {
+    drawingVersions: [
+      {
+        ...same,
+        afterSegmentHash: null,
+        versionId: drawing.versions[0]!.versionId,
+        version: 1,
+        summary: null,
+      },
+      {
+        ...same,
+        afterSegmentHash: segmentHash,
+        versionId: second.drawing.versions[0]!.versionId,
+        version: 2,
+        summary: "Dodani prozori na sjevernom zidu.",
+      },
+    ],
+  };
+  for (const who of ["ana", "vesna"] as const) {
+    const got = await api.places(who);
+    expect(got.status).toBe(200);
+    expect(got.headers.get("cache-control")).toBe("no-store");
+    expect(await got.json()).toEqual(expected);
+  }
+  for (const who of ["dora", "petra", "marko"] as const) {
+    expect((await api.places(who)).status).toBe(404);
+  }
+  expect((await api.places("ana", "nepoznat-rad")).status).toBe(404);
 });

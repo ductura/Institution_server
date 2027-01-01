@@ -6462,6 +6462,13 @@ export type Operations = {
     success: { status: 200; body: { "note": { "text": string; "place": { "nodeId": string; "offset": number } | null; "updatedAt": string } | null; "readingPlace": { "place": { "nodeId": string; "offset": number }; "updatedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "work.replay-drawing-versions.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "drawingVersions": ({ "afterSegmentHash": string | null; "drawingId": string; "versionId": string; "title": string; "version": number; "summary": string | null; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string } })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
   "work.replay-moments.get": {
     params: { "documentId": string };
     query: undefined;

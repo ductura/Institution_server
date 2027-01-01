@@ -3323,6 +3323,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [ADD_WORK_DRAWING],
     request: { path: `${WORK_DRAWING_VERSION}/file`, as: "student" },
   },
+  "work.replay-drawing-versions.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `/api/v1/works/${IDS.document}/replay-drawing-versions`, as: "nastavnik" },
+  },
   "work.attachments.get": {
     before: [ADD_ATTACHMENT],
     request: {

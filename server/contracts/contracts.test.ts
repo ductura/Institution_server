@@ -1014,6 +1014,7 @@ describe("route inventory", () => {
       "teacher.work-drawings.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/drawings/route.ts is not in the inventory",
       "work.work-drawing-preview.get: app/api/work-drawing-versions/[versionId]/preview/route.ts is not in the inventory",
       "work.work-drawing-file.get: app/api/work-drawing-versions/[versionId]/file/route.ts is not in the inventory",
+      "work.replay-drawing-versions.get: app/api/works/[documentId]/replay-drawing-versions/route.ts is not in the inventory",
       "student.assessment-objections.get: app/api/works/[documentId]/assessment-objections/route.ts is not in the inventory",
       "student.assessment-objection.post: app/api/works/[documentId]/assessment-objections/route.ts is not in the inventory",
       "teacher.assessment-objections.get: app/api/teacher/assignments/[assignmentId]/assessment-objections/route.ts is not in the inventory",

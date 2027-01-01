@@ -742,6 +742,12 @@ export {
   type WorkDrawingMediaType,
   type WorkDrawingPreviewType,
 } from "./work-drawings/index.ts";
+// R-11: the places of those versions in the record the replay shows.
+export {
+  readReplayDrawingVersions,
+  type ReplayDrawingVersion,
+  type ReplayDrawingVersionsOutcome,
+} from "./replay-drawing-versions/index.ts";
 // SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
 export {
   createPushQueue,

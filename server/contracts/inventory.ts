@@ -2580,6 +2580,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
   },
+  // R-11: the versions of the drawings with their places in the replay; Ductus has no such route.
+  "app/api/works/[documentId]/replay-drawing-versions/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#383:issuecomment-8262324640",
+  },
   // SRV-1105 (Ductus#2051, wave 11): the shared record of a consultation and its additions; Ductus has no such route.
   "app/api/works/[documentId]/milestones/route.ts": {
     methods: ["GET"],
