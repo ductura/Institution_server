@@ -85,6 +85,12 @@ const IMAGE: Node = {
 };
 const CHART: Node = { kind: "line", tableId: id(888), tableSha256: "0a".repeat(32) };
 
+const PICTURE: Node = {
+  ...IMAGE,
+  attachmentId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  attachmentSha256: "0".repeat(64),
+};
+
 const level = fc.option(fc.constantFrom(0, 1, 2), { nil: undefined });
 const block = fc.oneof(
   fc.record({ children: inline(true), vg: fc.boolean() }).map(({ children, vg }) => ({
@@ -155,7 +161,7 @@ describe("document v5 against v4 (properties)", () => {
     expect(validateDocumentV5(structuredClone(outcome.doc))).toEqual(outcome);
   });
 
-  test.prop([v4Document, fc.nat(), fc.nat(7), fc.integer({ min: 3, max: 8 })])(
+  test.prop([v4Document, fc.nat(), fc.nat(9), fc.integer({ min: 3, max: 8 })])(
     "a v4 document with a field or mark of v5 is refused, and valid relabelled 5",
     (doc, at, kind, deep) => {
       const changed = structuredClone(doc);
@@ -174,11 +180,24 @@ describe("document v5 against v4 (properties)", () => {
         (nodes[index]!.children as Json[]).push({ type: "text", text: "a", marks: ["strike"] });
         expected = [`$.nodes[${index}].children[0].marks[0]`, "MARK_INVALID"];
       } else if (kind >= 4) {
-        // The optional table and image fields (§2.4 to §2.7).
+        // The optional table and image fields (§2.4 to §2.7, §2.28 and §2.29).
         const [base, field]: [Node, Node] =
           kind === 4
             ? [TABLE, { columnWidths: [100 - deep, 100 + deep] }]
-            : [IMAGE, [{ alt: "Graf" }, { wrap: true }, { chartSource: CHART }][kind - 5]!];
+            : [
+                kind > 7 ? PICTURE : IMAGE,
+                [
+                  { alt: "Graf" },
+                  { wrap: true },
+                  { chartSource: CHART },
+                  { scale: { width: deep, unit: "mm" } },
+                  {
+                    annotations: [
+                      { kind: "number", color: "red", at: { x: 0, y: 0 }, value: deep },
+                    ],
+                  },
+                ][kind - 5]!,
+              ];
         nodes[index] = { ...base, id: target.id!, ...field };
         expected = [`$.nodes[${index}].${Object.keys(field)[0]}`, "UNKNOWN_FIELD"];
       } else {

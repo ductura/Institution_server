@@ -79,6 +79,15 @@
     "htmlStyle"
   ],
   "chartKinds": ["bar", "line", "scatter", "pie"],
+  "imageScaleUnits": ["nm", "um", "mm", "cm", "m", "km"],
+  "maxImageScaleWidth": 1000000000,
+  "imageAnnotationKinds": ["arrow", "number", "text", "dimension", "scaleBar", "detail"],
+  "imageAnnotationUnit": 10000,
+  "maxImageAnnotations": 40,
+  "maxImageAnnotationNumber": 99,
+  "maxImageAnnotationTextCodePoints": 120,
+  "maxImageDimensionTextCodePoints": 60,
+  "minImageDetailSide": 100,
   "sourceRequired": ["id", "type", "title"],
   "sourceOptional": ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
   "sourceTypeFields": {

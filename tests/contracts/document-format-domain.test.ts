@@ -10,6 +10,15 @@ import {
   BORDER_STYLES,
   BORDER_WIDTH_BOUNDS,
   CHART_KINDS,
+  IMAGE_SCALE_UNITS,
+  MAX_IMAGE_SCALE_WIDTH,
+  IMAGE_ANNOTATION_KINDS,
+  IMAGE_ANNOTATION_UNIT,
+  MAX_IMAGE_ANNOTATIONS,
+  MAX_IMAGE_ANNOTATION_NUMBER,
+  MAX_IMAGE_ANNOTATION_TEXT_CODE_POINTS,
+  MAX_IMAGE_DIMENSION_TEXT_CODE_POINTS,
+  MIN_IMAGE_DETAIL_SIDE,
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
   CITATION_PURPOSES,
@@ -108,6 +117,19 @@ describe("document/format-v5.json and the domain", () => {
     // The whole table takes any but the first, which is what absence means.
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments.slice(1)).toEqual(TABLE_VERTICAL_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
+    expect(DOCUMENT_FORMAT_V5.imageScaleUnits).toEqual(IMAGE_SCALE_UNITS);
+    expect(DOCUMENT_FORMAT_V5.maxImageScaleWidth).toBe(MAX_IMAGE_SCALE_WIDTH);
+    expect(DOCUMENT_FORMAT_V5.imageAnnotationKinds).toEqual(IMAGE_ANNOTATION_KINDS);
+    expect(DOCUMENT_FORMAT_V5.imageAnnotationUnit).toBe(IMAGE_ANNOTATION_UNIT);
+    expect(DOCUMENT_FORMAT_V5.maxImageAnnotations).toBe(MAX_IMAGE_ANNOTATIONS);
+    expect(DOCUMENT_FORMAT_V5.maxImageAnnotationNumber).toBe(MAX_IMAGE_ANNOTATION_NUMBER);
+    expect(DOCUMENT_FORMAT_V5.maxImageAnnotationTextCodePoints).toBe(
+      MAX_IMAGE_ANNOTATION_TEXT_CODE_POINTS,
+    );
+    expect(DOCUMENT_FORMAT_V5.maxImageDimensionTextCodePoints).toBe(
+      MAX_IMAGE_DIMENSION_TEXT_CODE_POINTS,
+    );
+    expect(DOCUMENT_FORMAT_V5.minImageDetailSide).toBe(MIN_IMAGE_DETAIL_SIDE);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
   });
 
@@ -366,6 +388,38 @@ describe("document/format-v5.json and the domain", () => {
       const chartSource = { kind, tableId: id, tableSha256: "0".repeat(64) };
       expect(image({ chartSource }), kind).toBe(true);
     }
+    const format = DOCUMENT_FORMAT_V5;
+    const marked = (annotations: object[], scale?: object) =>
+      image({
+        attachmentId: id,
+        attachmentSha256: "0".repeat(64),
+        annotations,
+        ...(scale ? { scale } : {}),
+      });
+    const at = { x: 0, y: format.imageAnnotationUnit };
+    const frame = (width: number) => ({ x: 0, y: 0, width, height: width });
+    const own: Readonly<Record<string, object>> = {
+      arrow: { from: at, to: { x: 0, y: 0 } },
+      number: { at, value: format.maxImageAnnotationNumber },
+      text: { at, text: "a".repeat(format.maxImageAnnotationTextCodePoints) },
+      dimension: {
+        from: at,
+        to: { x: 0, y: 0 },
+        text: "a".repeat(format.maxImageDimensionTextCodePoints),
+      },
+      scaleBar: { at, length: format.maxImageScaleWidth },
+      detail: { source: frame(format.minImageDetailSide), target: frame(at.y) },
+    };
+    expect(Object.keys(own)).toEqual(format.imageAnnotationKinds);
+    const color = Object.keys(format.colors)[0];
+    for (const unit of format.imageScaleUnits) {
+      const scale = { width: format.maxImageScaleWidth, unit };
+      const all = Object.entries(own).map(([kind, fields]) => ({ kind, color, ...fields }));
+      expect(marked(all, scale), unit).toBe(true);
+    }
+    const arrow = { kind: "arrow", color, ...own.arrow };
+    expect(marked(Array(format.maxImageAnnotations).fill(arrow))).toBe(true);
+    expect(marked(Array(format.maxImageAnnotations + 1).fill(arrow))).toBe(false);
     const widths = (narrow: number) => {
       const columnWidths = [narrow, 2 * DOCUMENT_FORMAT_V5.columnWidthUnit - narrow];
       const flags = { header: false, stripes: false, landscape: false };

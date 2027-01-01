@@ -43,6 +43,7 @@ import {
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
   CITATION_PURPOSES,
+  IMAGE_ANNOTATION_FIELDS,
   isHeadingLevel,
   isMark,
   isPlainBlockType,
@@ -1332,7 +1333,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
  * `start`, written the same way, as is the `layout` of every text block but
  * code, the `definition` and `style` of a paragraph, the `section` of a heading and the
  * `marker` and `checked` of a bullet item, a table also with `columnWidths` and its look, and an image also with
- * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
+ * `alt`, `wrap`, `chartSource`, `scale` and `annotations`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
@@ -1343,7 +1344,7 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
-  ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
+  ["image", withOptional("image", ["alt", "chartSource", "wrap", ...IMAGE_ANNOTATION_FIELDS])],
 ]);
 
 /** The rule of a v4 block with further optional fields. */
@@ -1752,7 +1753,10 @@ function stepPathOf(documentPath: string): string {
   return documentPath
     .replace(/\.children\[/g, ".content[")
     .replace(/\.marks\[(\d+)\]\.(?!type\b)(\w+)/g, ".marks[$1].attrs.$2")
-    .replace(/(\])\.(?!content\b|marks\b|type\b|text\b|attrs\b)(\w+)/g, "$1.attrs.$2")
+    .replace(
+      /((?:^|\.content)\[\d+\])\.(?!content\b|marks\b|type\b|text\b|attrs\b)(\w+)/g,
+      "$1.attrs.$2",
+    )
     .replace(/\.attrs\.id\b/g, ".attrs.nodeId");
 }
 

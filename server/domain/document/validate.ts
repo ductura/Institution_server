@@ -188,6 +188,10 @@ export const VALIDATION_ERROR_CODES = [
   "FORMULA_MACRO_NAME_INVALID",
   "FORMULA_MACRO_ARGS_INVALID",
   "FORMULA_MACRO_BODY_INVALID",
+  // The true width of an image and what is drawn on it (§2.28, §2.29), appended likewise.
+  "IMAGE_SCALE_INVALID",
+  "IMAGE_ANNOTATIONS_INVALID",
+  "IMAGE_ANNOTATION_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

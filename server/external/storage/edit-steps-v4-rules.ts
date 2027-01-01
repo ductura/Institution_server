@@ -19,6 +19,7 @@ import {
   EDIT_STEP_FORMAT_V4,
   EDIT_STEP_FORMAT_V5,
   EvidenceContentNotSupportedV2,
+  IMAGE_ANNOTATION_FIELDS,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
   MAX_DOCUMENT_SOURCES,
@@ -61,7 +62,7 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  * `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2; docs/contracts/
  * document-schema-v5.md §9), which is v4 with the schema of v5: a paragraph
  * also has `align` and `indent`, a table `columnWidths` and its look, an image `alt`,
- * `wrap` and `chartSource` (ED-POB-64-SRV-2), a citation the fields of §2.13,
+ * `wrap`, `chartSource`, `scale` and `annotations` (§2.28, §2.29), a citation the fields of §2.13,
  * every text block but code a `layout` (§2.18), and the marks are those of
  * its §3. Each version reads only its own format and its own documents. Shared by
  * any driver like the v1 to v3 rules: no Node module is imported here; the
@@ -138,7 +139,7 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
-  image: ["alt", "chartSource", "wrap"],
+  image: ["alt", "chartSource", "wrap", ...IMAGE_ANNOTATION_FIELDS],
   table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
 };
 
@@ -148,6 +149,7 @@ const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
 const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
 const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
 const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const IMAGE_ANNOTATED: FieldGroup = [["image"], IMAGE_ANNOTATION_FIELDS];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
@@ -179,7 +181,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
  * `purpose`. The lines and the note of a table come after the fields of lists, and before or
- * after any of `layout`, the fields of lists and sections, `style` and `purpose`. A field
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`; so do the
+ * scale and the annotations of an image, before or after those of the table. A field
  * added to v5 gets its own entries here, not a choice with every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
@@ -190,6 +193,10 @@ const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
   [...LISTS_AND_SECTIONS],
   [],
 ];
+/** What a schema may still lack that has the fields of lists, and the lines and the note of a table or the annotations of an image. */
+const AFTER_LISTS = [...WITHOUT_PURPOSE.map((lacked) => [...lacked, PARAGRAPH_STYLE]), []].flatMap(
+  (lacked) => [[...lacked, CITATION_PURPOSE], lacked],
+);
 const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
@@ -208,11 +215,11 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .map((lacked) => [...lacked, PARAGRAPH_STYLE])
     .concat([[CITATION_PURPOSE], []])
     .map((lacked) => [...lacked, TABLE_NOTE])
+    .concat(AFTER_LISTS)
+    .map((lacked) => [...lacked, IMAGE_ANNOTATED])
     .concat(
-      [...WITHOUT_PURPOSE.map((lacked) => [...lacked, PARAGRAPH_STYLE]), []].flatMap((lacked) => [
-        [...lacked, CITATION_PURPOSE],
-        lacked,
-      ]),
+      AFTER_LISTS.map((lacked) => [...lacked, TABLE_NOTE]),
+      AFTER_LISTS,
     )
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };

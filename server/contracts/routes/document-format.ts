@@ -49,6 +49,17 @@ export type DocumentFormatV5 = {
   readonly refusedMacroCommands: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
+  /** `scale` of an image: its units, and the greatest width in thousandths of one. */
+  readonly imageScaleUnits: readonly string[];
+  readonly maxImageScaleWidth: number;
+  /** `annotations` of an image: the kinds, the parts a side of the picture has, the bounds. */
+  readonly imageAnnotationKinds: readonly string[];
+  readonly imageAnnotationUnit: number;
+  readonly maxImageAnnotations: number;
+  readonly maxImageAnnotationNumber: number;
+  readonly maxImageAnnotationTextCodePoints: number;
+  readonly maxImageDimensionTextCodePoints: number;
+  readonly minImageDetailSide: number;
   /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
   readonly sourceRequired: readonly string[];
   /** The optional fields of every source, whatever its type. */
@@ -129,6 +140,9 @@ const KEYS = [
   "format",
   "gutterTwips",
   "hardBreakBlocks",
+  "imageAnnotationKinds",
+  "imageAnnotationUnit",
+  "imageScaleUnits",
   "layoutBlocks",
   "layoutFlags",
   "layoutNumbers",
@@ -142,6 +156,11 @@ const KEYS = [
   "maxFormulaMacroNameLetters",
   "maxFormulaMacros",
   "maxImageAltCodePoints",
+  "maxImageAnnotationNumber",
+  "maxImageAnnotationTextCodePoints",
+  "maxImageAnnotations",
+  "maxImageDimensionTextCodePoints",
+  "maxImageScaleWidth",
   "maxListStart",
   "maxParagraphIndent",
   "maxParagraphStyleNameCodePoints",
@@ -155,6 +174,7 @@ const KEYS = [
   "maxSourceTranslators",
   "maxTableNoteCodePoints",
   "minColumnWidth",
+  "minImageDetailSide",
   "minTableColumnPercent",
   "minTableWidthPercent",
   "orderedListStyles",
@@ -284,6 +304,15 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxFormulaMacroBodyCodePoints: count("maxFormulaMacroBodyCodePoints", 1),
     refusedMacroCommands: names(value.refusedMacroCommands, "refusedMacroCommands", /^[A-Za-z]+$/u),
     chartKinds: words("chartKinds"),
+    imageScaleUnits: words("imageScaleUnits"),
+    maxImageScaleWidth: count("maxImageScaleWidth", 1),
+    imageAnnotationKinds: names(value.imageAnnotationKinds, "imageAnnotationKinds"),
+    imageAnnotationUnit: count("imageAnnotationUnit", 1),
+    maxImageAnnotations: count("maxImageAnnotations", 1),
+    maxImageAnnotationNumber: count("maxImageAnnotationNumber", 1),
+    maxImageAnnotationTextCodePoints: count("maxImageAnnotationTextCodePoints", 1),
+    maxImageDimensionTextCodePoints: count("maxImageDimensionTextCodePoints", 1),
+    minImageDetailSide: count("minImageDetailSide", 1),
     sourceRequired: names(value.sourceRequired, "sourceRequired"),
     sourceOptional: names(value.sourceOptional, "sourceOptional"),
     sourceTypeFields: typeFields("sourceTypeFields"),

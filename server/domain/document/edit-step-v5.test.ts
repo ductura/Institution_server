@@ -210,12 +210,16 @@ const table = (attrs: object, nodeId: string | null = null) => ({
     ...attrs,
   },
 });
+const PICTURE = { attachmentId: P1, attachmentSha256: HASH };
+const ARROW = { kind: "arrow", color: "red", from: { x: 0, y: 0 }, to: { x: 5000, y: 2500 } };
 const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
+  ["scale", image({ ...PICTURE, scale: { width: 2500, unit: "um" } })],
+  ["annotations", image({ ...PICTURE, annotations: [ARROW] })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
   ["widthPercent", table({ widthPercent: 60 })],
   ["rowHeights", table({ rowHeights: [24] })],
@@ -276,6 +280,11 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["wrap", image({ landscape: true, wrap: true })],
       ["chartSource", image({ chartSource: null })],
       ["chartSource", image({ chartSource: { ...CHART, kind: "area" } })],
+      ["scale", image({ ...PICTURE, scale: null })],
+      ["scale", image({ scale: { width: 2500, unit: "um" } })],
+      ["annotations", image({ ...PICTURE, annotations: [] })],
+      ["annotations", image({ annotations: [ARROW] })],
+      ["annotations[1]", image({ ...PICTURE, annotations: [ARROW, { ...ARROW, color: "x" }] })],
       ["columnWidths", table({ columnWidths: null })],
       ["columnWidths", table({ columnWidths: [100] })],
       ["columnWidths", table({ columnWidths: [100, 101] })],
@@ -305,6 +314,13 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       code: "unknown_field",
       path: "$[0].slice.content[0].attrs.chartSource.rows",
     });
+    const zoomed = { ...ARROW, to: { ...ARROW.to, z: 1 } };
+    expect(v5(insert([image({ ...PICTURE, annotations: [zoomed] })]))).toEqual({
+      ok: false,
+      code: "unknown_field",
+      path: "$[0].slice.content[0].attrs.annotations[0].to.z",
+    });
+    expect(refused(v5(insert([table({ annotations: [ARROW] })])))).toBe("unknown_field");
     expect(refused(v5(insert([table({ alt: "Graf" })])))).toBe("unknown_field");
     expect(refused(v5(insert([image({ columnWidths: [100] })])))).toBe("unknown_field");
     expect(refused(v5(insert([image({ rowHeights: [1] })])))).toBe("unknown_field");

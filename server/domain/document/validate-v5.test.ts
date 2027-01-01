@@ -102,7 +102,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-46)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-49)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -149,6 +149,9 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "FORMULA_MACRO_NAME_INVALID",
       "FORMULA_MACRO_ARGS_INVALID",
       "FORMULA_MACRO_BODY_INVALID",
+      "IMAGE_SCALE_INVALID",
+      "IMAGE_ANNOTATIONS_INVALID",
+      "IMAGE_ANNOTATION_INVALID",
     ]);
   });
 });
@@ -788,7 +791,143 @@ describe("the lines and the note of a table (§2.25, §2.26)", () => {
   });
 });
 
-describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.25, §2.26)", () => {
+const PICTURE = { attachmentId: Q, attachmentSha256: HASH };
+const pictured = (fields: object) => image({ ...PICTURE, ...fields });
+const SCALE = { width: 2500, unit: "um" };
+const START = { x: 0, y: 0 };
+const END = { x: 10_000, y: 10_000 };
+const ARROW = { kind: "arrow", color: "red", from: START, to: END };
+const FRAME = { x: 9900, y: 0, width: 100, height: 10_000 };
+/** One annotation of each kind. */
+const EACH: Readonly<Record<string, Record<string, unknown>>> = {
+  arrow: ARROW,
+  number: { kind: "number", color: "blue", at: START, value: 1 },
+  text: { kind: "text", color: "green", at: END, text: "Jezgra" },
+  dimension: { kind: "dimension", color: "grey", from: START, to: END, text: "12,5 mm" },
+  scaleBar: { kind: "scaleBar", color: "blue", at: START, length: 500 },
+  detail: { kind: "detail", color: "orange", source: FRAME, target: { ...FRAME, x: 0 } },
+};
+
+describe("the scale of an image (§2.28)", () => {
+  it("accepts every unit and both bounds of the width, on an image with a picture", () => {
+    for (const unit of ["nm", "um", "mm", "cm", "m", "km"]) {
+      for (const width of [1, 1_000_000_000]) accepts(doc(pictured({ scale: { width, unit } })));
+    }
+  });
+
+  it("refuses any other value, and a scale with no picture", () => {
+    const wrong: unknown[] = [
+      null,
+      1,
+      [],
+      {},
+      { width: 1 },
+      { unit: "mm" },
+      ...[0, -1, 1.5, "1", null, 1_000_000_001].map((width) => ({ ...SCALE, width })),
+      ...["MM", "µm", "in", "", null, "toString"].map((unit) => ({ ...SCALE, unit })),
+    ];
+    for (const scale of wrong) {
+      expect(errorsOf(doc(pictured({ scale })))).toEqual([
+        ["$.nodes[0].scale", "IMAGE_SCALE_INVALID"],
+      ]);
+    }
+    expect(errorsOf(doc(image({ scale: SCALE })))).toEqual([
+      ["$.nodes[0].scale", "IMAGE_SCALE_INVALID"],
+    ]);
+    expect(errorsOf(doc(pictured({ scale: { ...SCALE, height: 1 } })))).toEqual([
+      ["$.nodes[0].scale.height", "UNKNOWN_FIELD"],
+    ]);
+  });
+});
+
+describe("the annotations of an image (§2.29)", () => {
+  const itemErrors = (annotation: unknown) =>
+    errorsOf(doc(pictured({ scale: SCALE, annotations: [ARROW, annotation] })));
+  const AT = "$.nodes[0].annotations";
+
+  it("accepts each kind, all together in the order they were drawn, and up to 40", () => {
+    for (const annotation of Object.values(EACH)) {
+      accepts(doc(pictured({ scale: SCALE, annotations: [annotation] })));
+    }
+    accepts(doc(pictured({ scale: SCALE, annotations: Object.values(EACH).reverse() })));
+    accepts(doc(pictured({ annotations: Array(40).fill(ARROW) })));
+    accepts(doc(pictured({ annotations: [{ ...EACH.text, text: "č".repeat(120) }] })));
+    accepts(doc(pictured({ annotations: [{ ...EACH.dimension, text: "č".repeat(60) }] })));
+    accepts(doc(pictured({ annotations: [{ ...EACH.number, value: 99 }] })));
+    accepts(doc(pictured({ scale: SCALE, annotations: [{ ...EACH.scaleBar, length: 2500 }] })));
+  });
+
+  it("refuses what is not a list of 1 to 40, and a list on an image with no picture", () => {
+    for (const annotations of [null, {}, "arrow", [], Array(41).fill(ARROW)]) {
+      expect(errorsOf(doc(pictured({ annotations })))).toEqual([[AT, "IMAGE_ANNOTATIONS_INVALID"]]);
+    }
+    expect(errorsOf(doc(image({ annotations: [ARROW] })))).toEqual([
+      [AT, "IMAGE_ANNOTATIONS_INVALID"],
+    ]);
+  });
+
+  it("refuses a wrong annotation once, at its place in the list", () => {
+    const { arrow, number, text: label, dimension, scaleBar, detail } = EACH;
+    const wrong: unknown[] = [
+      null,
+      "arrow",
+      [],
+      {},
+      ...["line", "Arrow", "toString", null, 1].map((kind) => ({ ...ARROW, kind })),
+      ...Object.values(EACH).map((annotation) => ({ ...annotation, color: "#ff0000" })),
+      ...Object.values(EACH).flatMap((annotation) =>
+        Object.keys(annotation).map((gone) =>
+          Object.fromEntries(Object.entries(annotation).filter(([key]) => key !== gone)),
+        ),
+      ),
+      ...[-1, 10_001, 0.5, "1", null].flatMap((x) => [
+        { ...arrow, from: { x, y: 0 } },
+        { ...arrow, to: { x: 0, y: x } },
+        { ...number, at: { x, y: 0 } },
+      ]),
+      { ...arrow, to: START },
+      { ...dimension, to: START },
+      ...[0, 100, 1.5, "1"].map((value) => ({ ...number, value })),
+      ...["", " a", "a\nb", "č".repeat(121), 1].map((own) => ({ ...label, text: own })),
+      ...["", "a ", "č".repeat(61)].map((own) => ({ ...dimension, text: own })),
+      ...[0, 2501, 1.5].map((length) => ({ ...scaleBar, length })),
+      { ...detail, source: { ...FRAME, width: 99 } },
+      { ...detail, source: { ...FRAME, width: 101 } },
+      { ...detail, target: { ...FRAME, height: 99 } },
+      { ...detail, target: { ...FRAME, y: 1 } },
+    ];
+    for (const annotation of wrong) {
+      expect(itemErrors(annotation), JSON.stringify(annotation)).toEqual([
+        [`${AT}[1]`, "IMAGE_ANNOTATION_INVALID"],
+      ]);
+    }
+  });
+
+  it("refuses an unknown key of an annotation, of a place and of a frame", () => {
+    const { number, text: label, detail } = EACH;
+    for (const [annotation, key] of [
+      [{ ...label, value: 1 }, "value"],
+      [{ ...label, bold: true }, "bold"],
+      [{ ...number, at: { ...START, z: 0 } }, "at.z"],
+      [{ ...detail, source: { ...FRAME, zoom: 2 } }, "source.zoom"],
+    ] as const) {
+      expect(itemErrors(annotation)).toEqual([[`${AT}[1].${key}`, "UNKNOWN_FIELD"]]);
+    }
+  });
+
+  it("refuses a scale bar on an image with no scale or a wrong one", () => {
+    const annotations = [EACH.scaleBar];
+    expect(errorsOf(doc(pictured({ annotations })))).toEqual([
+      [`${AT}[0]`, "IMAGE_ANNOTATION_INVALID"],
+    ]);
+    expect(errorsOf(doc(pictured({ scale: 1, annotations })))).toEqual([
+      ["$.nodes[0].scale", "IMAGE_SCALE_INVALID"],
+      [`${AT}[0]`, "IMAGE_ANNOTATION_INVALID"],
+    ]);
+  });
+});
+
+describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.25, §2.26, §2.28, §2.29)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
@@ -801,14 +940,25 @@ describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.25,
     [table(1, { note: "Podaci su izmišljeni." }), "note"],
     [image({ wrap: true }), "wrap"],
     [image({ chartSource: chart }), "chartSource"],
+    [pictured({ scale: SCALE }), "scale"],
+    [pictured({ annotations: [ARROW] }), "annotations"],
   ];
 
   it("reports each bad field of one image", () => {
-    const bad = image({ align: "center", alt: "", wrap: true, chartSource: 1 });
+    const bad = image({
+      align: "center",
+      alt: "",
+      wrap: true,
+      chartSource: 1,
+      scale: 1,
+      annotations: 1,
+    });
     expect(errorsOf(doc(bad))).toEqual([
       ["$.nodes[0].alt", "IMAGE_ALT_INVALID"],
       ["$.nodes[0].wrap", "IMAGE_WRAP_INVALID"],
       ["$.nodes[0].chartSource", "IMAGE_CHART_SOURCE_INVALID"],
+      ["$.nodes[0].scale", "IMAGE_SCALE_INVALID"],
+      ["$.nodes[0].annotations", "IMAGE_ANNOTATIONS_INVALID"],
     ]);
   });
 
@@ -817,6 +967,8 @@ describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.25,
       [table(1, { alt: "Graf" }), "alt"],
       [table(1, { wrap: true }), "wrap"],
       [table(1, { chartSource: chart }), "chartSource"],
+      [table(1, { scale: SCALE }), "scale"],
+      [table(1, { annotations: [ARROW] }), "annotations"],
       [image({ columnWidths: [100] }), "columnWidths"],
       [paragraph({ alt: "Graf" }), "alt"],
     ] as const) {
@@ -856,6 +1008,12 @@ describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.25,
     expect(second!.columnWidths).not.toBe(
       (input.nodes[1] as { columnWidths: object }).columnWidths,
     );
+    const given = pictured({ scale: { ...SCALE }, annotations: [structuredClone(ARROW)] });
+    const copied = validateDocumentV5(doc(given));
+    if (!copied.ok) throw new Error("refused");
+    const own = copied.doc.nodes[0] as unknown as typeof given & { annotations: [typeof ARROW] };
+    expect(own.annotations[0].from).not.toBe((given as typeof own).annotations[0].from);
+    expect(own).toEqual(given);
   });
 });
 

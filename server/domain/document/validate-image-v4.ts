@@ -1,7 +1,8 @@
 /**
  * The image and the cover of document v4 (docs/contracts/document-schema-v4.md
- * §5.2 and §7) and of v5, whose image adds `alt`, `wrap` and `chartSource`
- * (document-schema-v5.md §2.4, §2.6 and §2.7), for `validateRichDocument`.
+ * §5.2 and §7) and of v5, whose image adds `alt`, `wrap`, `chartSource`,
+ * `scale` and `annotations` (document-schema-v5.md §2.4, §2.6, §2.7, §2.28 and
+ * §2.29), for `validateRichDocument`.
  * Same rules as the table: nothing is repaired, and a valid value is copied
  * from known fields only.
  */
@@ -12,6 +13,7 @@ import {
   COVER_FIELD_MAX,
   DOCUMENT_SCHEMA_VERSION_V5,
   IMAGE_ALIGNS,
+  IMAGE_ANNOTATION_FIELDS,
   MAX_IMAGE_ALT_CODE_POINTS,
   isCrossReferenceTarget,
   isSourceId,
@@ -24,6 +26,7 @@ import {
   type NodeId,
   type RichSchemaVersion,
 } from "./schema.ts";
+import { validateImageAnnotations } from "./validate-image-annotations-v5.ts";
 import { checkUnknownFields } from "./validate-sources.ts";
 import type { ValidationError } from "./validate.ts";
 import { figureTexts, flag, isInteger, tidy, type Raw } from "./validate-table-v4.ts";
@@ -40,7 +43,13 @@ export const IMAGE_FIELDS = new Set([
   "title",
   "source",
 ]);
-export const IMAGE_FIELDS_V5 = new Set([...IMAGE_FIELDS, "alt", "wrap", "chartSource"]);
+export const IMAGE_FIELDS_V5 = new Set([
+  ...IMAGE_FIELDS,
+  "alt",
+  "wrap",
+  "chartSource",
+  ...IMAGE_ANNOTATION_FIELDS,
+]);
 const CHART_SOURCE_FIELDS = new Set(["kind", "tableId", "tableSha256"]);
 const COVER_FIELDS = new Set(Object.keys(COVER_FIELD_MAX));
 const CROP_SIDES = ["bottom", "left", "right", "top"] as const;
@@ -96,12 +105,12 @@ export function validateImage(
   };
 }
 
-/** v5 §2.4, §2.6 and §2.7; an absent or invalid field is left out. */
+/** v5 §2.4, §2.6, §2.7, §2.28 and §2.29; an absent or invalid field is left out. */
 function imageFieldsV5(
   raw: Raw,
   path: string,
   errors: ValidationError[],
-): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource"> {
+): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource" | "scale" | "annotations"> {
   const alt = tidy(raw, "alt", path, MAX_IMAGE_ALT_CODE_POINTS, "IMAGE_ALT_INVALID", errors);
   // Text runs beside the image, on the side `align` leaves free: a centred
   // image leaves none, and one on a landscape page stands alone.
@@ -116,6 +125,7 @@ function imageFieldsV5(
     ...alt,
     ...(hasWrap ? { wrap: true } : {}),
     ...(chartSource ? { chartSource } : {}),
+    ...validateImageAnnotations(raw, path, errors),
   };
 }
 

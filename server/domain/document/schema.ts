@@ -1149,10 +1149,50 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  */
 export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
 
+/** The units of an image's `scale` (v5 §2.28), and its greatest width in thousandths of one. */
+export const IMAGE_SCALE_UNITS = ["nm", "um", "mm", "cm", "m", "km"] as const;
+export const MAX_IMAGE_SCALE_WIDTH = 1_000_000_000;
+/** What may stand on an image (v5 §2.29). Every place on it is in parts of this unit of the whole, uncropped picture. */
+export const IMAGE_ANNOTATION_KINDS = [
+  "arrow",
+  "number",
+  "text",
+  "dimension",
+  "scaleBar",
+  "detail",
+] as const;
+export const IMAGE_ANNOTATION_UNIT = 10_000;
+export const MAX_IMAGE_ANNOTATIONS = 40;
+export const MAX_IMAGE_ANNOTATION_NUMBER = 99;
+export const MAX_IMAGE_ANNOTATION_TEXT_CODE_POINTS = 120;
+export const MAX_IMAGE_DIMENSION_TEXT_CODE_POINTS = 60;
+/** The least width and height of either frame of a `detail`, in the same unit. */
+export const MIN_IMAGE_DETAIL_SIDE = 100;
+/** The true width of the whole picture, in thousandths of `unit`. */
+export type ImageScale = { width: number; unit: (typeof IMAGE_SCALE_UNITS)[number] };
+export type ImagePoint = { x: number; y: number };
+export type ImageFrame = ImagePoint & { width: number; height: number };
+/** `length` of a `scaleBar` is in thousandths of the unit of `scale`. */
+export type ImageAnnotation = { color: DocumentColor } & (
+  | { kind: "arrow"; from: ImagePoint; to: ImagePoint }
+  | { kind: "number"; at: ImagePoint; value: number }
+  | { kind: "text"; at: ImagePoint; text: string }
+  | { kind: "dimension"; from: ImagePoint; to: ImagePoint; text: string }
+  | { kind: "scaleBar"; at: ImagePoint; length: number }
+  | { kind: "detail"; source: ImageFrame; target: ImageFrame }
+);
+export const IMAGE_ANNOTATION_FIELDS = ["annotations", "scale"] as const;
+
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
-/** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
-export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
+/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource`, `scale` and `annotations` (§2.4, §2.6, §2.7, §2.28, §2.29). */
+export type ImageNodeV5 = ImageNode & {
+  alt?: string;
+  wrap?: true;
+  chartSource?: ChartSource;
+  scale?: ImageScale;
+  annotations?: ImageAnnotation[];
+};
 
 /** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */
 export const UNDERLINE_STYLES = ["single", "double", "dotted", "dashed", "wavy"] as const;

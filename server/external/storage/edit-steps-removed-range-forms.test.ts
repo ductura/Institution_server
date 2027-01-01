@@ -31,6 +31,7 @@ const FOOTNOTE: Group = [["footnote"], ["content"]];
 const LEVEL: Group = [["bulletItem", "orderedItem"], ["level"]];
 const ALT: Group = [["image"], ["alt"]];
 const SIDE: Group = [["image"], ["chartSource", "wrap"]];
+const ANNOTATED: Group = [["image"], ["annotations", "scale"]];
 const WIDTHS: Group = [["table"], ["columnWidths"]];
 const LOOK: Group = [["table"], ["align", "columnAligns", "rowHeights", "widthPercent"]];
 const CITATION: Group = [
@@ -49,40 +50,68 @@ const NEWEST: Group[] = [
   [["heading"], ["section"]],
   [["bulletItem"], ["checked", "marker"]],
 ];
+/** What each client's schema of v5 lacked beside the annotations of an image, in the order the forms are tried. */
+const WITHOUT_ANNOTATIONS: Group[][] = [
+  [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, ...NEWEST, PURPOSE, NOTE],
+  [...NEWEST, PURPOSE, NOTE],
+  [FOOTNOTE, PURPOSE, NOTE],
+  [PURPOSE, NOTE],
+  [FOOTNOTE, LAYOUT, ...NEWEST, NOTE],
+  [LAYOUT, ...NEWEST, NOTE],
+  [FOOTNOTE, ...NEWEST, NOTE],
+  [...NEWEST, NOTE],
+  [FOOTNOTE, NOTE],
+  [NOTE],
+  [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE],
+  [LAYOUT, ...NEWEST, PURPOSE],
+  [FOOTNOTE, LAYOUT, ...NEWEST],
+  [LAYOUT, ...NEWEST],
+  [FOOTNOTE, ...NEWEST, PURPOSE],
+  [...NEWEST, PURPOSE],
+  [FOOTNOTE, ...NEWEST],
+  [...NEWEST],
+  [FOOTNOTE, PURPOSE],
+  [PURPOSE],
+  [FOOTNOTE],
+  [],
+];
 /** What each client's schema lacked, in the order the forms are tried. */
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CELLS, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [...LIST, LAYOUT, ...NEWEST, PURPOSE, NOTE],
+    ...WITHOUT_ANNOTATIONS.map((lacked) => [...lacked, ANNOTATED]),
     [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
     [LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, ...NEWEST, PURPOSE, NOTE],
-    [...NEWEST, PURPOSE, NOTE],
-    [FOOTNOTE, PURPOSE, NOTE],
-    [PURPOSE, NOTE],
     [FOOTNOTE, LAYOUT, ...NEWEST, NOTE],
     [LAYOUT, ...NEWEST, NOTE],
+    [FOOTNOTE, ...NEWEST, PURPOSE, NOTE],
+    [...NEWEST, PURPOSE, NOTE],
     [FOOTNOTE, ...NEWEST, NOTE],
     [...NEWEST, NOTE],
+    [FOOTNOTE, PURPOSE, NOTE],
+    [PURPOSE, NOTE],
     [FOOTNOTE, NOTE],
     [NOTE],
     [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE],
@@ -102,7 +131,7 @@ const absent = (...fields: string[]): Attrs =>
   Object.fromEntries(fields.map((field) => [field, null]));
 const fieldsOf = (type: string) =>
   absent(
-    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, NOTE, LOOK, WIDTHS, SIDE, ALT].flatMap(
+    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, NOTE, LOOK, WIDTHS, SIDE, ALT, ANNOTATED].flatMap(
       ([types, fields]) => (types.includes(type) ? fields : []),
     ),
   );
@@ -171,7 +200,7 @@ const RANGES: [string, 4 | 5, string, number][] = [
     "every group",
     5,
     canonical(paragraph(text("č\u0000"), footnote(), citation()), image(), table()),
-    19,
+    27,
   ],
   [
     "nodes in a box",
@@ -268,7 +297,7 @@ const RANGES: [string, 4 | 5, string, number][] = [
       image(),
       table(),
     ),
-    27,
+    43,
   ],
   [
     "v4",
@@ -295,7 +324,7 @@ describe("the forms of a removed range signed by an older schema", () => {
       ]).flat(),
     );
     written.length = 0;
-    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(19);
+    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(27);
     expect(written.length).toBeLessThan(2 * range.length);
   });
 });

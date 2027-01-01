@@ -11,6 +11,7 @@ import {
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V5_JCS,
   REVISION_ZERO_V5_SHA256,
+  IMAGE_ANNOTATION_FIELDS,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
@@ -540,6 +541,8 @@ const TABLE = {
 };
 const CHART = { kind: "bar", tableId: A2, tableSha256: "0123456789abcdef".repeat(4) };
 type Atom = Record<string, unknown> & { type: string };
+const PICTURE: Atom = { ...IMAGE, attachmentId: A2, attachmentSha256: CHART.tableSha256 };
+const ARROW = { kind: "arrow", color: "red", from: { x: 0, y: 0 }, to: { x: 5000, y: 2500 } };
 /** Field, the atom without it, its value, another value. */
 const FIELDS: [string, Atom, unknown, unknown][] = [
   ["alt", IMAGE, "Stupčasti grafikon po gradovima", "Drugi opis"],
@@ -559,6 +562,8 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
   ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
+  ["scale", PICTURE, { width: 2500, unit: "um" }, { width: 12_000, unit: "mm" }],
+  ["annotations", PICTURE, [ARROW], [ARROW, { ...ARROW, color: "blue" }]],
 ];
 
 /** The canonical document v5 of a paragraph and these atoms. */
@@ -615,8 +620,16 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
   },
-  "the schema with every field": {
+  "the schema with the annotations of an image": {
+    image: ["alt", "chartSource", "wrap", ...IMAGE_ANNOTATION_FIELDS],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
+  "the schema with the note of a table": {
     image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+  },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap", ...IMAGE_ANNOTATION_FIELDS],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
   },
 };

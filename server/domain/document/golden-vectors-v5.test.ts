@@ -10,6 +10,8 @@ import {
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
   MARK_V5_ORDER,
+  IMAGE_ANNOTATION_FIELDS,
+  IMAGE_ANNOTATION_KINDS,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
@@ -115,12 +117,14 @@ describe("golden vectors of document v5", () => {
       "columnWidths",
       "wrap",
       "chartSource",
+      ...IMAGE_ANNOTATION_FIELDS,
       ...TABLE_LOOK_FIELDS,
       ...TABLE_CELL_ALIGN_FIELDS,
       ...TABLE_NOTE_FIELDS,
     ]) {
       expect(text).toContain(`"${field}":`);
     }
+    for (const kind of IMAGE_ANNOTATION_KINDS) expect(text).toContain(`"kind":"${kind}"`);
     // The marks and the layout (§3, §2.18).
     for (const mark of MARK_V5_ORDER) expect(text).toContain(`"${mark}"`);
     for (const color of DOCUMENT_COLORS) expect(text).toContain(`"color":"${color}"`);
