@@ -22,7 +22,10 @@ import {
   definitionStylesXml,
   formatProps,
   inches,
+  RULE_PARENT,
+  ruleStyleXml,
   runFormatProps,
+  tabStopsXml,
   underlineProps,
 } from "./odt-format.ts";
 import { tableFitOf } from "./table-fit.ts";
@@ -238,20 +241,26 @@ type ParagraphOptions = {
   /** The paragraph turns off the page break of its style, unless it starts a page anyway. */
   readonly noBreak?: boolean;
   readonly props?: string;
+  /** `style:tab-stops`, the one property of a paragraph that is an element. */
+  readonly tabs?: string;
   readonly parent?: string;
 };
 
+/** The end of an open tag: with its content, or with none as `/>`. */
+const closed = (name: string, inner: string): string =>
+  inner === "" ? "/>" : `>${inner}</${name}>`;
+
 function paragraphStyle(ctx: Context, o: ParagraphOptions): string | undefined {
-  const { master, breakBefore, noBreak, parent } = o;
+  const { master, breakBefore, noBreak, parent, tabs = "" } = o;
   const auto = noBreak && !breakBefore && master === undefined ? ' fo:break-before="auto"' : "";
   const props = auto === "" ? o.props : auto + (o.props ?? "");
-  if (master === undefined && !breakBefore && props === undefined) return parent;
-  const key = JSON.stringify([parent ?? "", master ?? "", breakBefore ?? false, props ?? ""]);
+  if (master === undefined && !breakBefore && props === undefined && tabs === "") return parent;
+  const key = JSON.stringify([parent ?? "", master ?? "", breakBefore ?? false, props ?? "", tabs]);
   return ctx.paragraphs.get(
     key,
     (name) =>
       `<style:style style:name="${name}" style:family="paragraph"${parent ? ` style:parent-style-name="${parent}"` : ""}${master ? ` style:master-page-name="${master}"` : ""}>` +
-      `<style:paragraph-properties${breakBefore ? ' fo:break-before="page"' : ""}${props ?? ""}/></style:style>`,
+      `<style:paragraph-properties${breakBefore ? ' fo:break-before="page"' : ""}${props ?? ""}${closed("style:paragraph-properties", tabs)}</style:style>`,
   );
 }
 
@@ -267,8 +276,15 @@ function layoutProps(layout: Layout = {}): ParagraphOptions {
   const props =
     formatProps(format, left === undefined ? {} : { left }, style?.layout.format?.border) +
     (align !== undefined ? ` fo:text-align="${TEXT_ALIGN[align]}"` : "");
+  const own = style?.layout.format?.tabStops;
+  // The positions count from the indent, so an indent of its own writes the stops of its style anew.
+  const tabs = tabStopsXml(
+    format?.tabStops ?? (left === undefined ? undefined : own),
+    left ?? (definition === "description" ? DESCRIPTION_LEFT : 360 * (style?.layout.indent ?? 0)),
+  );
   return {
     ...(props === "" ? {} : { props }),
+    ...(tabs === "" ? {} : { tabs }),
     ...(definition ? { parent: DEFINITION_PARENTS[definition] } : {}),
     ...(style ? { parent: style.key } : {}),
     // Only a style of the student can have a break this paragraph turns off.
@@ -611,12 +627,14 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
         ...lead,
         ...pageBreak(b.format),
         props: formatProps(b.format, { left: 567 + 360 * b.level, first: -283 }),
+        tabs: tabStopsXml(b.format?.tabStops, 567 + 360 * b.level),
       });
     case "quote":
       return para(ctx, runs(ctx, b.runs), {
         ...lead,
         ...pageBreak(b.format),
         props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"${formatProps(b.format)}`,
+        tabs: tabStopsXml(b.format?.tabStops, 709),
       });
     case "music":
       return (
@@ -657,6 +675,8 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       );
     case "pageBreak":
       return para(ctx, "", { breakBefore: true });
+    case "horizontalRule":
+      return para(ctx, "", { ...lead, parent: RULE_PARENT });
     case "table":
     case "image":
     case "imageGroup":
@@ -708,10 +728,10 @@ function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
 const ownStylesXml = (styles: readonly ExportStyle[] = []): string =>
   styles
     .map(({ key, name, layout, run }) => {
-      const { props = "", breakBefore } = layoutProps(layout);
+      const { props = "", breakBefore, tabs = "" } = layoutProps(layout);
       const paragraph = `${breakBefore ? ' fo:break-before="page"' : ""}${props}`;
       const text = textProps(run);
-      return `<style:style style:name="${key}" style:display-name="${xmlEscape(name)}" style:family="paragraph" style:parent-style-name="Standard">${paragraph ? `<style:paragraph-properties${paragraph}/>` : ""}${text ? `<style:text-properties${text}/>` : ""}</style:style>`;
+      return `<style:style style:name="${key}" style:display-name="${xmlEscape(name)}" style:family="paragraph" style:parent-style-name="Standard">${paragraph || tabs ? `<style:paragraph-properties${paragraph}${closed("style:paragraph-properties", tabs)}` : ""}${text ? `<style:text-properties${text}/>` : ""}</style:style>`;
     })
     .join("");
 
@@ -877,7 +897,14 @@ export function renderOdt(
     ["meta.xml", enc.encode(meta)],
     [
       "styles.xml",
-      enc.encode(stylesXml(page, definitionStylesXml(model.blocks) + ownStylesXml(model.styles))),
+      enc.encode(
+        stylesXml(
+          page,
+          definitionStylesXml(model.blocks) +
+            ruleStyleXml(model.blocks) +
+            ownStylesXml(model.styles),
+        ),
+      ),
     ],
     ["content.xml", enc.encode(content)],
     ...media.map((m): [string, Uint8Array] => [`Pictures/${m.name}`, m.bytes]),

@@ -19,6 +19,8 @@ import {
   definitionStyles,
   formatOnly,
   ownStyles,
+  RULE_STYLE,
+  ruleStyle,
   paragraphProperties,
   runFormat,
   underlineOf,
@@ -295,6 +297,8 @@ function block(
       const tab = "<w:r><w:tab/></w:r>";
       return `<w:p><w:pPr>${tabs}</w:pPr>${tab}${omml}${tab}${number}</w:p>`;
     }
+    case "horizontalRule":
+      return `<w:p><w:pPr><w:pStyle w:val="${RULE_STYLE}"/></w:pPr></w:p>`;
     case "pageBreak":
       return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     case "table":
@@ -608,7 +612,7 @@ export function renderDocx(
     : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${styled ? '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' : ""}${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) + ownStyles(model.styles) : ""}</w:styles>`;
+  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) + ruleStyle(mainBody) + ownStyles(model.styles) : ""}</w:styles>`;
   const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${comments.rels}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}${sectionRels}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")

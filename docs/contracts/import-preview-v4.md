@@ -126,7 +126,7 @@ Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boj
 
 ## Komentari iz Worda: `comments` i `commentsUnread` (ED-POB-36-SRV)
 
-Od ugovora API-ja 1.594.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima sedam ruta: `work.imports.post`, `work.imports.review.post`, `work.imports.preview-lists.post`, `work.imports.review-full.post`, `work.imports.preview-full.post`, `work.imports.review-cited.post` i `work.imports.preview-cited.post`. Druge rute ih nemaju, a svih sedam otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
+Od ugovora API-ja 1.594.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima devet ruta: `work.imports.post`, `work.imports.review.post`, `work.imports.preview-lists.post`, `work.imports.review-full.post`, `work.imports.preview-full.post`, `work.imports.review-cited.post`, `work.imports.preview-cited.post`, `work.imports.review-file.post` i `work.imports.preview-file.post`. Druge rute ih nemaju, a svih devet otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
 
 - `comments: [{ nodeId, quote, text, shortened }]`: najviše 200, redom kojim stoje u tekstu; oni bez mjesta su na kraju.
   - `nodeId` je id bloka iz `content` **istog** odgovora u kojem komentar počinje (za ćeliju tablice id tablice; u dokumentu v2, gdje tablica postaje odlomke, id odlomka). `null` je za komentar koji ne stoji ni u jednom bloku, npr. u zaglavlju ili fusnoti. Komentar u praznom odlomku pripada sljedećem bloku.
@@ -150,3 +150,12 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 - **Kad ostaje tekst.** Navod koji se ne može prenijeti cijel ostaje tekst kakav se vidi u Wordu i broji se u `omitted` kao `field`: neispravan ili prevelik zapis, vrsta izvora koju dokument v5 nema, oznaka mjesta koja nije stranica, poglavlje, članak, stavak ili točka, samo ime autora, autor u rečenici („Šumić (2019) tvrdi”), navod koji je student ručno promijenio, te navod čiji zapis ne sadrži izvorni tekst, pa se ne može znati je li mijenjan. Isto vrijedi za navod u naslovu, ćeliji tablice i fusnoti te za popis literature.
 - **Isti izvor.** Zapisi se spajaju samo kad je sigurno da su isti: po adresi u Zoteru ili Mendeleyu, po DOI-ju uz isti naslov, ili kad se ne razlikuju ni u čemu. Dva zapisa s istim naslovom, godinom i autorom inače ostaju dva izvora (npr. 2019a i 2019b), pa se isto djelo iz dva programa bez DOI-ja može pojaviti dvaput.
 - **Id izvora** ovisi samo o radu i zapisu, pa ista datoteka daje iste id-ove. Poslužitelj u pregledu ne sprema izvore. Prije nego što sadržaj uđe u rad, WEB ih upisuje putem `student.work-source-records.put`; ponovljen upis istog id-a ne stvara drugi izvor. Izvor koji u popisu rada već postoji pod istim id-om WEB ne prepisuje, jer ga je student možda ispravio.
+
+## Pregledi s redcima, tabulatorima i crtom: `work.imports.review-file.post` i `work.imports.preview-file.post` (ED-POB-101-SRV, ED-POB-121-SRV)
+
+`POST /api/v1/works/{documentId}/imports/review-file` i `.../imports/preview-file` su kao `review-cited` i `preview-cited` (isti ulaz, vrata, granice, greške i polja), ali `content` nosi još troje iz [document-schema-v5](document-schema-v5.md). Starije rute ostaju nepromijenjene.
+
+- **Prijelom retka** (`w:br`, `w:cr`) u odlomku, naslovu, stavci popisa i citatu je `hardBreak` (§2.23). Prijelom stranice i stupca i dalje je razmak i broji se kao `pageBreak`, a prijelom retka u ćeliji i fusnoti kao `lineBreak`.
+- **Tabulator** je `\t` u tekstu, a njegova mjesta `layout.tabStops` (§2.18), iz odlomka i iz stila. Mjesto izvan granica ugovora, okomita crta (`bar`) i sve iza dvadesetog mjesta se izostavlja.
+- **Vodoravna crta** je `horizontalRule` (§2.35): prazan odlomak sa stilom „Horizontal Line” ili crta koju Word nacrta nakon tri crtice (`o:hr`).
+- **Redoslijed za WEB**: rute zvati tek kad editor ta tri oblika prima i čuva; do tada ostati na `review-cited` i `preview-cited`.

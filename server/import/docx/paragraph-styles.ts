@@ -13,6 +13,8 @@ import {
   MARK_V5_ORDER,
   MAX_PARAGRAPH_INDENT,
   MAX_PARAGRAPH_STYLES,
+  MAX_TAB_STOPS,
+  TAB_STOP_POSITION_BOUNDS,
   markV5Type,
   newNodeId,
   validateParagraphStyles,
@@ -22,6 +24,7 @@ import {
   type ParagraphAlignment,
   type ParagraphIndent,
   type ParagraphStyle,
+  type TabStop,
 } from "../../domain/index.ts";
 import { childW, toggle, valOf, W_NS } from "./convert.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
@@ -35,7 +38,11 @@ export type OwnLook = {
 };
 
 /** The custom styles the export writes for itself, not for the student. */
-const EXPORT_STYLES: ReadonlySet<string> = new Set(["DefinitionTerm", "DefinitionDescription"]);
+const EXPORT_STYLES: ReadonlySet<string> = new Set([
+  "DefinitionTerm",
+  "DefinitionDescription",
+  "HorizontalLine",
+]);
 const WRITTEN_FOR_WORK = /^OwnStyle[1-9][0-9]*$/u;
 const INDENT_TWIPS = 360;
 const MAX_PARENTS = 10;
@@ -90,8 +97,53 @@ function borderOf(pPr: XmlElement): BlockLayout["border"] {
   };
 }
 
+const TAB_ALIGNMENTS: ReadonlyMap<string, TabStop["align"]> = new Map([
+  ["left", "left"],
+  ["start", "left"],
+  ["center", "center"],
+  ["right", "right"],
+  ["end", "right"],
+  ["decimal", "decimal"],
+]);
+const TAB_LEADERS: ReadonlyMap<string, NonNullable<TabStop["leader"]>> = new Map([
+  ["dot", "dots"],
+  ["middleDot", "dots"],
+  ["hyphen", "dashes"],
+  ["underscore", "line"],
+  ["heavy", "line"],
+]);
+
+/** What a w:tabs says of each position: its stop, or null where it clears one of the style. */
+type Tabs = ReadonlyMap<number, TabStop | null>;
+
+function tabsOf(pPr: XmlElement | undefined): Tabs {
+  const tabs = new Map<number, TabStop | null>();
+  const list = pPr === undefined ? undefined : childW(pPr, "tabs");
+  for (const tab of list === undefined ? [] : elementsOf(list)) {
+    const position = numberOf(tab, "pos");
+    if (position === undefined || !within(position, TAB_STOP_POSITION_BOUNDS)) continue;
+    const align = TAB_ALIGNMENTS.get(valOf(tab) ?? "");
+    const leader = TAB_LEADERS.get(attributeOf(tab, W_NS, "leader") ?? "");
+    if (align !== undefined) tabs.set(position, { position, align, ...(leader ? { leader } : {}) });
+    else if (valOf(tab) === "clear") tabs.set(position, null);
+  }
+  return tabs;
+}
+
+/** The stops left to right, the nearest `MAX_TAB_STOPS` of them; undefined without one. */
+function stopsOf(tabs: Tabs): TabStop[] | undefined {
+  const stops = [...tabs.values()]
+    .flatMap((stop) => stop ?? [])
+    .sort((a, b) => a.position - b.position)
+    .slice(0, MAX_TAB_STOPS);
+  return stops.length === 0 ? undefined : stops;
+}
+
+/** The stops of the style a paragraph has, which its own add to; undefined: tab stops are not read. */
+export type StylesStops = readonly TabStop[] | undefined;
+
 /** Alignment, indent and layout of one w:pPr, as the export writes them. */
-export function paragraphLookOf(pPr: XmlElement | undefined): OwnLook {
+export function paragraphLookOf(pPr: XmlElement | undefined, stops?: StylesStops): OwnLook {
   if (pPr === undefined) return {};
   const layout: Record<string, unknown> = {};
   const flag = (key: string, name: string) => {
@@ -127,6 +179,11 @@ export function paragraphLookOf(pPr: XmlElement | undefined): OwnLook {
     "fill",
   );
   if (fill !== undefined) layout.shading = fill;
+  if (stops !== undefined && childW(pPr, "tabs") !== undefined) {
+    const under = stops.map((stop) => [stop.position, stop] as const);
+    const own = stopsOf(new Map([...under, ...tabsOf(pPr)]));
+    if (own !== undefined) layout.tabStops = own;
+  }
 
   const align = ALIGNMENTS.get(valOf(childW(pPr, "jc")) ?? "");
   const left = numberOf(ind, "left") ?? numberOf(ind, "start");
@@ -189,6 +246,7 @@ type Parsed = {
   readonly align: ParagraphAlignment | undefined;
   readonly indent: ParagraphIndent | undefined;
   readonly layout: Record<string, unknown>;
+  readonly tabs: Tabs;
 };
 
 function parse(element: XmlElement): Parsed {
@@ -207,6 +265,7 @@ function parse(element: XmlElement): Parsed {
       ...(off("pBdr", layout?.border) ? { border: null } : {}),
       ...(off("shd", layout?.shading) ? { shading: null } : {}),
     },
+    tabs: tabsOf(pPr),
   };
 }
 
@@ -224,12 +283,13 @@ function runCancels(rPr: XmlElement | undefined, look: OwnLook): boolean {
  */
 export function cancelsStyle(paragraph: XmlElement, look: OwnLook): boolean {
   const pPr = childW(paragraph, "pPr");
-  const direct = paragraphLookOf(pPr).layout;
+  const direct = paragraphLookOf(pPr, look.layout?.tabStops).layout;
   const taken = (name: string, set: unknown, kept: unknown) =>
     set !== undefined && kept === undefined && pPr !== undefined && childW(pPr, name) !== undefined;
   if (
     taken("pBdr", look.layout?.border, direct?.border) ||
-    taken("shd", look.layout?.shading, direct?.shading)
+    taken("shd", look.layout?.shading, direct?.shading) ||
+    taken("tabs", look.layout?.tabStops, direct?.tabStops)
   )
     return true;
   const within = (element: XmlElement): boolean =>
@@ -250,7 +310,12 @@ const isOn = (value: string | undefined) =>
 
 export type OwnStyles = ReturnType<typeof createOwnStyles>;
 
-export function createOwnStyles(root: XmlElement | null, uuid: (() => string) | undefined) {
+export function createOwnStyles(
+  root: XmlElement | null,
+  uuid: (() => string) | undefined,
+  /** Also the tab stops of a style. */
+  withTabs = false,
+) {
   const custom = new Map<string, XmlElement>();
   for (const style of root === null ? [] : elementsOf(root)) {
     const id = attributeOf(style, W_NS, "styleId");
@@ -281,6 +346,7 @@ export function createOwnStyles(root: XmlElement | null, uuid: (() => string) | 
     let align: ParagraphAlignment | undefined;
     let indent: ParagraphIndent | undefined;
     let layout: Record<string, unknown> = {};
+    let tabs: Tabs = new Map();
     const seen = new Set<string>();
     let at: string | undefined = id;
     while (at !== undefined && seen.size < MAX_PARENTS && !seen.has(at)) {
@@ -290,11 +356,14 @@ export function createOwnStyles(root: XmlElement | null, uuid: (() => string) | 
       // The nearer style wins, property by property, also when it takes one away.
       marks = { ...part.marks, ...marks };
       layout = { ...part.layout, ...layout };
+      tabs = new Map([...part.tabs, ...tabs]);
       align ??= part.align;
       indent ??= part.indent;
       at = part.basedOn;
     }
     const list = listOf(marks);
+    const stops = withTabs ? stopsOf(tabs) : undefined;
+    if (stops !== undefined) layout.tabStops = stops;
     const set = Object.entries(layout).filter(([, value]) => value !== null);
     const look: OwnLook = {
       ...(align === undefined ? {} : { align }),

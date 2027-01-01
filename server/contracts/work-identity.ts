@@ -115,6 +115,8 @@ export const WORK_IDENTITY = {
     "work.imports.review-full.post",
     "work.imports.preview-cited.post",
     "work.imports.review-cited.post",
+    "work.imports.preview-file.post",
+    "work.imports.review-file.post",
     "work.imports.studio.get",
     "work.imports.studio.post",
     "work.input-rhythm.delete",

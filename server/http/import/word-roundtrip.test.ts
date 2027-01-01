@@ -59,7 +59,7 @@ function without(node: object): Record<string, unknown> {
 }
 
 /** The nodes of a new import of the exported work, without ids and the `imported` mark. */
-function imported(nodes: unknown[], lists = true) {
+function imported(nodes: unknown[], lists = true, lines = false) {
   const work = { schemaVersion: 5, sources: [], nodes };
   const model = buildExportModel(
     work as unknown as Parameters<typeof buildExportModel>[0],
@@ -67,7 +67,18 @@ function imported(nodes: unknown[], lists = true) {
     { kind: "legacy" },
   );
   const bytes = renderDocx(model, COVER, A4_PAGE);
-  const result = readDocxV4(bytes, IMPORT_READ_LIMITS, undefined, undefined, false, lists, !lists);
+  const result = readDocxV4(
+    bytes,
+    IMPORT_READ_LIMITS,
+    undefined,
+    undefined,
+    false,
+    lists,
+    !lists,
+    undefined,
+    undefined,
+    lines,
+  );
   if (!result.ok) throw new Error(result.code);
   return {
     omitted: result.formattingOmitted,
@@ -278,4 +289,23 @@ describe("export with comments, then import (ED-POB-58-SRV, ED-POB-36-SRV)", () 
       ],
     });
   });
+});
+
+it("export, then import: line breaks, tabs, tab stops and a horizontal rule stay", () => {
+  const tabStops = [
+    { align: "center", position: 4536 },
+    { align: "decimal", leader: "dashes", position: 6000 },
+    { align: "right", leader: "dots", position: 9072 },
+  ];
+  const nodes = [
+    paragraph(1, [t("Uvod\t3"), { type: "hardBreak" }, t("Zaključak\t9")], {
+      layout: { tabStops },
+    }),
+    { type: "horizontalRule", id: id(2) },
+    paragraph(3, [t("Kraj")]),
+  ];
+  const read = imported(nodes, true, true);
+  expect(last(read, 3)).toEqual(nodes.map(without));
+  // Only the page break after the cover is left out.
+  expect(read.omitted).toEqual([{ kind: "pageBreak", count: 1 }]);
 });

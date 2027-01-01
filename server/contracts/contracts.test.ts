@@ -786,6 +786,8 @@ describe("route inventory", () => {
       "work.imports.preview-full.post: app/api/works/[documentId]/imports/preview-full/route.ts is not in the inventory",
       "work.imports.review-cited.post: app/api/works/[documentId]/imports/review-cited/route.ts is not in the inventory",
       "work.imports.preview-cited.post: app/api/works/[documentId]/imports/preview-cited/route.ts is not in the inventory",
+      "work.imports.review-file.post: app/api/works/[documentId]/imports/review-file/route.ts is not in the inventory",
+      "work.imports.preview-file.post: app/api/works/[documentId]/imports/preview-file/route.ts is not in the inventory",
       "work.milestone-versions.post: app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts is not in the inventory",
       "work.milestone-versions.confirm.post: app/api/works/[documentId]/milestones/[milestoneId]/versions/[versionId]/confirm/route.ts is not in the inventory",
       "work.milestone-versions.share.post: app/api/works/[documentId]/milestones/[milestoneId]/versions/[versionId]/share/route.ts is not in the inventory",

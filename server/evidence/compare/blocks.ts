@@ -181,6 +181,7 @@ function plainBlockOf(value: unknown): CompareBlock | null {
       return block;
     }
     case "pageBreak":
+    case "horizontalRule":
       return linesOf();
     default:
       return null;

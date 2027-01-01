@@ -1331,7 +1331,7 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 ]);
 
 /**
- * Every block of v5 (§2): those of v4 and `music` (§2.28), a paragraph also with `align` and
+ * Every block of v5 (§2): those of v4, `music` (§2.28) and `horizontalRule` (§2.35), a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
@@ -1354,6 +1354,7 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
     withOptional("image", ["alt", "chartSource", "group", "license", "usageRight", "wrap"]),
   ],
   ["music", { required: ["notation", "source"], optional: ["caption"], content: null }],
+  ["horizontalRule", { required: [], optional: [], content: null }],
 ]);
 
 /** The rule of a v4 block with further optional fields. */
@@ -1399,8 +1400,12 @@ export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
   "pageBreak",
 ]);
 
-/** Those of v5: also a music block (v5 §2.28). */
-export const BLOCK_ATOM_TYPES_V5: ReadonlySet<string> = new Set([...BLOCK_ATOM_TYPES_V4, "music"]);
+/** Those of v5: also a music block (v5 §2.28) and a horizontal rule (§2.35). */
+export const BLOCK_ATOM_TYPES_V5: ReadonlySet<string> = new Set([
+  ...BLOCK_ATOM_TYPES_V4,
+  "music",
+  "horizontalRule",
+]);
 
 /** The attributes of each mark that has any (§3); the rest have none. A v4 reader knows no v5 mark. */
 const MARK_ATTRS: ReadonlyMap<string, { required: string[]; optional: string[] }> = new Map([

@@ -373,9 +373,9 @@ function richSchema(version: RichSchemaVersion): Schema {
     atom: true,
     attrs: attrsOf(req, opt),
   });
-  // A block only v5 has (v5 §2.28).
-  const music: Record<string, NodeSpec> = v5
-    ? { music: blockAtom(["notation", "source"], ["caption"]) }
+  // The blocks only v5 has (v5 §2.28 and §2.35).
+  const atomsV5: Record<string, NodeSpec> = v5
+    ? { music: blockAtom(["notation", "source"], ["caption"]), horizontalRule: blockAtom([]) }
     : {};
   const schema = new Schema({
     topNode: "doc",
@@ -421,7 +421,7 @@ function richSchema(version: RichSchemaVersion): Schema {
         ["align", "landscape", "widthPercent"],
         ["attachmentId", "attachmentSha256", "crop", "source", "title", ...added("image")],
       ),
-      ...music,
+      ...atomsV5,
       text: { group: "inline" },
       citation: inlineAtom("citation"),
       footnote: inlineAtom("footnote"),
@@ -1042,7 +1042,17 @@ const BLOCK_AND_ATOM_TYPES = [
 /** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
-  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", "music", "field", ...MARK_V5_ORDER])],
+  [
+    5,
+    new Set([
+      ...BLOCK_AND_ATOM_TYPES,
+      "hardBreak",
+      "music",
+      "horizontalRule",
+      "field",
+      ...MARK_V5_ORDER,
+    ]),
+  ],
 ]);
 
 const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;

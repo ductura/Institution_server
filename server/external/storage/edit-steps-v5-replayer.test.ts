@@ -305,6 +305,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       firstLineIndent: 709,
       keepWithNext: true,
       lineSpacing: 150,
+      tabStops: [{ align: "right", leader: "dots", position: 9072 }],
     };
     const changed = play(plain, (tr) => markup(tr, P1, { layout }));
     expect(changed.steps).toHaveLength(1);

@@ -11,6 +11,8 @@ const INDENT_STEP = 360;
 const DEFINITION_STYLES = { term: "DefinitionTerm", description: "DefinitionDescription" } as const;
 export const DESCRIPTION_LEFT = 2 * INDENT_STEP;
 
+const WORD_LEADERS = { dots: "dot", dashes: "hyphen", line: "underscore" } as const;
+
 const WORD_LINES = {
   single: "single",
   double: "double",
@@ -64,6 +66,24 @@ function borders(border: BlockLayout["border"], under: BlockLayout["border"]): s
   return `<w:pBdr>${sides.join("")}</w:pBdr>`;
 }
 
+/**
+ * The tab stops (v5 §2.18) in the order of their positions. Word adds them to those of the style
+ * `under`; the document puts them in their place, so a stop only the style has is cleared.
+ */
+function tabs(own: BlockLayout["tabStops"], under: BlockLayout["tabStops"]): string {
+  if (own === undefined) return "";
+  const stops = [
+    ...own.map(({ align, leader, position }) => ({
+      position,
+      look: `w:val="${align}"${leader ? ` w:leader="${WORD_LEADERS[leader]}"` : ""}`,
+    })),
+    ...(under ?? [])
+      .filter(({ position }) => !own.some((stop) => stop.position === position))
+      .map(({ position }) => ({ position, look: 'w:val="clear"' })),
+  ].sort((a, b) => a.position - b.position);
+  return `<w:tabs>${stops.map((stop) => `<w:tab ${stop.look} w:pos="${stop.position}"/>`).join("")}</w:tabs>`;
+}
+
 /** A heading, a list item and a quote have a format, but no alignment or indent of their own. */
 export const formatOnly = ({ format }: Pick<Layout, "format">): Layout =>
   format === undefined ? {} : { format };
@@ -91,6 +111,7 @@ export function paragraphProperties(
     (format.shading
       ? `<w:shd w:val="clear" w:color="auto" w:fill="${hex(format.shading, "fill")}"/>`
       : "") +
+    tabs(format.tabStops, layout.style?.layout.format?.tabStops) +
     element(
       "spacing",
       attribute("before", format.spaceBefore) +
@@ -123,6 +144,15 @@ export const ownStyles = (styles: readonly ExportStyle[] = []): string =>
       return `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${key}"><w:name w:val="${xmlEscape(name)}"/><w:basedOn w:val="Normal"/><w:qFormat/>${paragraphProperties(layout)}${text ? `<w:rPr>${text}</w:rPr>` : ""}</w:style>`;
     })
     .join("");
+
+/** The paragraph a horizontal rule is (v5 §2.35), named as LibreOffice names its own. */
+export const RULE_STYLE = "HorizontalLine";
+
+/** That style, only for a body that has a rule. */
+export const ruleStyle = (body: string): string =>
+  body.includes(`<w:pStyle w:val="${RULE_STYLE}"/>`)
+    ? `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${RULE_STYLE}"><w:name w:val="Horizontal Line"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="auto"/></w:pBdr></w:pPr></w:style>`
+    : "";
 
 /** The styles of a list of definitions, only for a body that has one. */
 export function definitionStyles(body: string): string {
