@@ -383,9 +383,10 @@ describe("fake server over HTTP", () => {
     // UVOZ-PREGLED-BEZ-SLIKA-SRV: work.imports.review.post five.
     // FAK-4-SRV: work.citation-style.put five.
     // ED-POB-120-SRV: work.imports.review-full.post and .preview-full.post five each.
+    // ED-POB-34-SRV: work.imports.review-cited.post and .preview-cited.post five each.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2238);
+    expect(VECTORS.length - overHttp.length).toBe(2248);
     expect(
       VECTORS.filter(
         (v) =>

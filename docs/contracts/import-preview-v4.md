@@ -126,7 +126,7 @@ Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boj
 
 ## Komentari iz Worda: `comments` i `commentsUnread` (ED-POB-36-SRV)
 
-Od ugovora API-ja 1.594.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima pet ruta: `work.imports.post`, `work.imports.review.post`, `work.imports.preview-lists.post`, `work.imports.review-full.post` i `work.imports.preview-full.post`. Druge rute ih nemaju, a svih pet otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
+Od ugovora API-ja 1.594.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima sedam ruta: `work.imports.post`, `work.imports.review.post`, `work.imports.preview-lists.post`, `work.imports.review-full.post`, `work.imports.preview-full.post`, `work.imports.review-cited.post` i `work.imports.preview-cited.post`. Druge rute ih nemaju, a svih sedam otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
 
 - `comments: [{ nodeId, quote, text, shortened }]`: najviše 200, redom kojim stoje u tekstu; oni bez mjesta su na kraju.
   - `nodeId` je id bloka iz `content` **istog** odgovora u kojem komentar počinje (za ćeliju tablice id tablice; u dokumentu v2, gdje tablica postaje odlomke, id odlomka). `null` je za komentar koji ne stoji ni u jednom bloku, npr. u zaglavlju ili fusnoti. Komentar u praznom odlomku pripada sljedećem bloku.
@@ -140,3 +140,13 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 ## Pregledi s oblikom teksta: `work.imports.review-full.post` i `work.imports.preview-full.post` (ED-POB-120-SRV)
 
 `POST /api/v1/works/{documentId}/imports/review-full` i `.../imports/preview-full` (ugovor API-ja 1.526.0): `review-full` je kao `review` (ništa se ne sprema), a `preview-full` kao `preview-lists` (slike se spremaju); ulaz, vrata, granice i greške su isti. `content` je dokument v5 koji uz popise nosi i oblik teksta koji čitač nalazi u DOCX-u: `align` i `indent` odlomka te oznake `strike`, `sup` i `sub`, u oblicima iz [document-schema-v5](document-schema-v5.md) §2 i §3. Polje koje čitač još ne čita ne šalje se. Obje rute javljaju `formattingOmitted`, popis oblikovanja koje sadržaj nema. Starije rute ostaju nepromijenjene: WEB prelazi na nove kad ih njegov uređivač zna prikazati.
+
+## Pregledi s navodima: `work.imports.review-cited.post` i `work.imports.preview-cited.post` (ED-POB-34-SRV)
+
+`POST /api/v1/works/{documentId}/imports/review-cited` i `.../imports/preview-cited` su kao `review-full` i `preview-full` (isti ulaz, vrata, granice, greške i polja), ali navod koji je u DOCX upisao Zotero ili Mendeley ostaje navod: u `children` na istom mjestu stoji čvor `citation`, a `content.sources` nosi svaki navedeni zapis jednom, u obliku iz [document-schema-v5](document-schema-v5.md) §2.12 i §2.13. Starije rute ostaju nepromijenjene i taj navod i dalje daju kao tekst.
+
+- **Što se čita.** Polje `ADDIN ZOTERO_ITEM CSL_CITATION`, polje `ADDIN CSL_CITATION` (Mendeley Desktop) i kontrola sadržaja s oznakom `MENDELEY_CITATION_v3_` (Mendeley Cite).
+- **Strani sadržaj.** Zapis u polju nije pouzdan: najviše 256 Ki znakova po polju, JSON do 16 razina (provjerava se prije čitanja), 20 izvora u navodu i 500 u radu. Adrese iz zapisa samo se uspoređuju kao tekst; poslužitelj ih ne otvara.
+- **Kad ostaje tekst.** Navod koji se ne može prenijeti cijel ostaje tekst kakav se vidi u Wordu i broji se u `omitted` kao `field`: neispravan ili prevelik zapis, vrsta izvora koju dokument v5 nema, oznaka mjesta koja nije stranica, poglavlje, članak, stavak ili točka, samo ime autora, te navod koji je student ručno promijenio. Isto vrijedi za navod u naslovu, ćeliji tablice i fusnoti te za popis literature.
+- **Isti izvor.** Zapisi se spajaju po adresi u Zoteru ili Mendeleyu, zatim po DOI-ju, zatim po naslovu samo ako se slažu i vrsta, godina i prvi autor, a DOI-ji nisu različiti.
+- **Id izvora** ovisi samo o radu i zapisu, pa ista datoteka daje iste id-ove. Poslužitelj u pregledu ne sprema izvore. Prije nego što sadržaj uđe u rad, WEB ih upisuje putem `student.work-source-records.put`; ponovljen upis istog id-a ne stvara drugi izvor. Izvor koji u popisu rada već postoji pod istim id-om WEB ne prepisuje, jer ga je student možda ispravio.

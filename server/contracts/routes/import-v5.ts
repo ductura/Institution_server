@@ -25,6 +25,7 @@ import {
   TableV4,
   workImportsPreviewPost,
 } from "./import.ts";
+import { SourceId, Text as SourceText, WorkSourceRecordV5 } from "./student-sources.ts";
 
 // ED-POB-120-SRV: the import review with the whole form of the text in document v5
 // (document-schema-v5.md §2 and §3). The preview-lists and review routes keep their answer, so
@@ -143,78 +144,84 @@ const section = Type.Optional(
   ),
 );
 
-const paragraph = closed({
-  type: Type.Literal("paragraph"),
-  id: NodeId,
-  align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
-  indent: Type.Optional(integer(0, 5)),
-  layout,
-  definition: Type.Optional(literalsOf(["term", "description"])),
-  children: inline,
-});
-const listItem = { id: NodeId, level: Type.Optional(integer(0, 8)), layout, children: inline };
+/** The content with what stands in a line of the body and its sources. */
+function contentOf<I extends TSchema, S extends TSchema>(inline: I, sources: S) {
+  const paragraph = closed({
+    type: Type.Literal("paragraph"),
+    id: NodeId,
+    align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
+    indent: Type.Optional(integer(0, 5)),
+    layout,
+    definition: Type.Optional(literalsOf(["term", "description"])),
+    children: inline,
+  });
+  const listItem = { id: NodeId, level: Type.Optional(integer(0, 8)), layout, children: inline };
+  return closed({
+    schemaVersion: Type.Literal(5),
+    nodes: Type.Array(
+      Type.Union([
+        paragraph,
+        closed({
+          type: Type.Literal("heading"),
+          id: NodeId,
+          level: Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
+          layout,
+          section,
+          children: Type.Array(Text),
+        }),
+        closed({
+          ...listItem,
+          type: Type.Literal("bulletItem"),
+          listStyle: Type.Optional(literalsOf(["disc", "circle", "square", "dash"])),
+          marker: Type.Optional(Type.String({ minLength: 1, maxLength: 2 })),
+          checked: flag,
+        }),
+        closed({
+          ...listItem,
+          type: Type.Literal("orderedItem"),
+          listStyle: Type.Optional(
+            literalsOf([
+              "decimalDot",
+              "decimalParen",
+              "lowerLetterParen",
+              "upperLetterDot",
+              "lowerRomanDot",
+              "upperRomanDot",
+              "lowerRomanParens",
+              "decimalMultilevel",
+            ]),
+          ),
+          start: Type.Optional(integer(1, 32_767)),
+        }),
+        closed({ type: Type.Literal("quote"), id: NodeId, layout, children: inline }),
+        closed({ type: Type.Literal("formula"), id: NodeId, tex: Type.String({ minLength: 1 }) }),
+        TableV4,
+        ImageV4,
+      ]),
+      { minItems: 1 },
+    ),
+    sources,
+  });
+}
 
-export const ImportContentV5 = closed({
-  schemaVersion: Type.Literal(5),
-  nodes: Type.Array(
-    Type.Union([
-      paragraph,
-      closed({
-        type: Type.Literal("heading"),
-        id: NodeId,
-        level: Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
-        layout,
-        section,
-        children: Type.Array(Text),
-      }),
-      closed({
-        ...listItem,
-        type: Type.Literal("bulletItem"),
-        listStyle: Type.Optional(literalsOf(["disc", "circle", "square", "dash"])),
-        marker: Type.Optional(Type.String({ minLength: 1, maxLength: 2 })),
-        checked: flag,
-      }),
-      closed({
-        ...listItem,
-        type: Type.Literal("orderedItem"),
-        listStyle: Type.Optional(
-          literalsOf([
-            "decimalDot",
-            "decimalParen",
-            "lowerLetterParen",
-            "upperLetterDot",
-            "lowerRomanDot",
-            "upperRomanDot",
-            "lowerRomanParens",
-            "decimalMultilevel",
-          ]),
-        ),
-        start: Type.Optional(integer(1, 32_767)),
-      }),
-      closed({ type: Type.Literal("quote"), id: NodeId, layout, children: inline }),
-      closed({ type: Type.Literal("formula"), id: NodeId, tex: Type.String({ minLength: 1 }) }),
-      TableV4,
-      ImageV4,
-    ]),
-    { minItems: 1 },
-  ),
-  sources: Type.Array(closed({}), { maxItems: 0 }),
-});
+export const ImportContentV5 = contentOf(inline, Type.Array(closed({}), { maxItems: 0 }));
 
-const answer = closed({
-  importId: ImportId,
-  manifestSha256: Sha256,
-  source: Type.Literal("import"),
-  evidenceKind: Type.Literal("imported"),
-  fileFormat: Type.Literal("docx"),
-  content: ImportContentV5,
-  traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
-  omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
-  formattingOmitted: Type.Array(FormattingOmitted, { maxItems: MAX_FORMATTING_OMITTED }),
-  ...importComments,
-  rawByteLength: integer(1, MAX_IMPORT_RAW_BYTES),
-  fileName: ImportFileNameV1,
-});
+const answerOf = <C extends TSchema>(content: C) =>
+  closed({
+    importId: ImportId,
+    manifestSha256: Sha256,
+    source: Type.Literal("import"),
+    evidenceKind: Type.Literal("imported"),
+    fileFormat: Type.Literal("docx"),
+    content,
+    traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+    omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
+    formattingOmitted: Type.Array(FormattingOmitted, { maxItems: MAX_FORMATTING_OMITTED }),
+    ...importComments,
+    rawByteLength: integer(1, MAX_IMPORT_RAW_BYTES),
+    fileName: ImportFileNameV1,
+  });
+const answer = answerOf(ImportContentV5);
 
 export const workImportsReviewFullPost = defineRoute({
   id: "work.imports.review-full.post",
@@ -254,4 +261,70 @@ export const workImportsPreviewFullPost = defineRoute({
   errors: workImportsPreviewPost.errors,
 });
 
-export const importV5Routes = [workImportsReviewFullPost, workImportsPreviewFullPost] as const;
+// ED-POB-34-SRV: the same with the citations Zotero and Mendeley left in the DOCX
+// (document-schema-v5.md §2.12 and §2.13). New routes, as the answers above are closed.
+
+const cited = {
+  sourceId: SourceId,
+  locator: Type.Optional(SourceText(100)),
+  locatorKind: Type.Optional(literalsOf(["page", "chapter", "article", "paragraph", "point"])),
+  prefix: Type.Optional(SourceText(200)),
+  suffix: Type.Optional(SourceText(200)),
+  suppressAuthor: Type.Optional(Type.Literal(true)),
+};
+const Citation = closed({
+  type: Type.Literal("citation"),
+  ...cited,
+  also: Type.Optional(Type.Array(closed(cited), { minItems: 1, maxItems: 19 })),
+});
+
+export const ImportContentCitedV5 = contentOf(
+  Type.Array(Type.Union([Text, FootnoteV4, InlineFormulaV5, Citation])),
+  Type.Array(WorkSourceRecordV5, { maxItems: 500 }),
+);
+const citedAnswer = answerOf(ImportContentCitedV5);
+
+export const workImportsReviewCitedPost = defineRoute({
+  id: "work.imports.review-cited.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/review-cited",
+  inventory: "app/api/works/[documentId]/imports/review-cited/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review-full.post (the same body, gate, limits and refusals, nothing stored), but a citation that Zotero or Mendeley left in the text of the DOCX is a citation node, and content.sources holds each cited record once. The id of a source depends only on the work and the record, so the same file gives the same ids. A citation that cannot be read whole, that the student edited by hand, or that stands in a heading, a cell or a footnote stays text and is counted in omitted as field. Before the content enters the work the client adds the sources to the list of the work and does not overwrite one that is already there under the same id.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a DOCX as document v5, nothing stored",
+      body: citedAnswer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+export const workImportsPreviewCitedPost = defineRoute({
+  id: "work.imports.preview-cited.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/preview-cited",
+  inventory: "app/api/works/[documentId]/imports/preview-cited/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review-cited.post, but the PNG and JPEG pictures of the DOCX are stored as attachments of the work and come back as image blocks, as work.imports.preview-lists.post does.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a DOCX as document v5, its pictures stored as attachments",
+      body: citedAnswer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+export const importV5Routes = [
+  workImportsReviewFullPost,
+  workImportsPreviewFullPost,
+  workImportsReviewCitedPost,
+  workImportsPreviewCitedPost,
+] as const;
