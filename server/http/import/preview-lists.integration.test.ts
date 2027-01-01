@@ -489,6 +489,7 @@ describe("the comments of the DOCX", () => {
       ["work.imports.review-file.post", "student_owner"],
       ["work.imports.preview-file.post", "student_owner"],
       ["work.imports.review-odt.post", "student_owner"],
+      ["work.imports.file.post", "student_owner"],
     ]);
   });
 });
@@ -649,6 +650,76 @@ describe("an ODT (ED-POB-114-SRV, 116, 117)", () => {
       expect((await send(route, ODT)).status).toBe(422);
     expect((await send("preview-file", ODT)).status).toBe(422);
     expect((await send("review-odt", docx(""))).status).toBe(422);
+  });
+});
+
+describe("the file prepared for confirmation (ED-POB-62-SRV)", () => {
+  const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+  const contract = ROUTES.find(({ id }) => id === "work.imports.file.post")!;
+  const prepare = (requestKey?: string, fileBase64 = docx()) =>
+    send("file", fileBase64, { body: JSON.stringify({ fileBase64, fileName: null, requestKey }) });
+  const stored = () =>
+    query.mock.calls.filter(([sql]) => sql.includes("prepare_import")).map(([, values]) => values!);
+
+  beforeEach(() => {
+    store.mockResolvedValue(STORED);
+    query.mockImplementation((sql) =>
+      Promise.resolve({
+        rows: [
+          sql.includes("prepare_import")
+            ? {
+                outcome: "prepared",
+                baseRevision: 4,
+                preparedAt: new Date("2026-12-02T10:00:00.000Z"),
+              }
+            : { outcome: "allowed" },
+        ] as never[],
+        rowCount: 1,
+      }),
+    );
+  });
+
+  it("stores the manifest of the content it answers, pictures included", async () => {
+    const response = await prepare();
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as Preview & { importId: string; manifestSha256: string };
+    expect([...Value.Errors(contract.responses[0]!.body!, body)]).toEqual([]);
+    expect(body).toMatchObject({ baseRevision: 4, expiresAt: "2026-12-02T11:00:00.000Z" });
+    expect(body.content.nodes.at(-1)).toMatchObject({ type: "image", ...STORED });
+    expect(stored()).toHaveLength(1);
+    const [documentId, importId, manifest, sha256] = stored()[0]!;
+    expect([documentId, importId, sha256]).toEqual([
+      "izmisljeni-rad",
+      body.importId,
+      body.manifestSha256,
+    ]);
+    expect(JSON.parse(manifest as string)).toMatchObject({
+      manifestSchema: "ductus-import-manifest-v2",
+      contentSchemaVersion: 5,
+    });
+  });
+
+  it("gives the same import and content for a repeat with the same key", async () => {
+    const first = await (await prepare(KEY)).json();
+    expect(await (await prepare(KEY.toUpperCase())).json()).toEqual(first);
+    expect(stored()[1]).toEqual(stored()[0]);
+    expect(((await (await prepare()).json()) as { importId: string }).importId).not.toBe(
+      (first as { importId: string }).importId,
+    );
+  });
+
+  it("refuses a work that no longer takes an import, and another's work", async () => {
+    const answer = (prepared: () => object) =>
+      query.mockImplementation(async (sql) => ({
+        rows: [sql.includes("prepare_import") ? prepared() : { outcome: "allowed" }] as never[],
+        rowCount: 1,
+      }));
+    answer(() => ({ outcome: "not_allowed" }));
+    expect((await prepare()).status).toBe(403);
+    answer(() => {
+      throw Object.assign(new Error("not authorized"), { code: "ZD403" });
+    });
+    expect((await prepare()).status).toBe(404);
   });
 });
 
