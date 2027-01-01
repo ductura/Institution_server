@@ -1,7 +1,10 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
+import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
 import { commentedBlock, commentedWork, commentEdge, commentParts } from "./docx-comments.ts";
+import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
+import { indexField, xeField, type IndexWords } from "./index-terms.ts";
 import { createNumbering } from "./numbering-v5.ts";
 import {
   definitionStyles,
@@ -13,7 +16,13 @@ import {
 } from "./docx-format.ts";
 import { justifiedBlocks, type ExportBlock, type ExportModel, type ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
-import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
+import {
+  imageGroupXml,
+  imageXml,
+  tableXml,
+  type ImageCache,
+  type ImagePart,
+} from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
@@ -60,6 +69,7 @@ type Notes = {
   /** For the DOCX a converter turns into a PDF (texToOmml). */
   aligns?: "matrix";
   headingNumbers?: number;
+  index?: IndexWords;
 };
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
@@ -100,18 +110,29 @@ function run(r: ExportRun): string {
 }
 
 function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = false): string {
+  const entryOf = (r: ExportRun | undefined) => r?.index && JSON.stringify(r.index);
+  // The XE field follows the last run of a marked occurrence; the edge of a comment ends none.
+  const marker = (r: ExportRun, i: number) =>
+    r.index &&
+    notes.index &&
+    entryOf(r) !== entryOf(items.slice(i + 1).find((next) => next.comments === undefined))
+      ? xeField(r.index, notes.index, xmlEscape)
+      : "";
   return items
-    .map((r) => {
+    .map((r, i) => {
       if (r.comments !== undefined) return commentEdge(r.comments);
-      if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
-      // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
-      if (r.formula !== undefined) {
-        return texToOmml(r.formula, false, { work: notes.formulas }, notes.aligns) ?? run(r);
-      }
-      if (r.ref !== undefined) return refField(r.ref, run(r));
-      if (r.href === undefined) return run(r);
-      links.push(r.href);
-      return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
+      const xml = (() => {
+        if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
+        // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
+        if (r.formula !== undefined) {
+          return texToOmml(r.formula, false, { work: notes.formulas }, notes.aligns) ?? run(r);
+        }
+        if (r.ref !== undefined) return refField(r.ref, run(r));
+        if (r.href === undefined) return run(r);
+        links.push(r.href);
+        return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
+      })();
+      return xml + marker(r, i);
     })
     .join("");
 }
@@ -157,8 +178,10 @@ function block(
           : headingNumber(++notes.headingNumbers, typed);
       return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
-    case "paragraph":
-      return `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
+    case "paragraph": {
+      const xml = `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
+      return b.indexLine ? indexField(xml, b.indexLine) : xml;
+    }
     case "bullet":
     case "ordered":
       if (numbering)
@@ -210,6 +233,7 @@ function block(
       return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     case "table":
     case "image":
+    case "imageGroup":
       // Written by renderDocx, which knows the text width and the attachments.
       return "";
   }
@@ -312,7 +336,7 @@ function docDefaults(page: PageSetup): string {
 }
 
 const isLandscape = (b: ExportBlock): boolean =>
-  (b.kind === "table" || b.kind === "image") && b.landscape;
+  (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
 
 /**
  * `images` holds the stored bytes of the attachments of this work. An image is printed only
@@ -324,6 +348,7 @@ export function renderDocx(
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
   formulas: WorkBudget = workBudget(),
+  lists: readonly CaptionList[] = [],
   aligns?: "matrix",
 ): Uint8Array {
   const blocks = justifiedBlocks(model.blocks, page.justified);
@@ -337,21 +362,38 @@ export function renderDocx(
     formulas,
     ...(aligns && { aligns }),
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+    ...(model.index ? { index: model.index } : {}),
   };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
   let drawing = 0;
   const numbering = model.nativeLists ? createNumbering() : undefined;
-  const render = (b: ExportBlock, width: number) =>
-    commentedBlock(
-      b.kind === "table"
+  const captionAbove = page.captions?.figure === "above";
+  const picture = (b: ExportImageBlock, width: number, above: boolean) =>
+    imageXml(b, images, width, parts, cache, ++drawing, above);
+  const plain = (b: ExportBlock, width: number): string =>
+    b.kind === "imageGroup"
+      ? imageGroupXml(
+          b,
+          width,
+          (item, cell) => commentedBlock(picture(item, cell, false), item.kind, item.comments),
+          captionAbove,
+        )
+      : b.kind === "table"
         ? tableXml(b, width, page)
         : b.kind === "image"
-          ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
-          : block(b, links, notes, width, numbering),
-      b.kind,
-      b.comments,
-    );
+          ? picture(b, width, captionAbove)
+          : block(b, links, notes, width, numbering);
+  const render = (b: ExportBlock, width: number): string =>
+    commentedBlock(plain(b, width), b.kind, b.comments);
+  const under = new Map<ExportBlock, string>();
+  let together = "";
+  for (const list of lists) {
+    const own = ownHeading(model.blocks, list);
+    const xml = wordList(list, textWidthOf(page, false), own === null);
+    if (own) under.set(own, xml);
+    else together += xml;
+  }
   let mainBody: string;
   let hasFooter = false;
   if (page.layout) {
@@ -362,6 +404,7 @@ export function renderDocx(
       cover0,
       blocks,
       render,
+      { together, under },
     );
     mainBody = result.xml;
     hasFooter = result.hasFooter;
@@ -374,11 +417,12 @@ export function renderDocx(
         body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
         landscape = !landscape;
       }
-      body.push(render(b, textWidthOf(page, landscape)));
+      body.push(render(b, textWidthOf(page, landscape)) + (under.get(b) ?? ""));
     }
     const first = blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
-    mainBody = cover0 + body.join("") + sectionOf(page, landscape);
+    const front = together && together + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    mainBody = cover0 + front + body.join("") + sectionOf(page, landscape);
   }
   if (styled) {
     const resolve = withoutDanglingRefs([mainBody, ...notes.xml]);

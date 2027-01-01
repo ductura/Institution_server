@@ -38,6 +38,7 @@ export { gridOf, STRIPE_FILL, textsUnder } from "./docx-table.ts";
 export { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 export { renderOdt, ODT_TYPE } from "./odt.ts";
 export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
+export { captionLists, captionListsOf, type CaptionListKind } from "./caption-lists.ts";
 export { renderWorkText, type SavedTextLabels, type WorkText } from "./work-text.ts";
 export {
   renderSheetXlsx,
@@ -58,3 +59,4 @@ export {
   type SlidesExportSlide,
 } from "./slides-model.ts";
 export { renderSlidesPptx, type SlidesPptx, type SlidesPptxInput } from "./pptx.ts";
+export { withoutIndex } from "./index-terms.ts";

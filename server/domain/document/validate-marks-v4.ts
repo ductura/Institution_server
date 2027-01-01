@@ -8,6 +8,7 @@
  * mark is copied with sorted keys.
  */
 
+import { isAllowedText } from "./forbidden.ts";
 import { isPlainObject } from "../json/index.ts";
 import {
   DOCUMENT_SCHEMA_VERSION_V4,
@@ -15,6 +16,7 @@ import {
   LETTER_SPACING_BOUNDS,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
+  MAX_INDEX_TERM_CODE_POINTS,
   MAX_LINK_HREF_LENGTH,
   UNDERLINE_STYLES,
   isDocumentColor,
@@ -47,6 +49,19 @@ const LANG = /^[a-z]{2,3}$/;
 const HREF = /^(?:https?:\/\/|mailto:)[\x21-\x7e]+$/;
 
 type Rule = (value: unknown) => boolean;
+
+/**
+ * One line of an index entry: not blank, at most 200 code points, no FORBIDDEN
+ * code point (controls are among them) and none that breaks a line or that XML
+ * cannot carry.
+ */
+function isIndexText(value: unknown): boolean {
+  return (
+    isAllowedText(value, MAX_INDEX_TERM_CODE_POINTS) &&
+    value.trim() !== "" &&
+    !/[\p{Zl}\p{Zp}\uFFFE\uFFFF]/u.test(value)
+  );
+}
 /** The attributes of a mark, each with its rule. */
 type MarkRule = { required: Record<string, Rule>; optional: Record<string, Rule> };
 /** Each mark with attributes: its required and optional attributes (§3). */
@@ -88,6 +103,13 @@ const OBJECT_MARKS: ReadonlyMap<RichSchemaVersion, ReadonlyMap<string, MarkRule>
         },
       ],
       ["textColor", { required: { color: isDocumentColor }, optional: {} }],
+      [
+        "indexTerm",
+        {
+          required: {},
+          optional: { term: isIndexText, sub: isIndexText, see: isIndexText, seeAlso: isIndexText },
+        },
+      ],
       [
         "letterSpacing",
         {

@@ -47,20 +47,24 @@ type Mark = { readonly start: number; readonly end: number; readonly ids: readon
 type Child = { readonly type: string; readonly text?: string };
 /** A paragraph that can hold marks: a block, or one paragraph of a box. */
 type Line = { readonly block: number; readonly inBox?: number; readonly children: Child[] };
-type Spot = { readonly block: number; readonly line?: Line };
+type Spot = { readonly block: number; readonly item?: number; readonly line?: Line };
 
 const textOf = (children: readonly Child[]): string =>
   children.map((child) => (child.type === "text" ? (child.text ?? "") : "")).join("");
 
 /** Every node a comment may name, by its id in lower case. */
-function spotsOf(document: RichDocument): Map<string, Spot> {
+function spotsOf(model: ExportModel, document: RichDocument): Map<string, Spot> {
   const spots = new Map<string, Spot>();
-  for (const [block, node] of document.nodes.entries()) {
+  const order = new Map(model.blocks.map((block, index) => [block, index]));
+  for (const node of document.nodes) {
+    const place = model.places?.get(node.id.toLowerCase());
+    const block = place && order.get(place.block);
     // A page break prints nothing a comment could stand on.
-    if (node.type === "pageBreak") continue;
+    if (block === undefined || node.type === "pageBreak") continue;
     const prose = "children" in node && node.type !== "box" && node.type !== "codeBlock";
     spots.set(node.id.toLowerCase(), {
       block,
+      ...(place?.item === undefined ? {} : { item: place.item }),
       ...(prose ? { line: { block, children: node.children as Child[] } } : {}),
     });
     if (node.type !== "box") continue;
@@ -132,16 +136,16 @@ function threadsOf(list: readonly WorkComment[]): WorkComment[][] {
 
 const linesOf = (text: string): string[] => text.split(/\r\n|\r|\n/u);
 
-/** `document` is the one `model` was built from, so the blocks of its nodes come first in it. */
+/** `document` is the one `model` was built from. */
 export function placeComments(
   model: ExportModel,
   document: RichDocument,
   { list, labels }: CommentsInput,
 ): ExportModel & { readonly comments: PlacedComments } {
-  const spots = spotsOf(document);
+  const spots = spotsOf(model, document);
   const printed: PrintedComment[] = [];
   const marks = new Map<Line["children"], { line: Line; marks: Mark[] }>();
-  const onBlocks = new Map<number, number[]>();
+  const onBlocks = new Map<Spot, number[]>();
   const onWork: number[] = [];
 
   /** Gives the thread (or a copy of its opening) its ids and its edges at one place. */
@@ -152,7 +156,7 @@ export function placeComments(
     const { anchor, node } = place;
     const spot = spots.get((anchor?.nodeId ?? node?.nodeId ?? "").toLowerCase());
     const found =
-      anchor && spot?.line && model.blocks[spot.block]
+      anchor && spot?.line
         ? resolveTextAnchor(anchor, anchor.nodeId, textOf(spot.line.children))
         : undefined;
     const range = found?.status === "exact" || found?.status === "moved" ? found : undefined;
@@ -182,7 +186,7 @@ export function placeComments(
       const entry = marks.get(line.children) ?? { line, marks: [] };
       entry.marks.push({ start: range.start, end: range.end, ids });
       marks.set(line.children, entry);
-    } else if (spot) onBlocks.set(spot.block, [...(onBlocks.get(spot.block) ?? []), ...ids]);
+    } else if (spot) onBlocks.set(spot, [...(onBlocks.get(spot) ?? []), ...ids]);
     else onWork.push(...ids);
   };
 
@@ -215,6 +219,16 @@ export function placeComments(
         runs: markedRuns(block.runs, line.children, own),
       } as ExportBlock;
   }
-  for (const [index, ids] of onBlocks) blocks[index] = { ...blocks[index]!, comments: ids };
+  for (const [{ block: at, item }, ids] of onBlocks) {
+    const block = blocks[at]!;
+    const on = <T extends ExportBlock>(one: T): T => ({
+      ...one,
+      comments: [...(one.comments ?? []), ...ids],
+    });
+    blocks[at] =
+      block.kind === "imageGroup"
+        ? { ...block, items: block.items.map((one, index) => (index === item ? on(one) : one)) }
+        : on(block);
+  }
   return { ...model, blocks, comments: { list: printed, onWork } };
 }

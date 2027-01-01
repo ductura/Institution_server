@@ -37,6 +37,8 @@ describe("server/downloads public interface", () => {
       "buildProcessPortfolioFiles",
       "buildStudentDataExportPackage",
       "buildSubmissionPackage",
+      "captionLists",
+      "captionListsOf",
       "checkPackageLink",
       "createDownloadsService",
       "createMerlinPackageService",

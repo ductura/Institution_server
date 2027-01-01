@@ -536,7 +536,7 @@ export function isRequestId(value: unknown): value is RequestId {
 }
 
 /**
- * `targetId` of a cross reference (§3.4): a block id in the form an edit step
+ * `targetId` of a cross reference (§3): a block id in the form an edit step
  * writes it (lowercase UUID v4), narrower than `isNodeId` on purpose.
  */
 export function isCrossReferenceTarget(value: unknown): value is NodeId {
@@ -594,7 +594,7 @@ export function citedSourcesOf(citation: CitationNodeV5): readonly CitedSourceV5
 export type FootnoteNode = { type: "footnote"; text: string };
 
 /**
- * Points at a block by id (§3.4). A target that is no block, or no heading,
+ * Points at a block by id (§3). A target that is no block, or no heading,
  * is valid and shown as a cross reference without a target.
  */
 export type CrossReferenceNode = { type: "crossReference"; targetId: NodeId };
@@ -1151,8 +1151,39 @@ export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: strin
 
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
-/** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
-export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
+/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource` and `group` (§2.4, §2.6, §2.7, §2.28). */
+export type ImageNodeV5 = ImageNode & {
+  alt?: string;
+  wrap?: true;
+  chartSource?: ChartSource;
+  group?: ImageGroup;
+};
+
+/** The columns a group of images is laid out in: 2x2, or three in a row. */
+export const IMAGE_GROUP_COLUMNS = [2, 3] as const;
+/**
+ * v5 §2.28: consecutive images with the same `id` are one figure, lettered (a),
+ * (b), (c) in the order of the document. The first of them gives the columns and
+ * the title of the figure; each image keeps its own title and source.
+ */
+export type ImageGroup = {
+  id: SourceId;
+  columns: (typeof IMAGE_GROUP_COLUMNS)[number];
+  title?: string;
+};
+
+/** Whether `node` is of the same figure as the block right before it. */
+export function continuesImageGroup(
+  previous: { type: string; group?: ImageGroup } | undefined,
+  node: { type: string; group?: ImageGroup },
+): boolean {
+  return (
+    previous?.type === "image" &&
+    node.type === "image" &&
+    node.group !== undefined &&
+    previous.group?.id === node.group.id
+  );
+}
 
 /** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */
 export const UNDERLINE_STYLES = ["single", "double", "dotted", "dashed", "wavy"] as const;
@@ -1166,10 +1197,28 @@ export type UnderlineStyleMark = {
 };
 export type TextColorMark = { type: "textColor"; color: DocumentColor };
 export type LetterSpacingMark = { type: "letterSpacing"; twips: number };
+/**
+ * The marked text is an entry of the index of terms and names (v5 §3):
+ * `term` when it reads otherwise than the text, `sub` for an entry below it.
+ */
+export type IndexTermMark = {
+  type: "indexTerm";
+  term?: string;
+  sub?: string;
+  see?: string;
+  seeAlso?: string;
+};
+export const MAX_INDEX_TERM_CODE_POINTS = 200;
 
 /** The marks of v5: those of v4, `strike`, `smallCaps` and three marks with attributes. */
 export type MarkV5 =
-  MarkV4 | "strike" | "smallCaps" | UnderlineStyleMark | TextColorMark | LetterSpacingMark;
+  | MarkV4
+  | "strike"
+  | "smallCaps"
+  | UnderlineStyleMark
+  | TextColorMark
+  | LetterSpacingMark
+  | IndexTermMark;
 
 /** Canonical order of mark types in v5 (§3). */
 export const MARK_V5_ORDER = [
@@ -1186,6 +1235,7 @@ export const MARK_V5_ORDER = [
   "highlight",
   "lang",
   "link",
+  "indexTerm",
   "paste",
   "imported",
 ] as const;
@@ -1241,6 +1291,8 @@ export type HeadingNodeV5 = {
   level: HeadingLevel;
   layout?: BlockLayout;
   section?: DocumentSection;
+  /** The chapter is an appendix (v5 §2.29); only on level 1. */
+  appendix?: true;
   children: (TextNodeV5 | HardBreakNode)[];
 };
 export type BulletItemNodeV5 = {

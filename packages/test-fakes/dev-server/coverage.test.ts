@@ -4902,6 +4902,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/export/comments`, as: "nastavnik" },
   },
   // ED-POB-106: the same invented work with every source listed.
+  "work.export-with-lists.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/with-lists?format=docx&lists=tables`,
+      as: "nastavnik",
+    },
+  },
   "work.export-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {

@@ -64,9 +64,9 @@ const comment = (more: Partial<WorkComment> = {}): WorkComment => ({
 const reply = (to: WorkComment, position: number, more: Partial<WorkComment> = {}) =>
   comment({ threadId: to.threadId, position, authorRole: "student", ...more });
 
-function render(list?: readonly WorkComment[], nodes: unknown[] = NODES) {
+function render(list?: readonly WorkComment[], nodes: unknown[] = NODES, sources: unknown[] = []) {
   const docx = renderWorkDocx({
-    body: JSON.stringify({ schemaVersion: 5, sources: [], nodes }),
+    body: JSON.stringify({ schemaVersion: 5, sources, nodes }),
     revision: 1,
     savedAt: "2026-12-01T10:00:00.000Z",
     labels: merlinHr.exportLabels,
@@ -78,8 +78,8 @@ function render(list?: readonly WorkComment[], nodes: unknown[] = NODES) {
 }
 
 /** The parts of the file; the writer stores them without compression. */
-function partsOf(list: readonly WorkComment[], nodes?: unknown[]) {
-  const text = Buffer.from(render(list, nodes).bytes).toString("utf8");
+function partsOf(list: readonly WorkComment[], nodes?: unknown[], sources?: unknown[]) {
+  const text = Buffer.from(render(list, nodes, sources).bytes).toString("utf8");
   const part = (root: string) =>
     new RegExp(`<${root}[ >].*?</${root}>`, "su").exec(text)?.[0] ?? "";
   return {
@@ -264,6 +264,80 @@ describe("ED-POB-58: comments in the Word export", () => {
       ["Pojasni ovo.", "Prijedlog: obrisati označeni tekst."],
     ]);
     expect(wellFormed(comments)).toBe(true);
+  });
+
+  it("stands on its own image of a group, and on the right block after the group", () => {
+    const picture = (n: number, title: string, group?: object) => ({
+      type: "image",
+      id: id(n),
+      title,
+      widthPercent: 100,
+      align: "center",
+      landscape: false,
+      ...(group && { group }),
+    });
+    const group = { id: id(90), columns: 2, title: "Dva pogleda" };
+    const { body } = partsOf(
+      [
+        comment({ node: { nodeId: id(12), quote: "Straga" } }),
+        comment({ node: { nodeId: id(13), quote: "Sama" } }),
+        comment({ anchors: [anchorOf(14, "Tekst iza slika.", "iza slika")] }),
+      ],
+      [
+        picture(11, "Sprijeda", group),
+        picture(12, "Straga", group),
+        picture(13, "Sama"),
+        { type: "paragraph", id: id(14), children: [word("Tekst iza slika.")] },
+      ],
+    );
+    expect(marked(body, 0)).toContain("(b) Straga");
+    expect(marked(body, 0)).not.toMatch(/Sprijeda|Dva pogleda/u);
+    expect(marked(body, 1)).toContain("Slika 2. Sama");
+    expect(marked(body, 2)).toBe("iza slika");
+    expect(wellFormed(body)).toBe(true);
+  });
+
+  it("stands on a block of an appendix, which follows the literature", () => {
+    const source = { id: id(80), type: "book", title: "Knjiga o primjerima", year: 2020 };
+    const nodes = [
+      {
+        type: "paragraph",
+        id: id(21),
+        children: [word("Tvrdnja "), { type: "citation", sourceId: id(80) }],
+      },
+      { type: "heading", id: id(22), level: 1, appendix: true, children: [word("Upitnik")] },
+      { type: "paragraph", id: id(23), children: [word("Pitanje u prilogu.")] },
+    ];
+    const { body } = partsOf(
+      [
+        comment({ anchors: [anchorOf(23, "Pitanje u prilogu.", "u prilogu")] }),
+        comment({ node: { nodeId: id(22), quote: "Upitnik" } }),
+      ],
+      nodes,
+      [source],
+    );
+    expect(body.indexOf("Knjiga o primjerima")).toBeGreaterThan(-1);
+    expect(body.indexOf("Knjiga o primjerima")).toBeLessThan(body.lastIndexOf("Upitnik"));
+    expect(marked(body, 0)).toBe("u prilogu");
+    expect(marked(body, 1)).toContain("Upitnik");
+  });
+
+  it("does not repeat the index entry of a term it begins or ends in", () => {
+    const nodes = [
+      {
+        type: "paragraph",
+        id: id(31),
+        children: [word("Pojam "), word("demokratski deficit", [{ type: "indexTerm" }])],
+      },
+    ];
+    const entries = (body: string) => body.split(" XE &quot;demokratski deficit&quot;").length - 1;
+    expect(entries(partsOf([], nodes).body)).toBe(1);
+    const { body } = partsOf(
+      [comment({ anchors: [anchorOf(31, "Pojam demokratski deficit", "demokratski")] })],
+      nodes,
+    );
+    expect(marked(body, 0)).toBe("demokratski");
+    expect(entries(body)).toBe(1);
   });
 
   it("gives the bytes of the usual export without a comment to print", () => {
