@@ -1099,6 +1099,10 @@ export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
 export const TABLE_LINE_STYLES = ["noVertical"] as const;
 export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
 export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
+/** Cells whose text is the value of a formula (§2.28). */
+export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
+/** `formula` begins with `=`; the text of the cell is what the client computed from it. */
+export type TableCellFormula = { row: number; column: number; formula: string };
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1115,6 +1119,7 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
   lineStyle?: (typeof TABLE_LINE_STYLES)[number];
   note?: string;
+  cellFormulas?: TableCellFormula[];
 };
 
 /** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */

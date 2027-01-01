@@ -41,6 +41,7 @@ import {
   type MarkV5,
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_FORMULA_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
 } from "../../domain/index.ts";
@@ -139,7 +140,13 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
   image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+  table: [
+    "columnWidths",
+    ...TABLE_LOOK_FIELDS,
+    ...TABLE_CELL_ALIGN_FIELDS,
+    ...TABLE_NOTE_FIELDS,
+    ...TABLE_FORMULA_FIELDS,
+  ],
 };
 
 /** Fields that came into a client's schema together, all or none. */
@@ -152,6 +159,7 @@ const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const TABLE_NOTE: FieldGroup = [["table"], TABLE_NOTE_FIELDS];
+const TABLE_FORMULA: FieldGroup = [["table"], TABLE_FORMULA_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
@@ -179,8 +187,9 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
  * `purpose`. The lines and the note of a table come after the fields of lists, and before or
- * after any of `layout`, the fields of lists and sections, `style` and `purpose`. A field
- * added to v5 gets its own entries here, not a choice with every other one.
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`. The fields
+ * named after `// On their own` below reach the editor in any order with all of these and with
+ * each other, so every schema is listed with and without each of them.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -214,6 +223,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
         lacked,
       ]),
     )
+    // On their own: the formulas of a table.
+    .flatMap((lacked) => [[...lacked, TABLE_FORMULA], lacked])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 

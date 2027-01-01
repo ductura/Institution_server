@@ -511,6 +511,13 @@ Kratice za formule cijelog rada, uz `nodes`, `sources` i `cover` na vrhu dokumen
 - **Poslužitelj makroe ne izvršava i ne razvija.** Čuva popis kako je zapisan. `tex` formule ostaje kako ga je student napisao, s pozivom makroa, i provjerava se kao prije; poziv makroa kojeg na popisu nema je valjan dokument.
 - Granice i popis odbijenih naredbi su izbor ugovora.
 
+### 2.28 Formule u ćelijama tablice (`cellFormulas`)
+
+- Neobavezno polje na `table`: neprazan niz `{ "column": n, "formula": "=SUM(A1:A3)", "row": n }`, poredan po (redak, stupac), svaka ćelija najviše jednom i nikad ćelija prekrivena spajanjem.
+- `formula` je jezik formula proračunske tablice (`server/domain/sheet/formula/README.md`); tablica je list u kojem je `A1` prvi stupac prvog retka, i kad je to redak zaglavlja. Formula ne prima znak koji ne prima ni tekst ćelije (NUL, novi redak, znakovi smjera, usamljeni surogat).
+- Tekst ćelije je vrijednost koju je klijent izračunao, pa izvoz u Word, ODT i PDF nosi broj. Poslužitelj provjerava sintaksu formule, a vrijednost ne računa ponovno.
+- Nevaljan niz ili stavka daje `TABLE_CELL_FORMULAS_INVALID`; `null` i prazan niz odbijaju se.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                       |
