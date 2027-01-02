@@ -5,7 +5,7 @@
 Kod:
 
 - oblik i otisak `server/domain/forensics/submission-receipt-v4.ts`;
-- migracija `db/main/migrations/20270102170000_submission_receipt_unconfirmed.sql`, pgTAP `db/main/tests/597-submission-receipt-unconfirmed.sql`;
+- migracija `db/main/migrations/20270102200000_submission_receipt_unconfirmed.sql`, pgTAP `db/main/tests/597-submission-receipt-unconfirmed.sql`;
 - potpisivanje u pozadinskom procesu `server/evidence/submission-receipt-pass.ts`;
 - ruta `student.submission-unconfirmed-receipt.get`: `server/contracts/routes/student.ts`, `server/database/my-unconfirmed-submission-receipt.ts`, `server/http/student-submission.ts`.
 

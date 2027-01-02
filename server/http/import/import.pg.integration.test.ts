@@ -443,3 +443,80 @@ it("the review adds no attachment, no file and no used space", async () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+// ED-POB-62-SRV: the whole content of a DOCX, prepared and confirmed on the real RPCs.
+it("confirms a DOCX as document v5 once, and refuses a stale base revision", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "uvoz-potvrda-"));
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    const { server, url, post, earlier } = await serveImports(db, (actor) =>
+      createImportImageStoreFor(
+        { withActor: actor },
+        { ["DUCTURA_ATTACHMENT_DIRECTORY"]: directory },
+        directory,
+      ),
+    );
+    try {
+      const file = {
+        fileBase64: WITH_PICTURE,
+        fileName: "Slika.docx",
+        requestKey: "0f0f0f0f-0000-4000-8000-0000000000cd",
+      };
+      type Answer = { importId: string; manifestSha256: string; baseRevision: number };
+      const prepare = async (body: object): Promise<Answer> => {
+        const response = await post(STUDENT, `${url}/file`, body);
+        expect(response.status).toBe(201);
+        return (await response.json()) as Answer;
+      };
+      const confirm = ({ importId, manifestSha256 }: Answer, token = STUDENT) =>
+        post(token, `${url}/${importId}/confirm`, { importId, manifestSha256 });
+      const count = async () =>
+        (
+          await db.query(
+            `SELECT
+              (SELECT count(*)::integer FROM collaboration.import_event WHERE import_id::text <> ALL($1::text[])) AS prepared,
+              (SELECT count(*)::integer FROM collaboration.import_confirmation WHERE import_id::text <> ALL($1::text[])) AS confirmed`,
+            [earlier],
+          )
+        ).rows[0];
+
+      for (const token of [OTHER_STUDENT, TEACHER])
+        expect((await post(token, `${url}/file`, file)).status).toBe(404);
+      const first = await prepare(file);
+      expect(first).toMatchObject({
+        baseRevision: 0,
+        content: { schemaVersion: 5, nodes: [{ type: "paragraph" }, { type: "image" }] },
+      });
+      // The same request twice is one import, its confirmation twice one event.
+      expect(await prepare(file)).toEqual(first);
+      expect(await count()).toEqual({ prepared: 1, confirmed: 0 });
+      // The key with another file is refused and stores nothing.
+      const other = await post(STUDENT, `${url}/file`, { ...file, fileBase64: DOCX });
+      expect(other.status).toBe(422);
+      expect((await confirm(first, OTHER_STUDENT)).status).toBe(404);
+      const confirmed = await confirm(first);
+      expect(confirmed.status).toBe(200);
+      expect(await (await confirm(first)).json()).toEqual(await confirmed.json());
+      expect(await count()).toEqual({ prepared: 1, confirmed: 1 });
+
+      // A revision stored after the preparation: the import has to be prepared again.
+      const stale = await prepare({ fileBase64: DOCX, fileName: null });
+      await db.exec(
+        `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0,
+           repeat('a', 64), repeat('d', 64), repeat('b', 64))`,
+      );
+      const refused = await confirm(stale);
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toMatchObject({ error: "import_revision_changed" });
+      expect(await count()).toEqual({ prepared: 2, confirmed: 1 });
+      expect(await prepare({ fileBase64: DOCX, fileName: null })).toMatchObject({
+        baseRevision: 1,
+      });
+    } finally {
+      await server.close();
+    }
+  } finally {
+    await db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

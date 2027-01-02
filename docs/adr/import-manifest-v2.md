@@ -76,7 +76,7 @@ Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza 
 
 ### 5.1 Manifest
 
-- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF, `2` ili `5` za ODT. `5` daju samo pregledi s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV) i `work.imports.review.post` (UVOZ-PREGLED-BEZ-SLIKA-SRV) te njihovi nasljednici; ODT kao `5` čita samo `work.imports.review-odt.post` (ED-POB-114-SRV, 116, 117). Ti pregledi se ne spremaju, a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
+- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF, `2` ili `5` za ODT. `5` daju samo pregledi s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV) i `work.imports.review.post` (UVOZ-PREGLED-BEZ-SLIKA-SRV) te njihovi nasljednici; ODT kao `5` čita samo `work.imports.review-odt.post` (ED-POB-114-SRV, 116, 117). Od tih uvoza sprema se samo `work.imports.file.post` (§5.3), a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
 - `omitted` je popis `{omittedKind, count}`, `count ≥ 1`, svaka vrsta najviše jednom, kanonskim redom (redoslijed kodnih jedinica, kao JCS): `comment`, `endnote`, `equation`, `field`, `footnote`, `headerFooter`, `image`, `table`, `textBox`. Samo vrsta i broj: nikad tekst, autor, datum ni naziv datoteke (M1, M15, K8, D-292).
 - Uz `pdf` i `odt` sa sadržajem v2 ključa `omitted` nema, jer ti čitači ništa ne broje; uz `odt` sa sadržajem v5 obvezan je kao uz `docx`. Prazan popis značio bi „ništa nije izostavljeno”, a to nitko nije provjerio.
 - B3: poslužitelj popis računa sam; razlika daje novi kod `OMITTED_MISMATCH` (popis `IMPORT_MANIFEST_V2_REJECT_CODES`). Kodovi v1 se ne mijenjaju.
@@ -100,8 +100,8 @@ Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza 
 
 - Čitač (`server/import/docx/convert-v4.ts`) prolazi dokument istim pravilima kao v2: isti tekst, isti tragovi (tragovi u fusnotama se ne broje, kao u v1), ništa se ne pokreće ni ne dohvaća. Fusnota postaje atom `footnote` s čistim tekstom (odlomci spojeni razmakom). Tablica postaje tablica v4 (ćelije kao čisti tekst, `gridSpan` i `vMerge` kao spajanja, ponovljeni prvi redak kao zaglavlje). Svaki tekst nosi oznaku `imported` (dokument v4 §3.1). Popisi ostaju `bulletItem` kao u v2.
 - Dio fusnota čita se samo za v4. Neispravan dio fusnota odbija v4 uvoz, a v2 ga i dalje ne otvara.
-- Ruta je `POST /api/v1/works/{documentId}/imports/preview` (`work.imports.preview.post`): isti ulaz i ista vrata (`collaboration.import_gate`) kao `work.imports.post`, samo DOCX, odgovor 200. Ništa se ne sprema: baza (`collaboration.is_import_manifest`) prima samo manifest v1, pa se pregled v4 još ne može potvrditi.
-- Pohrana i potvrda manifesta v2 su zaseban korak (migracija, traka S-B): `is_import_manifest` i `prepare_import` primaju v2, a ruta za potvrdu dobiva v2 pregled.
+- Ruta je `POST /api/v1/works/{documentId}/imports/preview` (`work.imports.preview.post`): isti ulaz i ista vrata (`collaboration.import_gate`) kao `work.imports.post`, samo DOCX, odgovor 200. Ništa se ne sprema: pregled v4 se ne može potvrditi, jer baza (`collaboration.is_import_manifest`) ne prima manifest sa sadržajem v4.
+- Pohrana i potvrda manifesta v2 (ED-POB-62-SRV, migracija `20270102180000_import_manifest_v2_docx.sql`): `is_import_manifest` uz v1 prima i v2, ali samo za preneseni DOCX sa sadržajem v5. Sprema ga `work.imports.file.post`, a potvrđuje postojeća `work.imports.confirm.post`. ODT i PDF s v2 baza i dalje odbija. Spremljeni manifest čita samo baza, pa nijedan stari čitač ne dobiva v2.
 
 ## Posljedice
 
