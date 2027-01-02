@@ -24,7 +24,7 @@ Tijelo `POST`: `kind` (`dataset`, `questionnaire`, `code`), `fileName`, `content
 
 Tekst se obrezuje; prazno neobavezno polje postaje `null`; kontrolni znakovi se odbijaju (422).
 
-Vrstu datoteke poslužitelj izvodi iz nastavka imena, nikad od klijenta: `.csv`, `.tsv`, `.txt`, `.md`, izvorni kod (`.py`, `.r`, `.do`, `.sps`, `.sql`) kao `text/plain`, `.json`, `.pdf`, `.zip`, `.xlsx`, `.ods`, `.docx`. Bajtovi moraju biti ta vrsta (tekst ispravan UTF-8 bez NUL-a, sprema se bez tumačenja, a `.json` mora biti i jedan valjan JSON tekst; PDF `%PDF-`, ZIP i uredski formati `PK\x03\x04`); inače 422. HTML, SVG i skripte za preglednik nisu na popisu. Granice: 50 datoteka i 200 MiB po radu (422 iznad).
+Vrstu datoteke poslužitelj izvodi iz nastavka imena, nikad od klijenta: `.csv`, `.tsv`, `.txt`, `.md`, izvorni kod (`.py`, `.r`, `.do`, `.sps`, `.sql`) kao `text/plain`, `.json`, `.pdf`, `.zip`, `.xlsx`, `.ods`, `.docx`. Bajtovi moraju biti ta vrsta (tekst ispravan UTF-8 bez NUL-a, sprema se bez tumačenja, a `.json` mora biti i jedan valjan JSON tekst; PDF `%PDF-`, a ZIP i uredski formati cijeli paket svoje vrste); inače 422. Paket koji raspakiran prelazi granice (10 000 stavki, 512 MiB, omjer 200) je 413 `body_too_large`. HTML, SVG i skripte za preglednik nisu na popisu. Granice: 50 datoteka i 200 MiB po radu (422 iznad).
 
 Isti bajtovi u istom radu vraćaju postojeći prilog (`created: false`) bez promjene opisa. Datoteka se nikad ne mijenja ni ne briše.
 

@@ -50,7 +50,7 @@ import {
   type CloudRefusal,
   type InstitutionImportSources,
 } from "../../external/cloud-drive/index.ts";
-import { prepareDocxImport, requestIds, seededUuid } from "../../import/index.ts";
+import { isTooLarge, prepareDocxImport, requestIds, seededUuid } from "../../import/index.ts";
 import { hashSessionToken, liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
   parseJson,
@@ -486,8 +486,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           cloudVersion: { savedAt: version.value.savedAt },
         });
         if (!prepared.ok) {
-          if (prepared.code === "FILE_TOO_LARGE")
-            return sendProblem(response, 413, "body_too_large");
+          if (isTooLarge(prepared.code)) return sendProblem(response, 413, "body_too_large");
           if (prepared.code === "MANIFEST_INVALID")
             return sendProblem(response, 422, "invalid_input");
           return sendProblem(response, 422, "invalid_document");

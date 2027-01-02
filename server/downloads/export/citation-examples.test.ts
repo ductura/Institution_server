@@ -18,7 +18,7 @@ import {
 // The test stands with the exports because the words come from locales/, which the domain never reads.
 const CITATION = new URL("../../domain/citation/", import.meta.url);
 const SHARED: Readonly<Record<string, string>> = {
-  "./examples.json": "43b714f9366dfad3542d00f3e0b04e68dd91fc04e55beaccb72f44ad2c741252",
+  "./examples.json": "088c66477de2926c9b07394f9405311c1884a5038509a31184ac59d81be3ada3",
   "./fpzg/citation.json": "8a9378a020a7af2d532a54295d0ecab66e9a872d35ea873751a3d84166ff1ae8",
   "./order.json": "af05b2304b0bef84080ac514eba7abcf27523a451332acb0be295741584a7b6a",
   "./styles/apa.json": "6ed2ebf52e8a46fea1a14501ffc5bbc4c87fe7ee134db04cfa736a7f06cf0428",

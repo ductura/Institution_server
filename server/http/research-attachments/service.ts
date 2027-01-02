@@ -17,7 +17,16 @@ import {
   type ResearchAttachmentKind,
 } from "../../database/index.ts";
 import type { AttachmentStorage } from "../attachments/index.ts";
+import { checkStoredPackage, type PackageKind } from "../../import/index.ts";
 import { parseJson } from "../index.ts";
+
+/** TEH-151: the package each of these types must really be. */
+const PACKAGE_OF: ReadonlyMap<string, PackageKind> = new Map([
+  ["application/zip", "zip"],
+  ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx"],
+  ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"],
+  ["application/vnd.oasis.opendocument.spreadsheet", "ods"],
+]);
 
 type AddRefusal = Exclude<ResearchAttachmentAdd, { status: "added" }>;
 class Refused extends Error {
@@ -126,6 +135,10 @@ export function createResearchAttachmentService(withActor: WithActor, storage: A
       ) {
         return { status: "invalid_input" } as const;
       }
+      const packageKind = PACKAGE_OF.get(mediaType);
+      const checked = packageKind === undefined ? "ok" : checkStoredPackage(bytes, packageKind);
+      if (checked === "too_large") return { status: "body_too_large" } as const;
+      if (checked !== "ok") return { status: "invalid_input" } as const;
       const kind = input.kind;
       const fileName = input.fileName;
       try {

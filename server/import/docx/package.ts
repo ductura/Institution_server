@@ -16,7 +16,7 @@ import {
   type ImportReadRejectCode,
 } from "../../contracts/index.ts";
 
-import { attributeOf, elementsOf, readXml, type XmlElement } from "./xml.ts";
+import { attributeOf, elementsOf, readXml, XML_MAX_ELEMENTS, type XmlElement } from "./xml.ts";
 import type { ZipArchive } from "./zip.ts";
 
 const CONTENT_TYPES_NS = "http://schemas.openxmlformats.org/package/2006/content-types";
@@ -120,7 +120,11 @@ export function readPackage(
 }
 
 function read(archive: ZipArchive, limits: ImportReadLimitsV1, options: ReadOptions): DocxParts {
-  const xmlLimits = { maxDepth: limits.maxXmlDepth, maxAttributes: limits.maxXmlAttributes };
+  const xmlLimits = {
+    maxDepth: limits.maxXmlDepth,
+    maxAttributes: limits.maxXmlAttributes,
+    budget: { elements: XML_MAX_ELEMENTS },
+  };
   const xmlOf = (name: string): XmlElement => {
     const part = archive.read(name);
     if (!part.ok) throw new Refusal(part.code);

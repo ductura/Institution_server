@@ -243,6 +243,7 @@ export function createCourseWeeklyPlanRoutes(
         return sendProblem(response, 413, "body_too_large");
       }
       const mediaType = materialMediaType(body.fileName, bytes);
+      if (mediaType === "too_large") return sendProblem(response, 413, "body_too_large");
       if (mediaType === undefined) return sendProblem(response, 422, "invalid_input");
       const storageRef = randomUUID();
       return guarded(response, id, async () =>

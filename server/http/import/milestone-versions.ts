@@ -47,6 +47,7 @@ import {
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../evidence/index.ts";
 import {
   importFormatOf,
+  isTooLarge,
   readDocx,
   readFileFacts,
   readOdt,
@@ -199,7 +200,7 @@ export function readVersion(bytes: Uint8Array, uuid?: () => string): ReadVersion
     format === "docx"
       ? readDocx(bytes, IMPORT_READ_LIMITS, uuid)
       : readOdt(bytes, IMPORT_READ_LIMITS, uuid);
-  if (!read.ok) return { ok: false, tooLarge: read.code === "FILE_TOO_LARGE" };
+  if (!read.ok) return { ok: false, tooLarge: isTooLarge(read.code) };
   return { ok: true, format, content: read.content, canonical: read.contentCanonical };
 }
 
