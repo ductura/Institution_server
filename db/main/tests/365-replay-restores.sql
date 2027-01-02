@@ -93,9 +93,8 @@ SELECT is(pg_temp.commit(4, 'd', 'e', '8', '7'), 'reserved', 'fixture: revision 
 SELECT is(pg_temp.record_restore(2), 'recorded@4', 'fixture: Ana records revision 4 as the restore of revision 2');
 
 -- 3. The read: the owner and the teacher, nobody else.
-SELECT is(pg_temp.restores(a.name), '7:3<1,8:4<2',
-  a.name || ' reads each restoring segment with its revision and the revision restored from, nothing else')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.restores('ana'), '7:3<1,8:4<2', 'the owner reads both restores with their exact segments');
+SELECT is(pg_temp.restores('vesna'), '-', 'a pending request gives the teacher no restores');
 SELECT is(pg_temp.restores(a.name), '-', a.name || ' reads no restore of doc-a, as for a missing document')
 FROM (VALUES ('dora'), ('marko'), ('iva'), ('boris'), ('nina'), ('petra'), ('tomo')) AS a (name);
 SELECT is(pg_temp.restores('tomo', 'doc-b'), '-', 'Tomo''s own work without segments has no restore');
@@ -106,7 +105,7 @@ FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a',
              ('doc-a' || chr(1), 'an id with a control character'), (repeat('x', 257), 'an id over 256 characters'))
   AS d (id, label);
 SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
-  'the teacher''s read is logged in audit.access_log as replay; the owner''s and every refused read are not');
+  'the eligible teacher opening is audited even though private evidence is withheld');
 -- The helper answers only the caller's institution's segments of the document named.
 SELECT is(pg_temp.ask_as('ductus_identity', 'tomo', $$ SELECT count(*)::text
     FROM app.replay_restore_marks('doc-a', ARRAY[repeat('7', 64)]) $$), '0',
@@ -124,6 +123,8 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%
 SELECT is(pg_temp.restores(a.name), '7:3<1',
   a.name || ' reads only the restores up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
+  'the teacher''s submitted read reuses the replay audit window, without adding an owner or outsider row');
 
 SELECT * FROM finish();
 ROLLBACK;

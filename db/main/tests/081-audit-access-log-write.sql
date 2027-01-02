@@ -58,6 +58,12 @@ LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     $q$ SELECT outcome FROM collaboration.read_live_state(%L, %L) $q$, p_document, p_known))
 $$;
+CREATE FUNCTION pg_temp.teacher_live(p_actor text, p_document text, p_known text DEFAULT repeat('0', 64)) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    $q$ SELECT concat_ws('|', outcome, content_hash, body, revision, attempt)
+      FROM collaboration.read_teacher_live_state(%L, %L) $q$, p_document, p_known))
+$$;
 CREATE FUNCTION pg_temp.summary(p_actor text, p_document text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
@@ -134,29 +140,30 @@ FROM (VALUES ('dora'), ('petra'), ('iva')) AS a (name);
 SELECT is(pg_temp.summary('vesna', 'doc-b'), 'not_found', 'Vesna may not read the summary of a fak-b work');
 SELECT is(pg_temp.log(), '{}'::text[], 'refused reads write nothing');
 
-SELECT is(pg_temp.live('vesna', 'doc-a'), 'empty', 'Vesna cannot read a saved draft');
-SELECT is(pg_temp.log(), '{}'::text[], 'an empty draft view writes no audit row');
+SELECT is(pg_temp.teacher_live('vesna', 'doc-a'), 'empty', 'the teacher-only view returns no draft data');
+SELECT is(pg_temp.summary('vesna', 'doc-a'), 'not_found', 'the private draft has no teacher summary');
+SELECT is(pg_temp.log(), '{}'::text[], 'the teacher-only view of a private draft records no opening');
+SELECT is(pg_temp.live('vesna', 'doc-a'), 'empty', 'the legacy live view also conceals the draft');
+SELECT is(pg_temp.log(), ARRAY['doc-a|fak_a|z1|ana|vesna|teacher|live_view|now'],
+  'the legacy live view records an opening without disclosing text');
 
-CREATE TEMP TABLE submission_due AS
-SELECT due_at FROM institution.assignment_version WHERE assignment_id=pg_temp.id('z1') AND version_no=2;
-GRANT SELECT ON submission_due TO ductus_evidence;
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.document_revision (document_id,institution_id,revision,base_revision,principal_id,content_hash)
 VALUES ('doc-a',pg_temp.id('fak_a'),1,0,pg_temp.id('ana'),encode(sha256(convert_to(pg_temp.val('body'),'UTF8')),'hex'));
 INSERT INTO evidence.document_checkpoint (document_id,institution_id,revision,body)
 VALUES ('doc-a',pg_temp.id('fak_a'),1,pg_temp.val('body'));
-INSERT INTO evidence.submission_request
-  (institution_id,assignment_id,assignment_version,project_id,document_id,principal_id,revision,content_hash,requested_at)
-VALUES (pg_temp.id('fak_a'),pg_temp.id('z1'),2,'project-a','doc-a',pg_temp.id('ana'),1,
-        encode(sha256(convert_to(pg_temp.val('body'),'UTF8')),'hex'),now());
-INSERT INTO evidence.submission
-  (submission_request_id,institution_id,principal_id,assignment_id,assignment_version,revision,artifact_hash,requested_at,due_at,recorded_at)
-SELECT q.id,q.institution_id,q.principal_id,q.assignment_id,q.assignment_version,q.revision,q.content_hash,
-       q.requested_at,d.due_at,now()
-  FROM evidence.submission_request q CROSS JOIN submission_due d WHERE q.document_id='doc-a';
-RESET ROLE;
+UPDATE evidence.document SET current_revision = 1, current_content_hash = encode(sha256(convert_to(pg_temp.val('body'),'UTF8')),'hex')
+ WHERE id = 'doc-a';
 SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a',1) $$),
+  'requested', 'Ana requests submission of the saved text');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'),
+    encode(sha256(convert_to(pg_temp.val('body'),'UTF8')),'hex'))),
+  'recorded', 'Ana records the submission');
 
 -- An earlier interval does not cover this one.
 SET LOCAL ROLE ductus_identity;
@@ -166,6 +173,9 @@ VALUES (pg_temp.id('fak_a'), 'doc-a', pg_temp.id('z1'), pg_temp.id('ana'), pg_te
 RESET ROLE;
 
 -- Vesna reads every second: one row per surface and interval, whatever the outcome.
+SELECT is(pg_temp.teacher_live('vesna', 'doc-a'),
+  concat_ws('|', 'submitted', encode(sha256(convert_to(pg_temp.val('body'),'UTF8')),'hex'), pg_temp.val('body'), 1, 1),
+  'the teacher-only view returns only the recorded text and its identifiers');
 SELECT is(pg_temp.live('vesna', 'doc-a'), 'submitted', 'Vesna reads the submitted text of doc-a');
 SELECT is(pg_temp.live('vesna', 'doc-a'), 'submitted', 'and again');
 SELECT is(pg_temp.live('vesna', 'doc-a', encode(sha256(convert_to(pg_temp.val('body'), 'UTF8')), 'hex')), 'submitted',
@@ -175,9 +185,11 @@ SELECT is(pg_temp.summary('vesna', 'doc-a'), 'found', 'Vesna reads the summary o
 SELECT is(pg_temp.summary('vesna', 'doc-a'), 'found', 'and again');
 SELECT is(pg_temp.summary('vesna', 'doc-d'), 'not_found', 'Vesna cannot open the summary of the unsubmitted doc-d');
 SELECT is(pg_temp.log(), ARRAY[
+  'doc-a|fak_a|z1|ana|vesna|teacher|live_view|now',
   'doc-a|fak_a|z1|ana|vesna|teacher|process_summary|now',
   'doc-a|fak_a|z1|ana|vesna|teacher|submitted_text|earlier',
-  'doc-a|fak_a|z1|ana|vesna|teacher|submitted_text|now'
+  'doc-a|fak_a|z1|ana|vesna|teacher|submitted_text|now',
+  'doc-d|fak_a|z1|dora|vesna|teacher|live_view|now'
 ], 'one row per work, surface and interval, with the scope of the work and the reader from the session');
 
 -- No read without its row: a log that refuses the row fails the read.
@@ -185,19 +197,21 @@ CREATE TRIGGER access_log_refuse_insert BEFORE INSERT ON audit.access_log
   FOR EACH ROW EXECUTE FUNCTION audit.reject_change();
 SELECT is(pg_temp.live('marko', 'doc-a'), 'ZD403: append-only row',
   'when the row cannot be written, Marko gets no live view');
+SELECT is(pg_temp.teacher_live('marko', 'doc-a'), 'ZD403: append-only row',
+  'when the row cannot be written, the teacher-only view returns no text');
 SELECT is(pg_temp.summary('marko', 'doc-a'), 'ZD403: append-only row',
   'when the row cannot be written, Marko gets no summary');
 SELECT is(pg_temp.live('ana', 'doc-a'), 'submitted', 'the owner''s read writes no row, so it is not affected');
 DROP TRIGGER access_log_refuse_insert ON audit.access_log;
 SELECT is(pg_temp.live('marko', 'doc-a'), 'submitted', 'with the log working again Marko reads');
-SELECT is(cardinality(pg_temp.log()), 4, 'and his opening is the one new row');
+SELECT is(cardinality(pg_temp.log()), 6, 'and his opening is the one new row');
 
 -- Revocation is immediate: a teacher who left the course reads and writes nothing.
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna');
 SELECT is(pg_temp.live('vesna', 'doc-a'), 'ZD403: forbidden', 'Vesna, gone from K1, reads no live view');
 SELECT is(pg_temp.summary('vesna', 'doc-a'), 'not_found', 'nor the summary');
-SELECT is(cardinality(pg_temp.log()), 4, 'and writes no row');
+SELECT is(cardinality(pg_temp.log()), 6, 'and writes no row');
 
 SELECT * FROM finish();
 ROLLBACK;

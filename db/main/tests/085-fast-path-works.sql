@@ -137,20 +137,18 @@ SELECT is(pg_temp.fp(a.name, quote_literal(pg_temp.id('z1')) || '::uuid'), 'ZD40
   a.name || ' is not signed in')
 FROM (VALUES ('anon'), ('expired'), ('closed'), ('unknown')) AS a (name);
 
--- The first read opens Vesna's window (criteria 4, 6): Ana at revision 0
--- with her name, Dora without a name and without a work.
+-- The first read opens Vesna's window (criteria 4, 6). Her student list
+-- includes Ana's name but no work data until there is a submission.
 SELECT is(pg_temp.fp('vesna', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|false|0|pkg-a|-|{}|a64; dora|-|-|-|-|-|-|-|-|-',
-  'Vesna reads Ana''s work at revision 0 and Dora with no name and no work');
+  'ana|Ana|Testić|-|-|-|-|-|-|-; dora|-|-|-|-|-|-|-|-|-',
+  'Vesna gets the names without Ana''s private work');
 SELECT is(pg_temp.ask('vesna', format($q$
     SELECT string_agg(DISTINCT institution_id::text, ',') FROM app.fast_path_works(%L) $q$, pg_temp.id('z1'))),
   pg_temp.id('fak_a')::text, 'every row names the reader''s institution, to bind the payloads');
 SELECT is((SELECT works FROM evidence.fast_path_window WHERE reader_id = pg_temp.id('vesna')),
-  '{"doc-a": {"revision": 0, "submitted": false}}'::jsonb,
-  'the window holds only the revision and the submission flag per work');
-SELECT is(pg_temp.fast_path_rows(), 1::bigint, 'one log row for the one text read (criterion 5)');
-SELECT is((SELECT format('%s %s %s %s', document_id, owner_id = pg_temp.id('ana'), reader_id = pg_temp.id('vesna'), reader_role)
-  FROM audit.access_log WHERE surface = 'fast_path'), 'doc-a t t teacher', 'the row names the work, its owner and the reader');
+  '{"doc-a": {"revision": 0, "submitted": false, "unreadable": true}}'::jsonb,
+  'the window stores flags without any private revision or content');
+SELECT is(pg_temp.fast_path_rows(), 0::bigint, 'no private text is opened or logged');
 
 -- A wrong grant shows the web role nothing: the only policy is the owner's.
 GRANT SELECT ON evidence.fast_path_window TO ductus_app;
@@ -180,27 +178,24 @@ SET CONSTRAINTS ALL IMMEDIATE;
 SET CONSTRAINTS ALL DEFERRED;
 RESET ROLE;
 SELECT is(pg_temp.fp('vesna', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|false|0|pkg-a|-|{}|a64; dora|-|-|-|-|-|-|-|-|-',
-  'within the window Vesna still reads revision 0 and Dora''s new work has no record yet');
-SELECT is(pg_temp.fast_path_rows(), 1::bigint, 'a read within the same 5-minute interval adds no row');
+  'ana|Ana|Testić|-|-|-|-|-|-|-; dora|-|-|-|-|-|-|-|-|-',
+  'within the window Ana''s new private revision and Dora''s new draft remain hidden');
+SELECT is((SELECT works ? 'doc-d' FROM evidence.fast_path_window WHERE reader_id = pg_temp.id('vesna')),
+  false, 'a work created within the window was not in its snapshot');
+SELECT is(pg_temp.fast_path_rows(), 0::bigint, 'a read within the same 5-minute interval adds no row');
 
--- After P-03 the next read opens a new window with the current state.
+-- After P-03 a new window sees the current work set, with private work
+-- data still absent from the returned rows.
 SELECT pg_temp.expire('vesna');
 SELECT is(pg_temp.fp('vesna', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|false|1|pkg-a|b|{b}|d64; dora|-|-|doc-d|false|0|pkg-d|-|{}|f64',
-  'after P-03 Vesna reads revision 1 of Ana''s work and Dora''s new work');
-SELECT is(pg_temp.fast_path_rows(), 2::bigint, 'and Dora''s text is logged once');
--- Criterion 4: head and listing are those of the process summary record.
-SELECT is(
-  pg_temp.ask('vesna', format($q$ SELECT row(evidence_package_id, head_segment_hash, segment_hashes)::text
-    FROM app.fast_path_works(%L) WHERE document_id = 'doc-a' $q$, pg_temp.id('z1'))),
-  pg_temp.ask_as('ductus_identity', 'vesna', $q$ SELECT row(evidence_package_id, head_segment_hash, segment_hashes)::text
-    FROM app.process_summary_record('doc-a') $q$),
-  'a fresh window carries the package, head and listing of app.process_summary_record');
+  'ana|Ana|Testić|-|-|-|-|-|-|-; dora|-|-|-|-|-|-|-|-|-',
+  'after P-03 the new window still hides both drafts');
+SELECT is((SELECT works ? 'doc-d' FROM evidence.fast_path_window WHERE reader_id = pg_temp.id('vesna')),
+  true, 'the new snapshot now accounts for Dora''s work');
+SELECT is(pg_temp.fast_path_rows(), 0::bigint, 'a fresh window does not log private drafts');
 
--- Ana commits revision 2, requests it, commits revision 3 and then submits
--- revision 2: Vesna's window still shows revision 1, not submitted, with the
--- listing cut at it.
+-- Ana requests revision 2, writes revision 3 and then submits revision 2.
+-- The old window may read the recorded text, without a stale record listing.
 SELECT is(pg_temp.call('ana','pkg-a','request-2',
     pg_temp.descriptor(p_segment=>'segment-a-2',p_sequence_from=>2,p_sequence_to=>2,p_hash=>repeat('c',64),
       p_predecessor=>repeat('b',64)),1,repeat('d',64),repeat('e',64),repeat('c',64)),
@@ -215,28 +210,42 @@ SELECT is(pg_temp.ask('ana', format($$ SELECT outcome FROM app.record_submission
     (SELECT id FROM evidence.submission_request WHERE principal_id = pg_temp.id('ana')), pg_temp.h('e'))),
   'recorded', 'fixture: Ana submits revision 2');
 SELECT is(pg_temp.fp('vesna', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|false|1|pkg-a|b|{b}|d64; dora|-|-|doc-d|false|0|pkg-d|-|{}|f64',
-  'within the window the new revision and the submission do not show, and the listing ends at revision 1');
+  'ana|Ana|Testić|doc-a|true|2|-|-|-|e64; dora|-|-|-|-|-|-|-|-|-',
+  'the existing window opens only the recorded text and gives no stale package or segment listing');
+SELECT is(pg_temp.fast_path_rows(), 1::bigint, 'one log row for the one text read (criterion 5)');
+SELECT is((SELECT format('%s %s %s %s', document_id, owner_id = pg_temp.id('ana'), reader_id = pg_temp.id('vesna'), reader_role)
+  FROM audit.access_log WHERE surface = 'fast_path'), 'doc-a t t teacher', 'the row names the work, its owner and the reader');
+
+SELECT matches(pg_temp.ask('dora', $$ SELECT institution.acknowledge_notice({z1}, 2, 1) $$),
+  '^[0-9]{4}-', 'Dora acknowledges the current version before submitting');
+SELECT is(pg_temp.call('dora','pkg-d','request-d-1',
+    pg_temp.descriptor(p_package=>'pkg-d', p_document=>'doc-d', p_segment=>'segment-d-1', p_hash=>repeat('6',64)),
+    0,repeat('f',64),repeat('5',64),repeat('6',64)), 'reserved', 'fixture: Dora commits revision 1');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.request_submission('doc-d',1) $$),
+  'requested', 'fixture: Dora requests revision 1');
+SELECT is(pg_temp.ask('dora', format($$ SELECT outcome FROM app.record_submission(%L::uuid,%L) $$,
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-d'), pg_temp.h('5'))),
+  'recorded', 'fixture: Dora submits revision 1');
 
 -- Marko becomes a second teacher of K1: his window is his own.
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher');
 SELECT is(pg_temp.fp('marko', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|true|2|pkg-a|c|{bc}|e64; dora|-|-|doc-d|false|0|pkg-d|-|{}|f64',
+  'ana|Ana|Testić|doc-a|true|2|pkg-a|c|{bc}|e64; dora|-|-|doc-d|true|1|pkg-d|6|{6}|564',
   'Marko''s first read opens his own window at the submitted revision 2, not at the head revision 3');
 SELECT is(pg_temp.fp('vesna', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|false|1|pkg-a|b|{b}|d64; dora|-|-|doc-d|false|0|pkg-d|-|{}|f64',
-  'and Vesna''s window is not moved by his');
+  'ana|Ana|Testić|doc-a|true|2|-|-|-|e64; dora|-|-|doc-d|true|1|-|-|-|564',
+  'Marko''s window does not add a package or segment list to Vesna''s existing window');
 SELECT pg_temp.expire('vesna');
 SELECT is(pg_temp.fp('vesna', quote_literal(pg_temp.id('z1')) || '::uuid'),
-  'ana|Ana|Testić|doc-a|true|2|pkg-a|c|{bc}|e64; dora|-|-|doc-d|false|0|pkg-d|-|{}|f64',
+  'ana|Ana|Testić|doc-a|true|2|pkg-a|c|{bc}|e64; dora|-|-|doc-d|true|1|pkg-d|6|{6}|564',
   'after P-03 Vesna reads the submitted revision 2, not the head');
 SELECT is(
   pg_temp.ask('vesna', format($q$ SELECT row(evidence_package_id, head_segment_hash, segment_hashes)::text
     FROM app.fast_path_works(%L) WHERE document_id = 'doc-a' $q$, pg_temp.id('z1'))),
   pg_temp.ask_as('ductus_identity', 'vesna', $q$ SELECT row(evidence_package_id, head_segment_hash, segment_hashes)::text
     FROM app.process_summary_record('doc-a') $q$),
-  'for the submitted work too the row carries the record of app.process_summary_record');
+  'the fresh window carries the package, head and listing of app.process_summary_record');
 SELECT is((SELECT array_agg(format('%s %s', d.name, r.name) ORDER BY d.name, r.name)
   FROM audit.access_log l JOIN person d ON d.id = l.owner_id JOIN person r ON r.id = l.reader_id
   WHERE l.surface = 'fast_path'),
@@ -259,8 +268,19 @@ DROP TRIGGER access_log_refuse_insert ON audit.access_log;
 SELECT ok((SELECT opened_at < now() FROM evidence.fast_path_window WHERE reader_id = pg_temp.id('vesna')),
   'and the failed read did not open a new window');
 
--- A work whose checkpoint is missing fails the whole call (ZD503), with no
--- window and no row.
+-- A recorded submission whose checkpoint is missing fails the whole call
+-- (ZD503), with no window and no row.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+VALUES ('doc-b', pg_temp.id('fak_b'), 1, 0, pg_temp.id('tomo'), pg_temp.h('c'));
+UPDATE evidence.document SET current_revision = 1 WHERE id = 'doc-b';
+RESET ROLE;
+SELECT is(pg_temp.ask('tomo', $$ SELECT outcome FROM app.request_submission('doc-b',1) $$),
+  'requested', 'fixture: Tomo requests revision 1');
+SELECT is(pg_temp.ask('tomo', format($$ SELECT outcome FROM app.record_submission(%L::uuid,%L) $$,
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-b'), pg_temp.h('c'))),
+  'recorded', 'fixture: Tomo submits with a missing checkpoint');
 SELECT is(pg_temp.fp('petra', quote_literal(pg_temp.id('z3')) || '::uuid'), 'ZD503: work unavailable',
   'Petra gets no partial list when Tomo''s checkpoint is missing');
 SELECT is((SELECT count(*) FROM evidence.fast_path_window WHERE reader_id = pg_temp.id('petra')), 0::bigint,

@@ -31,7 +31,7 @@ const shareOf = (row: ShareRow) => ({
 const READ_SHARES =
   'SELECT share_id AS "shareId", teacher_id AS "teacherId", revision::text FROM collaboration.work_revision_shares($1)';
 const CREATE =
-  'SELECT share_id AS "shareId", teacher_id AS "teacherId", revision::text FROM collaboration.share_work_revision($1,$2,$3::uuid)';
+  'SELECT share_id AS "shareId", teacher_id AS "teacherId", revision::text FROM collaboration.share_work_revision($1,$2,$3::uuid,$4::uuid)';
 const DELETE = "SELECT collaboration.revoke_work_revision_share($1,$2::uuid) AS outcome";
 
 export function createRevisionShareRoutesFor(withActor: WithActor): Route[] {
@@ -93,9 +93,18 @@ export function createRevisionShareRoutesFor(withActor: WithActor): Route[] {
           if (!input.ok) return sendProblem(response, 400, "invalid_json");
           if (!Value.Check(contract.request.body!, input.value))
             return sendProblem(response, 422, "invalid_input");
-          const { revision, teacherId } = input.value as { revision: number; teacherId: string };
+          const { revision, teacherId, requestKey } = input.value as {
+            revision: number;
+            teacherId: string;
+            requestKey: string;
+          };
           const result = await withWork(withActor, token, documentId, async (tx, work) => {
-            const { rows } = await tx.query<ShareRow>(CREATE, [work.id, revision, teacherId]);
+            const { rows } = await tx.query<ShareRow>(CREATE, [
+              work.id,
+              revision,
+              teacherId,
+              requestKey,
+            ]);
             if (rows.length !== 1) throw new Error("malformed revision share");
             const share = shareOf(rows[0]!);
             if (!Value.Check(success.body!, share)) throw new Error("malformed revision share");

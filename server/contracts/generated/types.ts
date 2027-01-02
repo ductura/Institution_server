@@ -3896,7 +3896,7 @@ export type Operations = {
   "student.work.revision-shares.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "teacherId": string; "revision": number };
+    body: { "teacherId": string; "revision": number; "requestKey": string };
     success: { status: 201; body: { "shareId": string; "teacherId": string; "revision": number }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict";
   };

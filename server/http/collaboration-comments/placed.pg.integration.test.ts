@@ -133,11 +133,9 @@ it("comments on the title and on a whole node only for the teacher of the work, 
       // What: the title and the revision are the database's to refuse.
       expect((await post(vesna!, { type: "title", quote: "Tuđi naslov" })).status).toBe(409);
       expect((await post(vesna!, WHOLE, { revision: 9 })).status).toBe(422);
+      expect((await post(vesna!, WHOLE)).status).toBe(422);
+      expect((await post(vesna!, { type: "title", quote: title })).status).toBe(422);
       expect(await threads()).toBe(before);
-
-      const named = await post(vesna!, { type: "title", quote: title });
-      expect(named.status).toBe(200);
-      expect(await threads()).toBe(before + 1);
 
       const requested = await withActor(ana!, (tx) =>
         tx.query<{ id: string }>(
@@ -152,6 +150,8 @@ it("comments on the title and on a whole node only for the teacher of the work, 
         ]),
       );
       expect(recorded.rows).toEqual([{ outcome: "recorded" }]);
+      const named = await post(vesna!, { type: "title", quote: title });
+      expect(named.status).toBe(200);
       const node = await post(vesna!, WHOLE, { kind: "must" });
       expect(node.status).toBe(200);
       expect(await threads()).toBe(before + 2);

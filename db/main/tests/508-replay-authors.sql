@@ -79,10 +79,21 @@ SELECT ok(NOT has_schema_privilege(r, 'app', 'CREATE'), 'no CREATE is left on ap
 SELECT is(pg_temp.commit('ana', 1, repeat('a', 64), 'prvi'), 'reserved', 'Ana writes revision 1 alone');
 -- Keep the teacher's solo opening out of the five-minute deduplication
 -- window below. Verify it before rolling back only this read.
-CREATE FUNCTION pg_temp.solo(p_actor text) RETURNS text LANGUAGE plpgsql AS $$
-DECLARE result text;
+CREATE FUNCTION pg_temp.solo(p_actor text, p_submit boolean DEFAULT true) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+  result text;
+  requested text;
+  recorded text;
 BEGIN
   BEGIN
+    IF p_actor = 'vesna' AND p_submit THEN
+      requested := pg_temp.ask('ana', $q$ SELECT outcome FROM app.request_submission('doc-a',1) $q$);
+      recorded := pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+        (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha('prvi')));
+      IF requested IS DISTINCT FROM 'requested' OR recorded IS DISTINCT FROM 'recorded' THEN
+        RAISE EXCEPTION 'solo submission request %, record %', requested, recorded;
+      END IF;
+    END IF;
     result := pg_temp.authors(p_actor);
     IF p_actor = 'vesna' AND pg_temp.log_lines() <> ARRAY['doc-a|vesna|replay|teacher'] THEN
       RAISE EXCEPTION 'missing teacher opening';
@@ -93,6 +104,7 @@ BEGIN
   RETURN result;
 END
 $$;
+SELECT is(pg_temp.solo('vesna', false), 'none', 'the teacher sees no authors on the private solo draft');
 SELECT is(pg_temp.solo(w), '1:session-ana:ana:?', w || ' reads the holder as the author; a person without a name has none here')
   FROM unnest(ARRAY['ana', 'vesna']) AS a (w);
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
@@ -113,17 +125,69 @@ SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora join
 SELECT is(pg_temp.team('boris', 'create'), 'ok', 'Boris has a team of his own');
 SELECT is(pg_temp.ask('ana', 'SELECT outcome FROM app.open_student_work({z1}, true)') IN ('opened', 'existing'), true, 'Ana starts the shared document');
 SELECT is(pg_temp.commit('dora', 2, 'prvi', 'prvi drugi'), 'reserved', 'Dora writes revision 2');
--- Revision 2 is asked for as the submission here and recorded only in 10.
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 2) $$), 'requested', 'the submission of revision 2 is requested');
+-- Verify a real submission cut in isolation, then keep the complete
+-- four-segment record for the authorization and damaged-data cases below.
+CREATE FUNCTION pg_temp.check_submission_cut() RETURNS jsonb
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_result jsonb;
+BEGIN
+  BEGIN
+    v_result := jsonb_build_object('request', pg_temp.ask('ana', 'SELECT outcome FROM app.request_submission(''doc-a'',2)'));
+    v_result := v_result || jsonb_build_object('third', pg_temp.commit('ana', 3, 'prvi drugi', 'treći'));
+    v_result := v_result || jsonb_build_object('fourth', pg_temp.commit('dora', 4, 'treći', 'četvrti'));
+    v_result := v_result || jsonb_build_object('private_authors', pg_temp.authors('vesna'), 'private_proof', pg_temp.proof('vesna'));
+    v_result := v_result || jsonb_build_object('record', pg_temp.ask('ana',
+      format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+        (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha('prvi drugi'))));
+    v_result := v_result || jsonb_build_object('authors', (
+      SELECT jsonb_object_agg(w, pg_temp.authors(w)) FROM unnest(ARRAY['ana','dora','vesna']) AS a(w)
+    ), 'same_cut', (
+      SELECT jsonb_object_agg(w, pg_temp.plain(w, 'read_replay_authors') = pg_temp.plain(w, 'read_replay_sessions'))
+        FROM unnest(ARRAY['ana','dora','vesna']) AS a(w)
+    ));
+    RAISE EXCEPTION USING ERRCODE = 'ZZ999';
+  EXCEPTION WHEN SQLSTATE 'ZZ999' THEN NULL;
+  END;
+  RETURN v_result;
+END
+$$;
+CREATE TEMP TABLE submission_cut AS SELECT pg_temp.check_submission_cut() AS result;
+SELECT is(result->>'request', 'requested', 'the submission of revision 2 is requested') FROM submission_cut;
+SELECT is(result->>'third', 'reserved', 'Ana writes revision 3 after the request') FROM submission_cut;
+SELECT is(result->>'fourth', 'reserved', 'Dora writes revision 4 after the request') FROM submission_cut;
+SELECT is(result->>'private_authors', 'none', 'the teacher sees no authors with only a pending team submission') FROM submission_cut;
+SELECT is(result->>'private_proof', '-', 'the teacher sees no shared notice proof with only a pending submission') FROM submission_cut;
+SELECT is(result->>'record', 'recorded', 'the submission of revision 2 is recorded') FROM submission_cut;
+SELECT is(result->'authors'->>w, '1:session-ana:ana:An,2:session-dora:dora:Do', w || ' reads no author after the submitted revision')
+  FROM submission_cut CROSS JOIN unnest(ARRAY['ana','dora','vesna']) AS a(w);
+SELECT is(result->'same_cut'->>w, 'true', w || ' reads the same cut in both')
+  FROM submission_cut CROSS JOIN unnest(ARRAY['ana','dora','vesna']) AS a(w);
+
 SELECT is(pg_temp.commit('ana', 3, 'prvi drugi', 'treći'), 'reserved', 'Ana writes revision 3');
 SELECT is(pg_temp.commit('dora', 4, 'treći', 'četvrti'), 'reserved', 'Dora writes revision 4');
+CREATE TEMP TABLE whole AS SELECT '1:session-ana:ana:An,2:session-dora:dora:Do,3:session-ana:ana:An,4:session-dora:dora:Do'::text AS line;
+GRANT SELECT ON whole TO PUBLIC;
+-- Leaving, coming back and a new name while the team can still change.
+SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves the team');
+SELECT is(pg_temp.proof('dora'), '-', 'leaving the team revokes the notice proof');
+SELECT is(pg_temp.authors('dora'), 'none', 'a member who left reads nothing');
+SELECT is(pg_temp.authors('ana'), (SELECT line FROM whole), 'what they wrote keeps their name');
+UPDATE identity.person_name SET given_name = 'Nov' WHERE user_id = pg_temp.id('dora');
+SELECT is(pg_temp.authors('ana'), replace((SELECT line FROM whole), ':Do', ':Nov'), 'a new name is the same person');
+UPDATE identity.person_name SET given_name = 'Do' WHERE user_id = pg_temp.id('dora');
+SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora joins again');
+
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a',4) $$),
+  'requested', 'Ana requests publication of all four segments');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha('četvrti'))),
+  'recorded', 'the four-segment submission is recorded');
 -- A notice check alone is not a replay opening (M10.4-P02).
 SELECT is(pg_temp.proof(w), '4', w || ' receives only the template number')
   FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
 SELECT is(pg_temp.proof('boris'), '-', 'another team receives no notice proof');
 SELECT is(pg_temp.log_lines(), ARRAY[]::text[], 'checking notice coverage alone opened no work');
-CREATE TEMP TABLE whole AS SELECT '1:session-ana:ana:An,2:session-dora:dora:Do,3:session-ana:ana:An,4:session-dora:dora:Do'::text AS line;
-GRANT SELECT ON whole TO PUBLIC;
 SELECT is(pg_temp.authors(w), (SELECT line FROM whole), w || ' reads who sent each segment, what was written before sharing is the holder''s')
   FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
 SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM app.read_replay_authors('doc-a') WHERE accepted_at !~ '^\d{4}-\d\d-\d\dT\d\d:\d\d(:00(\.0+)?)?Z$' $$), '0', 'the time is a minute, no finer');
@@ -154,15 +218,7 @@ SELECT is(pg_temp.ask_as('ductus_identity', w, format('SELECT count(*)::text FRO
                ('tomo', 'doc-a', '0', 'not for an actor of another institution'),
                ('ana', 'doc-b', '0', 'nor in another document')) AS v (w, d, n, what);
 
--- 7. Leaving, coming back, a new name.
-SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves the team');
-SELECT is(pg_temp.proof('dora'), '-', 'leaving the team revokes the notice proof');
-SELECT is(pg_temp.authors('dora'), 'none', 'a member who left reads nothing');
-SELECT is(pg_temp.authors('ana'), (SELECT line FROM whole), 'what they wrote keeps their name');
-UPDATE identity.person_name SET given_name = 'Nov' WHERE user_id = pg_temp.id('dora');
-SELECT is(pg_temp.authors('ana'), replace((SELECT line FROM whole), ':Do', ':Nov'), 'a new name is the same person');
-UPDATE identity.person_name SET given_name = 'Do' WHERE user_id = pg_temp.id('dora');
-SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora joins again');
+-- The author and ordinary replay paths use the same permission even with teams off.
 SELECT pg_temp.teams(false);
 SELECT is(pg_temp.plain(w, 'read_replay_authors'), pg_temp.plain(w, 'read_replay_sessions'), 'with teams off ' || w || ' reads what the replay without authors gives')
   FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
@@ -176,6 +232,11 @@ SELECT is(pg_temp.proof('vesna'), '-', 'the notice proof also follows anonymous 
 SELECT is(pg_temp.authors('vesna'), 'none', 'while names are hidden the teacher reads no author');
 SELECT is((SELECT count(*) FROM audit.access_log), (SELECT n FROM logged), 'and no opening is logged');
 SELECT is(pg_temp.authors(w), (SELECT line FROM whole), w || ' reads as before') FROM unnest(ARRAY['ana', 'dora']) AS a (w);
+SELECT is(pg_temp.ask('vesna', $$ SELECT created::text
+    FROM collaboration.publish_assessment('doc-a',0,'[]','Izmišljeno obrazloženje.') $$),
+  'true', 'the teacher publishes the assessment of the submitted revision');
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.put_work_grade('doc-a','4',NULL,true)::text $$),
+  'true', 'the teacher publishes the grade');
 SELECT matches(pg_temp.ask('vesna', 'SELECT collaboration.reveal_anonymous_grading({z1})::text'), '^(?!ZD)', 'the teacher reveals the names');
 SELECT is(pg_temp.authors('vesna'), (SELECT line FROM whole), 'and reads the authors');
 
@@ -236,15 +297,6 @@ WITH damage(scenario, statement) AS (VALUES
 SELECT is(pg_temp.damaged(statement,w,proof), expected, scenario || ': ' || w || ' cannot read ' || what)
   FROM damage CROSS JOIN unnest(ARRAY['ana','vesna','dora']) AS a(w)
   CROSS JOIN (VALUES (true, '-', 'proof'), (false, 'ZD404: not found', 'names')) AS b(proof,expected,what);
-
--- 10. The submission cuts the authors with the text.
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
-    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha('prvi drugi'))),
-  'recorded', 'the submission of revision 2 is recorded');
-SELECT is(pg_temp.authors(w), '1:session-ana:ana:An,2:session-dora:dora:Do', w || ' reads no author after the submitted revision')
-  FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
-SELECT is(pg_temp.plain(w, 'read_replay_authors'), pg_temp.plain(w, 'read_replay_sessions'), w || ' reads the same cut in both')
-  FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
 
 -- Revisions do not rewrite earlier acknowledgments. Every student must
 -- acknowledge the new revision to view names, including a returning sender.

@@ -22,6 +22,8 @@ CREATE TABLE collaboration.named_review_share (
   revision bigint NOT NULL CHECK (revision > 0),
   teacher_id uuid NOT NULL,
   owner_id uuid NOT NULL CHECK (owner_id <> teacher_id),
+  request_key uuid NOT NULL,
+  UNIQUE (owner_id, request_key),
   shared_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   revoked_at timestamptz,
   FOREIGN KEY (document_id,institution_id,revision)
@@ -94,7 +96,7 @@ AS $$
   JOIN collaboration.named_review_share g ON g.institution_id = s.institution_id AND g.owner_id = s.owner_id
    WHERE g.document_id = $1 AND g.revoked_at IS NULL ORDER BY g.shared_at, g.id
 $$;
-CREATE FUNCTION collaboration.share_work_revision(p_document_id text, p_revision bigint, p_teacher_id uuid)
+CREATE FUNCTION collaboration.share_work_revision(p_document_id text, p_revision bigint, p_teacher_id uuid, p_request_key uuid)
 RETURNS TABLE (share_id uuid, revision bigint, teacher_id uuid)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -104,8 +106,18 @@ BEGIN
   IF NOT collaboration.named_review_recipient(scope.institution_id, scope.assignment_id, scope.owner_id, p_teacher_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  IF p_revision IS NULL OR p_revision <= 0 THEN
+  IF p_request_key IS NULL OR p_revision IS NULL OR p_revision <= 0 THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  -- Keep the key for the life of the grant, including after revocation.
+  -- Serialize the intent before locking the recipient, even across documents.
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+    'collaboration.review_intent:' || scope.owner_id::text || ':' || p_request_key::text, 0));
+  IF EXISTS (SELECT 1 FROM collaboration.named_review_share g
+      WHERE g.owner_id = scope.owner_id AND g.request_key = p_request_key
+        AND (g.revoked_at IS NOT NULL OR g.document_id <> p_document_id
+          OR g.institution_id <> scope.institution_id OR g.teacher_id <> p_teacher_id OR g.revision <> p_revision)) THEN
+    RAISE EXCEPTION 'share intent conflict' USING ERRCODE = 'ZD409';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM app.named_review_checkpoint(p_document_id, scope.institution_id, p_revision)) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
@@ -115,19 +127,27 @@ BEGIN
   IF EXISTS (SELECT 1 FROM app.work_reviewed_submission(p_document_id) s WHERE s.revision >= p_revision) THEN
     RAISE EXCEPTION 'revision already covered by submission' USING ERRCODE = 'ZD409';
   END IF;
+  -- Recheck after the recipient lock. A superseded or revoked grant stays closed.
   RETURN QUERY SELECT g.id, g.revision, g.teacher_id
     FROM collaboration.named_review_share g
-   WHERE g.document_id = p_document_id AND g.institution_id = scope.institution_id
-     AND g.teacher_id = p_teacher_id AND g.revision = p_revision AND g.revoked_at IS NULL;
+   WHERE g.owner_id = scope.owner_id AND g.request_key = p_request_key
+     AND g.revoked_at IS NULL FOR UPDATE;
   IF FOUND THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM collaboration.named_review_share g
+              WHERE g.owner_id = scope.owner_id AND g.request_key = p_request_key)
+     OR EXISTS (SELECT 1 FROM collaboration.named_review_share g
+              WHERE g.document_id = p_document_id AND g.institution_id = scope.institution_id
+                AND g.teacher_id = p_teacher_id AND g.revision = p_revision AND g.revoked_at IS NULL) THEN
+    RAISE EXCEPTION 'share intent conflict' USING ERRCODE = 'ZD409';
+  END IF;
   UPDATE collaboration.named_review_share g SET revoked_at = statement_timestamp()
    WHERE g.document_id = p_document_id AND g.institution_id = scope.institution_id
      AND g.teacher_id = p_teacher_id AND g.revoked_at IS NULL;
   PERFORM pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended(
     'work_attachment_publication:' || scope.assignment_id::text, 0));
   RETURN QUERY INSERT INTO collaboration.named_review_share AS g
-    (document_id, institution_id, revision, owner_id, teacher_id, shared_at)
-  VALUES (p_document_id, scope.institution_id, p_revision, scope.owner_id, p_teacher_id, pg_catalog.clock_timestamp())
+    (document_id, institution_id, revision, owner_id, teacher_id, request_key, shared_at)
+  VALUES (p_document_id, scope.institution_id, p_revision, scope.owner_id, p_teacher_id, p_request_key, pg_catalog.clock_timestamp())
   RETURNING g.id, g.revision, g.teacher_id;
 END
 $$;
@@ -788,11 +808,11 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION collaboration.work_revision_share_recipients(text), collaboration.work_revision_shares(text),
-  collaboration.share_work_revision(text,bigint,uuid), collaboration.revoke_work_revision_share(text,uuid),
+  collaboration.share_work_revision(text,bigint,uuid,uuid), collaboration.revoke_work_revision_share(text,uuid),
   collaboration.create_shared_suggestion(text,bigint,jsonb,text,text),
   collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION collaboration.work_revision_share_recipients(text), collaboration.work_revision_shares(text),
-  collaboration.share_work_revision(text,bigint,uuid), collaboration.revoke_work_revision_share(text,uuid),
+  collaboration.share_work_revision(text,bigint,uuid,uuid), collaboration.revoke_work_revision_share(text,uuid),
   collaboration.create_shared_suggestion(text,bigint,jsonb,text,text),
   collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text) TO ductus_app;
 
@@ -1385,7 +1405,7 @@ $$;
 DROP FUNCTION collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text);
 DROP FUNCTION collaboration.create_shared_suggestion(text,bigint,jsonb,text,text);
 DROP FUNCTION collaboration.revoke_work_revision_share(text,uuid);
-DROP FUNCTION collaboration.share_work_revision(text,bigint,uuid);
+DROP FUNCTION collaboration.share_work_revision(text,bigint,uuid,uuid);
 DROP FUNCTION collaboration.work_revision_shares(text);
 DROP FUNCTION collaboration.work_revision_share_recipients(text);
 DROP FUNCTION collaboration.named_review_discussion_visible(uuid,uuid,text);

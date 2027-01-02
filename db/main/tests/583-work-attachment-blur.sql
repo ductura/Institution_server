@@ -247,7 +247,7 @@ SELECT is(pg_temp.read('vesna', 'named-original'), '3', 'an unshared R2 cannot r
 SELECT is(pg_temp.read('vesna', 'spare'), 'ZD403', 'an image only in unshared R2 remains private');
 SELECT is(pg_temp.read('vesna', 'first'), 'd*', 'P1 retains its published blur during revision');
 INSERT INTO ref VALUES ('picture-share', pg_temp.ask('ana',
-  $$ SELECT share_id::text FROM collaboration.share_work_revision('doc-ana-z1',2,{vesna}) $$));
+  $$ SELECT share_id::text FROM collaboration.share_work_revision('doc-ana-z1',2,{vesna},gen_random_uuid()) $$));
 SELECT is(pg_temp.read('vesna', 'named-original'), '4*', 'the named teacher receives the blur under the shared R2 ID');
 SELECT is(pg_temp.read('vesna', 'named-copy'), 'ZD403', 'sharing an image does not grant direct access to an unlisted copy ID');
 SELECT is(pg_temp.read('vesna', 'spare'), '2', 'the named teacher can read the image that only R2 includes');

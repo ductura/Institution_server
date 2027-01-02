@@ -12,6 +12,22 @@ BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
 \ir fixtures/work-reach.inc
+
+-- Keep the shared surface probe and include the reviewed text it previously
+-- expected to be empty. Check the actual submitted body as well as the outcome.
+CREATE FUNCTION pg_temp.reach_reviewed(p_actor text, p_doc text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT coalesce(nullif(concat_ws(',',
+    CASE WHEN live = 'submitted|Prvi odlomak.' THEN 'text'
+         WHEN live NOT IN ('ZD403: forbidden', 'ZD401: not authenticated') THEN 'unexpected_text' END,
+    nullif(regexp_replace(surfaces, '^(text(,|$)|-$)', ''), '')), ''), '-')
+  FROM (
+    SELECT pg_temp.reach(p_actor, p_doc) AS surfaces,
+           pg_temp.ask(p_actor, format(
+             $q$ SELECT concat_ws('|', outcome, body) FROM collaboration.read_live_state(%L, %L) $q$,
+             p_doc, repeat('0', 64))) AS live
+  ) result
+$$;
 SELECT no_plan();
 
 -- Works on Z1 of K1, as the evidence role writes them, each with one
@@ -28,14 +44,29 @@ BEGIN
   SET LOCAL ROLE ductus_evidence;
   INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
   VALUES ('project-' || v_id, pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(p_owner));
-  INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
-  VALUES (v_id, pg_temp.id('fak_a'), 'project-' || v_id, pg_temp.id(p_owner), pg_temp.text_hash());
+  INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_revision, current_content_hash)
+  VALUES (v_id, pg_temp.id('fak_a'), 'project-' || v_id, pg_temp.id(p_owner), 1, pg_temp.text_hash());
   INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
   VALUES (v_id, pg_temp.id('fak_a'), 0, pg_temp.id(p_owner), pg_temp.text_hash());
+  INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+  VALUES (v_id, pg_temp.id('fak_a'), 1, 0, pg_temp.id(p_owner), pg_temp.text_hash());
   INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body, content_hash, created_at)
-  VALUES (v_id, pg_temp.id('fak_a'), 0, 'Prvi odlomak.', pg_temp.text_hash(), now());
+  VALUES (v_id, pg_temp.id('fak_a'), 1, 'Prvi odlomak.', pg_temp.text_hash(), now());
   SET CONSTRAINTS ALL IMMEDIATE;
   RESET ROLE;
+END
+$$;
+
+CREATE FUNCTION pg_temp.submit_work(p_owner text) RETURNS SETOF text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_id text := 'doc-' || p_owner || '-z1';
+BEGIN
+  RETURN NEXT is(pg_temp.ask(p_owner, format('SELECT outcome FROM app.request_submission(%L,1)', v_id)),
+    'requested', p_owner || ' requests the saved revision');
+  RETURN NEXT is(pg_temp.ask(p_owner, format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+      (SELECT q.id FROM evidence.submission_request q WHERE q.document_id = v_id), pg_temp.text_hash())),
+    'recorded', p_owner || ' records the submission');
 END
 $$;
 
@@ -58,7 +89,7 @@ CREATE FUNCTION pg_temp.check_stage(p_stage text) RETURNS SETOF text
 LANGUAGE sql AS $$
   SELECT is(
            CASE WHEN e.doc IS NULL THEN pg_temp.lists(e.actor)
-                ELSE pg_temp.reach(e.actor, 'doc-' || e.doc || '-z1') || ' | ' || pg_temp.can(e.actor, 'doc-' || e.doc || '-z1') END,
+                ELSE pg_temp.reach_reviewed(e.actor, 'doc-' || e.doc || '-z1') || ' | ' || pg_temp.can(e.actor, 'doc-' || e.doc || '-z1') END,
            CASE WHEN e.doc IS NULL THEN pg_temp.all_lists(split_part(e.want, '|', 1), split_part(e.want, '|', 2))
                 ELSE pg_temp.answer(e.want) END,
            format('%s, class %s: %s on %s', p_stage, e.class, e.actor, coalesce(e.doc || '''s work', 'every list')))
@@ -83,6 +114,14 @@ FROM (VALUES
 ) AS v (n, sql, what) ORDER BY v.n;
 DO $$ BEGIN PERFORM pg_temp.add_work('ana'); PERFORM pg_temp.add_work('dora'); END $$;
 
+SELECT is(pg_temp.ask('marko', $$ SELECT concat_ws('|', outcome, content_hash, body, revision, attempt)
+  FROM collaboration.read_teacher_live_state('doc-ana-z1', repeat('0', 64)) $$),
+  'empty', 'the group teacher cannot read Ana''s private draft');
+SELECT matches(pg_temp.ask('dora', $$ SELECT institution.acknowledge_notice({z1}, 2, 1) $$),
+  '^[0-9]{4}-', 'Dora acknowledges the current version before submitting');
+SELECT pg_temp.submit_work('ana');
+SELECT pg_temp.submit_work('dora');
+
 -- Stage "before": classes 1 and 2.
 INSERT INTO expect VALUES
   ('before', 1, '1', 'marko', 'ana', 'teacher'),
@@ -102,6 +141,18 @@ FROM (VALUES (1, 'marko'), (2, 'nina')) AS v (n, who) ORDER BY v.n;
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.assign_group_student({g1}, {nina}) $$), 'ok',
   'Nina joins G1 as a student');
 DO $$ BEGIN PERFORM pg_temp.add_work('marko'); PERFORM pg_temp.add_work('nina'); END $$;
+
+SELECT is(pg_temp.ask('marko', $$ SELECT concat_ws('|', outcome, content_hash, body, revision, attempt)
+  FROM collaboration.read_teacher_live_state('doc-nina-z1', repeat('0', 64)) $$),
+  'empty', 'a dual-role group teacher cannot read another student''s private draft');
+SELECT is(pg_temp.ask('vesna', $$ SELECT concat_ws('|', outcome, content_hash, body, revision, attempt)
+  FROM collaboration.read_teacher_live_state('doc-marko-z1', repeat('0', 64)) $$),
+  'empty', 'the course teacher cannot read the dual-role student''s private draft');
+SELECT matches(pg_temp.ask(v.who, $$ SELECT institution.acknowledge_notice({z1}, 2, 1) $$),
+  '^[0-9]{4}-', v.who || ' acknowledges the current version before submitting')
+FROM (VALUES ('marko'), ('nina')) AS v(who) ORDER BY v.who;
+SELECT pg_temp.submit_work('marko');
+SELECT pg_temp.submit_work('nina');
 
 -- Stage "student": classes 3 and 4, and a course teacher and a plain
 -- student next to them.

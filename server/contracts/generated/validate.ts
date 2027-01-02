@@ -6962,6 +6962,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "student.work.revision-shares.post:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6970,7 +6971,9 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['revision'] === 'number' && Number.isInteger(value['revision'])) &&
       value['revision'] <= 9007199254740991 &&
       value['revision'] >= 1 &&
-      Object.getOwnPropertyNames(value).length === 2
+      (typeof value['requestKey'] === 'string') &&
+      local1.test(value['requestKey']) &&
+      Object.getOwnPropertyNames(value).length === 3
     )
   }
   })(),

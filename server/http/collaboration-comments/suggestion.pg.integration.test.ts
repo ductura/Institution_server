@@ -133,7 +133,7 @@ it("writes a teacher's thread and its suggestion together and lists the decision
       expect(await stored()).toBe("0|0");
       const grant = await withActor(ana!, (tx) =>
         tx.query(
-          "SELECT revision::int FROM collaboration.share_work_revision($1, 1, pg_temp.id('vesna'))",
+          "SELECT revision::int FROM collaboration.share_work_revision($1, 1, pg_temp.id('vesna'), gen_random_uuid())",
           [DOCUMENT],
         ),
       );

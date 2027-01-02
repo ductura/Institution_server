@@ -72,12 +72,17 @@ SELECT is(pg_temp.ask('ana',$$ SELECT count(*)::text FROM collaboration.work_rev
   '2','eligible named recipients are offered to owner');
 SELECT is(pg_temp.ask('dora',$$ SELECT count(*)::text FROM collaboration.work_revision_share_recipients('doc-a') $$),
   'ZD403: forbidden','another student cannot list recipients');
-SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{petra}) $$),
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{petra},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
   'ZD403: forbidden','cross-institution grant refused');
-SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',9,{vesna}) $$),
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',9,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
   'ZD404: not found','unsaved revision refused');
-SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{vesna}) $$),
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
   '1','owner shares one revision with Vesna');
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',2,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
+  'ZD409: share intent conflict','an earlier intent cannot be reused for revision 2');
+INSERT INTO ref SELECT 'first-grant',pg_temp.ask('ana',$$ SELECT share_id::text FROM collaboration.work_revision_shares('doc-a') $$);
+SELECT is(pg_temp.ask('ana',$$ SELECT share_id::text FROM collaboration.share_work_revision('doc-a',1,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
+  (SELECT val FROM ref WHERE name='first-grant'),'a repeated share of the same revision returns the original grant');
 SELECT is(pg_temp.named_live('vesna'),'shared|1|Odabrani tekst.','shared snapshot carries a revision and no attempt');
 SELECT is(pg_temp.named_live('vesna',pg_temp.sha(pg_temp.named_text('Odabrani tekst.'))),'shared|1','matching ETag keeps shared provenance');
 SELECT is(pg_temp.named_live('marko'),'empty','different eligible teacher cannot read R1');
@@ -142,6 +147,8 @@ SELECT is(:'replay_recipient'::text,'e|2|1|Odabrani tekst.','active named recipi
 SELECT is(:'replay_other_teacher'::text,'0','another teacher sees no replay event from the named discussion');
 SELECT is(pg_temp.ask('ana',$$ SELECT collaboration.revoke_work_revision_share('doc-a',share_id)
   FROM collaboration.work_revision_shares('doc-a') $$),'revoked','owner revokes R1');
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
+  'ZD409: share intent conflict','an earlier intent cannot be reused for revision 1');
 SELECT is(pg_temp.named_live('vesna'),'empty','revocation hides R1');
 SELECT is(pg_temp.named_image('vesna','named-r1-image'),'ZD403: forbidden','revocation closes direct image access');
 SELECT is(pg_temp.ask('vesna',$$ SELECT count(*)::text FROM institution.work_attachments({z1},{ana}) $$),
@@ -151,8 +158,12 @@ SELECT is(pg_temp.ask('vesna',format('SELECT collaboration.set_comment_thread_cr
   pg_temp.named_thread())),'ZD404: not found','revoked grant cannot alter criterion');
 SELECT is(pg_temp.ask('vesna',format('SELECT collaboration.add_comment_thread_place(''doc-a'',%L::uuid,%L::jsonb)::text',
   pg_temp.named_thread(),pg_temp.named_anchor('Privatan nastavak.'))),'ZD404: not found','revoked grant cannot add a place');
-SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{vesna}) $$),
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{vesna},gen_random_uuid()) $$),
   '1','same revision can be explicitly shared again');
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',1,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
+  'ZD409: share intent conflict','a revoked intent cannot take over a new grant for the same revision');
+SELECT isnt(pg_temp.ask('ana',$$ SELECT share_id::text FROM collaboration.work_revision_shares('doc-a') $$),
+  (SELECT val FROM ref WHERE name='first-grant'),'a fresh decision has a distinct grant identifier');
 SELECT is(pg_temp.named_request('collaboration.comments.create',false),'ZD403: forbidden','comment retry cannot recover old grant outcome');
 SELECT is(pg_temp.named_request('collaboration.suggestions',false),'ZD403: forbidden','suggestion retry cannot recover old grant outcome');
 SELECT is(pg_temp.ask('vesna',$$ SELECT count(*)::text FROM collaboration.list_suggestions('doc-a') $$),
@@ -175,7 +186,7 @@ SELECT is(pg_temp.ask('ana',format('SELECT outcome FROM app.record_submission(%L
   (SELECT id FROM evidence.submission_request WHERE document_id='doc-a' AND revision=2),
   pg_temp.sha(pg_temp.named_text('Privatan nastavak.')))), 'recorded','revision 2 is submitted');
 SELECT is(pg_temp.named_live('vesna'),'submitted|2|1|Privatan nastavak.','submission takes precedence over an older grant');
-SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',2,{vesna}) $$),
+SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_work_revision('doc-a',2,{vesna},gen_random_uuid()) $$),
   'ZD409: revision already covered by submission','same submission revision cannot replace grant');
 SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.work_revision_shares('doc-a') $$),
   '1','failed replacement preserves the existing grant');

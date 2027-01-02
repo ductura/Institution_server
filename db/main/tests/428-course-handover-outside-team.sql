@@ -35,9 +35,57 @@ BEGIN
   VALUES (v_id, pg_temp.id('fak_a'), 0, pg_temp.id(p_owner), pg_temp.text_hash());
   INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body, content_hash, created_at)
   VALUES (v_id, pg_temp.id('fak_a'), 0, 'Prvi odlomak.', pg_temp.text_hash(), now());
+  INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+  VALUES (v_id, pg_temp.id('fak_a'), 1, 0, pg_temp.id(p_owner), pg_temp.text_hash());
+  INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body)
+  VALUES (v_id, pg_temp.id('fak_a'), 1, 'Prvi odlomak.');
+  UPDATE evidence.document SET current_revision = 1 WHERE id = v_id;
   SET CONSTRAINTS ALL IMMEDIATE;
   RESET ROLE;
 END
+$$;
+-- Record a real submission of the checkpoint. The test only supplies the request.
+CREATE FUNCTION pg_temp.hand_in(p_owner text, p_assignment text) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_id text := 'doc-' || p_owner || '-' || p_assignment;
+  v_request uuid;
+BEGIN
+  SET LOCAL ROLE ductus_evidence;
+  INSERT INTO evidence.submission_request (institution_id, assignment_id, assignment_version, project_id, document_id,
+    principal_id, revision, content_hash, requested_at)
+  SELECT d.institution_id, p.assignment_id, 1, p.id, d.id, d.principal_id, 1, pg_temp.text_hash(), now()
+    FROM evidence.document d JOIN evidence.project p ON p.id = d.project_id
+   WHERE d.id = v_id
+  RETURNING id INTO v_request;
+  RESET ROLE;
+  RETURN pg_temp.ask(p_owner, format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+                                      v_request, pg_temp.text_hash()));
+END
+$$;
+-- Ask the actual review paths. With no package, an admitted summary or replay
+-- returns unavailable; an unauthorized or private work returns not_found.
+CREATE FUNCTION pg_temp.review_reach(p_actor text, p_doc text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT coalesce(string_agg(s.name, ',' ORDER BY s.pos), '-')
+  FROM (VALUES
+    (1, 'text', pg_temp.ask(p_actor, format(
+          'SELECT outcome FROM collaboration.read_teacher_live_state(%L,NULL)',p_doc)) = 'submitted'),
+    (2, 'comments', pg_temp.ask(p_actor, format(
+          'SELECT count(*)::text FROM collaboration.list_comments(%L)',p_doc)) ~ '^[0-9]+$'),
+    (3, 'summary', pg_temp.ask(p_actor, format(
+          'SELECT outcome FROM app.read_process_summary_source(%L)',p_doc)) = 'unavailable'),
+    (4, 'replay', pg_temp.ask(p_actor, format(
+          'SELECT outcome FROM app.read_replay_source(%L)',p_doc)) = 'unavailable'),
+    (5, 'checkpoints', pg_temp.ask(p_actor, format(
+          'SELECT count(*)::text FROM app.read_replay_checkpoints(%L, ARRAY[%L])',p_doc,pg_temp.text_hash())) = '1'),
+    (6, 'fast_path', pg_temp.ask_as('ductus_identity',p_actor,format(
+          'SELECT ''ok'' FROM app.record_fast_path_opening(%L)',p_doc)) = 'ok'),
+    (7, 'comment', pg_temp.ask(p_actor,format(
+          'SELECT collaboration.create_revision_comment(%L, %L, NULL, 1)::text',
+           p_doc,'Ovdje nedostaje izvor.')) ~ '^[0-9a-f-]{36}$')
+  ) s(pos,name,ok)
+  WHERE s.ok
 $$;
 -- A handover as p_actor, who was shown p_expected: "id", "null" or the refusal.
 CREATE FUNCTION pg_temp.hand(p_actor text, p_course text, p_holder text, p_expected text) RETURNS text
@@ -51,7 +99,7 @@ $$;
 CREATE FUNCTION pg_temp.whole(p_actor text, p_owner text, p_assignment text) RETURNS text
 LANGUAGE sql AS $$
   SELECT format('%s | %s | %s | %s',
-    pg_temp.reach(p_actor, 'doc-' || p_owner || '-' || p_assignment),
+    pg_temp.review_reach(p_actor, 'doc-' || p_owner || '-' || p_assignment),
     pg_temp.can(p_actor, 'doc-' || p_owner || '-' || p_assignment),
     pg_temp.ask(p_actor, format('SELECT coalesce(institution.work_accommodation({%s}, {%s})::text, ''null'')', p_assignment, p_owner)),
     pg_temp.ask(p_actor, format('SELECT coalesce(institution.work_language({%s}, {%s}), ''null'')', p_assignment, p_owner)))
@@ -91,7 +139,19 @@ VALUES (pg_temp.id('z4'), 1, 'Z4', 'Upute za izmišljeni zadatak.', 'essay', now
   'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna}) $$), 'ok', 'Vesna holds K1');
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k4}, {vesna}) $$), 'ok', 'Vesna holds K4');
-DO $$ BEGIN PERFORM pg_temp.add_work('ana', 'z1'); PERFORM pg_temp.add_work('ana', 'z4'); END $$;
+-- A separate earlier draft keeps language writes testable: language freezes at the first submission request.
+INSERT INTO ref VALUES ('z-language','00000000-0000-4000-8000-000000000428');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('z-language'), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+  ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('z-language'), 1, 'Jezični odabir', 'Probni zadatak.', 'essay', now(), now() + interval '30 days',
+  'prohibited', '{}', 'basic', false, pg_temp.id('vesna'));
+DO $$ BEGIN
+  PERFORM pg_temp.add_work('ana', 'z1');
+  PERFORM pg_temp.add_work('ana', 'z4');
+  PERFORM pg_temp.add_work('ana', 'z-language');
+END $$;
 
 -- The same answer for everyone who is no teacher in force of the institution,
 -- asked before Nina's role is confirmed. Boris holds a teacher role that lapsed.
@@ -121,6 +181,21 @@ SELECT pg_temp.tick();
 DO $$ BEGIN PERFORM pg_temp.add_work('dora', 'z1'); END $$;
 SELECT pg_temp.tick();
 
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM collaboration.read_teacher_live_state('doc-ana-z1', NULL) $$),
+  'empty', 'even the current holder cannot see the earlier private text');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-ana-z1') $$),
+  'not_found', 'the source summary stays private before submission');
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.create_revision_comment('doc-ana-z1','Dopuni.',NULL,1) $$),
+  'ZD422: invalid input', 'the holder cannot comment on a private revision');
+-- The language of an earlier work is behind the same boundary, reading and writing.
+SELECT is(pg_temp.ask('nina', $$ SELECT institution.set_work_language({z1}, {ana}, 'en') $$), 'ZD403: forbidden',
+  'a later member does not set the language of an earlier work');
+SELECT is(pg_temp.ask('nina', $$ SELECT institution.set_work_language({z1}, {dora}, 'en') $$), 'en',
+  'and still sets that of a later one');
+SELECT is(pg_temp.ask('vesna', $$ SELECT institution.set_work_language({z1}, {dora}, NULL) $$), 'hr', 'Vesna takes it back');
+
+SELECT is(pg_temp.hand_in(p.owner,p.assignment),'recorded',p.owner || ' submits on ' || p.assignment)
+FROM (VALUES ('ana','z1'),('ana','z4'),('dora','z1')) p(owner,assignment);
 SELECT is(pg_temp.whole(c.actor, c.owner, c.z), c.want, 'before: ' || c.actor || ' on the work of ' || c.owner || ' on ' || c.z)
 FROM (VALUES
   (1, 'vesna', 'ana', 'z1', pg_temp.all_of_it()), (2, 'vesna', 'dora', 'z1', pg_temp.all_of_it()),
@@ -130,13 +205,6 @@ FROM (VALUES
   (7, 'nina', 'ana', 'z1', pg_temp.nothing()), (8, 'nina', 'dora', 'z1', pg_temp.all_of_it())
 ) AS c (n, actor, owner, z, want) ORDER BY c.n;
 SELECT is(pg_temp.told('ana'), 'vesna', 'before: only Vesna is told of a message on Ana''s work');
--- The language of an earlier work is behind the same boundary, reading and writing.
-SELECT is(pg_temp.ask('nina', $$ SELECT institution.set_work_language({z1}, {ana}, 'en') $$), 'ZD403: forbidden',
-  'a later member does not set the language of an earlier work');
-SELECT is(pg_temp.ask('nina', $$ SELECT institution.set_work_language({z1}, {dora}, 'en') $$), 'en',
-  'and still sets that of a later one');
-SELECT is(pg_temp.ask('vesna', $$ SELECT institution.set_work_language({z1}, {dora}, NULL) $$), 'hr', 'Vesna takes it back');
-
 -- The handover to a teacher with no relation to K1.
 SELECT is(pg_temp.hand('iva', '{k1}', '{marko}', '{vesna}'), 'id', 'Iva hands K1 over to Marko, who was not on its team');
 SELECT is(pg_temp.team('k1'), 'marko+ nina vesna(ended)', 'Marko has one open membership, which names the handover; Vesna''s ended');
@@ -161,9 +229,9 @@ SELECT is(pg_temp.told('ana') || '/' || pg_temp.told('dora'), 'marko/marko nina'
 SELECT is((SELECT string_agg(DISTINCT reader_role, ',') FROM audit.access_log
             WHERE reader_id = pg_temp.id('marko') AND document_id = 'doc-ana-z1'),
   'teacher', 'Marko''s reads of the earlier work are logged as the course teacher''s');
-SELECT is(pg_temp.ask('marko', $$ SELECT institution.set_work_language({z1}, {ana}, 'en') $$), 'en', 'Marko sets the language of an earlier work');
-SELECT is(pg_temp.ask('vesna', $$ SELECT institution.set_work_language({z1}, {ana}, 'hr') $$), 'ZD403: forbidden', 'Vesna does not');
-SELECT is(pg_temp.ask('marko', $$ SELECT institution.set_work_language({z1}, {ana}, NULL) $$), 'hr', 'and takes it back');
+SELECT is(pg_temp.ask('marko', $$ SELECT institution.set_work_language({z-language}, {ana}, 'en') $$), 'en', 'Marko sets the language of an earlier work');
+SELECT is(pg_temp.ask('vesna', $$ SELECT institution.set_work_language({z-language}, {ana}, 'hr') $$), 'ZD403: forbidden', 'Vesna does not');
+SELECT is(pg_temp.ask('marko', $$ SELECT institution.set_work_language({z-language}, {ana}, NULL) $$), 'hr', 'and takes it back');
 SELECT is(
   (SELECT string_agg(p.name, ' ' ORDER BY p.name) FROM institution.notification n JOIN person p ON p.id = n.recipient_id
     WHERE n.kind = 'course_handover' AND n.target_id = pg_temp.id('k1')),
@@ -233,6 +301,15 @@ SELECT is(
   1::bigint, 'and keeps his group');
 SELECT is(pg_temp.lists('marko'), pg_temp.all_lists('ana,dora', 'doc-ana-z1,doc-dora-z1'), 'both paths together list each student and work once');
 SELECT is(pg_temp.whole('marko', 'ana', 'z1'), pg_temp.all_of_it(), 'Marko reaches Ana''s work');
+
+-- Return the submissions for the separate milestone and grading sequence below.
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.submission_return
+ (submission_id,institution_id,principal_id,assignment_id,document_id,returned_by,comment)
+SELECT s.id,s.institution_id,s.principal_id,s.assignment_id,q.document_id,pg_temp.id('marko'),'Dopuni rad.'
+FROM evidence.submission s JOIN evidence.submission_request q ON q.id=s.submission_request_id
+WHERE q.document_id IN ('doc-ana-z1','doc-dora-z1');
+RESET ROLE;
 
 -- The assistant place of the previous holder ends with the rest (O8). Marko has one
 -- from before he held the course; Vesna's stays.
@@ -309,12 +386,10 @@ $$;
 -- The document is submitted, so that only the relation refuses a grade.
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
-INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-VALUES ('doc-dora-z1', pg_temp.id('fak_a'), 1, 0, pg_temp.id('dora'), pg_temp.text_hash());
 INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id,
-  principal_id, revision, content_hash, requested_at)
+  principal_id, revision, content_hash, requested_at, attempt)
 VALUES ('00000000-0000-4000-8000-000000428e01', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-doc-dora-z1',
-        'doc-dora-z1', pg_temp.id('dora'), 1, pg_temp.text_hash(), now());
+        'doc-dora-z1', pg_temp.id('dora'), 1, pg_temp.text_hash(), now(), 2);
 INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
   revision, artifact_hash, requested_at, due_at, recorded_at)
 SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash,

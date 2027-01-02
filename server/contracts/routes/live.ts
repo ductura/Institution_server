@@ -184,7 +184,7 @@ const sharesPost = defineRoute({
     params,
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ teacherId: Token, revision: Revision }),
+    body: closed({ teacherId: Token, revision: Revision, requestKey: Token }),
   },
   responses: [{ status: 201, description: "the active share", body: Share }],
   errors: [

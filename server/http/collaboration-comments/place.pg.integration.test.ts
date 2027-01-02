@@ -98,7 +98,7 @@ it("adds further places to a teacher's thread only for the teacher of the work, 
     ).toEqual({ status: 409 });
     const grant = await withActor(ana!, (tx) =>
       tx.query<{ id: string }>(
-        "SELECT share_id AS id FROM collaboration.share_work_revision($1, 1, pg_temp.id('vesna'))",
+        "SELECT share_id AS id FROM collaboration.share_work_revision($1, 1, pg_temp.id('vesna'), gen_random_uuid())",
         [WORK.documentId],
       ),
     );

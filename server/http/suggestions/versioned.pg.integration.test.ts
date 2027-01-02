@@ -339,7 +339,7 @@ async function checkSuggestions(signing: "inline" | "deferred") {
         }
         const share = await withActor(ana, (tx) =>
           tx.query(
-            "SELECT revision::int FROM collaboration.share_work_revision($1, $2, pg_temp.id('vesna'))",
+            "SELECT revision::int FROM collaboration.share_work_revision($1, $2, pg_temp.id('vesna'), gen_random_uuid())",
             [documentId, revision],
           ),
         );

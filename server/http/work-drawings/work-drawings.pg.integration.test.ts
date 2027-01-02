@@ -416,7 +416,7 @@ it("keeps drawings private during named sharing of text", async () => {
   const second = updated.versions[0]!.versionId;
   expect((await api.file(first, "vesna")).status).toBe(404);
   const grant = await api.base.query<{ shareId: string }>(
-    `SELECT pg_temp.ask('ana', format('SELECT share_id::text FROM collaboration.share_work_revision(%L, 1, %L)',
+    `SELECT pg_temp.ask('ana', format('SELECT share_id::text FROM collaboration.share_work_revision(%L, 1, %L, gen_random_uuid())',
        'doc-a', pg_temp.id('vesna'))) AS "shareId"`,
   );
   const shareId = grant.rows[0]?.shareId;

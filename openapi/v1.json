@@ -166064,13 +166064,17 @@
               "schema": {
                 "additionalProperties": false,
                 "type": "object",
-                "required": ["teacherId", "revision"],
+                "required": ["teacherId", "revision", "requestKey"],
                 "properties": {
                   "teacherId": {
                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
                     "type": "string"
                   },
-                  "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" }
+                  "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                  "requestKey": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                    "type": "string"
+                  }
                 }
               }
             }

@@ -596,6 +596,15 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "R-9: reads the record only to find which transfers of the assistant it names; returns the id, the time and the assignment's AI level of each, never the text or the answer",
     callers: ["server/database/ai-transfer/index.ts"],
   },
+  {
+    fn: "app.work_export_rules",
+    why: "no_content",
+    note: "app.submission_rules_of checks the eligible submission against its checkpoint; only the outcome, submission ID and rule identifiers leave this function, never the work or its hash",
+    callers: [
+      "server/database/settings/citation-style.ts",
+      "server/database/work-export/format.ts",
+    ],
+  },
   // LEKTA-IZVOZ-VERZIJE: whether the rules of an exported version are known (DAN-1677).
   {
     fn: "app.work_export_rules_state",

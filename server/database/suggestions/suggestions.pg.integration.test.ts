@@ -100,7 +100,7 @@ const evidenceCommitter = () =>
 async function share(revision: number) {
   const grant = await withActor(ANA, (tx) =>
     tx.query(
-      "SELECT share_id AS id FROM collaboration.share_work_revision('doc-a', $1, pg_temp.id('vesna'))",
+      "SELECT share_id AS id FROM collaboration.share_work_revision('doc-a', $1, pg_temp.id('vesna'), gen_random_uuid())",
       [revision],
     ),
   );

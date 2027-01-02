@@ -35,6 +35,10 @@ SELECT is((SELECT count(*) FROM evidence.submission_receipt r
 SELECT is(pg_temp.private_live('vesna'),format('submitted|%s|1|1|d',pg_temp.h('d')),'publish immutable P1');
 SELECT is((SELECT count(*) FROM audit.access_log WHERE document_id='doc-a' AND surface='submitted_text'),1::bigint,'teacher read is audited');
 SELECT is(pg_temp.ask('vesna',$q$ SELECT outcome FROM app.return_work_for_revision('doc-a','Doradi uvod.',NULL) $q$),'returned','return P1');
+SELECT is(pg_temp.ask('vesna',$q$ SELECT collaboration.guard_shown_comment('doc-a',1,true,encode(sha256(convert_to(repeat('d',64),'UTF8')),'hex'))::text $q$),
+  'true','returned P1 still identifies the shown submission');
+SELECT matches(pg_temp.ask('vesna',$q$ SELECT collaboration.create_revision_comment('doc-a','Vraćena revizija.',NULL,1)::text $q$),
+  '^[0-9a-f-]{36}$','an unmarked comment can name returned P1 before P2');
 SELECT is(pg_temp.call('ana','pkg-a','request-2',pg_temp.descriptor('pkg-a','doc-a','segment-a-2',2,2,1,repeat('c',64),repeat('b',64)),
  1,repeat('d',64),repeat('e',64),repeat('c',64)),'reserved','private R2 checkpoint');
 SELECT is(pg_temp.private_live('vesna',pg_temp.h('d')),format('submitted|%s|1|1',pg_temp.h('d')),'teacher retains P1 at the same ETag through R2');
@@ -47,7 +51,17 @@ SELECT is(pg_temp.ask('vesna', format($q$ SELECT string_agg(left(body,1),',' ORD
   'd', 'the checkpoint reader returns P1 and keeps R2 private');
 SELECT is(pg_temp.ask('vesna',$q$ SELECT outcome FROM app.read_work_export('doc-a',2) $q$),'not_found','explicit revision cannot export R2');
 SELECT is(pg_temp.ask('ana',$q$ SELECT outcome FROM app.request_submission('doc-a',2) $q$),'requested','request P2');
+SELECT is(pg_temp.ask('vesna',$q$ SELECT collaboration.guard_shown_comment('doc-a',1,true,encode(sha256(convert_to(repeat('d',64),'UTF8')),'hex'))::text $q$),
+  'true','the pending request does not replace P1');
 SELECT is(pg_temp.private_record(2,'e'),'recorded','record P2');
+SELECT is(pg_temp.ask('vesna',$q$ SELECT collaboration.create_revision_comment('doc-a','Stara revizija.',NULL,1)::text $q$),
+  'ZD422: invalid input','an unmarked comment also rejects stale P1 after P2');
+SELECT matches(pg_temp.ask('vesna',$q$ SELECT collaboration.create_revision_comment('doc-a','Aktualna revizija.',NULL,2)::text $q$),
+  '^[0-9a-f-]{36}$','an unmarked comment can name the current P2');
+SELECT is(pg_temp.ask('vesna',$q$ SELECT collaboration.guard_shown_comment('doc-a',1,true,encode(sha256(convert_to(repeat('d',64),'UTF8')),'hex'))::text $q$),
+  'ZD409: conflict','a comment for the previously displayed P1 cannot attach after P2');
+SELECT is(pg_temp.ask('vesna',$q$ SELECT collaboration.guard_shown_comment('doc-a',2,true,encode(sha256(convert_to(repeat('e',64),'UTF8')),'hex'))::text $q$),
+  'true','P2 now identifies the shown submission');
 SELECT is(pg_temp.private_live('vesna'),format('submitted|%s|2|2|e',pg_temp.h('e')),'publish P2');
 SELECT is(pg_temp.ask('vesna', format($q$ SELECT string_agg(left(body,1),',' ORDER BY body)
   FROM app.read_replay_checkpoints('doc-a',%L::text[]) $q$,ARRAY[pg_temp.h('d'),pg_temp.h('e')])),

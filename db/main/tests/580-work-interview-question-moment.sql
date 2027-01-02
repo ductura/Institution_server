@@ -53,16 +53,18 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 
--- 2. Before a submission: any saved revision up to the current one, and a question without a moment as before.
--- Separate statements: questions of one statement share the time the order goes by.
-SELECT is(pg_temp.question('vesna', 3), '3', 'Vesna asks at revision 3');
+-- 2. A pending request does not reveal saved moments to the teacher.
+SELECT is(pg_temp.question('vesna', r), 'ZD422: invalid input', 'private moment ' || r || ' is refused')
+FROM (VALUES (1::bigint), (2), (3)) v(r);
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(), pg_temp.h('d'))),
+  'recorded', 'fixture: the submission of revision 1 is recorded');
 SELECT is(pg_temp.question('vesna', 1), '1', 'Vesna asks at revision 1');
 SELECT is(pg_temp.question('vesna', NULL), '-', 'a question without a moment carries none');
 SELECT is(pg_temp.ask('vesna', $$ SELECT (institution.add_work_interview_question('doc-a', NULL, 'Opće pitanje?') ? 'atRevision')::text $$),
   'false', 'the earlier form of the RPC still asks, without a moment');
 SELECT is(pg_temp.question('vesna', r), 'ZD422: invalid input', 'revision ' || r || ' is refused')
 FROM (VALUES (4::bigint), (0), (-1), (9007199254740991), (9223372036854775807)) v (r);
-SELECT is((SELECT count(*)::text FROM institution.work_interview_question), '4', 'a refused question is not stored');
+SELECT is((SELECT count(*)::text FROM institution.work_interview_question), '3', 'a refused question is not stored');
 
 -- 3. Who asks: a teacher of the work only; a stranger reads the same refusal for a revision that is there and one that is not.
 SELECT is(pg_temp.question(a.name, r), 'ZD403: forbidden', a.name || ' asks nothing at revision ' || r)
@@ -74,24 +76,22 @@ SELECT is(pg_temp.question('vesna', 1, d), 'ZD403: forbidden', d || ' reads as a
 FROM (VALUES ('doc-b'), ('doc-nema')) v (d);
 
 -- 4. Who reads: the author before the invitation, the student the same list after it.
-SELECT is(pg_temp.moments('vesna'), '3,1,-,-', 'Vesna reads her list of moments in the order she asked');
+SELECT is(pg_temp.moments('vesna'), '1,-,-', 'Vesna reads her list of moments in the order she asked');
 SELECT is(pg_temp.moments('ana'), 'ZD403: forbidden', 'Ana reads nothing before the invitation');
 SELECT matches(pg_temp.ask('vesna', $$ SELECT institution.invite_work_interview('doc-a')->>'invitedAt' $$), '^20', 'Vesna invites Ana');
 SELECT is(pg_temp.moments('ana'), pg_temp.moments('vesna'), 'Ana reads the same moments as the teacher');
 SELECT is(pg_temp.moments(a.name), 'ZD403: forbidden', a.name || ' reads no moment')
 FROM (VALUES ('dora'), ('boris'), ('tomo'), ('lea')) a (name);
 
--- 5. After the submission of revision 1 the teacher sees the work up to that one.
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(), pg_temp.h('d'))),
-  'recorded', 'fixture: the submission of revision 1 is recorded');
+-- 5. Later draft moments stay private after the invitation.
 SELECT is(pg_temp.question('vesna', r), 'ZD422: invalid input', 'Vesna does not ask at revision ' || r || ' after the submission')
 FROM (VALUES (2), (3)) v (r);
 SELECT is(pg_temp.question('vesna', 1), '1', 'she asks at the submitted one');
-SELECT is(pg_temp.moments('ana'), '3,1,-,-,1', 'an earlier question keeps its moment');
+SELECT is(pg_temp.moments('ana'), '1,-,-,1', 'an earlier question keeps its moment');
 
 -- 6. Closing keeps the moment; the work is only read.
 SELECT is(pg_temp.ask('vesna', format($$ SELECT institution.close_work_interview_question('doc-a', %L, false, 'Objašnjenje je dovoljno.')->>'atRevision' $$,
-  (SELECT id FROM institution.work_interview_question WHERE at_revision = 3))), '3', 'a closed question keeps its moment');
+  (SELECT id FROM institution.work_interview_question WHERE at_revision = 1 ORDER BY created_at, id LIMIT 1))), '1', 'a closed question keeps its moment');
 SELECT is((SELECT string_agg(r.revision::text, ',' ORDER BY r.revision) FROM evidence.document_revision r WHERE r.document_id = 'doc-a'),
   '0,1,2,3', 'the questions changed no revision of the work');
 

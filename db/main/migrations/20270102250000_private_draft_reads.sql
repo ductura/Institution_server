@@ -458,19 +458,22 @@ BEGIN
       RETURN NEXT;
       CONTINUE;
     END IF;
+    IF body IS NULL THEN
+      RAISE EXCEPTION 'work unavailable' USING ERRCODE = 'ZD503';
+    END IF;
     IF v_revision IS DISTINCT FROM (v_entry ->> 'revision')::bigint
        OR NOT coalesce((v_entry ->> 'submitted')::boolean,false) THEN
       document_id := v_document_id;
       revision := v_revision;
       submitted := true;
-      IF body IS NOT NULL THEN PERFORM app.record_fast_path_opening(v_document_id); END IF;
+      PERFORM app.record_fast_path_opening(v_document_id);
       RETURN NEXT;
       CONTINUE;
     END IF;$new$],
     ARRAY[$old$        SELECT coalesce(b.revision, d.current_revision), b.revision IS NOT NULL INTO v_revision, v_submitted$old$, $new$        SELECT coalesce(app.work_teacher_review_limit(v_doc.id), 0), app.work_teacher_review_limit(v_doc.id) > 0 INTO v_revision, v_submitted$new$],
     ARRAY[$old$    SELECT c.body INTO body FROM evidence.document_checkpoint c
      WHERE c.document_id = v_document_id AND c.institution_id = v_actor.institution_id
-       AND c.revision = v_revision;$old$, $new$    SELECT t.body INTO body FROM app.work_reviewed_document_text(v_document_id) t WHERE t.revision = v_revision;$new$]
+       AND c.revision = v_revision;$old$, $new$    SELECT t.body INTO body FROM app.work_reviewed_document_text(v_document_id) t WHERE t.revision = v_revision AND t.body IS NOT NULL;$new$]
   ] LOOP
     IF pg_catalog.cardinality(pg_catalog.string_to_array(definition,pair[1])) IS DISTINCT FROM 2 THEN
       RAISE EXCEPTION 'unexpected body of %',target;
@@ -482,6 +485,78 @@ END
 $patch$;
 
 SET LOCAL ROLE ductus_migrator;
+GRANT USAGE, CREATE ON SCHEMA collaboration TO ductus_evidence;
+SET LOCAL ROLE ductus_evidence;
+CREATE OR REPLACE FUNCTION collaboration.comment_revision_visible(p_document_id text, p_institution_id uuid, p_revision bigint, p_role text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT coalesce(p_revision >= 1, false)
+     AND p_role IN ('teacher', 'student')
+     AND EXISTS (
+       SELECT 1 FROM evidence.document_revision r
+        WHERE r.document_id = p_document_id AND r.institution_id = p_institution_id AND r.revision = p_revision)
+     AND (p_role = 'student' OR EXISTS (
+       SELECT 1 FROM app.work_reviewed_submission(p_document_id) s WHERE s.revision = p_revision))
+$$;
+
+CREATE OR REPLACE FUNCTION app.shown_checkpoint_matches(p_document_id text, p_revision bigint, p_submitted boolean, p_hash text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM app.current_actor() a
+      JOIN evidence.document d ON d.id = p_document_id AND d.institution_id = a.institution_id
+      JOIN evidence.document_checkpoint c
+        ON c.document_id = d.id AND c.institution_id = d.institution_id AND c.revision = p_revision
+     WHERE c.content_hash = p_hash AND c.revision > 0
+       AND CASE WHEN p_submitted THEN EXISTS (
+         SELECT 1 FROM app.work_reviewed_submission(p_document_id) s
+          WHERE s.revision = c.revision AND s.artifact_hash = p_hash
+       ) ELSE app.work_teacher_review_limit(p_document_id) IS NULL
+              AND d.current_revision = c.revision AND d.current_content_hash = p_hash
+              AND NOT app.document_submitted(p_document_id) END
+       AND pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(c.body, 'UTF8')), 'hex') = p_hash
+  )
+$$;
+
+SET LOCAL ROLE ductus_identity;
+CREATE OR REPLACE FUNCTION collaboration.guard_shown_comment(
+  p_document_id text, p_revision bigint, p_submitted boolean, p_hash text
+) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  scope record;
+BEGIN
+  PERFORM institution.require_actor();
+  SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
+  IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_revision IS NULL OR p_revision < 1 OR p_submitted IS NULL
+     OR p_hash IS NULL OR p_hash !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+
+  -- A named share has its own recipient-bound comment path. The general
+  -- teacher route may confirm only a recorded submission, never live state.
+  IF NOT p_submitted THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  PERFORM collaboration.lock_document_for_write(p_document_id);
+  -- Fresh statement snapshot after waiting. Check this revision, never
+  -- search older checkpoints for the same body (A -> B -> A).
+  IF NOT app.shown_checkpoint_matches(p_document_id, p_revision, p_submitted, p_hash) THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN true;
+END
+$$;
+
+SET LOCAL ROLE ductus_migrator;
+REVOKE USAGE, CREATE ON SCHEMA collaboration FROM ductus_evidence;
 REVOKE CREATE ON SCHEMA app FROM ductus_evidence, ductus_identity;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
@@ -490,6 +565,91 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_evidence, ductus_identity;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 
+SET LOCAL ROLE ductus_migrator;
+GRANT USAGE, CREATE ON SCHEMA collaboration TO ductus_evidence;
+SET LOCAL ROLE ductus_evidence;
+CREATE OR REPLACE FUNCTION collaboration.comment_revision_visible(p_document_id text, p_institution_id uuid, p_revision bigint, p_role text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT coalesce(p_revision >= 1, false)
+     AND p_role IN ('teacher', 'student')
+     AND EXISTS (
+       SELECT 1 FROM evidence.document_revision r
+        WHERE r.document_id = p_document_id AND r.institution_id = p_institution_id AND r.revision = p_revision)
+     AND (p_role = 'student' OR p_revision <= coalesce(
+       (SELECT max(s.revision) FROM evidence.submission_request q
+          JOIN evidence.submission s ON s.submission_request_id = q.id AND s.institution_id = q.institution_id
+         WHERE q.document_id = p_document_id AND q.institution_id = p_institution_id
+           AND NOT evidence.submission_withdrawn(s.id)),
+       (SELECT d.current_revision FROM evidence.document d
+         WHERE d.id = p_document_id AND d.institution_id = p_institution_id)))
+$$;
+
+CREATE OR REPLACE FUNCTION app.shown_checkpoint_matches(p_document_id text, p_revision bigint, p_submitted boolean, p_hash text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM app.current_actor() a
+      JOIN evidence.document d ON d.id = p_document_id AND d.institution_id = a.institution_id
+      JOIN evidence.document_checkpoint c
+        ON c.document_id = d.id AND c.institution_id = d.institution_id AND c.revision = p_revision
+     WHERE c.content_hash = p_hash AND c.revision > 0
+       AND CASE WHEN p_submitted THEN EXISTS (
+         SELECT 1 FROM evidence.submission_request r
+         JOIN evidence.submission s ON s.submission_request_id = r.id AND s.institution_id = r.institution_id
+         WHERE r.document_id = d.id AND r.institution_id = d.institution_id
+           AND s.revision = c.revision AND s.artifact_hash = p_hash AND NOT evidence.submission_withdrawn(s.id)
+       ) ELSE d.current_revision = c.revision AND d.current_content_hash = p_hash
+              AND NOT app.document_submitted(p_document_id) END
+       AND pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(c.body, 'UTF8')), 'hex') = p_hash
+  )
+$$;
+
+SET LOCAL ROLE ductus_identity;
+CREATE OR REPLACE FUNCTION collaboration.guard_shown_comment(
+  p_document_id text, p_revision bigint, p_submitted boolean, p_hash text
+) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  scope record;
+BEGIN
+  PERFORM institution.require_actor();
+  SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
+  IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_revision IS NULL OR p_revision < 1 OR p_submitted IS NULL
+     OR p_hash IS NULL OR p_hash !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+
+  -- Same order as a suggestion: document before live state. The document
+  -- lock excludes saves, submission, withdrawal and return. A submitted
+  -- checkpoint is frozen and must not be checked against the live channel.
+  PERFORM collaboration.lock_document_for_write(p_document_id);
+  IF NOT p_submitted THEN
+    PERFORM 1 FROM collaboration.live_state AS l
+     WHERE l.document_id = p_document_id AND l.institution_id = scope.institution_id
+       AND l.content_hash = p_hash FOR SHARE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+  END IF;
+  -- Fresh statement snapshot after waiting. Check this revision, never
+  -- search older checkpoints for the same body (A -> B -> A).
+  IF NOT app.shown_checkpoint_matches(p_document_id, p_revision, p_submitted, p_hash) THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN true;
+END
+$$;
+
+SET LOCAL ROLE ductus_migrator;
+REVOKE USAGE, CREATE ON SCHEMA collaboration FROM ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
 DO $patch$
 DECLARE
@@ -498,7 +658,7 @@ DECLARE
   definition text := pg_catalog.pg_get_functiondef(target);
 BEGIN
   FOREACH pair SLICE 1 IN ARRAY ARRAY[
-    ARRAY[$old$    SELECT t.body INTO body FROM app.work_reviewed_document_text(v_document_id) t WHERE t.revision = v_revision;$old$, $new$    SELECT c.body INTO body FROM evidence.document_checkpoint c
+    ARRAY[$old$    SELECT t.body INTO body FROM app.work_reviewed_document_text(v_document_id) t WHERE t.revision = v_revision AND t.body IS NOT NULL;$old$, $new$    SELECT c.body INTO body FROM evidence.document_checkpoint c
      WHERE c.document_id = v_document_id AND c.institution_id = v_actor.institution_id
        AND c.revision = v_revision;$new$],
     ARRAY[$old$        SELECT coalesce(app.work_teacher_review_limit(v_doc.id), 0), app.work_teacher_review_limit(v_doc.id) > 0 INTO v_revision, v_submitted$old$, $new$        SELECT coalesce(b.revision, d.current_revision), b.revision IS NOT NULL INTO v_revision, v_submitted$new$],
@@ -507,12 +667,15 @@ BEGIN
       RETURN NEXT;
       CONTINUE;
     END IF;
+    IF body IS NULL THEN
+      RAISE EXCEPTION 'work unavailable' USING ERRCODE = 'ZD503';
+    END IF;
     IF v_revision IS DISTINCT FROM (v_entry ->> 'revision')::bigint
        OR NOT coalesce((v_entry ->> 'submitted')::boolean,false) THEN
       document_id := v_document_id;
       revision := v_revision;
       submitted := true;
-      IF body IS NOT NULL THEN PERFORM app.record_fast_path_opening(v_document_id); END IF;
+      PERFORM app.record_fast_path_opening(v_document_id);
       RETURN NEXT;
       CONTINUE;
     END IF;$old$, $new$    v_revision := (v_entry ->> 'revision')::bigint;$new$]

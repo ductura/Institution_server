@@ -1,6 +1,6 @@
 // ARH-S9b: which POST routes take the shared request key. A double press or a request sent again
 // after a lost answer creates a second record wherever the route only adds one; there the body takes
-// the optional requestKey. Every POST route of the contract is in exactly one of the three lists, so
+// a requestKey. For a revision share the key is mandatory and retained across revocation. Every POST route of the contract is in exactly one of the three lists, so
 // a new one fails request-key-coverage.test.ts until somebody decides (server/database/README.md,
 // "Ključ zahtjeva").
 
@@ -71,6 +71,8 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["collaboration.placed-comment.post", "409"],
   ["collaboration.revision-requests.post", "409"],
   ["collaboration.suggestions.post", "409"],
+  ["student.work.revision-shares.post", "409"],
+  ["collaboration.shared-suggestions.post", "409"],
   ["work.marked-revision-plans.post", "422"],
   ["work.revision-plans.post", "422"],
   ["work.voice-comments.post", "422"],

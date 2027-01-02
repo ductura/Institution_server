@@ -112,13 +112,22 @@ SELECT is(pg_get_function_arguments('collaboration.save_change_criterion(text,bi
   'p_document_id text, p_from bigint, p_to bigint, p_block_id text, p_criterion_id text',
   'a save takes no author, owner, institution or rubric version: they come from the session and the work');
 
--- 2. Before a submission every saved revision is on the list; no link is there by itself.
+-- 2. Saved revisions stay private until a submission is recorded; no link is there by itself.
 SELECT is(pg_temp.call('ana','pkg-a','request-1',pg_temp.descriptor(),0,repeat('a',64),repeat('d',64),repeat('b',64)),
   'reserved', 'fixture: Ana commits revision 1');
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-2',
     pg_temp.descriptor(p_segment => 'segment-a-2', p_sequence_from => 2, p_sequence_to => 2,
                        p_hash => repeat('c', 64), p_predecessor => repeat('b', 64)),
     1, repeat('d', 64), repeat('e', 64), repeat('c', 64)), 'reserved', 'fixture: Ana commits revision 2');
+SELECT is(pg_temp.links('vesna','1','2'),'ZD403: forbidden','the teacher cannot read a pair of private revisions');
+SELECT is(pg_temp.link('vesna','1','2','blok-1','sources'),'ZD403: forbidden','nor link a private pair');
+SELECT is(pg_temp.submit(2), 'requested', 'fixture: Ana requests revision 2');
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
+    pg_temp.descriptor(p_segment => 'segment-a-3', p_sequence_from => 3, p_sequence_to => 3,
+                       p_hash => repeat('f', 64), p_predecessor => repeat('c', 64)),
+    2, repeat('e', 64), repeat('9', 64), repeat('f', 64)), 'reserved', 'fixture: Ana commits revision 3');
+SELECT is(pg_temp.links('vesna','1','2'),'ZD403: forbidden','the pair stays private while the request is pending');
+SELECT is(pg_temp.record(1),'recorded','fixture: revision 2 is submitted before the link tests');
 CREATE TEMP TABLE print_before AS SELECT pg_temp.schema_print('evidence') AS evidence, pg_temp.schema_print('audit') AS audit;
 SELECT is(pg_temp.links('vesna', '1', '2'), '0:', 'no block has a criterion until the teacher links one');
 
@@ -188,23 +197,20 @@ DELETE FROM collaboration.work_change_criterion WHERE block_id LIKE 'pun-%' OR b
 SELECT is(pg_temp.schema_print('evidence'), (SELECT evidence FROM print_before), 'the evidence of the work is untouched');
 SELECT is(pg_temp.schema_print('audit'), (SELECT audit FROM print_before), 'and no row is left in the access log');
 
--- 8. A submission ends the versions list, for the teacher too: what is past it reads like a
--- revision that does not exist, and is back once the submission is withdrawn (152, 294).
-SELECT is(pg_temp.submit(2), 'requested', 'fixture: Ana requests revision 2');
-SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
-    pg_temp.descriptor(p_segment => 'segment-a-3', p_sequence_from => 3, p_sequence_to => 3,
-                       p_hash => repeat('f', 64), p_predecessor => repeat('c', 64)),
-    2, repeat('e', 64), repeat('9', 64), repeat('f', 64)), 'reserved', 'fixture: Ana commits revision 3');
-SELECT is(pg_temp.link('vesna', '2', '3', 'blok-1', 'topic'), '0', 'Vesna links a block of the next pair');
+-- 8. The private next revision cannot receive a link, even when the previous submission is withdrawn.
+SELECT is(pg_temp.links('vesna', '1', '2'), '0:blok-1=structure', 'the pair up to the submission is still read');
+SELECT is(pg_temp.links('vesna', '2', '3'), 'ZD403: forbidden', 'revision 3, past the submission, is private');
+SELECT is(pg_temp.link('vesna', '2', '3', 'blok-1', 'method'), 'ZD403: forbidden', 'nor can a link be written on it');
+SELECT pg_temp.withdraw(1);
+SELECT is(pg_temp.links('vesna', '1', '2'), 'ZD403: forbidden', 'withdrawal closes the formerly submitted pair');
+SELECT is(pg_temp.links('vesna', '2', '3'), 'ZD403: forbidden', 'withdrawal does not reveal the next pair');
+SELECT is(pg_temp.submit(3), 'requested', 'fixture: Ana requests revision 3');
+SELECT is(pg_temp.links('vesna', '2', '3'), 'ZD403: forbidden', 'a request alone does not reveal revision 3');
+SELECT is(pg_temp.record(2), 'recorded', 'fixture: revision 3 is submitted');
+SELECT is(pg_temp.link('vesna', '2', '3', 'blok-1', 'topic'), '0', 'Vesna links a block of the newly submitted pair');
 SELECT is(pg_temp.links('vesna', '2', '3'), '0:blok-1=topic', 'and reads it there');
 SELECT is(pg_temp.links('vesna', '1', '2'), '0:blok-1=structure', 'each pair keeps its own');
 SELECT is(pg_temp.links('vesna', '1', '3'), '0:', 'and nothing is carried to another pair');
-SELECT is(pg_temp.record(1), 'recorded', 'fixture: revision 2 is submitted');
-SELECT is(pg_temp.links('vesna', '1', '2'), '0:blok-1=structure', 'the pair up to the submission is still read');
-SELECT is(pg_temp.links('vesna', '2', '3'), 'ZD403: forbidden', 'revision 3, past the submission, is not');
-SELECT is(pg_temp.link('vesna', '2', '3', 'blok-1', 'method'), 'ZD403: forbidden', 'nor written on');
-SELECT pg_temp.withdraw(1);
-SELECT is(pg_temp.links('vesna', '2', '3'), '0:blok-1=topic', 'once Ana withdraws the submission it is on the list again, with its link');
 
 -- 9. A new rubric version: the old links are not read, and a criterion of the old one is not taken.
 SELECT is(pg_temp.ask('vesna', format($$ SELECT version FROM app.publish_assignment_rubric(%L::uuid, 0, %L::jsonb) $$,

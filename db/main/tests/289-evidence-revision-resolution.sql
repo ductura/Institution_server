@@ -272,8 +272,8 @@ CROSS JOIN (VALUES
 SELECT is(pg_temp.stored(), '2:0,3:1', 'nothing changed');
 
 -- 8. The read: the owner and the teacher, nobody else.
-SELECT is(pg_temp.marks(a.name), 'c:0,9:1', a.name || ' reads both resolutions with their segments')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.marks('ana'), 'c:0,9:1', 'the owner reads both resolutions with their exact segments');
+SELECT is(pg_temp.marks('vesna'), '-', 'a pending request gives the teacher no resolutions');
 SELECT is(pg_temp.marks(a.name), '-', a.name || ' reads no resolution of doc-a, as for a missing document')
 FROM (VALUES ('dora'), ('marko'), ('iva'), ('boris'), ('nina'), ('petra'), ('tomo')) AS a (name);
 SELECT is(pg_temp.marks('tomo', 'doc-b'), '-', 'Tomo''s own work has no resolution');
@@ -284,13 +284,15 @@ FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a',
              ('doc-a' || chr(1), 'an id with a control character'), (repeat('x', 257), 'an id over 256 characters'))
   AS d (id, label);
 SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
-  'the teacher''s read is logged in audit.access_log as replay; the owner''s and every refused read are not');
+  'the eligible teacher opening is audited even though private evidence is withheld');
 
 -- 9. The submission of revision 2 cuts the read and closes the package.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
   pg_temp.h('e'))), 'recorded', 'fixture: the submission of revision 2 is recorded');
 SELECT is(pg_temp.marks(a.name), 'c:0', a.name || ' reads only the resolution up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
+  'the teacher''s submitted read reuses the replay audit window, without adding an owner or outsider row');
 SELECT is(pg_temp.call5('ana', 'pkg-a', 'r-4',
     pg_temp.descriptor(p_segment => 'segment-a-4', p_sequence_from => 4, p_sequence_to => 4,
                        p_hash => repeat('8', 64), p_predecessor => repeat('9', 64)),

@@ -7336,7 +7336,7 @@ INSERT INTO rpc_elsewhere VALUES
             ('collaboration.read_teacher_live_state(text,text)'),
             ('collaboration.work_revision_share_recipients(text)'),
             ('collaboration.work_revision_shares(text)'),
-            ('collaboration.share_work_revision(text,bigint,uuid)'),
+            ('collaboration.share_work_revision(text,bigint,uuid,uuid)'),
             ('collaboration.revoke_work_revision_share(text,uuid)'),
             ('collaboration.create_shared_suggestion(text,bigint,jsonb,text,text)'),
             ('collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text)'),
