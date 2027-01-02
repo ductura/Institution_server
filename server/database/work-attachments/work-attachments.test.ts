@@ -390,3 +390,79 @@ describe("blurred copies", () => {
     });
   });
 });
+
+// TEH-88: what the file a picture was added from said about itself.
+describe("origins", () => {
+  const ORIGIN = {
+    attachmentId: ATTACHMENT,
+    originalSha256: "b".repeat(64),
+    takenAt: "2026-11-14T16:32:05",
+    removed: ["location", "time"] as const,
+  };
+
+  it.each([true, false])("notes an origin (created: %s)", async (created) => {
+    const { port, seen } = fake([{ attachmentId: ATTACHMENT, created }]);
+    expect(await port.addOrigin(TOKEN, ORIGIN)).toEqual({ status: "added", created });
+    expect(seen[0]?.sql).toContain("institution.add_attachment_origin(");
+    expect(seen[0]?.values).toEqual([
+      ATTACHMENT,
+      ORIGIN.originalSha256,
+      ORIGIN.takenAt,
+      ORIGIN.removed,
+    ]);
+  });
+
+  it.each([
+    ["no row", []],
+    ["another picture", [{ attachmentId: ASSIGNMENT, created: true }]],
+    ["no created flag", [{ attachmentId: ATTACHMENT }]],
+  ])("rolls back on an unconfirmed answer: %s", async (_label, rows) => {
+    const { port, rolledBack } = fake(rows);
+    await expect(port.addOrigin(TOKEN, ORIGIN)).rejects.toThrow(
+      "unconfirmed work attachment origin",
+    );
+    expect(rolledBack()).toBe(1);
+  });
+
+  it("turns refusals into outcomes and throws other errors", async () => {
+    for (const [code, status] of [
+      ["ZD401", "unauthorized"],
+      ["ZD403", "not_found"],
+      ["ZD422", "invalid_input"],
+    ] as const) {
+      expect(await fake(coded(code)).port.addOrigin(TOKEN, ORIGIN)).toEqual({ status });
+      if (code !== "ZD422")
+        expect(await fake(coded(code)).port.listOrigins(TOKEN, ASSIGNMENT)).toEqual({ status });
+    }
+    const { port, seen } = fake();
+    expect(await port.addOrigin(TOKEN, { ...ORIGIN, attachmentId: "slika" })).toEqual({
+      status: "not_found",
+    });
+    expect(await port.listOrigins(TOKEN, "zadatak")).toEqual({ status: "not_found" });
+    expect(seen).toHaveLength(0);
+    await expect(fake(coded("40001")).port.addOrigin(TOKEN, ORIGIN)).rejects.toThrow();
+    await expect(fake(coded("40001")).port.listOrigins(TOKEN, ASSIGNMENT)).rejects.toThrow();
+  });
+
+  it("lists the caller's own origins and throws on a broken row", async () => {
+    const silent = { ...ORIGIN, takenAt: null, removed: [] };
+    const { port, seen } = fake([ORIGIN, silent]);
+    expect(await port.listOrigins(TOKEN, ASSIGNMENT)).toEqual({
+      status: "read",
+      origins: [ORIGIN, silent],
+    });
+    expect(seen[0]?.values).toEqual([ASSIGNMENT]);
+    for (const change of [
+      { attachmentId: null },
+      { originalSha256: "b" },
+      { takenAt: "2026-11-14" },
+      { takenAt: undefined },
+      { removed: null },
+      { removed: ["address"] },
+    ]) {
+      await expect(
+        fake([{ ...ORIGIN, ...change }]).port.listOrigins(TOKEN, ASSIGNMENT),
+      ).rejects.toThrow("invalid work attachment origin row");
+    }
+  });
+});

@@ -5,6 +5,7 @@ import {
   type WithActor,
   type WorkAttachment,
   type WorkAttachmentAdd,
+  type WorkAttachmentOriginInput,
   type WorkAttachmentRecord,
   WORK_ATTACHMENT_MAX_BYTES,
   WORK_ATTACHMENT_SVG_MAX_BYTES,
@@ -15,9 +16,11 @@ import { sanitizeSvg } from "../../import/index.ts";
 
 import { imageDetails } from "./image.ts";
 import { withoutMetadata } from "./metadata.ts";
+import { type DroppedPart, pictureOrigin } from "./origin.ts";
 import type { AttachmentStorage } from "./storage.ts";
 
 type AddRefusal = Exclude<WorkAttachmentAdd, { status: "added" }>;
+type Origin = Omit<WorkAttachmentOriginInput, "attachmentId">;
 class Refused extends Error {
   readonly result: AddRefusal;
 
@@ -72,7 +75,7 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
   /**
    * Records and stores bytes already checked. The RPC checks access and quota before
    * touching storage; the same transaction stays open until the bytes exist, so an
-   * I/O error rolls back the row.
+   * I/O error rolls back the row. What the file received said about itself is noted with it.
    */
   async function store(
     token: string,
@@ -83,10 +86,12 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       pixelWidth: number | null;
       pixelHeight: number | null;
     },
+    origin?: Origin,
   ) {
     try {
       return await withActor(token, async (tx) => {
-        const result = await createWorkAttachments((_token, run) => run(tx)).add(token, {
+        const own = createWorkAttachments((_token, run) => run(tx));
+        const result = await own.add(token, {
           assignmentId,
           ...details,
           byteSize: bytes.length,
@@ -97,6 +102,10 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
         const { attachment, created } = result;
         if (created) await storage.put(attachment.storageRef, bytes);
         else await verifiedBytes(attachment);
+        if (origin !== undefined) {
+          const noted = await own.addOrigin(token, { attachmentId: attachment.id, ...origin });
+          if (noted.status !== "added") throw new Refused(noted);
+        }
         return { status: "ok", attachment, created } as const;
       });
     } catch (error) {
@@ -119,7 +128,8 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
         return { status: "invalid_input" } as const;
       }
       // Only the image without location and other metadata is stored, hashed and returned.
-      const bytes = withoutMetadata(received, image.mediaType);
+      const dropped: DroppedPart[] = [];
+      const bytes = withoutMetadata(received, image.mediaType, dropped);
       const kept = bytes === undefined ? undefined : imageDetails(bytes);
       if (
         bytes === undefined ||
@@ -128,7 +138,10 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       ) {
         return { status: "invalid_input" } as const;
       }
-      const stored = await store(token, assignmentId, bytes, image);
+      const stored = await store(token, assignmentId, bytes, image, {
+        originalSha256: sha256(received),
+        ...pictureOrigin(dropped, !bytes.equals(received)),
+      });
       if (stored.status !== "ok") return stored;
       return {
         status: "ok",
@@ -223,6 +236,12 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
           })),
         },
       } as const;
+    },
+    /** TEH-88: what the files of the caller's own pictures said about themselves. No one else is told. */
+    async origins(token: string, assignmentId: string) {
+      const result = await attachments.listOrigins(token, assignmentId);
+      if (result.status !== "read") return result;
+      return { status: "ok", body: { origins: result.origins } } as const;
     },
     /**
      * A PNG or JPEG. An SVG is not_found here, so this route, the slides export and

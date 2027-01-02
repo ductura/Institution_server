@@ -38,6 +38,9 @@ async function fixture() {
           const rows = args[0] === DOCUMENT ? [{ assignmentId: ASSIGNMENT }] : [];
           return { rows: rows as Row[], rowCount: rows.length };
         }
+        if (sql.includes("add_attachment_origin")) {
+          return { rows: [{ attachmentId: args[0], created: true } as Row], rowCount: 1 };
+        }
         // add_work_attachment: only the assignment id is a work the caller may add to.
         if (args[0] !== ASSIGNMENT) throw Object.assign(new Error("not an id"), { code: "ZD403" });
         const row = {
@@ -69,6 +72,13 @@ it("stores the picture under the assignment of the work, not under its document 
   });
   const add = calls.find((call) => call.sql.includes("add_work_attachment"));
   expect(add?.args[0]).toBe(ASSIGNMENT);
+  // The picture of an imported document is noted as one added by hand is (TEH-88).
+  expect(calls.find((call) => call.sql.includes("add_attachment_origin"))?.args).toEqual([
+    ATTACHMENT,
+    stored?.attachmentSha256,
+    null,
+    [],
+  ]);
   expect(calls.some((call) => call.args[0] === DOCUMENT && call.sql.includes("add_work"))).toBe(
     false,
   );

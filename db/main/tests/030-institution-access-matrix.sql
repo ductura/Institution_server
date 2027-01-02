@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12594);
+SELECT plan(12682);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -246,7 +246,7 @@ SELECT bag_eq(
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
-        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
+        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_attachment_origin', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_late_rule_change', 'assignment_source_rule_change', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold', 'course_origin_kinds',
@@ -476,6 +476,7 @@ SELECT bag_eq(
     'lekta_editor_repair: lekta_editor_repair_owner ALL to ductus_identity',
     'work_attachment: work_attachment_owner ALL to ductus_identity',
     'work_attachment_blur: work_attachment_blur_owner ALL to ductus_identity',
+    'work_attachment_origin: work_attachment_origin_owner ALL to ductus_identity',
     'research_attachment: research_attachment_owner ALL to ductus_identity',
     'research_attachment_version: research_attachment_version_owner ALL to ductus_identity',
     -- PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work and their versions, only through the RPCs (408-work-drawing.sql).
@@ -690,6 +691,7 @@ SELECT bag_eq(
         'notice_read: notice_read_immutable 27 O', 'notice_read: notice_read_no_truncate 34 O',
         'work_attachment: work_attachment_immutable 27 O', 'work_attachment: work_attachment_no_truncate 34 O',
         'work_attachment_blur: work_attachment_blur_immutable 27 O', 'work_attachment_blur: work_attachment_blur_no_truncate 34 O',
+        'work_attachment_origin: work_attachment_origin_immutable 27 O', 'work_attachment_origin: work_attachment_origin_no_truncate 34 O',
         'research_attachment: research_attachment_immutable 27 O', 'research_attachment: research_attachment_no_truncate 34 O',
         'research_attachment_version: research_attachment_version_immutable 27 O',
         'research_attachment_version: research_attachment_version_no_truncate 34 O',
@@ -1098,7 +1100,9 @@ SELECT bag_eq(
     'read_work_attachment(p_attachment_id uuid) definer app',
     'attachment_served(p_assignment_id uuid, p_works uuid[], p_id uuid)',
     'add_attachment_blur(p_assignment_id uuid, p_copy_id uuid, p_original_id uuid) definer app',
+    'add_attachment_origin(p_attachment_id uuid, p_original_sha256 text, p_taken_at timestamp without time zone, p_removed text[]) definer app',
     'my_attachment_blurs(p_assignment_id uuid) definer app',
+    'my_attachment_origins(p_assignment_id uuid) definer app',
     'research_attachment_text_ok(p_value text, p_max integer, p_required boolean)',
     'research_attachment_description_ok(p_title text, p_authors text[], p_year integer, p_version_label text, p_description text, p_license text)',
     'research_attachment_file_name_ok(p_name text)',
@@ -3956,6 +3960,28 @@ FROM (VALUES
   ('anon', '{att_ana}', 'ZD401')
 ) AS c (actor, att, result);
 
+-- 1g1a. TEH-88: what the file of a picture said about itself
+-- (institution.work_attachment_origin) only through its two RPCs; the web role
+-- has no privilege or policy on the table. Only the author adds and lists it,
+-- whoever else reads the picture. The rest is in 598-work-attachment-origin.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT created::text FROM institution.add_attachment_origin(%s, repeat(''b'', 64), ''2026-11-14 16:32:05'', ARRAY[''time''])', c.att)), 1, 5),
+  c.result, format('TEH-88: %s adds the origin of %s: %s', c.actor, c.att, c.result))
+FROM (VALUES
+  (1, 'dora', '{att_ana}', 'ZD403'), (2, 'vesna', '{att_ana}', 'ZD403'), (3, 'marko', '{att_ana}', 'ZD403'),
+  (4, 'iva', '{att_ana}', 'ZD403'), (5, 'boris', '{att_ana}', 'ZD403'), (6, 'nina', '{att_ana}', 'ZD403'),
+  (7, 'tomo', '{att_ana}', 'ZD403'), (8, 'lea', '{att_ana}', 'ZD403'), (9, 'petra', '{att_ana}', 'ZD403'),
+  (10, 'anon', '{att_ana}', 'ZD401'), (11, 'ana', '{att_tomo}', 'ZD403'), (12, 'ana', '{att_ana}', 'true'),
+  (13, 'ana', '{att_ana}', 'false')
+) AS c (n, actor, att, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM institution.my_attachment_origins({z1})'), 1, 5), c.result,
+  format('TEH-88: %s lists the origins of their own pictures on Z1: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '1'), ('dora', '0'), ('vesna', 'ZD403'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('boris', 'ZD403'),
+  ('nina', 'ZD403'), ('tomo', 'ZD403'), ('lea', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
+) AS c (actor, result);
+
 -- 1g2. SRV-PRILOZI-ISTR: the research attachments of a work
 -- (institution.research_attachment and its descriptions) only through their
 -- five RPCs; the web role has no privilege or policy on the tables. One cell
@@ -5580,7 +5606,7 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
                         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request',
                         'faculty_rule_version', 'work_language_override', 'work_accommodation',
-                        'notice_read', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
+                        'notice_read', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_attachment_origin', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
                         'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
                         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
                         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note',
@@ -5598,7 +5624,7 @@ CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'team_deadline_grant', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read', 'conversation_member_setting', 'conversation_away_notice', 'peer_review_calibration_sample', 'peer_review_calibration_rating', 'peer_review_usefulness') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_attachment_origin', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'team_deadline_grant', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read', 'conversation_member_setting', 'conversation_away_notice', 'peer_review_calibration_sample', 'peer_review_calibration_rating', 'peer_review_usefulness') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
