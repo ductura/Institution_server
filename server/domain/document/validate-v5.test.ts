@@ -1115,7 +1115,7 @@ describe("the source types only v5 has (§2.12.1)", () => {
     legislation: ["gazette"],
     caseLaw: ["court", "caseNumber", "decisionDate"],
     archival: [],
-    standard: [],
+    standard: ["standardNumber"],
     patent: [],
     dataset: [],
     software: [],

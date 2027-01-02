@@ -19,7 +19,7 @@ import {
   hasUnwrittenSourceField,
   lektaProfileOf,
   MAX_IMPORT_TEXT_LENGTH,
-  missingSourceFields,
+  listedMissing,
   judgeCandidate,
   parseBibliographyEntries,
   parseBibliographyRecords,
@@ -69,7 +69,7 @@ export function ownAssignment(state: State, account: Account, id: string): Assig
 }
 
 const missingOf = (record: ExtendedSource["record"]) =>
-  missingSourceFields(record) as ExtendedSource["missing"];
+  listedMissing(record) as ExtendedSource["missing"];
 
 const styled = (record: ExtendedSource["record"]) =>
   !SOURCE_TYPES_WITHOUT_STYLE_RULE.includes(record.type);

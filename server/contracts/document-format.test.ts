@@ -126,8 +126,8 @@ describe("document/format-v5.json", () => {
           other: ["authors", "year", "archive", "collection", "signature", "url", "archiveUrl"],
         },
         standard: {
-          complete: ["title"],
-          other: ["authors", "year", "standardNumber", "publisher", "url", "archiveUrl"],
+          complete: ["title", "standardNumber"],
+          other: ["authors", "year", "publisher", "url", "archiveUrl"],
         },
         patent: {
           complete: ["title"],

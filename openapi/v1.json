@@ -272454,7 +272454,8 @@
                                         "rowSpan": { "minimum": 1, "maximum": 3000, "type": "integer" }
                                       }
                                     }
-                                  }
+                                  },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -272477,7 +272478,8 @@
                                   },
                                   "widthPercent": { "minimum": 20, "maximum": 100, "type": "integer" },
                                   "align": { "const": "center", "type": "string" },
-                                  "landscape": { "type": "boolean" }
+                                  "landscape": { "type": "boolean" },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -280440,7 +280442,8 @@
                                         "rowSpan": { "minimum": 1, "maximum": 3000, "type": "integer" }
                                       }
                                     }
-                                  }
+                                  },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -280463,7 +280466,8 @@
                                   },
                                   "widthPercent": { "minimum": 20, "maximum": 100, "type": "integer" },
                                   "align": { "const": "center", "type": "string" },
-                                  "landscape": { "type": "boolean" }
+                                  "landscape": { "type": "boolean" },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -292565,7 +292569,8 @@
                                         "rowSpan": { "minimum": 1, "maximum": 3000, "type": "integer" }
                                       }
                                     }
-                                  }
+                                  },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -292588,7 +292593,8 @@
                                   },
                                   "widthPercent": { "minimum": 20, "maximum": 100, "type": "integer" },
                                   "align": { "const": "center", "type": "string" },
-                                  "landscape": { "type": "boolean" }
+                                  "landscape": { "type": "boolean" },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -298892,7 +298898,8 @@
                                         "rowSpan": { "minimum": 1, "maximum": 3000, "type": "integer" }
                                       }
                                     }
-                                  }
+                                  },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {
@@ -298915,7 +298922,8 @@
                                   },
                                   "widthPercent": { "minimum": 20, "maximum": 100, "type": "integer" },
                                   "align": { "const": "center", "type": "string" },
-                                  "landscape": { "type": "boolean" }
+                                  "landscape": { "type": "boolean" },
+                                  "title": { "minLength": 1, "maxLength": 1000, "type": "string" }
                                 }
                               },
                               {

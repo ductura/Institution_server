@@ -43,6 +43,8 @@ export type DocxParts = {
    * PNG or JPEG by content type and by signature, else null. Nothing else is read.
    */
   image(relationshipId: string): DocxImagePart | null;
+  /** The target of a link a relationship id of the main part names, as written; never opened. */
+  link?(relationshipId: string): string | undefined;
 };
 /** A picture of the package, as stored (UVOZ-SLIKA: PNG and JPEG only). */
 export type DocxImagePart = {
@@ -230,6 +232,11 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1, options: ReadOpti
       .filter((r) => !r.external && r.id !== undefined && lastSegment(r.type) === "image")
       .map((r) => [r.id!, r.target] as const),
   );
+  const links = new Map(
+    (relationshipsOf.get(source) ?? [])
+      .filter((r) => r.external && r.id !== undefined && lastSegment(r.type) === "hyperlink")
+      .map((r) => [r.id!, r.target] as const),
+  );
   // Each picture part is inflated at most once, however often the text names it, and never when
   // its declared size is over the bound of one picture (a bomb is not inflated to be refused).
   const pictureCache = new Map<string, DocxImagePart | null>();
@@ -266,5 +273,6 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1, options: ReadOpti
     numbering: options.numbering === true ? single("numbering") : null,
     headersFooters: internal(source, "header").length + internal(source, "footer").length,
     image,
+    link: (relationshipId) => links.get(relationshipId),
   };
 }

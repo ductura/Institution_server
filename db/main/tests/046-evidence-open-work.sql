@@ -182,7 +182,9 @@ SELECT bag_eq(
             ('app.read_own_reuse_sources(text,text)'),
             -- ARH-D2 (D-299): the trash of a student's draft and the deletion request of a submitted work.
             ('app.trash_draft(text)'), ('app.restore_draft(text)'), ('app.trashed_drafts()'),
-            ('app.request_work_deletion(text,text)'), ('app.my_work_deletion_requests()') $$,
+            ('app.request_work_deletion(text,text)'), ('app.my_work_deletion_requests()'),
+            -- R-194: the fault of a record a transition left.
+            ('app.record_refused_transition(text,text,bigint,text,bigint,text)') $$,
   'the web role executes exactly the expected evidence RPCs');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p
