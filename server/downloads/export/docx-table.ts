@@ -86,6 +86,10 @@ export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): 
   });
 }
 
+/** Points: about half of the font size for each character of the longest heading, at most 2 inches. */
+const uprightHeight = (heading: readonly string[]): number =>
+  Math.min(144, 6 * Math.max(...heading.map((text) => [...text].length)) + 8);
+
 /** TABLICA-WORD-SRV: every line is as strong as the text, as on the student's sheet. */
 const line = (side: string): string =>
   `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
@@ -174,6 +178,7 @@ export function tableXml(
           vMerge +
           (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "") +
+          (isHeader && b.slantedHeaders ? '<w:textDirection w:val="btLr"/>' : "") +
           (vertical === "top" ? "" : `<w:vAlign w:val="${vertical}"/>`);
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         // The heading is not a number: it keeps the alignment of the column.
@@ -185,7 +190,11 @@ export function tableXml(
           `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, horizontal, decimalAt)}</w:tc>`,
         );
       }
-      const minHeight = b.rowHeights?.[r] ?? 0;
+      // Word does not grow a row for upright text, so the heading row is given the room for it.
+      const minHeight = Math.max(
+        b.rowHeights?.[r] ?? 0,
+        isHeader && b.slantedHeaders ? uprightHeight(row) : 0,
+      );
       const rowProps =
         (fit.rows && r > 0 ? "<w:cantSplit/>" : "") +
         (minHeight > 0 ? `<w:trHeight w:val="${minHeight * 20}" w:hRule="atLeast"/>` : "") +

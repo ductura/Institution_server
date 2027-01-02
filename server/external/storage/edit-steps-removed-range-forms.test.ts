@@ -376,6 +376,22 @@ describe("the forms of a removed range signed by an older schema", () => {
       expect(form).toContain('"decimalColumns":[1]');
   });
 
+  it("leave out each of `columnFormats` and `slantedHeaders` on its own (ED-POB-138)", () => {
+    const range = (attrs: Attrs) => canonical({ type: "table", attrs: { nodeId: "t", ...attrs } });
+    const neither = [
+      ...olderRemovedRangeForms(5, range({ columnFormats: null, slantedHeaders: null })),
+    ];
+    expect(neither).toContain(range({}));
+    const formats = { columnFormats: ["eur"] };
+    const withFormats = [...olderRemovedRangeForms(5, range({ ...formats, slantedHeaders: null }))];
+    expect(withFormats).toContain(range(formats));
+    const slanted = { slantedHeaders: true };
+    const withSlant = [...olderRemovedRangeForms(5, range({ ...slanted, columnFormats: null }))];
+    expect(withSlant).toContain(range(slanted));
+    for (const form of withFormats) expect(form).toContain('"columnFormats"');
+    for (const form of withSlant) expect(form).toContain('"slantedHeaders":true');
+  });
+
   it("write the range once, however many forms it has", () => {
     const range = canonical(
       ...Array.from({ length: 50 }, () => [
