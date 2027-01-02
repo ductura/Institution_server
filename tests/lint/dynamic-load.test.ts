@@ -64,7 +64,39 @@ const TLS_IMPORT = 'import { connect } from "node:tls";\n';
 const DNS_IMPORT = 'import { Resolver } from "node:dns/promises";\n';
 const OPS_NETWORK_EXPORT = "export function createNetwork(): unknown {\n  return 1;\n}\n";
 
+const BACKUP_STREAMS = "server/backup/process-streams.ts";
+const BACKUP_STREAMS_CODE = readFileSync(path.join(ROOT, BACKUP_STREAMS), "utf8");
+const PASS_THROUGH = 'import { PassThrough } from "node:stream";\n';
+const PIPELINE = 'import { pipeline } from "node:stream/promises";\n';
+
 const failing: Case[] = [
+  ...at("server/backup/stored-files.ts", "module", [PASS_THROUGH, PIPELINE]),
+  ...at(BACKUP_STREAMS, "module", [
+    'import { Transform } from "node:stream";\n',
+    'import { finished } from "node:stream/promises";\n',
+    'import { PassThrough as BufferOutput } from "node:stream";\n',
+    'import * as streams from "node:stream/promises";\n',
+  ]),
+  ...at(BACKUP_STREAMS, "dynamicImport", [
+    'void import("node:stream");\n',
+    'void import("node:stream/promises");\n',
+  ]),
+  ...at(BACKUP_STREAMS, "nodeExport", [
+    PASS_THROUGH + "export { PassThrough };\n",
+    PIPELINE + "export const encryptOutput = pipeline;\n",
+    PIPELINE + "export async function other(): Promise<unknown> { return pipeline; }\n",
+  ]),
+  ...at(BACKUP_STREAMS, "backupStreamUse", [
+    PASS_THROUGH + "export async function fileDigest() { return PassThrough; }\n",
+    PIPELINE + "export async function encryptOutput() { return pipeline; }\n",
+    PIPELINE +
+      "export async function encryptOutput() { const captured = () => pipeline; return captured; }\n",
+    PIPELINE +
+      "export async function checkDigest() { const captured = pipeline(a, b); return captured; }\n",
+    PASS_THROUGH +
+      "export async function encryptOutput() { const output = PassThrough(); return output; }\n",
+  ]),
+
   // The same code, and each import alone, in any other file.
   ...[
     "server/http/ops-certificates/index.ts",
@@ -514,6 +546,7 @@ const failing: Case[] = [
 ];
 
 const passing: Case[] = [
+  ...at(BACKUP_STREAMS, "", [BACKUP_STREAMS_CODE]),
   ...at(WATCH, "", [WATCH_CODE]),
   ...at(OPS_NETWORK, "", [OPS_NETWORK_CODE, TLS_IMPORT + DNS_IMPORT + OPS_NETWORK_EXPORT]),
   ...at(ENV, "", [

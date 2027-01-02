@@ -8,14 +8,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Transform } from "node:stream";
 import { finished, pipeline } from "node:stream/promises";
-import { EventEmitter } from "node:events";
+import { EventEmitter, once } from "node:events";
 
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import type { Encryptor, Launch, LaunchedProcess } from "./age-encryptor.ts";
 import { createDatabaseBackup } from "./create-database-backup.ts";
 import { readManifest } from "./restore-database-backup.ts";
-import { restoreStoredFiles, type FilesEntry } from "./stored-files.ts";
+import { dumpStoredFiles, restoreStoredFiles, type FilesEntry } from "./stored-files.ts";
 
 let root: string;
 let source: string;
@@ -50,16 +50,18 @@ const encryptor: Encryptor = {
   },
 };
 
+function launchTar(args: readonly string[]) {
+  return spawn("tar", [...args], {
+    env: { PATH: process.env["PATH"] ?? "" },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+}
+
 /** The real tar; psql and pg_dump are stand-ins that print a fixed answer. */
 function tools(started: string[] = []): Launch {
   return (command, args) => {
     started.push(command);
-    if (command === "tar") {
-      return spawn(command, [...args], {
-        env: { PATH: process.env["PATH"] ?? "" },
-        stdio: ["pipe", "pipe", "pipe"],
-      });
-    }
+    if (command === "tar") return launchTar(args);
     const child = new EventEmitter() as EventEmitter & LaunchedProcess;
     const stdout = new PassThrough();
     Object.assign(child, { stdin: null, stdout, stderr: new PassThrough() });
@@ -116,6 +118,74 @@ it("gives back every stored file as it was, in parts, and nothing else", async (
   expect(await restore(set, manifest.files!)).toMatchObject({ count: 5 });
   expect(await contents(target)).toEqual(stored);
 });
+
+it("keeps the archive of a tar that exits before the encryptor reads its output", async () => {
+  const [ref, text] = await store("slika");
+  const set = join(root, "kopija");
+  await mkdir(set);
+  let archiveClosed = Promise.resolve();
+  const launch: Launch = (_command, args) => {
+    const child = launchTar(args);
+    archiveClosed = once(child, "close").then(() => undefined);
+    return child;
+  };
+  const files = await dumpStoredFiles({
+    directory: source,
+    setDir: set,
+    launch,
+    clock: () => 0,
+    encryptor: {
+      ...encryptor,
+      async encrypt(plain, file) {
+        // The small archive fits in the pipe while the encryptor is opening its target.
+        await archiveClosed;
+        await encryptor.encrypt(plain, file);
+      },
+    },
+  });
+  expect(await restore(set, files)).toMatchObject({ count: 1 });
+  expect(await contents(target)).toEqual({ [ref]: text });
+});
+
+const LARGE_ATTACHMENT = "Ogledni sadržaj velikog priloga. ".repeat(64 * 1024);
+
+it("streams a large stored file through backup and restore", async () => {
+  const [ref, text] = await store(LARGE_ATTACHMENT);
+  const { set, manifest } = await backup();
+  expect(await restore(set, manifest.files!)).toMatchObject({ count: 1 });
+  expect(await contents(target)).toEqual({ [ref]: text });
+});
+
+it.each([
+  [
+    "synchronous",
+    () => {
+      throw new Error("disk full");
+    },
+  ],
+  ["asynchronous", () => Promise.reject(new Error("disk full"))],
+] as const)(
+  "drains a large tar and removes the set after a %s encryptor failure",
+  async (_mode, fail) => {
+    await store(LARGE_ATTACHMENT);
+    const directory = join(root, "kopije");
+    await expect(
+      createDatabaseBackup({
+        databases: [{ name: "main", url: "postgres://ductus@127.0.0.1:54329/ductura" }],
+        directory,
+        filesDirectory: source,
+        encryptor: {
+          ...encryptor,
+          encrypt(plain, file) {
+            return file.endsWith("main.dump.age") ? encryptor.encrypt(plain, file) : fail();
+          },
+        },
+        launch: tools(),
+      }),
+    ).rejects.toMatchObject({ code: "encrypt_failed" });
+    expect(await readdir(directory)).toEqual([]);
+  },
+);
 
 it("makes a set of an empty storage and restores it as an empty directory", async () => {
   const { set, manifest } = await backup();

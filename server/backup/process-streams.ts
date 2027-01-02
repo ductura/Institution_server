@@ -3,6 +3,8 @@
 // A plain copy never reaches the disk in either direction.
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
+import { PassThrough } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 import {
   BackupError,
@@ -37,20 +39,24 @@ export async function encryptOutput(
   const exited = exitOf(child);
   const diagnostics = keepTail(child.stderr);
   if (child.stdout === null) throw new BackupError(failure);
-  const stdout = child.stdout;
-  // An encryptor that fails stops reading; the rest of the output is drained so
-  // the tool never blocks on a full pipe.
-  const encrypted = encryptor.encrypt(stdout, target).catch((error: unknown) => {
-    drain(stdout);
-    throw error;
-  });
-  const [tool, encryption] = await Promise.allSettled([exited, encrypted]);
+  // Attach before the encryptor opens its target. Node resumes a child's stdout
+  // on exit, which would otherwise discard the output of a fast tool.
+  const output = new PassThrough();
+  const captured = pipeline(child.stdout, output);
+  // Drain on encryption failure so the tool never blocks on a full pipe.
+  const encrypted = Promise.resolve()
+    .then(() => encryptor.encrypt(output, target))
+    .catch((error: unknown) => {
+      drain(output);
+      throw error;
+    });
+  const [tool, capture, encryption] = await Promise.allSettled([exited, captured, encrypted]);
   if (encryption.status === "rejected") {
     throw encryption.reason instanceof BackupError
       ? encryption.reason
       : new BackupError("encrypt_failed");
   }
-  if (tool.status === "rejected" || tool.value !== 0) {
+  if (tool.status === "rejected" || tool.value !== 0 || capture.status === "rejected") {
     throw new BackupError(failure, diagnostics());
   }
   return fileDigest(target);
