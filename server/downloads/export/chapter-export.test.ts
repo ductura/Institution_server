@@ -212,7 +212,7 @@ async function sharedFile(chapter: string) {
   return { body, notes: xml("word/footnotes.xml"), header: xml("word/header1.xml") };
 }
 
-const plainText = (xml: string) => xml.replace(/<[^>]+>/gu, "");
+const plainText = (xml: string) => xml.split(/<[^>]+>/u).join("");
 
 describe("a chapter that stands after others", () => {
   it("goes on with the numbers of its tables, figures and formulas", async () => {
