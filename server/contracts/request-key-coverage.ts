@@ -448,4 +448,8 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     "a request that names its target revision meets the restore already recorded; one without it is the older form, and the client that would send a key can name the revision",
     ["work.restore.post"],
   ],
+  [
+    "a request names the revision and the paragraph, so a repeat meets the record already made",
+    ["work.paragraph-restores.post"],
+  ],
 ]);

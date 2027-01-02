@@ -81,7 +81,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/089-replay-source.sql",
-    callers: ["server/database/replay-source.ts"],
+    callers: ["server/database/paragraph-restore/index.ts", "server/database/replay-source.ts"],
   },
   {
     fn: "app.read_replay_checkpoints",
@@ -126,7 +126,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/589-paragraph-restore.sql",
-    callers: [],
+    callers: ["server/database/paragraph-restore/index.ts"],
   },
   {
     // VR-2b: the same marks for the process summary details; no replay was opened.
@@ -297,7 +297,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "app.record_paragraph_restore",
     why: "write",
     note: "compares one paragraph of three revisions of the owner's own work before it records the restore; answers the outcome, never the text (589)",
-    callers: [],
+    callers: ["server/database/paragraph-restore/index.ts"],
   },
   {
     fn: "app.record_refused_transition",

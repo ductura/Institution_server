@@ -113,6 +113,7 @@ import {
   createWorkVersionsRouteFor,
   createWorkVersionsSecondRouteFor,
   createRevisionRestoreRouteFor,
+  createParagraphRestoreRoutesFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
   createWorkRecordStateRoutesFor,
@@ -1549,6 +1550,19 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/works/${randomUUID()}/restores`,
     body: () => ({ fromRevision: 1 }),
+    live: 404,
+  },
+  // R-205: the restored paragraphs of a work it does not own or read are 404, as a missing work.
+  "work.paragraph-restores.post": {
+    method: "POST",
+    path: `/api/v1/works/${randomUUID()}/paragraph-restores`,
+    body: () => ({ fromRevision: 1, revision: 2, blockId: randomUUID() }),
+    live: 404,
+  },
+  "work.paragraph-restores.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/paragraph-restores`,
+    body: () => undefined,
     live: 404,
   },
   // SRV-ED-VERZIJA-TOCKA: a saved point on a work it does not own is 404, as a missing work.
@@ -7142,6 +7156,7 @@ const FACTORIES = [
   "createAutotyperFlagRouteFor",
   "createReviewFlagsRouteFor",
   "createRevisionRestoreRouteFor",
+  "createParagraphRestoreRoutesFor",
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
   "createEditingPlaceRoutesFor",
@@ -7648,6 +7663,7 @@ const MOUNTED = [
   createWorkVersionsRouteFor(databases.main),
   createWorkVersionsSecondRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
+  ...createParagraphRestoreRoutesFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
   ...createEditingPlaceRoutesFor(databases.main),

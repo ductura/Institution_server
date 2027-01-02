@@ -1539,6 +1539,12 @@ export {
   type RevisionRestore,
 } from "./revision-restore/index.ts";
 export {
+  createParagraphRestores,
+  type ParagraphRestore,
+  type ParagraphRestores,
+  type RestoredParagraph,
+} from "./paragraph-restore/index.ts";
+export {
   createRevisionPoint,
   isPointName,
   POINT_NAME_LIMIT,
