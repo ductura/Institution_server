@@ -218,6 +218,21 @@ const commit = (txid: string, baseRevision: number): Step => ({
     document: EMPTY_DOCUMENT,
   },
 });
+// ED-POB-53-SRV: a stored text with one chapter, for the export of it.
+const CHAPTER = "c0000000-0000-4000-8000-000000000053";
+const CHAPTER_DOCUMENT = Buffer.from(
+  JSON.stringify({
+    schemaVersion: 1,
+    nodes: [
+      {
+        id: CHAPTER,
+        type: "heading",
+        level: 1,
+        children: [{ type: "text", text: "Uvod", marks: [] }],
+      },
+    ],
+  }),
+).toString("base64");
 const SELF_NOTE = `/api/v1/works/${IDS.document}/self-note`;
 const READING_PLACE = `/api/v1/works/${IDS.document}/reading-place`;
 const PLAN = `/api/v1/works/${IDS.document}/plan`;
@@ -3317,6 +3332,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [ADD_ATTACHMENT, MARK_BLURRED],
     request: { path: `${STUDENT_ASSIGNMENT}/attachments/blurs`, as: "student" },
   },
+  "work.attachments-origins.get": {
+    before: [ADD_ATTACHMENT],
+    request: { path: `${STUDENT_ASSIGNMENT}/attachments/origins`, as: "student" },
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
   "student.research-attachments.get": {
@@ -5060,6 +5079,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { fromRevision: 1 },
     },
   },
+  "work.paragraph-restores.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/paragraph-restores`,
+      as: "student",
+      headers: ORIGIN,
+      body: { fromRevision: 1, revision: 2, blockId: "00000000-0000-4000-8000-000000205001" },
+    },
+  },
+  "work.paragraph-restores.get": {
+    request: { path: `/api/v1/works/${IDS.document}/paragraph-restores`, as: "nastavnik" },
+  },
   "work.checkpoints.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {
@@ -5133,6 +5164,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {
       path: `/api/v1/works/${IDS.document}/export/with-all-lists?format=docx&lists=appendices`,
+      as: "nastavnik",
+    },
+  },
+  "work.export-chapter.get": {
+    // The fake commit takes only its own empty text: the chapter is stored directly.
+    seed: (state) => {
+      const work = state.works.find((entry) => entry.documentId === IDS.document);
+      if (work === undefined) throw new Error("missing work");
+      work.document = CHAPTER_DOCUMENT;
+      work.revision = 1;
+      work.lastChangeAt = new Date().toISOString();
+    },
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/chapter?format=docx&chapter=${CHAPTER}`,
       as: "nastavnik",
     },
   },

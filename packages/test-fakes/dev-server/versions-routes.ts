@@ -38,6 +38,26 @@ function restoresOf(state: State, documentId: string): Map<number, number> {
   return restores;
 }
 
+/** R-205: the restored paragraphs recorded per work, in the order of the record. */
+type RestoredParagraph = { revision: number; blockId: string; restoredFromRevision: number };
+const PARAGRAPHS = new WeakMap<object, Map<string, RestoredParagraph[]>>();
+function restoredParagraphsOf(state: State, documentId: string): RestoredParagraph[] {
+  const works = PARAGRAPHS.get(state) ?? new Map<string, RestoredParagraph[]>();
+  PARAGRAPHS.set(state, works);
+  const restored = works.get(documentId) ?? [];
+  works.set(documentId, restored);
+  return restored;
+}
+/** The content of the one top-level paragraph with this id, or null. */
+function paragraphOf(snapshot: string | undefined, blockId: string): string | null {
+  if (snapshot === undefined) return null;
+  const { nodes } = JSON.parse(Buffer.from(snapshot, "base64").toString("utf8")) as {
+    nodes?: { type: string; id?: string; children?: unknown }[];
+  };
+  const found = (nodes ?? []).filter((n) => n.type === "paragraph" && n.id === blockId);
+  return found.length === 1 ? JSON.stringify(found[0]!.children) : null;
+}
+
 /** The names of saved points per work: revision -> the student's name for it. */
 const POINTS = new WeakMap<object, Map<string, Map<number, string>>>();
 function pointsOf(state: State, documentId: string): Map<number, string> {
@@ -266,6 +286,40 @@ export const VERSIONS_HANDLERS: Handlers = {
     return already.length === 0
       ? { status: 200, body: { outcome: "no_matching_revision" } }
       : { status: 200, body: { outcome: "already_recorded", revision: Math.max(...already) } };
+  },
+  // R-205, as app.record_paragraph_restore. The fake signs every receipt at once.
+  "work.paragraph-restores.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const { fromRevision, revision, blockId } = body;
+    if (revision <= fromRevision) return { error: "invalid_input" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner") {
+      return { error: "not_found" };
+    }
+    const text = paragraphOf(work.versionSnapshots.get(fromRevision), blockId);
+    const before = work.versionSnapshots.get(revision - 1);
+    const restored = restoredParagraphsOf(state, work.documentId);
+    const known = restored.find((r) => r.revision === revision && r.blockId === blockId);
+    if (
+      text === null ||
+      text !== paragraphOf(work.versionSnapshots.get(revision), blockId) ||
+      before === undefined ||
+      Buffer.from(before, "base64").toString("utf8").includes(blockId) ||
+      (known !== undefined && known.restoredFromRevision !== fromRevision)
+    ) {
+      return { status: 200, body: { outcome: "no_matching_revision" } };
+    }
+    if (known !== undefined)
+      return { status: 200, body: { outcome: "already_recorded", revision } };
+    restored.push({ revision, blockId, restoredFromRevision: fromRevision });
+    return { status: 200, body: { outcome: "recorded", revision } };
+  },
+  // The fake keeps no segment per revision (as restores of evidence.replay.post), so the list is empty.
+  "work.paragraph-restores.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (readerOf(state, work, account) === null) return { error: "not_found" };
+    return { status: 200, body: { restores: [] } };
   },
   "work.checkpoints.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };

@@ -37,6 +37,7 @@ import {
   type Route,
   type SubmissionConfirmationCode,
   type SubmissionElementsReader,
+  type SubmissionTitlesReader,
 } from "../index.ts";
 
 function contractOf(id: string): Route["contract"] {
@@ -76,6 +77,8 @@ export type PortableRecordRouteDeps = {
   readonly code: SubmissionConfirmationCode;
   /** TEH-54: what the submission was made of, for the pages after the receipt. */
   readonly elements: SubmissionElementsReader;
+  /** The titles the submission went in under, printed on its receipt. */
+  readonly titles: SubmissionTitlesReader;
   /** R-25: with a signer the route is student.portable-record-second.get and its list is signed. */
   readonly signList?: PortableListSigner;
 };
@@ -122,6 +125,7 @@ export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route 
           labels: receiptPdfHr,
           confirmationCode: confirmation.code,
           elements: confirmation.elements,
+          titles: confirmation.titles,
           ...(deps.signList === undefined ? {} : { signList: deps.signList }),
         });
         if (built.status === "refused") {

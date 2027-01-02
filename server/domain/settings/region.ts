@@ -92,6 +92,12 @@ function offsetMs(epochMs: number, zone: string): number {
   return base + (summer ? HOUR_MS : 0);
 }
 
+/** Whether summer time holds in a zone of the list at an instant; null off the list or for a bad instant. */
+export function summerTimeAt(epochMs: number, zone: string): boolean | null {
+  if (!Number.isFinite(epochMs) || !TIME_ZONES.includes(zone)) return null;
+  return offsetMs(epochMs, zone) !== standardHours(zone) * HOUR_MS;
+}
+
 /** The wall clock of an instant in a zone of the list; null off the list or for a bad instant. */
 export function wallParts(
   epochMs: number,

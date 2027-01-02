@@ -27,6 +27,7 @@
     "typecheck:prepush": "tsc --noEmit --incremental --tsBuildInfoFile .local/tsbuildinfo/main.tsbuildinfo && tsc --noEmit -p tsconfig.ductus-tests.json --incremental --tsBuildInfoFile .local/tsbuildinfo/tests.tsbuildinfo",
     "backup:create": "node scripts/operations/backup/backup.ts",
     "backup:restore": "node scripts/operations/backup/restore.ts",
+    "backup:trial": "node scripts/operations/backup/trial.ts",
     "backup:upload": "node scripts/operations/backup/upload.ts",
     "release:migrate": "node scripts/operations/release-migrate/release-migrate.ts",
     "evidence:verify": "node scripts/evidence-verify/index.ts",

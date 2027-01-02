@@ -50,14 +50,21 @@ export function sectionPlan(blocks: readonly ExportBlock[]): SectionPlan | null 
 const field = (code: string) => `<w:fldSimple w:instr="${code}"/>`;
 
 /** One paragraph: a lone place is an alignment, so a long text wraps; more of them stand on tabs. */
-function runningXml(line: RunningLine, width: number, chapters: boolean): string {
+function runningXml(
+  line: RunningLine,
+  width: number,
+  chapters: boolean,
+  parent: string | undefined,
+): string {
+  const plain = (text: string) => `<w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`;
   const part = (p: RunningPart): string => {
     switch (p.type) {
       case "text":
-        return `<w:r><w:t xml:space="preserve">${xmlEscape(p.text)}</w:t></w:r>`;
+        return plain(p.text);
       case "chapter":
         // By number, as the name of the style changes with the language of Word. Without any chapter
         // Word would print an error in its place.
+        if (parent !== undefined) return parent && plain(parent);
         return chapters ? field("STYLEREF 1") : "";
       case "pageNumber":
         return field("PAGE");
@@ -106,7 +113,14 @@ export function runningHeight(
 export type SectionParts = ReturnType<typeof sectionParts>;
 
 /** The header and footer files of the sections; equal ones are one file. */
-export function sectionParts({ evens, chapters }: Pick<SectionPlan, "evens" | "chapters">) {
+export function sectionParts({
+  evens,
+  chapters,
+  parent,
+}: Pick<SectionPlan, "evens" | "chapters"> & {
+  /** ED-POB-53-SRV: the chapter name as text, for a file without the chapter's heading. */
+  readonly parent?: string;
+}) {
   const files = new Map<
     string,
     { id: string; kind: "header" | "footer"; n: number; xml: string }
@@ -136,7 +150,7 @@ export function sectionParts({ evens, chapters }: Pick<SectionPlan, "evens" | "c
         pages
           .map((page) => {
             const line = running?.[page as keyof RunningPages] ?? running?.default ?? {};
-            const id = running ? fileId(kind, runningXml(line, width, chapters)) : null;
+            const id = running ? fileId(kind, runningXml(line, width, chapters, parent)) : null;
             const target = id ?? (kind === "footer" ? profile : null);
             return target && `<w:${kind}Reference w:type="${page}" r:id="${target}"/>`;
           })

@@ -9,4 +9,5 @@ export * from "./daily-root/index.ts";
 export * from "./retention/index.ts";
 export * from "./nightly-chain-check/index.ts";
 export * from "./print-version-check/index.ts";
+export * from "./stored-file-check/index.ts";
 export * from "./push/index.ts";

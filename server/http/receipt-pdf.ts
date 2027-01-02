@@ -5,6 +5,7 @@ import {
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
   createSubmissionContentsPort,
+  createSubmissionTitlesPort,
   type MySubmissionConfirmationCodeReader,
 } from "../database/index.ts";
 import {
@@ -20,7 +21,11 @@ import { reportServerError } from "./error-catalog.ts";
 import { sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
-import { showsReceiptOf, type SubmissionElementsReader } from "./submission-confirmation-code.ts";
+import {
+  showsReceiptOf,
+  type SubmissionElementsReader,
+  type SubmissionTitlesReader,
+} from "./submission-confirmation-code.ts";
 
 type ReadReceipt = (
   token: string,
@@ -49,6 +54,7 @@ export function createReceiptPdfRoutes(
   read: ReadReceipt,
   readCode: ReadCode,
   readElements: SubmissionElementsReader,
+  readTitles: SubmissionTitlesReader,
   origin: string | null,
 ): Route[] {
   return (["student.receipt-pdf.get", "teacher.receipt-pdf.get"] as const).map((id) => {
@@ -95,7 +101,7 @@ export function createReceiptPdfRoutes(
             reportServerError("route", new Error("receipt_changed"), requestIdOf(response), id);
             return sendProblem(response, 503, "unavailable");
           }
-          // TEH-54: the list is fixed per submission and read by its id; a
+          // TEH-54: the list and the titles are fixed per submission and read by its id; a
           // failed read throws, so it is 503 too.
           const elements = await readElements(
             token,
@@ -103,7 +109,20 @@ export function createReceiptPdfRoutes(
             receipt.payload.submissionId,
             studentId,
           );
-          const pdf = await renderReceiptPdf(receipt, origin, receiptPdfHr, code.value, elements);
+          const titles = await readTitles(
+            token,
+            assignmentId,
+            receipt.payload.submissionId,
+            studentId,
+          );
+          const pdf = await renderReceiptPdf(
+            receipt,
+            origin,
+            receiptPdfHr,
+            code.value,
+            elements,
+            titles,
+          );
           return sendJson(response, 200, {
             filename: "potvrda-predaje.pdf",
             pdfBase64: Buffer.from(pdf).toString("base64"),
@@ -139,6 +158,7 @@ export function createReceiptPdfRoutesFor(
         ? codes.read(token, assignmentId)
         : codes.teacherRead(token, assignmentId, studentId),
     createSubmissionContentsPort(main.withActor).elementsOf,
+    createSubmissionTitlesPort(main.withActor).titlesOf,
     origin,
   );
 }

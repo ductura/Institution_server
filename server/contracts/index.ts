@@ -192,6 +192,7 @@ import {
   aiLevelRoutes,
   TOO_MANY_REQUESTS,
   replayMomentsRoutes,
+  paragraphRestoresRoutes,
   workRecordStateRoutes,
   workRulesAtStartRoutes,
   versionNotesRoutes,
@@ -1225,6 +1226,7 @@ export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts
 export {
   workAttachmentBlurPost,
   workAttachmentBlursGet,
+  workAttachmentOriginsGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,
@@ -1495,6 +1497,7 @@ const ROUTE_GROUPS: readonly (RouteContract | readonly RouteContract[])[] = [
   versionNotesRoutes,
   editingPlaceRoutes,
   replayMomentsRoutes,
+  paragraphRestoresRoutes,
   workRecordStateRoutes,
   workRulesAtStartRoutes,
   workExportDocxRoutes,

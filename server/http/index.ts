@@ -114,7 +114,10 @@ export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
 export { createCourseAnalyticsRoutesFor } from "./course-analytics/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
-export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
+export {
+  createParagraphRestoreRoutesFor,
+  createRevisionRestoreRouteFor,
+} from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createSourceCheckRoutesFor } from "./source-checks/index.ts";
 export { createReplayMomentsRoutes, createReplayMomentsRoutesFor } from "./replay-moments/index.ts";
@@ -860,6 +863,7 @@ export {
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
   createWorkExportWithAbbreviationsRouteFor,
+  createWorkExportChapterRouteFor,
   createWorkExportWithAllListsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
@@ -983,7 +987,9 @@ export {
   type SubmissionConfirmationCode,
   type SubmissionConfirmationCodeRefusal,
   type SubmissionElements,
+  type SubmissionTitles,
   type SubmissionElementsReader,
+  type SubmissionTitlesReader,
 } from "./submission-confirmation-code.ts";
 export {
   createStudentConversationsRoute,

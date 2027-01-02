@@ -12,6 +12,7 @@ import { createTestDatabase, exclusive } from "../../test-support/database/index
 import {
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
+  createSubmissionTitlesPort,
   createSubmissionWithdrawals,
   type WithActor,
 } from "../database/index.ts";
@@ -164,10 +165,16 @@ it("keeps the holder's receipt, with its code, when teams are switched off", asy
     if (stored.status !== 200 || stored.body.state !== "potvrdeno") throw new Error("no receipt");
     const code = await codes.read(tokens.get("ana")!, Z1);
     if (!code.ok || code.value === null) throw new Error("no bound code");
+    const titles = await createSubmissionTitlesPort(withActor).titlesOf(
+      tokens.get("ana")!,
+      Z1,
+      stored.body.receipt.payload.submissionId,
+    );
+    expect(titles?.assignmentTitle).toMatch(/./u);
     const withCode = {
       status: 200,
       pdfBase64: Buffer.from(
-        await renderReceiptPdf(stored.body.receipt, ORIGIN, receiptPdfHr, code.value),
+        await renderReceiptPdf(stored.body.receipt, ORIGIN, receiptPdfHr, code.value, null, titles),
       ).toString("base64"),
     };
     expect(await pdf("ana")).toEqual(withCode);

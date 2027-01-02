@@ -13,6 +13,7 @@ import {
 } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import {
+  createWorkExportChapterRoute,
   createWorkExportChoiceRoute,
   createWorkExportRoute,
   createWorkExportWithAllListsRoute,
@@ -88,6 +89,7 @@ async function serve(answer: object[] | Error, plan: Plan = { status: "not_found
         createWorkExportWithUncitedRoute,
         createWorkExportChoiceRoute,
         createWorkExportWithListsRoute,
+        createWorkExportChapterRoute,
       ].map((create) => create(...deps)),
       createWorkExportWithAllListsRoute(...deps),
       createWorkExportWithAbbreviationsRoute({ read: async () => plan }, ...deps),
@@ -370,4 +372,44 @@ it("prints the abbreviations of the plan for its owner, and none for another rea
   expect(other.bytes.equals(other.plain)).toBe(true);
 
   expect((await exported({ status: "unavailable" })).status).toBe(503);
+});
+
+// ED-POB-53-SRV: one chapter of the same work.
+const CHAPTER = "00000000-0000-4000-8000-000000000001";
+const chapterSearch = (chapter: string) => `/chapter?format=docx&chapter=${chapter}`;
+
+it("answers the DOCX of one chapter with the fingerprint of the whole version", async () => {
+  const { url } = await serve([FOUND]);
+  const whole = await get(url());
+  const one = await get(url(DOCUMENT, "").concat(chapterSearch(CHAPTER)));
+  expect(one.status).toBe(200);
+  expect(one.headers.get("content-type")).toBe(DOCX);
+  expect(one.headers.get("x-export-snapshot-sha256")).toBe(
+    whole.headers.get("x-export-snapshot-sha256"),
+  );
+});
+
+it("refuses a chapter the work has not, a bad query, and another's work", async () => {
+  const { url } = await serve([FOUND]);
+  const chapter = (search: string) => get(url(DOCUMENT, "").concat(search));
+  // A paragraph and an id that is nowhere are no chapter.
+  for (const wrong of [
+    "00000000-0000-4000-8000-000000000002",
+    "00000000-0000-4000-8000-000000000099",
+  ])
+    expect(await problem(await chapter(chapterSearch(wrong)))).toEqual([422, "invalid_input"]);
+  for (const search of [
+    "/chapter?format=docx",
+    "/chapter?chapter=" + CHAPTER,
+    "/chapter?format=odt&chapter=" + CHAPTER,
+    "/chapter?format=docx&chapter=uvod",
+    chapterSearch(CHAPTER) + "&uncited=all",
+  ])
+    expect(await problem(await chapter(search))).toEqual([422, "invalid_input"]);
+  await running?.close();
+  const other = await serve([{ outcome: "not_found" }]);
+  expect(await problem(await get(other.url(DOCUMENT, "").concat(chapterSearch(CHAPTER))))).toEqual([
+    404,
+    "not_found",
+  ]);
 });

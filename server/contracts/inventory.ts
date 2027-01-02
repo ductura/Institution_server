@@ -294,6 +294,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-53-SRV: the DOCX of one chapter; Ductus has no such route.
+  "app/api/works/[documentId]/export/chapter/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // ED-POB-129-SRV: the DOCX or ODT with the lists of captions; Ductus has no such route.
   "app/api/works/[documentId]/export/with-all-lists/route.ts": {
     methods: ["GET"],
@@ -2096,6 +2101,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "ductura/Institution_server#645",
   },
+  // R-205 (docs/contracts/paragraph-restores-v1.md): the restored paragraphs; Ductus has no such route.
+  "app/api/works/[documentId]/paragraph-restores/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/paragraph-restores.ts",
+  },
   // SRV-ED-VERZIJA-TOCKA (ED-CIJELI B74 "Spremi točku", Ductus#2063 c.7379940132): the owner names a saved point; Ductus has no such route.
   "app/api/works/[documentId]/checkpoints/route.ts": {
     methods: ["POST"],
@@ -2625,6 +2635,11 @@ export const SERVER_SOURCES: Readonly<
   // ED-POB-142-SRV: the blurred copies a student marks among their own pictures; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/attachments/blurs/route.ts": {
     methods: ["GET", "POST"],
+    source: "server/contracts/routes/attachments.ts",
+  },
+  // TEH-88: what the files of a student's own pictures said about themselves; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/origins/route.ts": {
+    methods: ["GET"],
     source: "server/contracts/routes/attachments.ts",
   },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.

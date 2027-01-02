@@ -108,6 +108,7 @@ function docxOf(
   lists: readonly CaptionListKind[] = [],
   withComments = false,
   abbreviations: readonly Abbreviation[] = [],
+  chapter?: string,
 ) {
   if (account === null) return { error: "unauthorized" as const };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -137,7 +138,14 @@ function docxOf(
       ? withoutHighlights(snapshot.document as RichDocument)
       : snapshot.document
   ) as CanonicalDocumentV4;
-  const plain = buildExportModel(printed, merlinHr.exportLabels, citations);
+  const plain = buildExportModel(
+    printed,
+    merlinHr.exportLabels,
+    citations,
+    undefined,
+    chapter === undefined ? {} : { chapter },
+  );
+  if (chapter !== undefined && !plain.scope) return { error: "invalid_input" as const };
   const model = withComments
     ? placeComments(plain, printed, {
         list: commentsOf(state, work),
@@ -386,6 +394,26 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
     Object.keys(asked.query).some((key) => key !== "versionId")
       ? { error: "invalid_input" }
       : odtOf(asked, asked.query.versionId),
+  // ED-POB-53-SRV: one chapter of the same work.
+  "work.export-chapter.get": (asked) => {
+    if (asked.query.format !== "docx" || asked.query.chapter === undefined)
+      return { error: "invalid_input" };
+    const file = docxOf(
+      asked,
+      asked.query.versionId,
+      undefined,
+      undefined,
+      [],
+      false,
+      [],
+      asked.query.chapter,
+    );
+    if (!("status" in file)) return file;
+    return {
+      ...file,
+      headers: { ...file.headers, "content-disposition": 'attachment; filename="rad.docx"' },
+    };
+  },
   // ED-POB-129-SRV: the DOCX or ODT of the same work with the lists of captions.
   "work.export-with-all-lists.get": (asked) => {
     const query = new URLSearchParams(asked.query);

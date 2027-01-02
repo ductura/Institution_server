@@ -10,6 +10,7 @@ import { createDatabases, createLayers, startServer, type Running } from "../ind
 
 import { createAttachmentBytesReaderFor, createAttachmentRoutes } from "./index.ts";
 import {
+  cameraTiff,
   CLEAN_JPEG,
   CLEAN_PNG,
   GPS_LATITUDE,
@@ -18,6 +19,7 @@ import {
   JPEG_ORIENTATION_6_STORED,
   JPEG_ORIENTATION_6_WITH_GPS,
   JPEG_WITH_GPS,
+  jpegWithExif,
   PNG_WITH_TEXT,
 } from "./metadata.fixture.ts";
 import { createAttachments } from "./service.ts";
@@ -81,6 +83,7 @@ async function fixture(sizes?: Sizes, withheldFrom?: string, blurred = false) {
   const read = vi.fn(storage.read);
   let saved: AttachmentRow | undefined;
   const links: Record<string, unknown>[] = [];
+  const origins: Record<string, unknown>[] = [];
   const withActor: WithActor = async (token, run) => {
     let pending: AttachmentRow | undefined;
     const result = await run({
@@ -91,6 +94,15 @@ async function fixture(sizes?: Sizes, withheldFrom?: string, blurred = false) {
         if (sql.includes("collaboration.work_refs_hide(")) {
           const withheld = args[0] === ASSIGNMENT && token === withheldFrom;
           return { rows: [{ withheld } as Row], rowCount: 1 };
+        }
+        if (sql.includes("_attachment_origin")) {
+          if (token !== OWNER) throw Object.assign(new Error("no relation"), { code: "ZD403" });
+          if (sql.includes("my_attachment_origins("))
+            return { rows: origins as Row[], rowCount: origins.length };
+          const [attachmentId, originalSha256, takenAt, removed] = args;
+          const created = origins.length === 0;
+          if (created) origins.push({ attachmentId, originalSha256, takenAt, removed });
+          return { rows: [{ attachmentId, created } as Row], rowCount: 1 };
         }
         if (sql.includes("_attachment_blur")) {
           if (token !== OWNER || args[0] !== ASSIGNMENT)
@@ -182,6 +194,10 @@ async function fixture(sizes?: Sizes, withheldFrom?: string, blurred = false) {
       }),
     blurs: (token = OWNER) =>
       fetch(`${api}/student/assignments/${ASSIGNMENT}/attachments/blurs`, {
+        headers: { cookie: cookie(token) },
+      }),
+    origins: (token = OWNER) =>
+      fetch(`${api}/student/assignments/${ASSIGNMENT}/attachments/origins`, {
         headers: { cookie: cookie(token) },
       }),
     /** What an export gets for this reader. */
@@ -618,5 +634,39 @@ describe("attachments/usage", () => {
     await running?.close();
     const broken = await usageServer([], new Error("connection lost"));
     expect((await broken.usage(OWNER)).status).toBe(503);
+  });
+});
+
+// TEH-88: nobody downloads the data of the camera; its owner still sees when the picture was taken.
+describe("origins", () => {
+  it("shows the owner the time and hash of the original, and stores neither in the picture", async () => {
+    const { upload, download, origins } = await fixture(undefined, READER);
+    const sent = jpegWithExif(cameraTiff("2026:11:14 16:32:05"));
+    expect((await upload(sent.toString("base64"))).status).toBe(200);
+    for (const token of [OWNER, READER]) {
+      const { imageBase64 } = (await (await download(token)).json()) as { imageBase64: string };
+      const picture = Buffer.from(imageBase64, "base64");
+      expect(picture.includes("Exif")).toBe(false);
+      expect(picture.includes("2026:11:14")).toBe(false);
+    }
+    const answer = await origins();
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    expect(await answer.json()).toEqual({
+      origins: [
+        {
+          attachmentId: ATTACHMENT,
+          originalSha256: createHash("sha256").update(sent).digest("hex"),
+          takenAt: "2026-11-14T16:32:05",
+          removed: ["device", "time"],
+        },
+      ],
+    });
+  });
+
+  it("is shown to nobody else", async () => {
+    const { upload, origins } = await fixture();
+    expect((await upload(JPEG)).status).toBe(200);
+    for (const token of [READER, UNRELATED]) expect((await origins(token)).status).toBe(404);
   });
 });

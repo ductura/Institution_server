@@ -110,6 +110,32 @@ export const phoneTiff = (orientation: number, type = 3) =>
     GPS_LATITUDE,
   ]);
 
+/**
+ * Little-endian Exif of an invented camera: Make and DateTime in IFD0, the two
+ * times a picture was taken in the Exif IFD (offsets 8, 50 and 80).
+ */
+export function cameraTiff(taken: string, digitized = taken): Buffer {
+  const tiff = Buffer.alloc(140);
+  tiff.write("II*\0", 0, "latin1");
+  tiff.writeUInt32LE(8, 4);
+  const entry = (at: number, tag: number, type: number, count: number, value: number) => {
+    tiff.writeUInt16LE(tag, at);
+    tiff.writeUInt16LE(type, at + 2);
+    tiff.writeUInt32LE(count, at + 4);
+    tiff.writeUInt32LE(value, at + 8);
+  };
+  tiff.writeUInt16LE(3, 8);
+  entry(10, 0x010f, 2, 4, 0x006d7a49); // "Izm\0"
+  entry(22, 0x0132, 2, 20, 80);
+  entry(34, 0x8769, 4, 1, 50);
+  tiff.writeUInt16LE(2, 50);
+  entry(52, 0x9003, 2, 20, 80);
+  entry(64, 0x9004, 2, 20, 100);
+  tiff.write(`${taken}\0`, 80, 20, "latin1");
+  tiff.write(`${digitized}\0`, 100, 20, "latin1");
+  return tiff;
+}
+
 /** Orientation 6 (rotate 90°) with GPS, after an XMP block, as a phone might save it. */
 export const JPEG_ORIENTATION_6_WITH_GPS = Buffer.concat([
   CLEAN_JPEG.subarray(0, JFIF_END),

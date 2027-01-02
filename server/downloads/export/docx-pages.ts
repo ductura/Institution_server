@@ -244,6 +244,8 @@ export function pagedBody(
   lists: ListsPlan = NO_LISTS,
   /** ED-POB-123-SRV: the sections of the student; without them the file is as before. */
   sections?: StudentSections,
+  /** ED-POB-53-SRV: print only these; numbers and sections follow the whole work. */
+  only?: ReadonlySet<ExportBlock>,
 ) {
   const plan = printHeadings(blocks, layout, page, sections?.plan);
   const body = [cover];
@@ -257,7 +259,7 @@ export function pagedBody(
   let afterPage = false;
   for (const b of blocks) {
     if (b.kind === "pageBreak") {
-      breaks++;
+      if (!only || only.has(b)) breaks++;
       continue;
     }
     if (afterPage) {
@@ -269,6 +271,7 @@ export function pagedBody(
     if (intro) beforeIntro = false;
     const opened = sections?.plan.opened.get(b);
     state = opened ?? state;
+    if (only && !only.has(b)) continue;
     const landscape =
       state.orientation === "landscape" ||
       ((b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape);
@@ -277,12 +280,16 @@ export function pagedBody(
     const counter =
       set?.format ?? (beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal");
     if (first || intro || opened || landscape !== section.landscape) {
-      body[body.length - 1] = closeSection(
-        body[body.length - 1]!,
-        sectionXml(page, layout, section, sections?.parts),
-      );
+      // A chapter alone starts the file: there is no cover to close.
+      if (!only || !first) {
+        body[body.length - 1] = closeSection(
+          body[body.length - 1]!,
+          sectionXml(page, layout, section, sections?.parts),
+        );
+      }
       section = { landscape, counter, state, opens: opened !== undefined };
-      if (first || (intro && !set)) section.start = layout.numberStart === "all" ? 2 : 1;
+      // The cover is the first page of the count, where the file has one.
+      if (first || (intro && !set)) section.start = layout.numberStart === "all" && !only ? 2 : 1;
       if (b.kind === "heading") section.start = b.section?.pageNumbering?.start ?? section.start;
       if (counter && !state.footers) hasFooter = true;
       if (breaks > 0) breaks--;

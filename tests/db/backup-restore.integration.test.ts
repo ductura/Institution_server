@@ -11,8 +11,15 @@
 // stands in for it; server/backup/age-encryptor.test.ts covers the adapter and
 // the PR carries a local run with the real age. A remote target without the
 // confirmation is refused before anything starts.
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { createReadStream, createWriteStream, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
+import {
+  createReadStream,
+  createWriteStream,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { finished, pipeline } from "node:stream/promises";
@@ -24,10 +31,13 @@ import {
   BackupError,
   createDatabaseBackup,
   restoreDatabaseBackup,
+  restoreStoredFiles,
   type CreateBackupResult,
   type Encryptor,
   type Launch,
 } from "../../server/backup/index.ts";
+import { withStoredFilesAt } from "../../server/database/index.ts";
+import { checkStoredFiles } from "../../server/worker/index.ts";
 import { processLaunch, splitPassword } from "../../scripts/operations/backup/index.ts";
 import { DATABASES } from "../../scripts/db/index.ts";
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
@@ -265,6 +275,31 @@ async function seedGrade(url: string): Promise<void> {
   }
 }
 
+// TEH-159: two invented attachments of the work, with the files their rows name.
+const ATTACHMENTS = ["izmišljena slika", "izmišljeni tlocrt"].map((text) => {
+  const bytes = Buffer.from(text.repeat(5_000));
+  return { ref: randomUUID(), bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
+});
+async function seedAttachments(url: string): Promise<void> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    for (const [at, file] of ATTACHMENTS.entries()) {
+      writeFileSync(join(attachmentDirectory, file.ref), file.bytes);
+      const { rowCount } = await client.query(
+        `INSERT INTO institution.work_attachment
+           (institution_id, assignment_id, student_id, media_type, byte_size, sha256, storage_ref)
+         SELECT d.institution_id, d.assignment_id, d.principal_id, 'image/png', $1, $2, $3
+           FROM evidence.submission_request d WHERE d.document_id = 'doc-a'`,
+        [file.bytes.length, file.sha256, file.ref],
+      );
+      if (rowCount !== 1) throw new Error(`attachment ${at} was not recorded`);
+    }
+  } finally {
+    await client.end();
+  }
+}
+
 /** The same application reads before the dump and after the restore. */
 async function checkGrade(url: string): Promise<void> {
   const client = new pg.Client({ connectionString: url });
@@ -295,6 +330,7 @@ async function checkGrade(url: string): Promise<void> {
 }
 
 const directory = mkdtempSync(join(tmpdir(), "backup-restore-"));
+const attachmentDirectory = mkdtempSync(join(tmpdir(), "backup-restore-files-"));
 let backup: CreateBackupResult;
 let backupMs = 0;
 
@@ -310,12 +346,14 @@ beforeAll(async () => {
     if (source.name === "main") {
       await seedGrade(source.url);
       await checkGrade(source.url);
+      await seedAttachments(source.url);
     }
   }
   const started = performance.now();
   backup = await createDatabaseBackup({
     databases: SOURCES.map((source) => ({ name: source.name, ...withoutPassword(source.url) })),
     directory,
+    filesDirectory: attachmentDirectory,
     encryptor: testEncryptor,
     launch,
     pgBinDir: PG_BIN_DIR,
@@ -333,6 +371,7 @@ afterAll(async () => {
     }
   }
   rmSync(directory, { recursive: true, force: true });
+  rmSync(attachmentDirectory, { recursive: true, force: true });
 }, 120_000);
 
 describe("database backup and restore (POG-BACKUP)", () => {
@@ -406,6 +445,49 @@ describe("database backup and restore (POG-BACKUP)", () => {
     },
     120_000,
   );
+
+  // TEH-159: the work comes back with its attachments. Runs after main is restored above. Rows
+  // other test files left without a file are missing here too, so only the seeded ones are judged.
+  it("restores the stored files, each as its restored row records it", async () => {
+    const started = performance.now();
+    const target = join(directory, "vraceni-prilozi");
+    const files = backup.manifest.files!;
+    expect(files.count).toBe(ATTACHMENTS.length);
+    const restored = await restoreStoredFiles({
+      set: backup.set,
+      files,
+      directory: target,
+      encryptor: testEncryptor,
+      launch,
+    });
+    const seeded = new Set<string>(ATTACHMENTS.map((file) => file.ref));
+    const main = TARGETS.find((entry) => entry.name === "main")!;
+    const report = await withStoredFilesAt(main.restored, async (stored) =>
+      checkStoredFiles(
+        async function* () {
+          for await (const page of stored()) yield page.filter((file) => seeded.has(file.ref));
+        },
+        { read: async (ref) => readFileSync(join(target, ref)) },
+      ),
+    );
+    expect(report).toEqual({
+      checked: ATTACHMENTS.length,
+      changed: 0,
+      missing: 0,
+      unreadable: 0,
+      refs: [],
+    });
+    process.stdout.write(
+      `${JSON.stringify({
+        measured: "backup-restore-files",
+        files: restored.count,
+        bytes: files.parts.reduce((total, part) => total + part.bytes, 0),
+        copyMs: files.durationMs,
+        restoreMs: restored.durationMs,
+        withComparisonMs: Math.round(performance.now() - started),
+      })}\n`,
+    );
+  }, 120_000);
 
   // M5-19: another server has none of the roles that own the objects of main. The logs cluster
   // stands in for it; the roles created here are group roles without login and are dropped again.

@@ -46,6 +46,12 @@ export const BACKUP_ERROR_CODES = [
   "target_not_local",
   "remote_not_confirmed",
   "restore_failed",
+  // TEH-159: the stored files (pictures, research attachments, drawings).
+  "files_unreadable",
+  "files_dump_failed",
+  "files_not_in_set",
+  "files_target_not_empty",
+  "files_restore_failed",
   // POG-BACKUP-S3: the offsite copy on S3-compatible storage.
   "s3_config_invalid",
   "s3_object_too_large",

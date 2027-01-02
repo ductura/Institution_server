@@ -3,6 +3,7 @@ import { Value } from "@sinclair/typebox/value";
 import {
   workAttachmentBlurPost,
   workAttachmentBlursGet,
+  workAttachmentOriginsGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,
@@ -129,7 +130,8 @@ function readRoute(
     | typeof workAttachmentGet
     | typeof workAttachmentSvgGet
     | typeof workAttachmentsUsageGet
-    | typeof workAttachmentBlursGet,
+    | typeof workAttachmentBlursGet
+    | typeof workAttachmentOriginsGet,
   attachments: Attachments,
   param: "attachmentId" | "assignmentId",
   read: Read,
@@ -202,6 +204,10 @@ export function createAttachmentRoutes(
     ),
     readRoute(workAttachmentBlursGet, attachments, "assignmentId", (a, token, id) =>
       a.blurs(token, id),
+    ),
+    // TEH-88: what the files of the student's own pictures said about themselves.
+    readRoute(workAttachmentOriginsGet, attachments, "assignmentId", (a, token, id) =>
+      a.origins(token, id),
     ),
   ];
 }

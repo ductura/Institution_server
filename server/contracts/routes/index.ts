@@ -8,6 +8,7 @@ export {
   attachmentRoutes,
   workAttachmentBlurPost,
   workAttachmentBlursGet,
+  workAttachmentOriginsGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,
@@ -119,6 +120,7 @@ export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
 export { replayMomentsRoutes } from "./replay-moments.ts";
+export { paragraphRestoresRoutes } from "./paragraph-restores.ts";
 export { workRecordStateRoutes } from "./work-record-state.ts";
 export { workRulesAtStartRoutes } from "./work-rules-at-start.ts";
 export { VERSION_NOTE_MAX, versionNotesRoutes } from "./version-notes.ts";
