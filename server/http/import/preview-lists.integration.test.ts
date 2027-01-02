@@ -699,6 +699,83 @@ describe("the file prepared for confirmation (ED-POB-62-SRV)", () => {
     });
   });
 
+  it("keeps every mark, a list of three levels and the captions (ED-POB-35-SRV)", async () => {
+    const TARGETS = [
+      "https://primjer.example.invalid/",
+      "mailto:netko@example.invalid",
+      "javascript:alert(1)",
+      "file:///C:/tajno.docx",
+    ];
+    const marked = [
+      ["Podcrtano", '<w:u w:val="single"/>', "underline"],
+      ["Precrtano", "<w:strike/>", "strike"],
+      ["Eksponent", '<w:vertAlign w:val="superscript"/>', "sup"],
+      ["Indeks", '<w:vertAlign w:val="subscript"/>', "sub"],
+    ] as const;
+    const numbering = `${HEAD}<w:numbering ${W}><w:abstractNum w:abstractNumId="0">${lvl(0, "upperRoman", "%1.", 1)}${lvl(1, "decimal", "%2)", 1)}${lvl(2, "bullet", "–", 1)}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
+    const link = (id: string, word: string, more = "") =>
+      `<w:hyperlink r:id="${id}"${more}>${text(word)}</w:hyperlink>`;
+    const caption = (title: string) => formed('<w:pStyle w:val="Caption"/>', text(title));
+    const file = docx(
+      caption("Slika 1. Hrpa lišća") +
+        `<w:p>${marked.map(([word, form]) => text(word, form)).join("")}</w:p>` +
+        `<w:p>${link("rId9", "Poveznica")}${link("rId9", "Odjeljak", ' w:anchor="dio"')}${link("rId10", "Pošta")}</w:p>` +
+        `<w:p>${link("rId11", "Skripta")}${link("rId12", "Datoteka")}<w:hyperlink w:anchor="x">${text("Sidro")}</w:hyperlink></w:p>` +
+        formed('<w:pStyle w:val="Heading1"/>', link("rId9", "Naslovna")) +
+        ["Prva", "Druga", "Treća"].map((word, level) => item(level, text(word))).join("") +
+        caption("Tablica 1. Stabla") +
+        `<w:tbl><w:tr><w:tc><w:p>${text("Hrast")}</w:p></w:tc></w:tr></w:tbl>` +
+        formed('<w:jc w:val="distribute"/>', text("Nepoznato", "<w:dstrike/>")),
+      {
+        "word/numbering.xml": strToU8(numbering),
+        "word/_rels/document.xml.rels": strToU8(
+          `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/>${TARGETS.map((target, i) => `<Relationship Id="rId${9 + i}" Type="${REL}/hyperlink" Target="${target}" TargetMode="External"/>`).join("")}</Relationships>`,
+        ),
+      },
+    );
+    const response = await prepare(undefined, file);
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as Preview & {
+      formattingOmitted: { kind: string; count: number }[];
+    };
+    expect([...Value.Errors(contract.responses[0]!.body!, body)]).toEqual([]);
+    const { nodes } = body.content;
+    expect(nodes.find(({ type }) => type === "image")).toMatchObject({ title: "Hrpa lišća" });
+    expect(nodes.find(({ type }) => type === "table")).toMatchObject({ title: "Stabla" });
+    expect(JSON.stringify(nodes)).not.toMatch(/Slika 1|Tablica 1/u);
+    const child = (word: string) =>
+      nodes
+        .flatMap(({ children }) => (children ?? []) as { text?: string; marks?: unknown[] }[])
+        .find((inline) => inline.text === word);
+    for (const [word, , mark] of marked) expect(child(word)?.marks).toEqual([mark, "imported"]);
+    for (const [word, href] of [
+      ["Poveznica", TARGETS[0]],
+      ["Odjeljak", `${TARGETS[0]}#dio`],
+      ["Pošta", TARGETS[1]],
+      ["Naslovna", TARGETS[0]],
+    ] as const)
+      expect(child(word)?.marks).toContainEqual({ type: "link", href });
+    // A script, a local file and a place in the file stay text; the address is nowhere in the answer.
+    expect(child("SkriptaDatotekaSidro")?.marks).toEqual(["imported"]);
+    expect(JSON.stringify(body)).not.toMatch(/javascript:|file:/u);
+    expect(
+      nodes.slice(-5, -2).map(({ type, level, listStyle }) => [type, level, listStyle]),
+    ).toEqual([
+      ["orderedItem", undefined, "upperRomanDot"],
+      ["orderedItem", 1, "decimalParen"],
+      ["bulletItem", 2, "dash"],
+    ]);
+    // What the document cannot hold is left out and told.
+    expect(child("Nepoznato")?.marks).toEqual(["imported"]);
+    expect(body.formattingOmitted).toEqual(
+      expect.arrayContaining([
+        { kind: "alignment", count: 1 },
+        { kind: "link", count: 3 },
+        { kind: "strikethrough", count: 1 },
+      ]),
+    );
+  });
+
   it("gives the same import and content for a repeat with the same key", async () => {
     const first = await (await prepare(KEY)).json();
     expect(await (await prepare(KEY.toUpperCase())).json()).toEqual(first);

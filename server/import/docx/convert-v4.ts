@@ -24,7 +24,9 @@
 // citation atom and its records the sources (citations.ts); elsewhere, or when it cannot be read
 // whole, its text stays and the field is counted.
 // With `lines` (ED-POB-101-SRV, ED-POB-121-SRV) the text keeps its line breaks and tabs, the layout
-// its tab stops, and a horizontal rule is a block.
+// its tab stops, a horizontal rule is a block, and the caption beside a picture or a table is its
+// title (captions.ts). A link to a web or mail address is the link of its text; the address is never
+// opened, and any other target is left out and counted.
 // With `basic` the content keeps to the blocks and marks the two document v4 routes publish: the
 // underline is not marked, and an equation stays as LaTeX text and is counted.
 import { createHash } from "node:crypto";
@@ -38,6 +40,7 @@ import {
   type InlineNodeV5,
   isAllowedText,
   isAllowedTrimmedText,
+  isLinkHref,
   type MarkV4,
   type MarkV5,
   MARK_V5_ORDER,
@@ -66,6 +69,7 @@ import {
 } from "../../contracts/index.ts";
 
 import { createCitationReader } from "./citations.ts";
+import { withCaptions } from "./captions.ts";
 import { commentsOf, NO_COMMENTS, type ImportComments } from "./comments.ts";
 import {
   childW,
@@ -793,6 +797,18 @@ export function convertDocumentV4(
   // Pictures and rules met while a paragraph is read follow it as blocks (main body only).
   const pending: (ImageNode | HorizontalRuleNode)[] = [];
   const rule = () => void pending.push({ type: "horizontalRule", id: newNodeId(uuid) });
+  const linkTo = (link: XmlElement): string | undefined => {
+    const target = parts.link?.(attributeOf(link, R_NS, "id") ?? "");
+    const anchor = attributeOf(link, W_NS, "anchor");
+    const href =
+      target === undefined || anchor === undefined || target.includes("#")
+        ? target
+        : `${target}#${anchor}`;
+    return isLinkHref(href) ? href : undefined;
+  };
+  // The paragraphs in the style of a caption, and whether the one being read is such.
+  const captions = new Set<string>();
+  let captioned = false;
   const hashes: PictureHashes = { references: 0, byPart: new WeakMap() };
   const take =
     images === undefined && !lines
@@ -828,7 +844,7 @@ export function convertDocumentV4(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     layout: lists && !narrow,
-    ...(lines ? { lines, rule } : {}),
+    ...(lines ? { lines, rule, linkTo, caption: () => void (captioned = true) } : {}),
     ...(ownStyles === undefined ? {} : { ownStyles }),
     narrow,
     paragraph: (kind, runs, layout) => {
@@ -838,6 +854,8 @@ export function convertDocumentV4(
       );
       // A paragraph that only held a picture says nothing beside it.
       const first = nodes[0];
+      if (captioned && nodes.length === 1 && first !== undefined) captions.add(first.id);
+      captioned = false;
       const bare =
         nodes.length === 1 &&
         first !== undefined &&
@@ -914,8 +932,9 @@ export function convertDocumentV4(
     const commented = commentCount(parts.comments);
     if (commented > 0) counts.set("comment", commented);
     if (parts.headersFooters > 0) counts.set("headerFooter", parts.headersFooters);
+    const points = comments?.result() ?? NO_COMMENTS;
     return {
-      nodes: blocks,
+      nodes: withCaptions(blocks, captions, new Set(points.comments.map(({ nodeId }) => nodeId))),
       paragraphStyles: ownStyles?.all() ?? [],
       sources: citations?.sources ?? [],
       traces: walked.traces,
@@ -924,7 +943,7 @@ export function convertDocumentV4(
         count: counts.get(omittedKind)!,
       })),
       formattingOmitted: formatting?.omitted() ?? [],
-      comments: comments?.result() ?? NO_COMMENTS,
+      comments: points,
     };
   } catch (error) {
     if (!(error instanceof OutputTooLarge || error instanceof TextOutOfBounds)) throw error;
