@@ -18,6 +18,7 @@ import {
   verifySignedSubmissionReceiptV2,
   type SignedSubmissionReceiptV2,
   type SubmissionElement,
+  type SubmissionTitles,
 } from "../../domain/index.ts";
 import { writeZip } from "../export/index.ts";
 import { renderReceiptPdf, type ReceiptPdfLabels } from "../receipt-pdf/index.ts";
@@ -95,6 +96,8 @@ export type PortableRecordInput = {
    * student.receipt-pdf.get does; null when no list is stored.
    */
   readonly elements: readonly SubmissionElement[] | null;
+  /** The titles it went in under, printed on its receipt; null for a submission from before them. */
+  readonly titles: SubmissionTitles | null;
   /** R-25: signs the list of files, and the record is v2; absent is v1, whose list is not signed. */
   readonly signList?: PortableListSigner;
 };
@@ -220,6 +223,7 @@ export async function buildPortableRecord(
         input.labels,
         input.confirmationCode,
         input.elements,
+        input.titles,
       ),
     ],
   ]);

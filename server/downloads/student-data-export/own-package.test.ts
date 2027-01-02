@@ -141,6 +141,7 @@ async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
         },
         confirmationCode: CODE,
         elements: ELEMENTS,
+        titles: null,
       },
     ],
     declarations: [
@@ -346,6 +347,7 @@ describe("buildOwnWorksPackage", () => {
       labels: LABELS,
       confirmationCode: CODE,
       elements: ELEMENTS,
+      titles: null,
     });
     if (direct.status !== "built") throw new Error("direct build refused");
     const record = files.get("radovi/001/predaja-01/prenosivi-zapis.zip")!;

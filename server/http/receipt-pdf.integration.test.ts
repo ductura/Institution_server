@@ -15,7 +15,10 @@ import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { createReceiptPdfRoutes } from "./receipt-pdf.ts";
 import { type Running, startServer } from "./start.ts";
-import type { SubmissionElementsReader } from "./submission-confirmation-code.ts";
+import type {
+  SubmissionElementsReader,
+  SubmissionTitlesReader,
+} from "./submission-confirmation-code.ts";
 
 type AnswerBody = Extract<StudentSubmissionAnswer, { status: 200 }>["body"];
 type Confirmed = Extract<AnswerBody, { state: "potvrdeno" }>;
@@ -68,13 +71,14 @@ async function start(
   origin: string | null = ORIGIN,
   readCode: ReadCode = vi.fn<ReadCode>().mockResolvedValue({ ok: true, value: null }),
   readElements: SubmissionElementsReader = async () => null,
+  readTitles: SubmissionTitlesReader = async () => null,
 ): Promise<string> {
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createReceiptPdfRoutes(read, readCode, readElements, origin),
+    routes: createReceiptPdfRoutes(read, readCode, readElements, readTitles, origin),
   });
   return `http://127.0.0.1:${running.port}`;
 }
@@ -145,6 +149,39 @@ describe("receipt PDF downloads", () => {
       [TOKEN, assignmentId, submissionId, undefined],
       [TOKEN, assignmentId, submissionId, principalId],
     ]);
+  });
+
+  it("names the work and the assignment for both readers, read by the submission's id", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const titles = { assignmentTitle: "Esej", workTitle: "Ustavni sud" };
+    const readTitles = vi.fn<SubmissionTitlesReader>().mockResolvedValue(titles);
+    const host = await start(read, ORIGIN, undefined, undefined, readTitles);
+    const { submissionId } = CONFIRMED.receipt.payload;
+    const expected = Buffer.from(
+      await renderReceiptPdf(CONFIRMED.receipt, ORIGIN, receiptPdfHr, null, null, titles),
+    ).toString("base64");
+    for (const path of [STUDENT, TEACHER]) {
+      const answer = await fetch(host + path, { headers: SESSION });
+      expect(((await answer.json()) as { pdfBase64: string }).pdfBase64).toBe(expected);
+    }
+    expect(readTitles.mock.calls).toEqual([
+      [TOKEN, assignmentId, submissionId, undefined],
+      [TOKEN, assignmentId, submissionId, principalId],
+    ]);
+  });
+
+  it("answers 503 without PDF data when the titles cannot be read", async () => {
+    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const down = async () => Promise.reject(new Error("down"));
+      const host = await start(read, ORIGIN, undefined, undefined, down);
+      const response = await fetch(host + STUDENT, { headers: SESSION });
+      expect(response.status).toBe(503);
+      expect(await response.json()).not.toHaveProperty("pdfBase64");
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("answers 503 without PDF data when the list cannot be read (TEH-54)", async () => {
