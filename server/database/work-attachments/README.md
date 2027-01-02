@@ -10,7 +10,9 @@ Port privitaka rada studenta (SRV-10B; migracija `20261120233000_work_attachment
 - `list(token, assignmentId, studentId)`: privitci jednog rada redom upisa; `studentId` prazan za vlastiti rad, inače rad studenta kojemu je pozivatelj čitatelj (nositelj ili suradnik kolegija, nastavnik grupe, mentor);
 - `read(token, attachmentId)`: jedan privitak po id-u, za put koji čita bajtove (prikaz, izvoz, rekonstrukcija); pripadnost radu provjerava se iz odnosa pozivatelja prema radu tog retka, nikad iz dokumenta (C-23). `namesWithheld` kaže jesu li ovom čitatelju imena zadatka skrivena (`namesWithheld` iz `../work-ref`), pa ruta šalje sliku bez opisa i metapodataka. Kad izvornik ima zamućenu kopiju, tko nije autor dobiva redak kopije (vrsta, veličina, otisak i pohrana) pod traženim id-om, uz `blurred: true`, osim ako je izvornik u verziji predanoj prije prve kopije;
 - `addBlur(token, input)`: autor svoju sliku označava kao zamućenu kopiju druge svoje slike istog rada, ili slike koja je ostala na uređaju (`originalAttachmentId: null`); ponovljen zapis daje `created: false`;
-- `listBlurs(token, assignmentId)`: autor čita te zapise svojeg rada.
+- `listBlurs(token, assignmentId)`: autor čita te zapise svojeg rada;
+- `addOrigin(token, input)`: uz dodanu sliku zapisuje SHA-256 primljene datoteke, vrijeme iz nje i vrste uklonjenih podataka (TEH-88); prva datoteka vrijedi, kasnija ista slika daje `created: false`;
+- `listOrigins(token, assignmentId)`: autor čita te zapise svojih slika (pgTAP 598).
 
 Privitak se ne mijenja i ne briše (okidač u bazi): spremljena revizija dokumenta ga može imenovati. Granice: do 5 MiB po privitku, do 200 privitaka i 100 MiB po radu. Ishodi su vrijednosti, ne iznimke: ZD401 `unauthorized`, ZD403 `not_found` (jedan odgovor za svako odbijanje), ZD422 `invalid_input`; sve ostalo se baca. Spremljeni redak potvrđuje se unutar transakcije, pa pogrešan odgovor poništava upis. Testovi: `work-attachments.test.ts`; ovlasti i oblik u bazi pokrivaju `db/main/tests/030-institution-access-matrix.sql` (odjeljak 1g) i `156-work-attachment.sql`, a zamućivanje `583-work-attachment-blur.sql`.
 
@@ -20,7 +22,7 @@ Ruta privitaka rada (sljedeći korak, traka ugovora) preko `server/database/inde
 
 ## Koje podatke dira
 
-Tablice `institution.work_attachment` i `institution.work_attachment_blur` (samo za dodavanje) glavne baze, samo kroz RPC-ove `institution` koje zovu gornji pozivi. Student i ustanova dolaze samo iz sesije.
+Tablice `institution.work_attachment`, `institution.work_attachment_blur` i `institution.work_attachment_origin` (samo za dodavanje) glavne baze, samo kroz RPC-ove `institution` koje zovu gornji pozivi. Student i ustanova dolaze samo iz sesije.
 
 ## Što izvozi
 

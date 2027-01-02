@@ -184,6 +184,37 @@ describe("fields in an export (§2.32)", () => {
     expect(entries(docx).get("word/document.xml")).toContain("Ogledna tema &lt;1&gt;");
   });
 
+  // TEH-147: the name of the author is on the cover, where a reader sees it, and nowhere else in the file.
+  it("names the author only in the text of the file, never in its properties", async () => {
+    const author = COVER.student;
+    const { pdf, docx } = await renderWorkFiles({
+      document: DOCUMENT as never,
+      student: author,
+      labels: merlinHr.exportLabels,
+      citationStyle: "fpzg",
+      submittedAt: SAVED_AT,
+      fields: FIELDS,
+    });
+    for (const [file, content] of [
+      [renderDocx(model(), COVER), "word/document.xml"],
+      [renderOdt(model(), COVER), "content.xml"],
+      [docx, "word/document.xml"],
+    ] as const) {
+      const parts = entries(file);
+      expect(parts.get(content)).toContain(author);
+      const naming = [...parts].filter(([, xml]) => xml.includes(author)).map(([name]) => name);
+      expect(naming).toEqual([content]);
+      expect([...parts.values()].join("")).not.toMatch(
+        /dc:creator|lastModifiedBy|initial-creator|<(?:\w+:)?(?:Author|Manager|Company)>/u,
+      );
+    }
+    const file = await getDocumentProxy(Uint8Array.from(pdf));
+    expect((await extractText(file, { mergePages: true })).text).toContain(author);
+    const { info, metadata } = await file.getMetadata();
+    expect(info).not.toHaveProperty("Author");
+    expect(JSON.stringify([info, metadata?.getRaw() ?? null])).not.toContain(author);
+  });
+
   it("prints the title and the mentor, and nothing for a value that is not known", () => {
     expect(runsOfBlock(4)).toEqual(["Ogledna tema <1>", " ", "Demo Mentor"]);
     const without = buildExportModel(DOCUMENT, LABELS, { kind: "legacy" }).blocks[4]!;
