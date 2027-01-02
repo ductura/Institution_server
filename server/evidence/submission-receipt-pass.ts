@@ -1,4 +1,9 @@
-import { isEvidenceDomainId } from "../domain/index.ts";
+import {
+  digestSubmissionReceiptPayloadV4,
+  isEvidenceDomainId,
+  isSignedSubmissionReceiptV4,
+  isSubmissionReceiptPayloadV4,
+} from "../domain/index.ts";
 
 import {
   checkedPayload,
@@ -12,14 +17,16 @@ import { readRecord, type VerdictQuery } from "./submission-verdict.ts";
 
 /**
  * R-203: a submission is recorded before its record of origin is checked, so
- * its receipt may have to wait. Once the worker has confirmed the record
- * (complete), this pass signs the receipt: the same v2 text the web process
- * freezes, checked against the record, signed and verified outside any
- * transaction, and bound by the database. A submission whose record is
- * incomplete or unreadable is never listed, because the v2 receipt has no
- * value for it. The database leaves a submission alone for a quarter of an
- * hour after a text was frozen for it, so an outage of the signer does not
- * pile them up. Counts only leave this module: no id, text or digest.
+ * its receipt may have to wait. Once the worker has checked the record, this
+ * pass signs the receipt whose text the database froze, outside any
+ * transaction, and the database binds it. For a confirmed record that is the
+ * same v2 text the web process freezes, checked here against the record. For
+ * an incomplete or unreadable one it is a v4 text, which says of the record
+ * only that its continuity is not confirmed; the record is then not read. The
+ * database decides which of the two a submission gets, and leaves a submission
+ * alone for a quarter of an hour after a text was frozen for it, so an outage
+ * of the signer does not pile them up. Counts only leave this module: no id,
+ * text or digest.
  */
 export type SubmissionReceiptPassDeps = {
   query: VerdictQuery;
@@ -47,11 +54,90 @@ const ATTACH_SQL = `SELECT outcome, receipt_payload, payload_digest_sha256, sign
   FROM app.worker_attach_submission_receipt($1::uuid, $2::uuid, $3, $4::jsonb)`;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
+/** What the frozen text must name, whatever the record says. */
+type Named = { submissionId: string; evidenceDomainId: string };
+/** A text that may be signed, and the check of the row bound for it. */
+type Frozen = {
+  sha256: string;
+  signingInput: Uint8Array<ArrayBuffer>;
+  /** The digest of the bound receipt, or null when it is not this one. */
+  bound: (row: ReceiptRow) => Promise<string | null>;
+  /** v2 only: the institution whose time stamps the receipt gets. */
+  institutionId: string | null;
+};
+
 type Key = { keyId: string; keyVersion: string };
 type Row = Partial<Record<keyof ReceiptRow | "issuance_id", unknown>>;
 
 /** `signer`: nothing else can be signed now either. */
 type Issued = "signed" | "unavailable" | "signer";
+
+const parsed = (text: unknown): unknown => {
+  if (typeof text !== "string") return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+/** The text must be v4, byte for byte its own JCS, hash to its digest and name this submission. */
+async function checkedV4(text: unknown, digest: unknown, named: Named) {
+  const payload = parsed(text);
+  if (
+    !isSubmissionReceiptPayloadV4(payload) ||
+    payload.submissionId !== named.submissionId ||
+    payload.evidenceDomainId !== named.evidenceDomainId
+  )
+    return null;
+  const computed = await digestSubmissionReceiptPayloadV4(payload);
+  return computed.canonical === text && computed.sha256 === digest
+    ? { payload, ...computed }
+    : null;
+}
+
+async function frozenV4(row: Row, named: Named): Promise<Frozen | null> {
+  const checked = await checkedV4(row.receipt_payload, row.payload_digest_sha256, named);
+  if (!checked) return null;
+  return {
+    sha256: checked.sha256,
+    signingInput: checked.signingInput,
+    institutionId: null,
+    bound: async ({ receipt_payload: text, payload_digest_sha256: digest, signature }) => {
+      const stored = await checkedV4(text, digest, named);
+      if (!stored) return null;
+      const receipt = { payload: stored.payload, payloadDigestSha256: stored.sha256, signature };
+      return isSignedSubmissionReceiptV4(receipt) ? receipt.payloadDigestSha256 : null;
+    },
+  };
+}
+
+async function frozenV2(
+  deps: SubmissionReceiptPassDeps,
+  row: Row,
+  named: Named,
+): Promise<Frozen | null> {
+  const read = await readRecord(deps, named.submissionId);
+  if (read.status !== "found") return null;
+  const { record } = read;
+  const expected = {
+    ...named,
+    principalId: record.principalId,
+    documentId: record.documentId,
+    evidencePackageId: record.evidencePackageId,
+    revision: record.revision,
+    artifactSha256: record.contentHash,
+    evidenceHeadSegmentHash: record.head.segmentHash,
+  };
+  const checked = await checkedPayload(row.receipt_payload, row.payload_digest_sha256, expected);
+  if (!checked) return null;
+  return {
+    sha256: checked.sha256,
+    signingInput: checked.signingInput,
+    institutionId: record.institutionId,
+    bound: async (stored) => (await storedReceipt(stored, expected))?.payloadDigestSha256 ?? null,
+  };
+}
 
 async function issue(
   deps: SubmissionReceiptPassDeps,
@@ -62,58 +148,48 @@ async function issue(
     const { rows } = await deps.query(sql, values);
     return rows.length === 1 ? (rows[0] as Row) : undefined;
   };
-  const read = await readRecord(deps, submissionId);
-  if (read.status !== "found") return "unavailable";
-  const { record } = read;
-  const expected = {
-    submissionId,
-    evidenceDomainId: deps.evidenceDomainId,
-    principalId: record.principalId,
-    documentId: record.documentId,
-    evidencePackageId: record.evidencePackageId,
-    revision: record.revision,
-    artifactSha256: record.contentHash,
-    evidenceHeadSegmentHash: record.head.segmentHash,
-  };
+  const { evidenceDomainId } = deps;
+  const named = { submissionId, evidenceDomainId };
   const prepared = await one(PREPARE_SQL, [
-    deps.evidenceDomainId,
+    evidenceDomainId,
     submissionId,
     key.keyId,
     key.keyVersion,
   ]);
   if (prepared?.outcome !== "prepared" || typeof prepared.issuance_id !== "string")
     return "unavailable";
-  const checked = await checkedPayload(
-    prepared.receipt_payload,
-    prepared.payload_digest_sha256,
-    expected,
-  );
-  if (!checked) return "unavailable";
-  const signature = await signedWith(deps.signer, key, checked.signingInput);
+  const frozen = isSubmissionReceiptPayloadV4(parsed(prepared.receipt_payload))
+    ? await frozenV4(prepared, named)
+    : await frozenV2(deps, prepared, named);
+  if (!frozen) return "unavailable";
+  const signature = await signedWith(deps.signer, key, frozen.signingInput);
   if (signature === null) return "signer";
   const bound = await one(ATTACH_SQL, [
-    deps.evidenceDomainId,
+    evidenceDomainId,
     prepared.issuance_id,
-    checked.sha256,
+    frozen.sha256,
     JSON.stringify(signature),
   ]);
   if (bound?.outcome !== "attached" && bound?.outcome !== "existing") return "unavailable";
-  const receipt = await storedReceipt(bound as ReceiptRow, expected);
-  if (!receipt) return "unavailable";
-  try {
-    deps.timeStamping?.schedule({
-      institutionId: record.institutionId,
-      submissionId,
-      receiptSha256: receipt.payloadDigestSha256,
-    });
-  } catch {
-    // The stamp is evidence next to the receipt; the receipt stands without it.
+  const receiptSha256 = await frozen.bound(bound as ReceiptRow);
+  if (receiptSha256 === null) return "unavailable";
+  // A time stamp belongs to a v2 receipt (submission-timestamp.ts).
+  if (frozen.institutionId !== null) {
+    try {
+      deps.timeStamping?.schedule({
+        institutionId: frozen.institutionId,
+        submissionId,
+        receiptSha256,
+      });
+    } catch {
+      // The stamp is evidence next to the receipt; the receipt stands without it.
+    }
   }
   return "signed";
 }
 
 /**
- * One pass over the submissions whose confirmed record has no receipt yet.
+ * One pass over the submissions whose checked record has no receipt yet.
  * Throws only when they cannot be listed; any other fault is a count.
  */
 export async function runSubmissionReceiptPass(

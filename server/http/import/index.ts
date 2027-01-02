@@ -38,6 +38,7 @@ import {
   inspectStudio,
   hasPdfHeader,
   importFormatOf,
+  isTooLarge,
   prepareDocxImport,
   prepareDocxImportV4,
   prepareOdtImportV5,
@@ -233,8 +234,7 @@ export function createImportPostRoute(
               ...(ids === undefined ? {} : { uuid: seededUuid(ids.idSeed) }),
             });
         if (!prepared.ok) {
-          if (prepared.code === "FILE_TOO_LARGE")
-            return sendProblem(response, 413, "body_too_large");
+          if (isTooLarge(prepared.code)) return sendProblem(response, 413, "body_too_large");
           if (prepared.code === "MANIFEST_INVALID")
             return sendProblem(response, 422, "invalid_input");
           if (prepared.code === "pdf_no_text_layer")
@@ -439,7 +439,7 @@ function previewRoute(
         const fail = (
           code: Exclude<ReturnType<typeof prepareDocxImportV4>, { ok: true }>["code"],
         ) => {
-          if (code === "FILE_TOO_LARGE") return sendProblem(response, 413, "body_too_large");
+          if (isTooLarge(code)) return sendProblem(response, 413, "body_too_large");
           if (code === "MANIFEST_INVALID") return sendProblem(response, 422, "invalid_input");
           return sendProblem(response, 422, "invalid_document");
         };
