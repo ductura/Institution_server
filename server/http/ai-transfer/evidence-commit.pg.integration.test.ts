@@ -390,7 +390,8 @@ it("commits a v4 segment bound to the student's own AI transfer record, and refu
         });
       expect(await commit("tx-ai-2", 1, next("odsjecak-2", anaRecord))).toEqual(refused);
       // Its own unbound record: revision 2.
-      expect(await commit("tx-ai-2b", 1, next("odsjecak-2b", anaSecond))).toMatchObject({
+      const second = next("odsjecak-2b", anaSecond);
+      expect(await commit("tx-ai-2b", 1, second)).toMatchObject({
         status: 200,
         body: { status: "committed", revision: 2 },
       });
@@ -409,7 +410,23 @@ it("commits a v4 segment bound to the student's own AI transfer record, and refu
         new Set([anaRecord.aiTransferId, anaSecond.aiTransferId]),
       );
       expect(seen).toHaveLength(2);
-      // Her teacher reads the same list; nobody else learns that the work exists.
+      // Only a recorded submission makes the two transfers visible to her teacher.
+      expect(await listed(await tokenOf("vesna"))).toEqual({
+        status: 200,
+        body: { transfers: [] },
+      });
+      await withActor(ana, async (tx) => {
+        const requested = await tx.query<{ outcome: string; requestId: string }>(
+          `SELECT outcome, submission_request_id AS "requestId" FROM app.request_submission($1, 2)`,
+          [documentId],
+        );
+        expect(requested.rows[0]?.outcome).toBe("requested");
+        const recorded = await tx.query<{ outcome: string }>(
+          "SELECT outcome FROM app.record_submission($1, $2)",
+          [requested.rows[0]!.requestId, second.after.hash],
+        );
+        expect(recorded.rows[0]?.outcome).toBe("recorded");
+      });
       expect(await listed(await tokenOf("vesna"))).toEqual(both);
       for (const name of ["dora", "marko", "iva"]) {
         expect((await listed(await tokenOf(name))).status, name).toBe(404);

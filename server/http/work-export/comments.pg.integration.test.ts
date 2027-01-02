@@ -70,6 +70,13 @@ it("prints the published comments for both sides and never a draft or a private 
       [BODY],
     );
     expect(revision.rows[0]?.outcome).toBe("reserved");
+    const checkpoint = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask_as('ductus_worker', 'anon', format(
+         'SELECT app.worker_record_reconstruction_checkpoint(%L::uuid, %L, 1, %L, %L)',
+         '00000000-0000-4000-8000-0000000000d1', 'pkg-a', repeat('b', 64), $1::text)) AS outcome`,
+      [BODY],
+    );
+    expect(checkpoint.rows[0]?.outcome).toBe("recorded");
 
     const running = await startServer({
       host: "127.0.0.1",
@@ -90,6 +97,22 @@ it("prints the published comments for both sides and never a draft or a private 
         const bytes = Buffer.from(await response.arrayBuffer());
         return { status: response.status, bytes, text: bytes.toString("utf8") };
       };
+      expect((await get("choice", ana)).status).toBe(200);
+      expect((await get("choice", vesna)).status).toBe(404);
+      expect((await get("comments", vesna)).status).toBe(404);
+
+      expect(
+        await call(ana, "SELECT outcome AS id FROM app.request_submission($1, 1)", [DOC]),
+      ).toBe("requested");
+      const request = await db.query<{ id: string; content_hash: string }>(
+        "SELECT id, content_hash FROM evidence.submission_request WHERE document_id = $1",
+        [DOC],
+      );
+      const { id, content_hash: hash } = request.rows[0]!;
+      expect(
+        await call(ana, "SELECT outcome AS id FROM app.record_submission($1, $2)", [id, hash]),
+      ).toBe("recorded");
+
       const usual = await get("choice", ana);
       expect(usual.status).toBe(200);
 
@@ -108,9 +131,12 @@ it("prints the published comments for both sides and never a draft or a private 
         "SELECT paragraph_id AS id FROM collaboration.save_private_note($1, $2, $3)",
         [DOC, NODE, "Tajna privatna biljeska."],
       );
-      for (const token of [ana, vesna]) {
+      for (const [actor, token] of [
+        ["ana", ana],
+        ["vesna", vesna],
+      ] as const) {
         const answer = await get("comments", token);
-        expect(answer.status).toBe(200);
+        expect(answer.status, actor).toBe(200);
         expect(answer.bytes.equals(usual.bytes)).toBe(true);
       }
 

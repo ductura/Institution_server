@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import { expect } from "vitest";
 
-import type { WithActor } from "../../../server/database/with-actor.ts";
+import type { WithActor } from "../../../server/database/index.ts";
 
 type SubmissionFixture = {
   institutionId: string;

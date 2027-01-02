@@ -245,6 +245,25 @@ describe("list and read", () => {
     expect(await fakeOf([[file]], {}, true).port.read(TOKEN, V1)).toEqual({ status: "not_found" });
   });
 
+  it("allows gaps between published versions but keeps the ordering checks for a teacher", async () => {
+    const newest = row({ versionId: V2, version: 4, summary: "Izmjena." });
+    const older = row({ version: 2, summary: "Izmjena prije." });
+    expect(
+      await fakeOf([[newest, older]], { [OTHER]: STUDENT }).port.list(TOKEN, ASSIGNMENT, OTHER),
+    ).toMatchObject({
+      status: "read",
+      drawings: [{ versions: [{ version: 4 }, { version: 2 }] }],
+    });
+    for (const bad of [
+      [older, newest],
+      [newest, { ...older, version: 4 }],
+    ]) {
+      await expect(
+        fakeOf([bad], { [OTHER]: STUDENT }).port.list(TOKEN, ASSIGNMENT, OTHER),
+      ).rejects.toThrow("out of order");
+    }
+  });
+
   it("reads one version with its work, and maps a refusal", async () => {
     const { port } = fake([{ ...row(), assignmentId: ASSIGNMENT, studentId: STUDENT }]);
     expect(await port.read(TOKEN, V1)).toMatchObject({

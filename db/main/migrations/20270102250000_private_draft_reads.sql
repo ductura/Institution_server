@@ -102,13 +102,14 @@ BEGIN
   END IF;
   IF v_role = 'teacher' THEN
     SELECT t.content_hash, t.body INTO v_submitted FROM app.work_reviewed_document_text(p_document_id) t;
-    IF NOT FOUND THEN
+    v_is_submitted := FOUND;
+    PERFORM audit.record_work_opening(scope.institution_id, p_document_id, scope.assignment_id, scope.principal_id,
+                                      CASE WHEN v_is_submitted THEN 'submitted_text' ELSE 'live_view' END);
+    IF NOT v_is_submitted THEN
       RETURN QUERY SELECT 'empty'::text, NULL::text, NULL::text;
     ELSIF v_submitted.body IS NULL THEN
       RETURN QUERY SELECT 'unavailable'::text, NULL::text, NULL::text;
     ELSE
-      PERFORM audit.record_work_opening(scope.institution_id, p_document_id, scope.assignment_id,
-                                        scope.principal_id, 'submitted_text');
       RETURN QUERY SELECT 'submitted'::text, v_submitted.content_hash,
         CASE WHEN v_submitted.content_hash = p_known_hash THEN NULL::text ELSE v_submitted.body END;
     END IF;

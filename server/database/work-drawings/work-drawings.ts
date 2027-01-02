@@ -2,7 +2,7 @@
 // 20261225280000): DWG, DXF, SVG, PDF or PNG as versioned attachments, each
 // version with the image shown for it. The student of the work records a new
 // drawing with its first version and records later versions; the student and
-// a reader of the work list the drawings with every version and read one
+// a reader of the work list the drawing versions available to them and read one
 // version by id. Every write goes through an RPC, never the tables, and the
 // student and institution come only from the session; the RPC also writes
 // the evidence record of each version. Drawings and versions are append-only.
@@ -169,7 +169,7 @@ function versionOf(row: Row): WorkDrawingVersion {
 }
 
 /** Rows of one drawing per version, grouped in the database's order (drawing, then newest version first). */
-function drawingsOf(rows: Row[]): WorkDrawing[] {
+function drawingsOf(rows: Row[], publishedOnly = false): WorkDrawing[] {
   const drawings: Array<{
     drawingId: string;
     title: string;
@@ -199,13 +199,17 @@ function drawingsOf(rows: Row[]): WorkDrawing[] {
     }
     const version = versionOf(row);
     const previous = drawing.versions.at(-1);
-    if (previous !== undefined && previous.version !== version.version + 1) {
+    if (
+      previous !== undefined &&
+      (previous.version <= version.version ||
+        (!publishedOnly && previous.version !== version.version + 1))
+    ) {
       throw new Error("work drawing versions out of order");
     }
     drawing.versions.push(version);
   }
-  for (const drawing of drawings) {
-    if (drawing.versions.at(-1)?.version !== 1) throw new Error("work drawing without version 1");
+  if (!publishedOnly && drawings.some((drawing) => drawing.versions.at(-1)?.version !== 1)) {
+    throw new Error("work drawing without version 1");
   }
   return drawings;
 }
@@ -291,7 +295,7 @@ async function listOf(
   studentId: string | null,
 ): Promise<WorkDrawingList> {
   const { rows } = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
-  return { status: "read", drawings: drawingsOf(rows) };
+  return { status: "read", drawings: drawingsOf(rows, studentId !== null) };
 }
 
 export function createWorkDrawings(withActor: WithActor) {

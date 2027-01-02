@@ -187,9 +187,9 @@ CREATE FUNCTION pg_temp.added(p_actor text, p_owner text) RETURNS text LANGUAGE 
                          (5, 'read_work_attachment', 'image'), (6, 'read_work_drawing_version', 'version'), (7, 'read_research_attachment', 'research')) AS f (n, name, of)) x
 $$;
 SELECT is(pg_temp.added(a.who, a.owner), a.said, 'attachments, drawings, sources and research of ' || a.owner || ' for ' || a.who)
-  FROM (VALUES ('vesna', 'boris', '0 1 1 0 ZD403 1 ZD403'), ('nina', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('karlo', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'),
+  FROM (VALUES ('vesna', 'boris', '0 0 1 0 ZD403 ZD403 ZD403'), ('nina', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('karlo', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'),
                ('lena', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('marko', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('boris', 'boris', '1 1 1 1 1 1 1'),
-               ('vesna', 'ana', '0 1 1 0 ZD403 1 ZD403'), ('nina', 'ana', '0 1 1 0 ZD403 1 ZD403'), ('marko', 'ana', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403')) AS a (who, owner, said);
+               ('vesna', 'ana', '0 0 1 0 ZD403 ZD403 ZD403'), ('nina', 'ana', '0 0 1 0 ZD403 ZD403 ZD403'), ('marko', 'ana', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403')) AS a (who, owner, said);
 
 -- A row names a student and an assignment, not one work, so a teacher reads it
 -- with every work it can belong to by its own time: the shared document of each
@@ -208,7 +208,7 @@ BEGIN
     END IF;
   END LOOP;
   SELECT string_agg(a.who || ' ' || CASE a.r WHEN '1 1 1 1 1 1 1' THEN 'reads'
-                      WHEN '0 1 1 0 ZD403 1 ZD403' THEN 'reads without private files'
+                      WHEN '0 0 1 0 ZD403 ZD403 ZD403' THEN 'reads without private files'
                       WHEN 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403' THEN 'refused'
                       WHEN '0 0 0 0 ZD403 ZD403 ZD403' THEN 'left out' ELSE a.r END, ', ' ORDER BY a.n)
     INTO v_said
@@ -336,8 +336,8 @@ BEGIN
             FROM (SELECT z.n, z.at, z.who, z.o,
                          CASE WHEN bool_and(z.r = '1') THEN 'reads'
                               WHEN bool_and(z.r = CASE
-                                WHEN z.kind IN ('attachments', 'research') THEN '0'
-                                WHEN z.kind IN ('attachment', 'dataset') THEN 'ZD403'
+                                WHEN z.kind IN ('attachments', 'research', 'drawings') THEN '0'
+                                WHEN z.kind IN ('attachment', 'dataset', 'drawing') THEN 'ZD403'
                                 ELSE '1' END) THEN 'reads without private files'
                               WHEN bool_and(z.r = 'ZD403') THEN 'refused'
                               WHEN bool_and(z.r = CASE WHEN z.lists THEN '0' ELSE 'ZD403' END) THEN 'left out'
@@ -661,7 +661,7 @@ SELECT is(pg_temp.news(a.who), a.said, 'notifications about messages, slots, sub
 
 -- The named image in Ana's recorded submission opens before a receipt.
 -- Its research attachment opens only after the receipt names the same submission.
-SELECT is(pg_temp.added('vesna', 'ana'), '1 1 1 0 1 1 ZD403', 'Vesna reads the submitted image but not an unconfirmed research file');
+SELECT is(pg_temp.added('vesna', 'ana'), '1 0 1 0 1 ZD403 ZD403', 'Vesna reads the submitted image but not an unconfirmed research file');
 SET LOCAL session_replication_role = replica;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.submission_receipt (submission_id, institution_id, principal_id, issuance_id,
@@ -671,8 +671,8 @@ SELECT s.id, s.institution_id, s.principal_id, gen_random_uuid(), 'fixture', '1'
 FROM evidence.submission s WHERE s.id = pg_temp.id('handed_ana');
 RESET ROLE;
 SET LOCAL session_replication_role = origin;
-SELECT is(pg_temp.added('vesna', 'ana'), '1 1 1 1 1 1 1', 'Vesna reads Ana''s image and research file once both are published');
-SELECT is(pg_temp.added('nina', 'ana'), '1 1 1 1 1 1 1', 'Nina has the same access to the published files of Ana''s work');
+SELECT is(pg_temp.added('vesna', 'ana'), '1 0 1 1 1 ZD403 1', 'Vesna reads Ana''s image and research file once both are published');
+SELECT is(pg_temp.added('nina', 'ana'), '1 0 1 1 1 ZD403 1', 'Nina has the same access to the published files of Ana''s work');
 SELECT is(pg_temp.added('marko', 'ana'), 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403',
   'publication does not give a different course teacher access to the files');
 
@@ -783,7 +783,7 @@ SELECT is(concat_ws(' | ', pg_temp.team_doc(a.who, 'team_ana'), pg_temp.team_doc
   FROM (VALUES ('nina', 'ZD404+ZD404 | ZD404+ZD404 | ZD404 | - | dora | - | ZD403 | false'),
                ('karlo', 'ZD404+ZD404 | ZD404+ZD404 | ZD404 | karlo | - | karlo | ZD403 | false')) AS a (who, said);
 
-SELECT is(pg_temp.added('marko', 'ana'), '1 1 1 1 1 1 1',
+SELECT is(pg_temp.added('marko', 'ana'), '1 0 1 1 1 ZD403 1',
   'the new holder reads the same published files after the handover');
 SELECT is(pg_temp.added('vesna', 'ana'), 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403',
   'the former holder loses access to the published files');

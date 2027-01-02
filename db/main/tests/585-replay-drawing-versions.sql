@@ -13,14 +13,17 @@ SELECT no_plan();
 SELECT is(pg_temp.ask(w, 'SELECT ''ok'' FROM institution.acknowledge_notice({z1}, 2, 4)'), 'ok', 'fixture: ' || w || ' acknowledges the notice')
   FROM unnest(ARRAY['ana', 'dora']) w;
 
+CREATE FUNCTION pg_temp.body(p_n integer) RETURNS text LANGUAGE sql AS $$
+  SELECT jsonb_build_object('schemaVersion',5,'content',jsonb_build_array('tekst ' || p_n))::text
+$$;
 CREATE FUNCTION pg_temp.commit(p_actor text, p_n integer) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
-    'pkg-a', 'r-' || p_n, p_n - 1, pg_temp.sha(CASE WHEN p_n = 1 THEN repeat('a', 64) ELSE 'tekst ' || (p_n - 1) END),
-    pg_temp.sha('tekst ' || p_n),
+    'pkg-a', 'r-' || p_n, p_n - 1, pg_temp.sha(CASE WHEN p_n = 1 THEN repeat('a', 64) ELSE pg_temp.body(p_n - 1) END),
+    pg_temp.sha(pg_temp.body(p_n)),
     pg_temp.descriptor('pkg-a', 'doc-a', 'seg-' || p_n, p_n, p_n, 1, repeat(p_n::text, 64),
                        CASE WHEN p_n > 1 THEN repeat((p_n - 1)::text, 64) END)::text,
-    repeat(p_n::text, 64), 'synthetic://pkg-a/r-' || p_n, 'tekst ' || p_n))
+    repeat(p_n::text, 64), 'synthetic://pkg-a/r-' || p_n, pg_temp.body(p_n)))
 $$;
 CREATE FUNCTION pg_temp.add(p_actor text, p_letter text, p_title text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
@@ -84,7 +87,8 @@ SELECT pg_temp.at_minute(1, 10), pg_temp.at_minute(2, 20), pg_temp.at_minute(3, 
 SELECT pg_temp.drawn_at('a', 5), pg_temp.drawn_at('b', 15), pg_temp.drawn_at('c', 16), pg_temp.drawn_at('d', 40);
 SELECT is(pg_temp.places(w), '->Tlocrt v1,1>Tlocrt v2,1>Presjek v1,3>Tlocrt v3',
   w || ' reads each version after the last segment received before it, in the order they were recorded')
-  FROM unnest(ARRAY['ana', 'vesna']) w;
+  FROM unnest(ARRAY['ana']) w;
+SELECT is(pg_temp.places('vesna'), 'ZD403', 'the teacher cannot replay private drawings');
 SELECT pg_temp.drawn_at('b', 20);
 SELECT is(pg_temp.places('ana'), '->Tlocrt v1,1>Presjek v1,2>Tlocrt v2,3>Tlocrt v3', 'the same instant comes after the segment');
 SELECT pg_temp.drawn_at('b', 15);
@@ -106,7 +110,7 @@ FROM (VALUES ('dora', 'doc-a', 'ZD403'), ('boris', 'doc-a', 'ZD403'), ('marko', 
              ('anon', 'doc-a', 'ZD401'), ('expired', 'doc-a', 'ZD401')) AS x (who, doc, expected);
 SELECT is(substr(pg_temp.ask('ana', 'SELECT count(*)::text FROM app.read_replay_drawing_versions(NULL)'), 1, 5), 'ZD403', 'no document: refused');
 SELECT is(pg_temp.add('dora', 'e', 'Dorin crtež'), 'true', 'fixture: Dora draws for her own work on the same assignment');
-SELECT is(pg_temp.places('vesna'), '->Tlocrt v1,1>Tlocrt v2,1>Presjek v1,3>Tlocrt v3', 'a drawing of another work is not in it');
+SELECT is(pg_temp.places('ana'), '->Tlocrt v1,1>Tlocrt v2,1>Presjek v1,3>Tlocrt v3', 'a drawing of another work is not in it');
 
 SAVEPOINT team;
 -- 3. A co-member replays the shared document, but the drawings are the holder's:
@@ -123,10 +127,51 @@ SELECT is(pg_temp.places('ana'), '->Tlocrt v1,1>Tlocrt v2,1>Presjek v1,3>Tlocrt 
 ROLLBACK TO SAVEPOINT team;
 
 -- 4. A submission changes nothing and no version comes behind it.
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'requested', 'fixture: revision 3 is submitted');
-SELECT is(pg_temp.places(w), '->Tlocrt v1,1>Tlocrt v2,1>Presjek v1,3>Tlocrt v3', w || ' reads the same while the submission stands')
-  FROM unnest(ARRAY['ana', 'vesna']) w;
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'requested', 'fixture: revision 3 is requested');
+SELECT is(pg_temp.places('vesna'), 'ZD403', 'a request alone is not a recorded submission');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)', q.id, q.content_hash)),
+          'recorded', 'fixture: revision 3 is recorded')
+  FROM evidence.submission_request q WHERE q.document_id = 'doc-a';
+SELECT is(pg_temp.places('ana'), '->Tlocrt v1,1>Tlocrt v2,1>Presjek v1,3>Tlocrt v3', 'the owner keeps the entire drawing history');
+SELECT is(pg_temp.places('vesna'), '1>Presjek v1,3>Tlocrt v3', 'the teacher sees only the submitted versions, at their original positions');
 SELECT is(substr(pg_temp.next('Tlocrt', 3, 'f'), 1, 5), 'ZD423', 'and no version is added');
+
+-- An overlapping upload can commit after the request, with the same original
+-- bytes, file name and number but a different preview. It was never selected.
+WITH extra AS (
+  INSERT INTO institution.work_drawing (institution_id, assignment_id, student_id, title)
+  VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'), 'Privatno')
+  RETURNING *
+), version_row AS (
+  INSERT INTO institution.work_drawing_version
+    (drawing_id, institution_id, version, author_id, file_name, media_type, byte_size, sha256,
+     storage_ref, preview_media_type, preview_byte_size, preview_sha256, preview_storage_ref)
+  SELECT id, institution_id, 1, student_id, 'tlocrt.dwg', 'image/vnd.dwg', 4096, repeat('c',64),
+         'crtezi/private', 'application/pdf', 1024, repeat('9',64), 'crtezi/p-private' FROM extra
+  RETURNING *
+)
+INSERT INTO evidence.work_drawing_record
+  (version_id, institution_id, principal_id, assignment_id, drawing_id, version, sha256, preview_sha256, recorded_at)
+SELECT id, institution_id, author_id, pg_temp.id('z1'), drawing_id, version, sha256, preview_sha256,
+       timestamptz '2026-10-14 10:17Z' FROM version_row;
+SELECT matches(pg_temp.places('ana'), 'Privatno', 'the other preview exists for the owner');
+SELECT doesnt_match(pg_temp.places('vesna'), 'Privatno', 'the manifest does not authorize an overlapping upload');
+SELECT is(pg_temp.ask('vesna',format('SELECT version::text FROM institution.read_work_drawing_version(%L)',
+  (SELECT id FROM institution.work_drawing_version WHERE storage_ref='crtezi/private'))),
+  'ZD403: forbidden', 'knowing the id of the overlapping upload does not open its file');
+
+SELECT is(pg_temp.places('vesna'), '1>Presjek v1,3>Tlocrt v3', 'the UUID snapshot preserves access to the actual submission');
+-- Recreate a pre-upgrade fixture. The matching original committed between
+-- the click and manifest capture. The other transaction became visible later.
+SET LOCAL session_replication_role = replica;
+UPDATE evidence.submission_request_contents SET drawing_version_ids = NULL;
+UPDATE evidence.work_drawing_record SET recorded_at = clock_timestamp() + interval '1 minute'
+ WHERE version_id = (SELECT id FROM institution.work_drawing_version WHERE storage_ref='crtezi/c');
+SET LOCAL session_replication_role = origin;
+SELECT is(pg_temp.places('vesna'), '3>Tlocrt v3', 'a legacy ambiguity closes both copies but preserves unrelated drawings');
+SELECT is(pg_temp.ask('vesna',format('SELECT version::text FROM institution.read_work_drawing_version(%L)',
+  (SELECT id FROM institution.work_drawing_version WHERE storage_ref='crtezi/private'))),
+  'ZD403: forbidden', 'legacy access never guesses from upload times');
 
 SELECT * FROM finish();
 ROLLBACK;

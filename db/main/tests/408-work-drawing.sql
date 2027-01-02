@@ -210,18 +210,18 @@ SELECT throws_ok($$ DELETE FROM evidence.work_drawing_record $$, 'ZD403', NULL, 
 SELECT throws_ok($$ UPDATE evidence.work_drawing_record SET version = 1 $$, 'ZD403', NULL,
   'no evidence record is changed');
 
--- 5. Who reads: the teacher of the course; nobody else.
+-- 5. Who reads: the teacher has no submitted or shared version yet.
 SELECT is(pg_temp.drawings(c.actor, c.assignment, c.student), c.outcome,
   format('%s reads the drawings of %s on %s: %s', c.actor, c.student, c.assignment, c.outcome))
 FROM (VALUES
-  ('vesna', '{z1}', '{ana}', 'Tlocrt prizemlja: eeev3,dddv2,aaav1|Presjek A-A: bbbv1|Situacija: cccv1'),
+  ('vesna', '{z1}', '{ana}', '-'),
   ('dora', '{z1}', '{ana}', 'ZD403'), ('marko', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'),
   ('tomo', '{z1}', '{ana}', 'ZD403'), ('vesna', '{z1}', '{nobody}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401'),
   ('dora', '{z1}', 'NULL', '-')
 ) AS c (actor, assignment, student, outcome);
 SELECT is(pg_temp.read(c.actor, c.ver), c.outcome, format('%s reads %s by id: %s', c.actor, c.ver, c.outcome))
 FROM (VALUES
-  ('vesna', '{dv_a1}', 'aaa v1 application/pdf'), ('dora', '{dv_a1}', 'ZD403'), ('petra', '{dv_a1}', 'ZD403'),
+  ('vesna', '{dv_a1}', 'ZD403'), ('dora', '{dv_a1}', 'ZD403'), ('petra', '{dv_a1}', 'ZD403'),
   ('tomo', '{dv_a1}', 'ZD403'), ('anon', '{dv_a1}', 'ZD401'),
   ('ana', '''00000000-0000-4000-8000-00000000ffff''', 'ZD403')
 ) AS c (actor, ver, outcome);
@@ -244,7 +244,7 @@ SELECT is(pg_temp.add('ana', '{z1}', repeat('f', 64)), 'ZD423', 'requested: no n
 SELECT is(pg_temp.next('ana', '{dr_a}', 3, repeat('f', 64)), 'ZD423', 'requested: no new version');
 SELECT is(pg_temp.add('ana', '{z1}', repeat('a', 64)), 'ZD423', 'requested: not even the same drawing again');
 SELECT is(pg_temp.drawings('vesna', '{z1}', '{ana}'),
-  'Tlocrt prizemlja: eeev3,dddv2,aaav1|Presjek A-A: bbbv1|Situacija: cccv1', 'the teacher still reads them');
+  '-', 'a request alone does not publish drawings to the teacher');
 SELECT is(pg_temp.add('dora', '{z1}', repeat('f', 64)), 'ok', 'Dora''s work is not submitted: she still adds');
 
 -- 7. At most 50 drawings and 512 MiB per work, 100 versions per drawing.

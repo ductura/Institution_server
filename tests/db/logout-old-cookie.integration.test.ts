@@ -6628,7 +6628,7 @@ const SESSION_ROUTES = {
     path: "/api/v1/collaboration/suggestions/shared",
     body: () => requestVector("collaboration.shared-suggestions.post", "suggested"),
     headers: { "ductus-shown-state": `shared:${"a".repeat(64)}` },
-    live: 404,
+    live: 403,
   },
   "live.document.get": {
     method: "GET",
