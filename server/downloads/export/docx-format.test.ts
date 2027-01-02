@@ -596,7 +596,7 @@ describe("a work without the new fields", () => {
       "d9bcf892a2feabbadcc736a57257214846818c9c95cf52c2667d70954f2addd5",
     );
     expect(sha(renderOdt(model, COVER))).toBe(
-      "48312bee34b82f451659bca27fbf5e0360ede2c90f7669090a07312e2510aea1",
+      "b1edf7968d89be04aa8712fef01cb3a4f282b4a92a51e3e40728adc2352b3fff",
     );
   });
 });

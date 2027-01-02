@@ -40,6 +40,7 @@ import {
   importFormatOf,
   prepareDocxImport,
   prepareDocxImportV4,
+  prepareOdtImportV5,
   preparePdfImport,
   requestIds,
   seededUuid,
@@ -84,6 +85,7 @@ const REVIEW_CITED_CONTRACT = find("work.imports.review-cited.post");
 const PREVIEW_CITED_CONTRACT = find("work.imports.preview-cited.post");
 const REVIEW_FILE_CONTRACT = find("work.imports.review-file.post");
 const PREVIEW_FILE_CONTRACT = find("work.imports.preview-file.post");
+const REVIEW_ODT_CONTRACT = find("work.imports.review-odt.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -377,6 +379,14 @@ export function createImportPreviewFileRoute(
   return previewRoute(PREVIEW_FILE_CONTRACT, imports, sizes, images, true, true, true, true);
 }
 
+/** POST .../imports/review-odt (work.imports.review-odt.post, ED-POB-114-SRV): an ODT, nothing kept. */
+export function createImportReviewOdtRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(REVIEW_ODT_CONTRACT, imports, sizes, undefined, true, true, true, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
@@ -399,8 +409,9 @@ function previewRoute(
         if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
         if (await refusedBySize(sizes, response, token, documentId, bytes.length)) return;
         const input = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        // Only a DOCX: a PDF or an ODT is a reader refusal of this route.
-        if (importFormatOf(input) !== "docx") return sendProblem(response, 422, "invalid_document");
+        // One format per route; any other file is a reader refusal.
+        const format = contract === REVIEW_ODT_CONTRACT ? "odt" : "docx";
+        if (importFormatOf(input) !== format) return sendProblem(response, 422, "invalid_document");
         const fail = (
           code: Exclude<ReturnType<typeof prepareDocxImportV4>, { ok: true }>["code"],
         ) => {
@@ -419,7 +430,7 @@ function previewRoute(
           cited,
           lines,
         };
-        let prepared = prepareDocxImportV4(input4);
+        let prepared = format === "odt" ? prepareOdtImportV5(input4) : prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
         // UVOZ-SLIKA: the pictures of the file become attachments of the work (the same path,
         // checks and bounds as an upload), then the file is read again with their ids. A picture
@@ -441,7 +452,7 @@ function previewRoute(
           manifestSha256: preview.manifestSha256,
           source: "import",
           evidenceKind: "imported",
-          fileFormat: "docx",
+          fileFormat: format,
           content: preview.content,
           traces: preview.traces,
           omitted: preview.omitted,
@@ -646,6 +657,7 @@ export function createImportRoutesFor(
     createImportPreviewCitedRoute(imports, images, sizes),
     createImportReviewFileRoute(imports, sizes),
     createImportPreviewFileRoute(imports, images, sizes),
+    createImportReviewOdtRoute(imports, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

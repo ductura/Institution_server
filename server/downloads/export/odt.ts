@@ -96,6 +96,8 @@ type Context = {
   readonly sequences: ReadonlySet<string>;
   /** The mark of each appendix a list collects, by the bookmark of its heading. */
   readonly appendixMarks: ReadonlyMap<string, string>;
+  /** The numbered headings so far; absent in an export that keeps its earlier bytes. */
+  headingCount?: number;
   tableCount: number;
   imageCount: number;
 };
@@ -171,6 +173,24 @@ function headingNumber(ctx: Context, text: string, anchor: string | undefined): 
   if (anchor === undefined) return span(ctx, plainRun(text));
   const at = text.lastIndexOf(" ") + 1;
   return textParts(text.slice(0, at)) + bookmark(anchor, textParts(text.slice(at)));
+}
+
+/**
+ * The number the export adds before a heading, under a bookmark of its own (as in Word), so that
+ * an import of the file does not type it into the title a second time. The bookmark of a cross
+ * reference ends before the space, so the two overlap.
+ */
+function ownNumber(ctx: Context, number: string, anchor?: string, numberAnchor?: string): string {
+  const own =
+    ctx.headingCount === undefined ? undefined : `text:name="_DucturaNum${++ctx.headingCount}"`;
+  const shown =
+    anchor === undefined
+      ? span(ctx, plainRun(`${number} `))
+      : `${headingNumber(ctx, number, numberAnchor)}<text:bookmark-end text:name="${anchor}"/> `;
+  const start = anchor === undefined ? "" : `<text:bookmark-start text:name="${anchor}"/>`;
+  return own === undefined
+    ? start + shown
+    : `${start}<text:bookmark-start ${own}/>${shown}<text:bookmark-end ${own}/>`;
 }
 
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
@@ -627,11 +647,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       return heading(
         ctx,
         (ctx.appendixMarks.get(b.anchor ?? "") ?? "") +
-          (b.unnumbered
-            ? ""
-            : b.anchor === undefined
-              ? span(ctx, plainRun(`${b.number} `))
-              : `${bookmark(b.anchor, headingNumber(ctx, b.number, b.numberAnchor))} `) +
+          (b.unnumbered ? "" : ownNumber(ctx, b.number, b.anchor, b.numberAnchor)) +
           bookmark(b.headingAnchor, runs(ctx, b.runs)),
         b.level,
         { ...lead, ...layoutProps(formatOnly(b)) },
@@ -825,6 +841,7 @@ export function renderOdt(
     frames: new StyleBook("Fr"),
     images: [],
     anchors: printedAnchors(model.blocks),
+    ...(model.nativeLists ? { headingCount: 0 } : {}),
     tableCount: 0,
     imageCount: 0,
     sequences: new Set(lists.map((list) => list.sequence)),

@@ -6,9 +6,13 @@
 // complete, incomplete or unreadable). Passes run every `intervalMs`; one
 // structured log line per pass carries counts only, never an id, text or hash,
 // and is a warning when a record was found unreadable or a check could not run;
-// such a submission is tried again in a later pass.
+// such a submission is tried again in a later pass. After the records, the same
+// pass signs the receipts of the submissions whose record is confirmed; that
+// writes its own line, only when there was something to sign.
 import {
+  runSubmissionReceiptPass,
   runSubmissionVerdictPass,
+  type SubmissionReceiptPassDeps,
   type SubmissionVerdictDeps,
   type SubmissionVerdictPass,
 } from "../../evidence/index.ts";
@@ -16,6 +20,8 @@ import type { LogEvent } from "../../log/index.ts";
 
 export const SUBMISSION_VERDICT_PASS_EVENT = "worker.submission_verdict.pass";
 export const SUBMISSION_VERDICT_FAILED_EVENT = "worker.submission_verdict.pass_failed";
+export const SUBMISSION_RECEIPT_PASS_EVENT = "worker.submission_receipt.pass";
+export const SUBMISSION_RECEIPT_FAILED_EVENT = "worker.submission_receipt.pass_failed";
 export const MAX_SUBMISSION_VERDICT_INTERVAL_MS = 3_600_000;
 
 export type SubmissionVerdictTimers = {
@@ -26,6 +32,8 @@ export type SubmissionVerdictTimers = {
 export type SubmissionVerdictWorkerDeps = {
   /** The reconstruction pass's ports; the domain is the worker's configuration. */
   verdict: SubmissionVerdictDeps;
+  /** Signing of the receipts that waited for the record (R-203). */
+  receipts?: SubmissionReceiptPassDeps;
   log: LogEvent;
   /** Pause between the end of one pass and the start of the next; default 10 s. */
   intervalMs?: number;
@@ -63,6 +71,7 @@ export function createSubmissionVerdictWorker(
   let timer: unknown = null;
   // Where the next pass goes on; null starts from the oldest submission again.
   let cursor: string | null = null;
+  let receiptCursor: string | null = null;
   let started = false;
   let stopped = false;
 
@@ -82,10 +91,27 @@ export function createSubmissionVerdictWorker(
     }
   }
 
+  async function receipts(ports: SubmissionReceiptPassDeps): Promise<void> {
+    try {
+      const { pass: done, next } = await runSubmissionReceiptPass(ports, receiptCursor);
+      receiptCursor = next;
+      if (done.listed === 0) return;
+      deps.log(done.unavailable > 0 ? "warn" : "info", SUBMISSION_RECEIPT_PASS_EVENT, { ...done });
+    } catch {
+      deps.log("error", SUBMISSION_RECEIPT_FAILED_EVENT, {});
+    }
+  }
+
+  async function both(): Promise<SubmissionVerdictPass | null> {
+    const done = await pass();
+    if (deps.receipts !== undefined && !stopped) await receipts(deps.receipts);
+    return done;
+  }
+
   function runPass(): Promise<SubmissionVerdictPass | null> {
     if (running === null) {
       if (stopped) return Promise.resolve(null);
-      running = pass().finally(() => {
+      running = both().finally(() => {
         running = null;
       });
     }

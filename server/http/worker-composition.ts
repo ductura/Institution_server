@@ -58,6 +58,7 @@ import {
   parseAnchorConfig,
   type AnchorFetch,
 } from "../external/anchor/index.ts";
+import type { SigningKeyProvider } from "../external/keys/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
@@ -104,6 +105,7 @@ import { evidenceIngestDependencies, type EvidenceIngestDependencies } from "./e
 import { ownWorksExportNotice } from "./portable-record/index.ts";
 import { createPushDeliver, createPushSend, pushConfigOf, type PushConfig } from "./push/index.ts";
 import { RECEIPT_PDF_LABELS } from "./receipt-pdf.ts";
+import { submissionTimeStampingFor } from "./submission.ts";
 import {
   isStudentDataExportDirectory,
   studentDataExportDirectory,
@@ -228,7 +230,9 @@ export type WorkerProcess = {
 export type WorkerProcessOptions = {
   readonly log?: LogEvent;
   /** The signer and storage; absent is `evidenceIngestDependencies(env, repositoryRoot)`. */
-  readonly evidence?: Pick<EvidenceIngestDependencies, "signer" | "payloads">;
+  readonly evidence?: Pick<EvidenceIngestDependencies, "payloads"> & {
+    readonly signer: SigningKeyProvider;
+  };
   /** The pool's end on stop; absent is `closePools`. */
   readonly closeDatabase?: () => Promise<void>;
   /** The worker's database; absent is the registry's `worker` pool. */
@@ -240,6 +244,8 @@ export type WorkerProcessOptions = {
   readonly tsaClient?: Partial<Pick<TsaClientDeps, "fetch" | "now" | "sleep">>;
   /** The network call of the anchor's publisher and witnesses; absent is the platform's. */
   readonly anchorFetch?: AnchorFetch;
+  /** The network call for the time stamps of signed submission receipts; absent is the platform's. */
+  readonly submissionTsaFetch?: TsaClientDeps["fetch"];
   /**
    * The logs database's chain check; absent is the reader login's
    * (LOGS_READER_DATABASE_URL) when the variable is set, otherwise none.
@@ -405,6 +411,12 @@ export function createWorkerProcess(
     }),
     log,
   });
+  // The receipts this process signs get the same time stamps as those of the web process.
+  const timeStamping = submissionTimeStampingFor(
+    env,
+    payloads,
+    options.submissionTsaFetch ?? fetch,
+  );
   const verdict = createSubmissionVerdictWorker({
     verdict: {
       query,
@@ -417,6 +429,7 @@ export function createWorkerProcess(
           : { status: "unavailable", reason: read.reason };
       },
     },
+    receipts: { query, evidenceDomainId, signer, timeStamping },
     log,
   });
 
@@ -572,6 +585,7 @@ export function createWorkerProcess(
     stop() {
       stopping ??= (async () => {
         await Promise.allSettled(workers.map((worker) => worker.stop()));
+        await timeStamping?.drain();
         await (options.closeDatabase ?? closePools)();
       })();
       return stopping;

@@ -77,7 +77,8 @@ describe("the code that uses the pooled address", () => {
         .map((kind) => `${path}: ${kind}`),
     );
     expect(found).toEqual([]);
-  });
+    // Parses every source of server/: 2 to 3 s alone, more on a busy runner.
+  }, 30_000);
 
   it("holds none in a function or trigger of a migration", () => {
     for (const { migrationsDir } of DATABASES) {

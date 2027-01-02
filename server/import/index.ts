@@ -18,7 +18,7 @@ export {
   type ImportComments,
 } from "./docx/index.ts";
 export { importFormatOf, type ImportReaderFormat } from "./format.ts";
-export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";
+export { hasOdtSignature, prepareOdtImportV5, readOdt, type OdtRead } from "./odt/index.ts";
 export { hasPdfHeader, preparePdfImport } from "./pdf/index.ts";
 // ARH-S9b: the ids of an import read from the request key of the press that sent it.
 export { requestIds, seededUuid, type RequestIds } from "./request-ids/index.ts";

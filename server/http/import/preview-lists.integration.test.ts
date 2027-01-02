@@ -488,6 +488,7 @@ describe("the comments of the DOCX", () => {
       ["work.imports.preview-cited.post", "student_owner"],
       ["work.imports.review-file.post", "student_owner"],
       ["work.imports.preview-file.post", "student_owner"],
+      ["work.imports.review-odt.post", "student_owner"],
     ]);
   });
 });
@@ -586,6 +587,69 @@ describe("line breaks, tabs and horizontal rules (ED-POB-101-SRV, ED-POB-121-SRV
       expect(kinds(body)).toEqual(expect.arrayContaining(["lineBreak", "tab"]));
     },
   );
+});
+
+describe("an ODT (ED-POB-114-SRV, 116, 117)", () => {
+  const AUTHOR = "Izmišljena Osoba";
+  const NAMES = ["office", "text", "style"].map(
+    (name) => `xmlns:${name}="urn:oasis:names:tc:opendocument:xmlns:${name}:1.0"`,
+  );
+  const xml = (root: string, inner: string) =>
+    `<?xml version="1.0" encoding="UTF-8"?><office:${root} ${NAMES.join(" ")} xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/">${inner}</office:${root}>`;
+  const ODT = Buffer.from(
+    zipSync({
+      mimetype: [strToU8("application/vnd.oasis.opendocument.text"), { level: 0 }],
+      "content.xml": strToU8(
+        xml(
+          "document-content",
+          '<office:automatic-styles><style:style style:name="T1" style:family="text"><style:text-properties fo:color="#1849dc" fo:font-variant="small-caps" fo:letter-spacing="1pt"/></style:style></office:automatic-styles>' +
+            `<office:body><office:text><text:p text:style-name="Moj_20_stil"><text:span text:style-name="T1">Rečenica</text:span><office:annotation><dc:creator>${AUTHOR}</dc:creator><text:p>Pojasni ovo.</text:p></office:annotation></text:p></office:text></office:body>`,
+        ),
+      ),
+      "styles.xml": strToU8(
+        xml(
+          "document-styles",
+          '<office:styles><style:style style:name="Moj_20_stil" style:display-name="Moj stil" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style></office:styles>',
+        ),
+      ),
+      "META-INF/manifest.xml": strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>',
+      ),
+    }),
+  ).toString("base64");
+
+  it("keeps its form and styles on review-odt, its comments only counted", async () => {
+    const route = "review-odt";
+    store.mockResolvedValue(STORED);
+    const response = await send(route, ODT);
+    expect(response.status).toBe(200);
+    const answer = await response.text();
+    const body = JSON.parse(answer) as Record<string, unknown>;
+    const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+    expect([...Value.Errors(contract.responses[0]!.body!, body)]).toEqual([]);
+    expect(body).toMatchObject({
+      fileFormat: "odt",
+      content: {
+        schemaVersion: 5,
+        paragraphStyles: [{ name: "Moj stil" }],
+        nodes: [{ type: "paragraph", children: [{ text: "Rečenica" }] }],
+      },
+      traces: [{ traceKind: "comment", count: 1 }],
+      omitted: [{ omittedKind: "comment", count: 1 }],
+      comments: [],
+    });
+    for (const mark of ['"smallCaps"', '"color":"blue"', '"twips":20'])
+      expect(answer).toContain(mark);
+    for (const personal of [AUTHOR, "Pojasni"]) expect(answer).not.toContain(personal);
+    expect(store).not.toHaveBeenCalled();
+  });
+
+  it("is a reader refusal on every other route, as a DOCX is on its own", async () => {
+    for (const route of ["preview", "preview-lists", "review-full", "review-cited", "review-file"])
+      expect((await send(route, ODT)).status).toBe(422);
+    expect((await send("preview-file", ODT)).status).toBe(422);
+    expect((await send("review-odt", docx(""))).status).toBe(422);
+  });
 });
 
 describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {

@@ -17,6 +17,7 @@ import {
   importFormatOf,
   prepareDocxImport,
   prepareDocxImportV4,
+  prepareOdtImportV5,
 } from "../../../server/import/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
@@ -124,7 +125,7 @@ const studioWorks = new WeakMap<
 
 type ReviewReply = Reply<"work.imports.review.post">;
 
-/** The review of a DOCX: document v4, or v5 with its lists (ED-POB-120-SRV). */
+/** The review of a DOCX or an ODT: document v4, or v5 with its lists (ED-POB-120-SRV). */
 function previewOf(
   {
     state,
@@ -137,6 +138,7 @@ function previewOf(
   full = false,
   cited = false,
   lines = false,
+  format: "docx" | "odt" = "docx",
 ): ReviewReply {
   if (account === null) return { error: "unauthorized" };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -147,9 +149,9 @@ function previewOf(
   if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
   if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
   const input = new Uint8Array(bytes);
-  if (importFormatOf(input) !== "docx") return { error: "invalid_document" };
+  if (importFormatOf(input) !== format) return { error: "invalid_document" };
   const ids = fakeImportIds(importsOf(state).size + 1);
-  const prepared = prepareDocxImportV4({
+  const prepared = (format === "odt" ? prepareOdtImportV5 : prepareDocxImportV4)({
     bytes: input,
     documentId: work.documentId,
     fileName: body.fileName,
@@ -172,7 +174,7 @@ function previewOf(
       manifestSha256: preview.manifestSha256,
       source: "import",
       evidenceKind: "imported",
-      fileFormat: "docx",
+      fileFormat: format as "docx",
       content: preview.content as ListsBody["content"],
       traces: [...preview.traces],
       omitted: [...preview.omitted],
@@ -363,6 +365,17 @@ export const IMPORT_HANDLERS: Handlers = {
     previewOf(context, true, true, true, true, true) as Reply<"work.imports.review-file.post">,
   "work.imports.preview-file.post": (context) =>
     previewOf(context, true, true, true, true, true) as Reply<"work.imports.preview-file.post">,
+  // ED-POB-114-SRV: the same for an ODT.
+  "work.imports.review-odt.post": (context) =>
+    previewOf(
+      context,
+      true,
+      true,
+      true,
+      true,
+      true,
+      "odt",
+    ) as Reply<"work.imports.review-odt.post">,
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

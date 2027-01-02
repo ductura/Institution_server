@@ -102,7 +102,7 @@ describe("import manifest v2: golden vectors", () => {
 describe("import manifest v2: closed shape", () => {
   it.each([
     ["accepted docx", docx(), "ok"],
-    // ED-POB-120-SRV: the preview with lists hashes document v5; only a DOCX is read into it.
+    // ED-POB-120-SRV: the preview with lists hashes document v5. An ODT is read into it too, with what it left out.
     ["docx read as document v5", docx({ contentSchemaVersion: 5 }), "ok"],
     ["docx read as document v3", docx({ contentSchemaVersion: 3 }), "MANIFEST_INVALID"],
     ...(["pdf", "odt"] as const).flatMap((fileFormat) =>
@@ -113,6 +113,18 @@ describe("import manifest v2: closed shape", () => {
         return [`${fileFormat} as document v${contentSchemaVersion}`, value, expected];
       }),
     ),
+    ["odt v5 with what it left out", docx({ fileFormat: "odt", contentSchemaVersion: 5 }), "ok"],
+    [
+      "odt v2 with omitted",
+      docx({ fileFormat: "odt", contentSchemaVersion: 2 }),
+      "MANIFEST_INVALID",
+    ],
+    ["odt read as document v4", docx({ fileFormat: "odt" }), "MANIFEST_INVALID"],
+    [
+      "odt v5 from the cloud",
+      docx({ fileFormat: "odt", contentSchemaVersion: 5, importKind: "cloud-version" }),
+      "MANIFEST_INVALID",
+    ],
     ["unknown key", docx({ author: "Lorem Autor" }), "MANIFEST_INVALID"],
     ["file name inside", docx({ fileName: "seminar.docx" }), "MANIFEST_INVALID"],
     ["savedAt on an upload", docx({ savedAt: "2026-11-30T08:15:00.000Z" }), "MANIFEST_INVALID"],
