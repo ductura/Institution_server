@@ -160,6 +160,8 @@ export type PrintedFacts = {
   /** Of the work (WorkFields); a value that is not known prints nothing. */
   readonly title?: string;
   readonly mentor?: string | null;
+  /** ED-POB-53-SRV: the id of the heading whose chapter alone is to be printed. */
+  readonly chapter?: string;
 };
 
 function printedDate(savedAt: string | undefined): string {
@@ -385,6 +387,11 @@ export type ExportModel = {
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
+  /**
+   * ED-POB-53-SRV: the blocks of the one chapter asked for, out of `blocks`. The model is still
+   * that of the whole work, so that a writer numbers as in the whole work.
+   */
+  readonly scope?: ReadonlySet<ExportBlock>;
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
   /** ED-POB-58: only in a file asked for with its comments (placeComments). */
@@ -963,8 +970,20 @@ function modelOf(
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   const places = new Map<string, NodePlace>();
+  // ED-POB-53-SRV: the chapter runs to the next heading of its level or a higher one.
+  const wanted = facts.chapter?.toLowerCase();
+  let from: number | undefined;
+  let to: number | undefined;
+  let depth = 0;
   for (const [index, node] of doc.nodes.entries()) {
     const previous = doc.nodes[index - 1];
+    if (node.type === "heading") {
+      if (from !== undefined && to === undefined && node.level <= depth) to = blocks.length;
+      if (node.id.toLowerCase() === wanted) {
+        from = blocks.length;
+        depth = node.level;
+      }
+    }
     // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
     if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
     else if (node.type !== "orderedItem") orderedRun.fill(0);
@@ -1194,6 +1213,8 @@ function modelOf(
       ...(block.kind === "imageGroup" ? { item: block.items.length - 1 } : {}),
     });
   }
+  // Taken before the literature and the index, which are no part of a chapter.
+  const scope = from === undefined ? undefined : new Set(blocks.slice(from, to));
   // The literature ends the work, before the appendices.
   const first = blocks.findIndex((block) => block.kind === "heading" && block.appendix);
   const end = first < 0 ? blocks.length : first;
@@ -1216,6 +1237,7 @@ function modelOf(
     title: title || fields.title,
     blocks,
     places,
+    ...(scope ? { scope } : {}),
     ...(properties.length > 0 ? { properties } : {}),
     ...(used.has("date") && facts.savedAt !== undefined ? { createdAt: facts.savedAt } : {}),
     ...(v5 ? { nativeLists: true } : {}),

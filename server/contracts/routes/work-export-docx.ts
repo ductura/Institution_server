@@ -215,7 +215,30 @@ export const workExportWithAllListsGet = defineRoute({
   },
 });
 
+/**
+ * ED-POB-53-SRV: one chapter of the work. A route of its own, as the published queries are closed.
+ */
+export const workExportChapterGet = defineRoute({
+  ...workExportGet,
+  id: "work.export-chapter.get",
+  path: "/api/v1/works/{documentId}/export/chapter",
+  inventory: "app/api/works/[documentId]/export/chapter/route.ts",
+  summary:
+    "The DOCX of one chapter of the work, for the same readers and versions as work.export.get. chapter is the id of a heading; the file has that heading and what follows it up to the next heading of its level or a higher one, with the footnotes of that text. It has no cover, no lists and no literature; numbers of headings, captions and footnotes' sources are those of the whole work. A chapter that is not a heading of that version is refused with 422. X-Export-Snapshot-Sha256 is that of the whole version.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      format: Type.Literal("docx"),
+      chapter: Type.String({
+        pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      }),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+});
+
 export const workExportDocxRoutes = [
+  workExportChapterGet,
   workExportGet,
   workExportWithUncitedGet,
   workExportChoiceGet,

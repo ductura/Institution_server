@@ -48,6 +48,8 @@ export type WorkDocxInput = {
   readonly lists?: readonly CaptionListKind[];
   /** ED-POB-51-SRV: the abbreviations to print; no list when absent or empty. */
   readonly abbreviations?: readonly Abbreviation[];
+  /** ED-POB-53-SRV: the id of a heading; only its chapter is printed, without the cover. */
+  readonly chapter?: string;
 };
 
 export type WorkDocx =
@@ -58,8 +60,14 @@ export type WorkDocx =
       converterBytes?: Uint8Array;
       readonly snapshotSha256: string;
     }
-  /** The stored text is not a document the export reads; the reason is a closed code. */
-  | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" };
+  /**
+   * Nothing is printed; the reason is a closed code: the stored text is not a document the export
+   * reads, or it has no heading with the id of the chapter asked for (ED-POB-53-SRV).
+   */
+  | {
+      readonly status: "unreadable";
+      readonly reason: "body_not_json" | "body_invalid" | "no_chapter";
+    };
 
 /** The stored text of a version frozen as an export snapshot; shared by the DOCX and the ODT. */
 export function freezeWorkSnapshot(
@@ -140,8 +148,10 @@ export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
  * A hidden date is no fact. All of the fields, not only those the snapshot keeps for the text:
  * without a level 1 heading the cover has the title of the work.
  */
-const factsOf = ({ dateHidden, savedAt, fields }: WorkDocxInput): PrintedFacts =>
-  dateHidden ? {} : { savedAt, ...fields };
+const factsOf = ({ dateHidden, savedAt, fields, chapter }: WorkDocxInput): PrintedFacts => ({
+  ...(dateHidden ? {} : { savedAt, ...fields }),
+  ...(chapter === undefined ? {} : { chapter }),
+});
 
 export type WorkImageLoader = (
   bindings: readonly { id: string; sha256: string }[],
@@ -153,6 +163,15 @@ export async function renderWorkDocxWithImages(
 ): Promise<WorkDocx> {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
+  const wanted = input.chapter?.toLowerCase();
+  if (
+    wanted !== undefined &&
+    !(frozen.snapshot.document as RichDocument).nodes.some(
+      (n) => n.type === "heading" && n.id.toLowerCase() === wanted,
+    )
+  ) {
+    return { status: "unreadable", reason: "no_chapter" };
+  }
   return renderSnapshotDocx(
     frozen.snapshot,
     input.labels,

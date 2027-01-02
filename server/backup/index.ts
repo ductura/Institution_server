@@ -51,6 +51,14 @@ export {
   type ManifestEntry,
 } from "./create-database-backup.ts";
 export {
+  ATTACHMENT_DIRECTORY_ENV,
+  FILES_NAME,
+  FILES_PART_BYTES,
+  restoreStoredFiles,
+  type FilesEntry,
+  type FilesPart,
+} from "./stored-files.ts";
+export {
   RESTORE_CONFIRM_ENV,
   readManifest,
   restoreDatabaseBackup,

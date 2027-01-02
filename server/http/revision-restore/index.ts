@@ -1,5 +1,4 @@
 import { Value } from "@sinclair/typebox/value";
-import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
@@ -10,8 +9,6 @@ import {
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
-  parseJson,
-  readBodyWithLimit,
   refuse,
   reportServerError,
   requestIdOf,
@@ -19,6 +16,10 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+
+import { restoreBodyOf } from "./body.ts";
+
+export { createParagraphRestoreRoutesFor } from "./paragraphs.ts";
 
 // The record of a restore over HTTP (INT-21 C):
 //   POST /api/v1/works/{documentId}/restores  {fromRevision, revision?}
@@ -33,48 +34,21 @@ if (found === undefined || ANSWER === undefined) throw new Error("no contract wo
 const ROUTE = found;
 const SCHEMA = ANSWER;
 
-const BODY_TIMEOUT_MS = 5_000;
-
-/** The JSON body exactly as the contract says, or a refusal already sent. */
-async function bodyOf(
-  request: IncomingMessage,
-  response: ServerResponse,
-): Promise<{ ok: true; value: { fromRevision: number; revision?: number } } | { ok: false }> {
-  const types = request.headersDistinct["content-type"];
-  if (types?.length !== 1 || types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
-    refuse(response, 415, "unsupported_media_type");
-    return { ok: false };
-  }
-  const raw = await readBodyWithLimit(request, ROUTE.request.maxBodyBytes!, BODY_TIMEOUT_MS);
-  if (!raw.ok) {
-    refuse(response, raw.status, raw.reason);
-    return { ok: false };
-  }
-  const json = parseJson(raw.bytes);
-  if (!json.ok) {
-    sendProblem(response, 400, "invalid_json");
-    return { ok: false };
-  }
-  if (!Value.Check(ROUTE.request.body!, json.value)) {
-    sendProblem(response, 422, "invalid_input");
-    return { ok: false };
-  }
-  const value = json.value as { fromRevision: number; revision?: number };
-  if (value.revision !== undefined && value.revision <= value.fromRevision) {
-    sendProblem(response, 422, "invalid_input");
-    return { ok: false };
-  }
-  return { ok: true, value };
-}
-
 export function createRevisionRestoreRoute(record: RevisionRestore): Route {
   return {
     contract: ROUTE,
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return refuse(response, 401, "unauthorized");
-      const parsed = await bodyOf(request, response);
+      const parsed = await restoreBodyOf<{ fromRevision: number; revision?: number }>(
+        request,
+        response,
+        ROUTE.request,
+      );
       if (!parsed.ok) return;
+      const { fromRevision, revision } = parsed.value;
+      if (revision !== undefined && revision <= fromRevision)
+        return sendProblem(response, 422, "invalid_input");
       const id = workIdFromPath(params?.documentId ?? "");
       if (id === null || !isWorkId(id)) return sendProblem(response, 404, "not_found");
       const result =

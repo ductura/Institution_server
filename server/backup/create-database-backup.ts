@@ -8,11 +8,11 @@
 // after the whole set is written are sets older than the retention removed, so
 // a failed night never costs an old copy. A failed set is removed whole.
 //
+// With `filesDirectory` the set also holds the stored files (stored-files.ts).
+//
 // Passwords never go through argv: the URL carries none (one in it is refused)
 // and the password goes to the child as PGPASSWORD; the CLI splits it off.
 // Nothing from a process or a URL is reported, only closed codes.
-import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
 import { mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -20,11 +20,17 @@ import {
   BackupError,
   drain,
   exitOf,
-  keepTail,
   type Encryptor,
   type Launch,
   type ProcessEnv,
 } from "./age-encryptor.ts";
+import { encryptOutput } from "./process-streams.ts";
+import {
+  dumpStoredFiles,
+  FILES_NAME_PATTERN,
+  requireFilesDirectory,
+  type FilesEntry,
+} from "./stored-files.ts";
 
 export const BACKUP_MANIFEST_FORMAT = "ductura-backup-v1";
 export const BACKUP_MANIFEST_FILE = "manifest.json";
@@ -59,6 +65,8 @@ export type BackupManifest = {
   createdAt: string;
   encryption: string;
   databases: ManifestEntry[];
+  /** The stored files (TEH-159); absent when the set was made without them. */
+  files?: FilesEntry;
 };
 
 export type CreateBackupOptions = {
@@ -67,6 +75,10 @@ export type CreateBackupOptions = {
   directory: string;
   encryptor: Encryptor;
   launch: Launch;
+  /** The directory of the attachment storage; without it the set has no files. */
+  filesDirectory?: string | undefined;
+  /** Plain bytes of one part of the files; default FILES_PART_BYTES. */
+  filesPartBytes?: number | undefined;
   retentionDays?: number;
   /** Directory of pg_dump and psql; default PATH. */
   pgBinDir?: string | undefined;
@@ -110,18 +122,6 @@ export function connection(
 
 export function tool(pgBinDir: string | undefined, name: string): string {
   return pgBinDir === undefined || pgBinDir === "" ? name : join(pgBinDir, name);
-}
-
-/** SHA-256 (hex) and size of a file, read as a stream. */
-export async function fileDigest(path: string): Promise<{ sha256: string; bytes: number }> {
-  const hash = createHash("sha256");
-  let bytes = 0;
-  for await (const chunk of createReadStream(path)) {
-    const buffer = chunk as Buffer;
-    hash.update(buffer);
-    bytes += buffer.length;
-  }
-  return { sha256: hash.digest("hex"), bytes };
 }
 
 function setName(date: Date): string {
@@ -190,28 +190,7 @@ async function dumpOne(
     ["--format=custom", "--no-password", `--dbname=${target.url}`],
     target.env,
   );
-  const exited = exitOf(child);
-  const diagnostics = keepTail(child.stderr);
-  if (child.stdout === null) throw new BackupError("dump_failed");
-  const stdout = child.stdout;
-  // An encryptor that fails stops reading; the rest of the dump is drained so
-  // pg_dump never blocks on a full pipe.
-  const encrypted = options.encryptor
-    .encrypt(stdout, join(setDir, file))
-    .catch((error: unknown) => {
-      drain(stdout);
-      throw error;
-    });
-  const [dump, encryption] = await Promise.allSettled([exited, encrypted]);
-  if (encryption.status === "rejected") {
-    throw encryption.reason instanceof BackupError
-      ? encryption.reason
-      : new BackupError("encrypt_failed");
-  }
-  if (dump.status === "rejected" || dump.value !== 0) {
-    throw new BackupError("dump_failed", diagnostics());
-  }
-  const digest = await fileDigest(join(setDir, file));
+  const digest = await encryptOutput(child, options.encryptor, join(setDir, file), "dump_failed");
   return {
     name: database.name,
     file,
@@ -252,11 +231,13 @@ export async function createDatabaseBackup(
   if (
     names.length === 0 ||
     new Set(names).size !== names.length ||
-    !names.every((name) => BACKUP_NAME_PATTERN.test(name))
+    !names.every((name) => BACKUP_NAME_PATTERN.test(name) && !FILES_NAME_PATTERN.test(name))
   ) {
     throw new BackupError("database_unknown");
   }
   for (const database of options.databases) connection(database.url, database.password);
+  const filesDirectory = options.filesDirectory;
+  if (filesDirectory !== undefined) await requireFilesDirectory(filesDirectory);
   const now = (options.now ?? (() => new Date()))();
   const clock = options.clock ?? (() => performance.now());
   const set = setName(now);
@@ -279,6 +260,17 @@ export async function createDatabaseBackup(
       encryption: options.encryptor.kind,
       databases: entries,
     };
+    // After the databases: a file is stored before the row that names it.
+    if (filesDirectory !== undefined) {
+      manifest.files = await dumpStoredFiles({
+        directory: filesDirectory,
+        setDir,
+        encryptor: options.encryptor,
+        launch: options.launch,
+        clock,
+        partBytes: options.filesPartBytes,
+      });
+    }
     const temporary = join(setDir, `${BACKUP_MANIFEST_FILE}.tmp`);
     await writeFile(temporary, `${JSON.stringify(manifest, null, 2)}\n`, {
       flag: "wx",

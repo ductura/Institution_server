@@ -113,6 +113,7 @@ import {
   createWorkVersionsRouteFor,
   createWorkVersionsSecondRouteFor,
   createRevisionRestoreRouteFor,
+  createParagraphRestoreRoutesFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
   createWorkRecordStateRoutesFor,
@@ -131,6 +132,7 @@ import {
   createWorkExportWithListsRouteFor,
   createWorkExportWithAbbreviationsRouteFor,
   createWorkExportWithAllListsRouteFor,
+  createWorkExportChapterRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createVerifiedSheetXlsxRouteFor,
@@ -1551,6 +1553,19 @@ const SESSION_ROUTES = {
     body: () => ({ fromRevision: 1 }),
     live: 404,
   },
+  // R-205: the restored paragraphs of a work it does not own or read are 404, as a missing work.
+  "work.paragraph-restores.post": {
+    method: "POST",
+    path: `/api/v1/works/${randomUUID()}/paragraph-restores`,
+    body: () => ({ fromRevision: 1, revision: 2, blockId: randomUUID() }),
+    live: 404,
+  },
+  "work.paragraph-restores.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/paragraph-restores`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-ED-VERZIJA-TOCKA: a saved point on a work it does not own is 404, as a missing work.
   "work.checkpoints.post": {
     method: "POST",
@@ -1635,6 +1650,12 @@ const SESSION_ROUTES = {
   },
   // ED-POB-106: the DOCX with uncited sources of a work it may not read is 404, as a missing work.
   // ED-POB-129-SRV: the export with lists of a work it may not read is 404, as a missing work.
+  "work.export-chapter.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/chapter?format=docx&chapter=${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.export-with-all-lists.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/with-all-lists?format=odt&lists=appendices`,
@@ -7142,6 +7163,7 @@ const FACTORIES = [
   "createAutotyperFlagRouteFor",
   "createReviewFlagsRouteFor",
   "createRevisionRestoreRouteFor",
+  "createParagraphRestoreRoutesFor",
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
   "createEditingPlaceRoutesFor",
@@ -7259,6 +7281,7 @@ const FACTORIES = [
   "createWorkExportWithListsRouteFor",
   "createWorkExportWithAbbreviationsRouteFor",
   "createWorkExportWithAllListsRouteFor",
+  "createWorkExportChapterRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -7648,6 +7671,7 @@ const MOUNTED = [
   createWorkVersionsRouteFor(databases.main),
   createWorkVersionsSecondRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
+  ...createParagraphRestoreRoutesFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
   ...createEditingPlaceRoutesFor(databases.main),
@@ -7661,6 +7685,7 @@ const MOUNTED = [
   createWorkExportWithListsRouteFor(databases.main),
   createWorkExportWithAbbreviationsRouteFor(databases.main),
   createWorkExportWithAllListsRouteFor(databases.main),
+  createWorkExportChapterRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),

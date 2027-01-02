@@ -5951,6 +5951,13 @@ export type Operations = {
     success: { status: 201; body: { "explanationId": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "work.export-chapter.get": {
+    params: { "documentId": string };
+    query: { "format": "docx"; "chapter": string; "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.export-choice.get": {
     params: { "documentId": string };
     query: { "highlights"?: "keep" | "none"; "uncited"?: string; "versionId"?: string };
@@ -6545,6 +6552,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "page": { "font": string; "size": number; "spacing": number; "margins": { "top": number; "right": number; "bottom": number; "left": number }; "numberStart": "intro" | "all" | "body"; "numberPosition": "center" | "right"; "romanFront": boolean } | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "work.paragraph-restores.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "restores": ({ "segmentHash": string; "revision": number; "blockId": string; "restoredFromRevision": number })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.paragraph-restores.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "fromRevision": number; "revision": number; "blockId": string };
+    success: { status: 200; body: { "outcome": "recorded" | "already_recorded"; "revision": number } | { "outcome": "no_matching_revision" }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "work.plan.get": {
     params: { "documentId": string };

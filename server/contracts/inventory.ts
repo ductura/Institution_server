@@ -294,6 +294,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-53-SRV: the DOCX of one chapter; Ductus has no such route.
+  "app/api/works/[documentId]/export/chapter/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // ED-POB-129-SRV: the DOCX or ODT with the lists of captions; Ductus has no such route.
   "app/api/works/[documentId]/export/with-all-lists/route.ts": {
     methods: ["GET"],
@@ -2095,6 +2100,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/restores/route.ts": {
     methods: ["POST"],
     source: "ductura/Institution_server#645",
+  },
+  // R-205 (docs/contracts/paragraph-restores-v1.md): the restored paragraphs; Ductus has no such route.
+  "app/api/works/[documentId]/paragraph-restores/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/paragraph-restores.ts",
   },
   // SRV-ED-VERZIJA-TOCKA (ED-CIJELI B74 "Spremi točku", Ductus#2063 c.7379940132): the owner names a saved point; Ductus has no such route.
   "app/api/works/[documentId]/checkpoints/route.ts": {
