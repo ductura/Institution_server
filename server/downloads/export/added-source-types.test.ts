@@ -46,7 +46,7 @@ describe("the added source types in print", () => {
     (style) => {
       for (const [name, incomplete] of [
         [FULL, 0],
-        [BARE, 3],
+        [BARE, 4],
       ] as const) {
         const doc = work(name);
         const { citations, entries } = printedReferences(doc, style, words);
@@ -75,7 +75,7 @@ describe("the added source types in print", () => {
       "(Zakon o primjerima: 7)",
       "(Odluka o primjeru: 7)",
       "(Zapisnik: 7)",
-      "(Norma: 7)",
+      "(PRIM 1:2020: 7)",
       "(Naprava: 7)",
       "(Podaci: 7)",
       "(Program: 7)",
