@@ -27,3 +27,9 @@ Smije samo `domain` i `contracts` (karta §2) te pakete `fflate` (raspakiravanje
 ## Paket Studija v1
 
 Čitač u `studio-reader.ts` je TypeScript izvedba [referentnog čitača](https://github.com/ductura/studio/blob/57dccee1397ace2756b16c80150b0d7ae0a7110c/src/js/paket12.js). Primjenjuje ista pravila za ZIP, otiske i stabilne oznake blokova, uz uži profil za studentski uvoz. `studio.ts` odbija povijest s dodatnim sadržajem i staru povijest teksta bez veze s odabranim poglavljem. U bazu idu samo oznake, vremena i otisci. Prilog slike prolazi zaseban postupak za privitke.
+
+## Granice i pohranjeni paketi (TEH-151)
+
+- Čitanje jedne datoteke (DOCX, ODT, činjenice o datoteci) smije napraviti najviše `XML_MAX_ELEMENTS` (1 000 000) XML elemenata u svim dijelovima zajedno; više je `CONTENT_TOO_LARGE`.
+- `package-check/` provjerava ZIP, DOCX, XLSX, PPTX i ODS koje poslužitelj samo čuva (istraživački prilozi, materijali tjednog plana): vrsta prema sadržaju, najviše 10 000 stavki, 512 MiB i omjer 200 prema veličinama iz popisa paketa. Ništa ne raspakira, pa lažno upisanu veličinu ne otkriva.
+- Datoteka odbijena zbog veličine (`isTooLarge`) je 413 `body_too_large`, a zbog sadržaja ostaje 422.

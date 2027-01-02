@@ -62,6 +62,12 @@ describe("materialMediaType", () => {
     expect(materialMediaType("skripta.pptx", DOCX_BYTES)).toBeUndefined();
   });
 
+  it("tells a package that unpacks past the limits from one of another kind (TEH-151)", () => {
+    const swollen = Buffer.from(PPTX_BYTES);
+    swollen.writeUInt32LE(600 * 1024 * 1024, swollen.indexOf("PK\x01\x02", 0, "latin1") + 24);
+    expect(materialMediaType("slajdovi.pptx", swollen)).toBe("too_large");
+  });
+
   it("refuses a ZIP without [Content_Types].xml or without the part folder", () => {
     expect(materialMediaType("a.pptx", zip(["ppt/presentation.xml"]))).toBeUndefined();
     expect(materialMediaType("a.pptx", zip(["[Content_Types].xml"]))).toBeUndefined();

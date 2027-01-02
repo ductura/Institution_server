@@ -198,6 +198,12 @@ it("refuses a file above the contract limit with 413 and a broken or unsafe file
   const macro = await upload(docx("x", { "word/vbaProject.bin": new Uint8Array([1, 2, 3]) }));
   expect(macro.status).toBe(422);
   expect(await macro.json()).toMatchObject({ error: "invalid_document" });
+  // TEH-151: a small file that unpacks past a limit is refused for its size, not as unreadable.
+  for (const name of ["word/prazno.bin", "word/media/prazno.png"]) {
+    const swollen = await upload(docx("x", { [name]: new Uint8Array(4_000_000) }));
+    expect(swollen.status).toBe(413);
+    expect(await swollen.json()).toMatchObject({ error: "body_too_large" });
+  }
   // Nothing was prepared: only the gate was asked.
   expect(query.mock.calls.every(([sql]) => String(sql).includes("import_gate"))).toBe(true);
 });
