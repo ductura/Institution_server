@@ -300,6 +300,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: [],
   },
   {
+    fn: "app.record_refused_transition",
+    why: "write",
+    note: "checks the owner's own open work through app.evidence_commit_context before it records why a step of the record was refused; answers the outcome or the kind, never the text (596)",
+    callers: ["server/database/refused-transition.ts"],
+  },
+  {
     fn: "app.replay_author_notice",
     why: "no_content",
     note: "D-342: checks replay access and notice coverage over the selected segment hashes. Returns only the template number 4 or NULL, never content, hashes, people or a summary. Opening the names through app.read_replay_authors still logs the replay.",
