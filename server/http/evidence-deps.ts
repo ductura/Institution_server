@@ -14,7 +14,11 @@
 // never falls back to the development signer.
 import { KMSClient } from "@aws-sdk/client-kms";
 
-import { createEvidenceCommitHistory, createEvidenceCommitter } from "../database/index.ts";
+import {
+  createEvidenceCommitHistory,
+  createEvidenceCommitter,
+  createRefusedTransitionRecorder,
+} from "../database/index.ts";
 import {
   boundedPayloadReads,
   createEvidenceService,
@@ -43,6 +47,7 @@ import {
 import { kmsProblems, kmsSettings, type KmsSettings } from "../settings/index.ts";
 
 import type { Databases } from "./databases.ts";
+import { reportServerError } from "./error-catalog.ts";
 import { createEvidenceCommitRoute } from "./evidence-commit.ts";
 import { createEvidenceReplayAuthorsRoute, createEvidenceReplayRoute } from "./evidence-replay.ts";
 import type { Route } from "./router.ts";
@@ -216,6 +221,11 @@ export function createEvidenceCommitRouteFor(
       committer,
       payloads: deps.payloads,
       history: createEvidenceCommitHistory(main.withActor),
+      recordRefusedTransition: createRefusedTransitionRecorder(main.withActor),
+      // Behind the service there is no request id; the class of the fault is enough.
+      onUnrecorded: (error) => {
+        reportServerError("route", error, "unknown", "evidence.refused-transition");
+      },
       textReplayerOf,
       acceptV4: segmentFour,
       acceptPasteSource: segmentFour && pasteSource,

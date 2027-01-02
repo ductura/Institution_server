@@ -373,6 +373,54 @@ describe("createEvidenceService().commit", () => {
     },
   );
 
+  // R-194: an impossible transition is kept as a fault of the record; an
+  // ordinary conflict, a known key and an allowed transition are not.
+  it.each<[string, Record<string, unknown>, boolean]>([
+    ["another head segment", { headSegmentHash: "a".repeat(64) }, true],
+    ["a sequence that goes back", { lastSequenceTo: String(golden.segment.sequenceFrom) }, true],
+    ["another document state", { documentHash: "c".repeat(64) }, true],
+    ["a stale base", { currentRevision: "4", headSegmentHash: "a".repeat(64) }, false],
+    ["a known key", { transactionKnown: true, headSegmentHash: "a".repeat(64) }, false],
+    ["an allowed transition", {}, false],
+  ])("keeps a fault of the record for %s: %#", async (_, change, kept) => {
+    const recordRefusedTransition = vi.fn(async () => {});
+    await setup({ ...CONTEXT_ROW, ...change }, V1_ZERO, undefined, {
+      recordRefusedTransition,
+    }).run();
+    expect(recordRefusedTransition.mock.calls).toEqual(
+      kept
+        ? [
+            [
+              "t",
+              {
+                documentId: golden.segment.documentId,
+                clientTransactionId: REQUEST.clientTransactionId,
+                baseRevision: REQUEST.baseRevision,
+                predecessorSegmentHash: null,
+                sequenceFrom: golden.segment.sequenceFrom,
+                initialDocumentHash: golden.segment.initialDocumentHash,
+              },
+            ],
+          ]
+        : [],
+    );
+  });
+
+  it("answers the same refusal when the fault could not be kept, and reports that", async () => {
+    const row = { ...CONTEXT_ROW, headSegmentHash: "a".repeat(64) };
+    const failure = new Error("database");
+    const onUnrecorded = vi.fn();
+    const { run, payloads } = setup(row, V1_ZERO, undefined, {
+      recordRefusedTransition: async () => {
+        throw failure;
+      },
+      onUnrecorded,
+    });
+    expect(await run()).toEqual({ status: "chain_conflict", state: read(row) });
+    expect(onUnrecorded).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+  });
+
   // R-194: exercise the precedence of the guards against the same valid
   // second segment. The fixture's commit RPC simulates a concurrent save.
   describe("transitions for a new key", () => {

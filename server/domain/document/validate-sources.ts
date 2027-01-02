@@ -80,7 +80,7 @@ const ADDED_TYPE_FIELDS: Readonly<
   legislation: { complete: ["gazette"], optional: ["gazetteIssue", "celex", "eli"] },
   caseLaw: { complete: ["court", "caseNumber", "decisionDate"], optional: ["ecli"] },
   archival: { complete: [], optional: ["archive", "collection", "signature"] },
-  standard: { complete: [], optional: ["standardNumber", "publisher"] },
+  standard: { complete: ["standardNumber"], optional: ["publisher"] },
   patent: { complete: [], optional: ["patentNumber", "office"] },
   dataset: { complete: [], optional: ["repository", "version"] },
   software: { complete: [], optional: ["publisher", "version"] },
@@ -606,3 +606,11 @@ function validateAuthor(
     ? { kind: "organization", name: raw.name as string, acronym: raw.acronym as string }
     : { kind: "organization", name: raw.name as string };
 }
+
+/**
+ * The missing fields a source entry response lists. The designation of a standard (TEH-18) is not
+ * one of the values the published contract has, and adding it breaks existing clients, so it is
+ * left out here; the client sees it in `record` and export still marks the source incomplete.
+ */
+export const listedMissing = (record: Parameters<typeof missingSourceFields>[0]): string[] =>
+  missingSourceFields(record).filter((field) => field !== "standardNumber");

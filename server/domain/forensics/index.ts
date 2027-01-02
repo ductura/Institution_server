@@ -9,6 +9,7 @@ export * from "./evidence-receipt.ts";
 export * from "./evidence-replay-v2.ts";
 export * from "./evidence-segment-v2.ts";
 export * from "./evidence-timing-v1.ts";
+export * from "./evidence-transition.ts";
 export * from "./integrity.ts";
 export * from "./jcs.ts";
 export * from "./ledger.ts";

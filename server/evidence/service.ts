@@ -13,6 +13,7 @@ import type {
   EvidenceCommitHistory,
   EvidenceCommitter,
   EvidenceRevisionResolution,
+  RefusedTransitionRecorder,
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
@@ -33,6 +34,7 @@ import {
   isPlainObject,
   isReceiptClientTransactionId,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
+  refusedEvidenceTransition,
   REVISION_ZERO_JCS,
   REVISION_ZERO_V2_JCS,
   REVISION_ZERO_V3_JCS,
@@ -113,6 +115,10 @@ export type EvidenceCommitDependencies = {
   payloads: EvidencePayloadStore & EvidencePayloadLocator;
   /** Absent: the history checks of F4S-08 and F4S-09 are not made (unit tests of other steps). */
   history?: EvidenceCommitHistory;
+  /** R-194: keeps an impossible transition as a fault of the record; absent keeps none (unit tests). */
+  recordRefusedTransition?: RefusedTransitionRecorder;
+  /** R-194: told of a row of fault that could not be kept; the answer stays the refusal. */
+  onUnrecorded?: (error: unknown) => void;
   /**
    * F4S-08: the replayer of a text work's version (`http` hands over the
    * storage's own); null for a version without one, whose steps are not checked here.
@@ -448,16 +454,28 @@ async function prepareAndCommit(
   // A known key stores nothing, so its retry goes on to its receipt.
   if (!context.transactionKnown) {
     const { state } = context;
-    if (state.currentRevision !== baseRevision) return { status: "stale_base", state };
-    if (s.predecessorSegmentHash !== state.headSegmentHash) {
-      return { status: "chain_conflict", state };
-    }
-    if (s.sequenceFrom <= state.lastSequenceTo) return { status: "invalid" };
-    if (
-      s.sequenceFrom !== state.lastSequenceTo + 1 ||
-      s.initialDocumentHash !== state.documentHash
-    ) {
-      return { status: "not_continuous", state };
+    const transition = {
+      baseRevision,
+      predecessorSegmentHash: s.predecessorSegmentHash,
+      sequenceFrom: s.sequenceFrom,
+      initialDocumentHash: s.initialDocumentHash,
+    };
+    const row = refusedEvidenceTransition(state, transition);
+    if (row !== null) {
+      if (row.fault) {
+        // R-194: the refusal is the answer whether or not its row could be kept.
+        try {
+          await deps.recordRefusedTransition?.(token, {
+            documentId,
+            clientTransactionId,
+            ...transition,
+          });
+        } catch (error) {
+          deps.onUnrecorded?.(error);
+        }
+      }
+      if (row.verdict === "sequence_back") return { status: "invalid" };
+      return { status: row.verdict, state };
     }
     const history = deps.history;
     // F4S-09: keep_local over a conflict stands only on a revision after M
