@@ -8,11 +8,12 @@ import {
   A4_PAGE,
   buildExportModel,
   renderDocx,
+  renderOdt,
   renderWorkDocx,
   styledCitations,
   type ExportLabels,
 } from "../../downloads/index.ts";
-import { readDocxV4 } from "../../import/index.ts";
+import { prepareOdtImportV5, readDocxV4 } from "../../import/index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
@@ -58,15 +59,16 @@ function without(node: object): Record<string, unknown> {
   return rest;
 }
 
+function modelOf(nodes: unknown[]) {
+  const work = { schemaVersion: 5, sources: [], nodes };
+  return buildExportModel(work as unknown as Parameters<typeof buildExportModel>[0], LABELS, {
+    kind: "legacy",
+  });
+}
+
 /** The nodes of a new import of the exported work, without ids and the `imported` mark. */
 function imported(nodes: unknown[], lists = true, lines = false) {
-  const work = { schemaVersion: 5, sources: [], nodes };
-  const model = buildExportModel(
-    work as unknown as Parameters<typeof buildExportModel>[0],
-    LABELS,
-    { kind: "legacy" },
-  );
-  const bytes = renderDocx(model, COVER, A4_PAGE);
+  const bytes = renderDocx(modelOf(nodes), COVER, A4_PAGE);
   const result = readDocxV4(
     bytes,
     IMPORT_READ_LIMITS,
@@ -297,6 +299,22 @@ describe("export with comments, then import (ED-POB-58-SRV, ED-POB-36-SRV)", () 
         { reason: "resolved", count: 1 },
       ],
     });
+  });
+});
+
+it("ED-POB-101-SRV: an ODT round trip keeps consecutive and trailing breaks in one paragraph", () => {
+  const br = { type: "hardBreak" };
+  const nodes = [paragraph(1, [t("Prvi", "bold"), br, br, t("Treći"), br])];
+  const result = prepareOdtImportV5({
+    bytes: renderOdt(modelOf(nodes), COVER),
+    documentId: id(2),
+    fileName: "primjer.odt",
+    limits: IMPORT_READ_LIMITS,
+  });
+  if (!result.ok) throw new Error(result.code);
+  expect(result.preview.content.nodes.at(-1)).toMatchObject({
+    type: "paragraph",
+    children: [t("Prvi", "bold", "imported"), br, br, t("Treći", "imported"), br],
   });
 });
 
