@@ -39,6 +39,7 @@ import {
   createRoleExpiryRoutesFor,
   createRoleEndsRoutesFor,
   createStudyConfirmationRoutesFor,
+  createUnitStudyRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -386,6 +387,13 @@ const NF_A_MENTOR_PRIJENOS = [
   "mentorship.mentor-changes.list.get",
 ];
 // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+const UNIT_STUDIES = [
+  "institution.unit-studies.get",
+  "institution.unit-study.put",
+  "student.studies.get",
+  "student.study-mentorship-request.post",
+  "teacher.mentorship-request-units.get",
+];
 const ROLE_ENDS = [
   "institution.role-expiry.get",
   "institution.role-expiries.get",
@@ -750,6 +758,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createStudyConfirmationRoutesFor(databases.main, consoleLog)",
     ids: ["institution.study-status.get", "institution.study-status.post"],
     routes: () => createStudyConfirmationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // FAK-16-SRV: a student's studies at the faculties of one institution.
+    call: "...createUnitStudyRoutesFor(databases.main, consoleLog)",
+    ids: UNIT_STUDIES,
+    routes: () => createUnitStudyRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -2172,6 +2186,7 @@ describe("routes the entry point mounts itself", () => {
       ...ROLE_ENDS,
       "institution.study-status.get",
       "institution.study-status.post",
+      ...UNIT_STUDIES,
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",

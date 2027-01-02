@@ -933,6 +933,7 @@ export {
   adminCourseUnitsGet,
   CourseUnitInput,
   courseUnitRoutes,
+  UnitId,
 } from "./course-units.ts";
 export {
   adminAiRecordCheckPost,
@@ -1028,6 +1029,14 @@ export {
 } from "./role-ends.ts";
 // IDN-1-SRV: the institution confirms a student's study status.
 export { studyConfirmationRoutes, studyStatusGet, studyStatusPost } from "./study-confirmation.ts";
+export {
+  mentorshipRequestUnitsGet,
+  ownUnitStudiesGet,
+  unitMentorshipRequestPost,
+  unitStudiesGet,
+  unitStudyPut,
+  unitStudyRoutes,
+} from "./unit-studies.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,

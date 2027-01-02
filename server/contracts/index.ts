@@ -17,6 +17,7 @@ import {
   roleExpiryRoutes,
   roleEndsRoutes,
   studyConfirmationRoutes,
+  unitStudyRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -769,6 +770,15 @@ export {
 } from "./routes/index.ts";
 // IDN-1-SRV: for server/http/study-confirmation.
 export { studyStatusGet, studyStatusPost } from "./routes/index.ts";
+// FAK-16-SRV: for server/http/unit-studies.
+export {
+  mentorshipRequestUnitsGet,
+  ownUnitStudiesGet,
+  unitMentorshipRequestPost,
+  UnitId,
+  unitStudiesGet,
+  unitStudyPut,
+} from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -1466,6 +1476,7 @@ const ROUTE_GROUPS: readonly (RouteContract | readonly RouteContract[])[] = [
   roleExpiryRoutes,
   roleEndsRoutes,
   studyConfirmationRoutes,
+  unitStudyRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,

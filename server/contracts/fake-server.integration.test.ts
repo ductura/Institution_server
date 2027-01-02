@@ -378,6 +378,7 @@ describe("fake server over HTTP", () => {
     // OC-50: teacher.work-rubric-passages-for-version.put five.
     // STE-UPI-1-SRV: teacher.questionnaire-results.post and .delete five each.
     // IDN-1-SRV: institution.study-status.post five.
+    // FAK-16-SRV: institution.unit-study.put and student.study-mentorship-request.post five each.
     // ED-POB-26-SRV: student.work-source-records.put and .import.post five each.
     // ED-FAK-04-SRV: student.work-source-entries.put and .import.post five each.
     // OC-55: work.interview-question-close.post two (the two wrong lengths); OC-54: work.interview-question-criterion.put two.
@@ -404,7 +405,7 @@ describe("fake server over HTTP", () => {
     // TEH-135: public.drawing-verification.post four framing vectors.
     // ED-POB-10.a: work.editing-place.put five.
     // R-205: work.paragraph-restores.post five.
-    expect(VECTORS.length - overHttp.length).toBe(2347);
+    expect(VECTORS.length - overHttp.length).toBe(2357);
     expect(
       VECTORS.filter(
         (v) =>

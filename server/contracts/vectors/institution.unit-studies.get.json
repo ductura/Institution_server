@@ -1,0 +1,209 @@
+{
+  "route": "institution.unit-studies.get",
+  "vectors": [
+    {
+      "name": "two-studies",
+      "kind": "success",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "studies": [
+            {
+              "unitId": "primjer-ekonomski",
+              "unitName": "Primjer: ekonomski fakultet",
+              "studyLevel": "undergraduate",
+              "yearOfStudy": 3,
+              "programYears": 3,
+              "recordedAt": "2026-12-28T09:00:00.000Z"
+            },
+            {
+              "unitId": "primjer-filozofski",
+              "unitName": "Primjer: filozofski fakultet",
+              "studyLevel": "graduate",
+              "yearOfStudy": 1,
+              "programYears": 2,
+              "recordedAt": "2026-12-28T09:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "none-recorded",
+      "kind": "success",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "studies": []
+        }
+      }
+    },
+    {
+      "name": "no-session",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000d1a10020"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000d1a10021"
+        }
+      }
+    },
+    {
+      "name": "teacher-is-not-an-administrator",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000d1a10022"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000d1a10023"
+        }
+      }
+    },
+    {
+      "name": "invalid-path-id",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "userId": "nije-uuid"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000d1a10024"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "userId": "00000000-0000-4000-8000-0000000000b2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000d1a10025"
+        }
+      }
+    }
+  ]
+}

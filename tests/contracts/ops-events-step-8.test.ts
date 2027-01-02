@@ -49,6 +49,7 @@ import {
   createRoleExpiryRoutesFor,
   createRoleEndsRoutesFor,
   createStudyConfirmationRoutesFor,
+  createUnitStudyRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
@@ -834,6 +835,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createRoleExpiryRoutesFor", () => createRoleExpiryRoutesFor(STAND_IN)],
   ["createRoleEndsRoutesFor", () => createRoleEndsRoutesFor(STAND_IN)],
   ["createStudyConfirmationRoutesFor", () => createStudyConfirmationRoutesFor(STAND_IN)],
+  ["createUnitStudyRoutesFor", () => createUnitStudyRoutesFor(STAND_IN)],
   ["createMentorSubstitutionRoutesFor", () => createMentorSubstitutionRoutesFor(STAND_IN)],
   ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
   [

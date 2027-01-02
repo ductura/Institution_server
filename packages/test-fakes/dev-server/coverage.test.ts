@@ -1160,6 +1160,20 @@ const REQUEST_MENTORSHIP: Step = {
   headers: ORIGIN,
   body: { teacherId: IDS.teacher, workType: "master_thesis" },
 };
+/** FAK-16-SRV: a study at a unit, and the request for a mentor there. */
+const RECORD_UNIT_STUDY: Step = {
+  path: `/api/v1/institution/admin/people/${IDS.student}/unit-studies/primjer-ekonomski`,
+  as: "administrator",
+  method: "PUT",
+  headers: ORIGIN,
+  body: { study: { studyLevel: "graduate", yearOfStudy: 1, programYears: 2 } },
+};
+const REQUEST_UNIT_MENTORSHIP: Step = {
+  path: "/api/v1/student/studies/primjer-ekonomski/mentorship-requests",
+  as: "student",
+  headers: ORIGIN,
+  body: { teacherId: IDS.teacher, workType: "master_thesis" },
+};
 const MENTORSHIP_REQUEST = `${MENTORSHIP_REQUESTS}/b1400000-0000-4000-8000-000000000001`;
 
 /** SRV-ED-KOM-VISE-MJESTA: an invented text anchor. */
@@ -2559,6 +2573,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: { studyLevel: "undergraduate", yearOfStudy: 3, programYears: 3 },
     },
+  },
+  // FAK-16-SRV: the administrator records a study at a unit, the student asks for a mentor there,
+  // and the teacher sees at which unit the request is.
+  "institution.unit-studies.get": {
+    before: [RECORD_UNIT_STUDY],
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.student}/unit-studies`,
+      as: "administrator",
+    },
+  },
+  "institution.unit-study.put": { request: RECORD_UNIT_STUDY },
+  "student.studies.get": {
+    before: [RECORD_UNIT_STUDY, REQUEST_UNIT_MENTORSHIP],
+    request: { path: "/api/v1/student/studies", as: "student" },
+  },
+  "student.study-mentorship-request.post": {
+    before: [RECORD_UNIT_STUDY],
+    request: REQUEST_UNIT_MENTORSHIP,
+  },
+  "teacher.mentorship-request-units.get": {
+    before: [RECORD_UNIT_STUDY, REQUEST_UNIT_MENTORSHIP],
+    request: { path: "/api/v1/teacher/mentorship-request-units", as: "nastavnik" },
   },
   // PRISTUP-ROK-SRV: the administrator gives the second teacher's role an end date.
   "institution.role-expiry.post": {

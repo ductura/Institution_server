@@ -2568,6 +2568,32 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "institution.unit-studies.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['userId'] === 'string') &&
+      value['userId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.unit-study.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['userId'] === 'string') &&
+      value['userId'].length >= 1 &&
+      (typeof value['unitId'] === 'string') &&
+      value['unitId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "institution.unit-study.put:body": (function check(value: Record<string, unknown>): boolean {
+      const nestedStudy = (typeof value === 'object' && value !== null ? value['study'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['study'] === 'object' && value['study'] !== null && !Array.isArray(value['study'])) && (((nestedStudy['studyLevel'] === 'undergraduate')) || ((nestedStudy['studyLevel'] === 'graduate')) || ((nestedStudy['studyLevel'] === 'integrated'))) && (typeof nestedStudy['yearOfStudy'] === 'number' && Number.isInteger(nestedStudy['yearOfStudy'])) && nestedStudy['yearOfStudy'] <= 8 && nestedStudy['yearOfStudy'] >= 1 && (typeof nestedStudy['programYears'] === 'number' && Number.isInteger(nestedStudy['programYears'])) && nestedStudy['programYears'] <= 8 && nestedStudy['programYears'] >= 1 && Object.getOwnPropertyNames(value['study']).length === 3) || ((value['study'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "institution.usage-metrics.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6219,6 +6245,26 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['scope'] === 'string') &&
       local0.test(value['scope']) &&
       Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "student.study-mentorship-request.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['unitId'] === 'string') &&
+      value['unitId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.study-mentorship-request.post:body": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['teacherId'] === 'string') &&
+      local0.test(value['teacherId']) &&
+      (((value['workType'] === 'bachelor_thesis')) || ((value['workType'] === 'master_thesis')) || ((value['workType'] === 'specialist_thesis')) || ((value['workType'] === 'doctoral_thesis'))) &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }
   })(),

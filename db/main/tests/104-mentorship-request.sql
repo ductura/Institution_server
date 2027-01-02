@@ -70,9 +70,10 @@ SELECT is(
 SELECT is(
   (SELECT string_agg(pg_get_expr(i.indpred, i.indrelid), ' | ' ORDER BY c.relname) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
     WHERE i.indrelid = 'institution.mentorship_request'::regclass AND i.indpred IS NOT NULL),
-  '((withdrawn_at IS NULL) AND (approved_at IS NULL) AND (declined_at IS NULL))'
+  '((withdrawn_at IS NULL) AND (approved_at IS NULL) AND (declined_at IS NULL) AND (unit_id IS NULL))'
+  ' | ((withdrawn_at IS NULL) AND (approved_at IS NULL) AND (declined_at IS NULL) AND (unit_id IS NOT NULL))'
   ' | ((withdrawn_at IS NULL) AND (approved_at IS NULL) AND (declined_at IS NULL))',
-  'SRV-28: a declined request is not open in either partial index');
+  'SRV-28: a declined request is not open in any partial index');
 SELECT col_is_unique('audit', 'mentorship_event', ARRAY['request_id', 'kind'], 'one event per request and kind');
 SELECT fk_ok('audit', 'mentorship_event', ARRAY['request_id', 'institution_id', 'student_id', 'teacher_id'],
              'institution', 'mentorship_request', ARRAY['id', 'institution_id', 'student_id', 'teacher_id'],

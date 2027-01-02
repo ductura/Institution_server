@@ -286,6 +286,7 @@ import {
   createRoleExpiryRoutesFor,
   createRoleEndsRoutesFor,
   createStudyConfirmationRoutesFor,
+  createUnitStudyRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -834,6 +835,7 @@ async function main(): Promise<void> {
       ...createRoleEndsRoutesFor(databases.main, consoleLog),
       // IDN-1-SRV: the institution confirms a student's study status.
       ...createStudyConfirmationRoutesFor(databases.main, consoleLog),
+      ...createUnitStudyRoutesFor(databases.main, consoleLog),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).

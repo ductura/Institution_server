@@ -25,6 +25,26 @@ Ostale studentske rute mentorstva (vlastiti zahtjevi, povlačenje, mentorstva) o
 
 Bez retka nitko nema pravo. Dok ni AAI ni ISVU ne daju podatak, redak može potvrditi administrator ustanove (IDN-1-SRV, niže); bez ijednog izvora zahtjev za mentorstvo je zatvoren.
 
+## Student dvaju fakulteta iste ustanove (FAK-16-SRV, API 1.675.0)
+
+Odluke O1 i O2 iz `docs/plan/FAKULTET-AUTOMATSKI.md` (ductura/.github): student s jednim AAI računom sveučilišta može studirati na dva fakulteta i na svakom imati najviše jedno otvoreno mentorstvo. Administrator bilježi studij po fakultetu, student na zahtjevu kaže na kojem je studiju, a mentor potvrđuje.
+
+| Ruta                                    | Što radi                                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `institution.unit-studies.get`          | administrator čita zabilježene studije studenta; čitanje se bilježi kao `log_read`                                                                |
+| `institution.unit-study.put`            | administrator bilježi studij na fakultetu ili ga završava (`study: null`); sebi nitko (403)                                                       |
+| `student.studies.get`                   | studentovi vlastiti studiji, pravo na zahtjev po studiju te otvoreni zahtjev i mentorstvo                                                         |
+| `student.study-mentorship-request.post` | zahtjev za mentorstvo na jednom studiju; fakultet na kojem student ne studira, studij bez prava na zahtjev i nedostupan nastavnik daju isti `404` |
+| `teacher.mentorship-request-units.get`  | fakultet svakog otvorenog zahtjeva upućenog nastavniku                                                                                            |
+
+- Ako student ima zabilježen studij, pravo na zahtjev računa se po tom studiju, istim pravilom kao gore. Bez zabilježenog studija sve ostaje kako je bilo.
+- Na istom fakultetu vrijedi jedan otvoren zahtjev i jedno otvoreno mentorstvo, bez obzira na vrstu rada (`409`).
+- Dosadašnji `mentorship.requests.post` uzima jedini studij; kad ih je više, odgovor je `409` jer student mora reći na kojem je. Isto vrijedi kad nastavnik sam otvara mentorstvo.
+- Pristup se ne mijenja: mentor vidi rad svojeg mentorstva, pa mentor na jednom fakultetu ne dobiva ništa o studiju na drugom.
+- Pravila rada i rok čuvanja slijede fakultet mentorstva.
+
+Poznate granice: ranija mentorstva bez fakulteta slijede staro pravilo (jedno po vrsti rada) i zauzimaju tu vrstu rada i na pojedinom fakultetu; dva odvojena AAI računa ostaju dva računa; završetak studija ne zatvara njegovo mentorstvo.
+
 ## Izvori (adapteri)
 
 - **AAI@EduHr:** `server/external/srce-auth/study-status.ts` čita tri atributa (`hrEduPersonStudentCategory`, `hrEduPersonStudyYear`, `hrEduPersonStudyDuration`), samo uz pripadnost studenta. AAI@EduHr svaki atribut otpušta samo uz istoimeni scope, pa ih autorizacijski zahtjev stvarnog pružatelja traži sva tri (`SCOPES["aai-eduhr"]` u `oidc.ts`); pružatelj koji scope ne poznaje zanemaruje ga i prijava prolazi bez statusa studija. Razina dolazi iz `hrEduPersonStudentCategory`, čije su vrijednosti zatvoreni šifrarnik registra shema hrEdu (pročitan 12. 12. 2026., www.aaiedu.hr/sheme), oblika „<vrsta studenta>:<vrsta studija>”: za redovite i izvanredne studente preddiplomski sveučilišni i preddiplomski stručni studij daju `undergraduate`, diplomski sveučilišni i specijalistički diplomski stručni `graduate`, integrirani studij `integrated`; doktorski, specijalistički poslijediplomski i pred-bolonjski studij, mirovanje statusa i učenici ne daju razinu. Vrijednost se uspoređuje doslovno (velika i mala slova, razmaci), osim dijakritika: ključevi su u kodu bez njih jer `local/no-hardcoded-text` ne dopušta ne-ASCII slova u kodu poslužitelja, pa se vrijednost uspoređuje nakon NFD rastava i uklanjanja kombinirajućih znakova. Registar nema atribut godine studija ni trajanja programa: `hrEduPersonStudyYear` i `hrEduPersonStudyDuration` su NEPROVJERENO, ulaz pod kojim ih ustanova može otpustiti; inače dolaze iz ISVU-a. Nakon otvaranja sesije login zove `identity.record_login_study_status` (samo `ductus_auth`, sesija po sažetku tokena). Bez atributa briše se samo redak izvora `aai`; redak `isvu` ostaje.

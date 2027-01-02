@@ -390,6 +390,8 @@ export type MentorshipRequest = {
   readonly studentId: string;
   readonly teacherId: string;
   readonly workType: Mentorship["workType"];
+  /** FAK-16-SRV: the faculty of the study the request is for; absent when it names none. */
+  readonly unitId?: string;
   state: "requested" | "approved" | "declined" | "withdrawn";
   mentorshipId: string | null;
   /** SRV-1414: when it was made and when it ended, for the student's list. */

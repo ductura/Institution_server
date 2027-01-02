@@ -1048,6 +1048,10 @@ SELECT bag_eq(
     'work_rules_choice_of(p_assignment_id uuid) definer app',
     'rules_student_of(p_assignment_id uuid, p_user_id uuid)',
     'work_rules_of(p_assignment_id uuid, p_principal_id uuid)',
+    -- FAK-16-SRV: a mentorship at one of a student's faculties (605-unit-studies.sql).
+    'only_study_unit(p_student_id uuid)',
+    'check_mentorship_free(p_student_id uuid, p_work_type text, p_unit_id text, p_requests boolean)',
+    'write_mentorship_request(p_teacher_id uuid, p_work_type text, p_unit_id text)',
     'save_work_rules_choice(p_assignment_id uuid, p_mode text, p_profile_id text) definer app',
     -- SRV-RAD-PROFIL-MIGRACIJA: the data and profile of a student's work (385-work-profile.sql).
     'work_profile_row(p_assignment_id uuid, p_student_id uuid)',
@@ -7002,6 +7006,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- IDN-1-SRV: the institution's confirmation of a study status is covered by 518-study-confirmation.
   ('app.confirm_study_status(uuid,text,integer,integer)'),
   ('app.institution_study_status(uuid)'),
+  -- FAK-16-SRV: the studies by faculty are covered by 605-unit-studies.
+  ('app.set_student_unit_study(uuid,text,text,integer,integer)'), ('app.institution_unit_studies(uuid)'),
+  ('app.my_unit_studies()'), ('app.request_unit_mentorship(text,uuid,text)'), ('app.teacher_request_units()'),
   -- NF-A-MENTOR-ZAMJENA-SRV: every actor and case is in 357-mentor-substitution.sql.
   ('app.propose_mentor_substitute(uuid,uuid,timestamp with time zone,timestamp with time zone)'),
   ('app.decide_mentor_substitution(uuid,boolean)'), ('app.end_mentor_substitution(uuid)'),

@@ -114,6 +114,8 @@ export {
   type StudyConfirmationStore,
   type StudyValues,
 } from "./study-confirmation/index.ts";
+// FAK-16-SRV: a student's studies at the faculties of one institution.
+export { createUnitStudyStore, type UnitStudyStore } from "./unit-studies/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,

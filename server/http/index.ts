@@ -170,6 +170,7 @@ export {
   createStudyConfirmationRoutes,
   createStudyConfirmationRoutesFor,
 } from "./study-confirmation/index.ts";
+export { createUnitStudyRoutes, createUnitStudyRoutesFor } from "./unit-studies/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,

@@ -3702,6 +3702,27 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "ductura/.github#297 (IDN-1-SRV)",
   },
+  // FAK-16-SRV: a student's studies at the faculties of one institution; no Ductus route.
+  "app/api/institution/admin/people/[userId]/unit-studies/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (FAK-16-SRV)",
+  },
+  "app/api/institution/admin/people/[userId]/unit-studies/[unitId]/route.ts": {
+    methods: ["PUT"],
+    source: "ductura/Institution_server (FAK-16-SRV)",
+  },
+  "app/api/student/studies/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (FAK-16-SRV)",
+  },
+  "app/api/student/studies/[unitId]/mentorship-requests/route.ts": {
+    methods: ["POST"],
+    source: "ductura/Institution_server (FAK-16-SRV)",
+  },
+  "app/api/teacher/mentorship-request-units/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (FAK-16-SRV)",
+  },
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {
     methods: ["GET", "POST"],

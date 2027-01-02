@@ -1,0 +1,124 @@
+{
+  "route": "student.studies.get",
+  "vectors": [
+    {
+      "name": "two-studies",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "studies": [
+            {
+              "unitId": "primjer-ekonomski",
+              "unitName": "Primjer: ekonomski fakultet",
+              "studyLevel": "undergraduate",
+              "yearOfStudy": 3,
+              "programYears": 3,
+              "mentorshipEligible": true,
+              "openRequestId": null,
+              "mentorshipId": "7a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d"
+            },
+            {
+              "unitId": "primjer-filozofski",
+              "unitName": "Primjer: filozofski fakultet",
+              "studyLevel": "graduate",
+              "yearOfStudy": 1,
+              "programYears": 2,
+              "mentorshipEligible": true,
+              "openRequestId": "6f0a1b2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+              "mentorshipId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "none-recorded",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "studies": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000000003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000000004"
+        }
+      }
+    }
+  ]
+}

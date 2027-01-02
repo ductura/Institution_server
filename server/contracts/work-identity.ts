@@ -247,6 +247,8 @@ export const WORK_IDENTITY = {
     "institution.student-data-exports-approve.post",
     "institution.study-status.get",
     "institution.study-status.post",
+    "institution.unit-studies.get",
+    "institution.unit-study.put",
     "institution.teacher-import.get",
     "institution.teacher-imports.post",
     "institution.teacher-roles.get",
