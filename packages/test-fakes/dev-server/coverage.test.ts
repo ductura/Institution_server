@@ -1194,6 +1194,44 @@ const APPOINT = (action: string): Step => ({
   headers: ORIGIN,
   body: {},
 });
+/** OC-225, OC-226 and OC-309: a rubric with its language said, and one text of it in English. */
+const translated = (title: string) => [
+  {
+    id: "tema",
+    title,
+    levels: ["1", "2", "3"].map((label) => ({ label, descriptor: "" })),
+  },
+];
+const SAY_RUBRIC_LANGUAGE: Step = {
+  method: "PUT",
+  path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/language`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { language: "hr" },
+};
+const SAVE_ENGLISH_RUBRIC: Step = {
+  method: "PUT",
+  path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/variants`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    language: "en",
+    plain: false,
+    rubricVersion: 1,
+    expectedRevision: 0,
+    criteria: translated("Invented topic"),
+  },
+};
+const RUBRIC_TO_TRANSLATE: readonly Step[] = [
+  {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric`,
+    as: "nastavnik",
+    headers: ORIGIN,
+    body: { expectedVersion: 0, criteria: translated("Izmišljena tema") },
+  },
+  SAY_RUBRIC_LANGUAGE,
+];
 const sheetExport = (path: string): Scenario => ({
   before: [commit("izmisljena-transakcija-1", 0)],
   prepare: (state) => {
@@ -4094,6 +4132,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         ],
       },
     },
+  },
+  "teacher.assignment-rubric-variants.get": {
+    request: {
+      method: "GET",
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/variants`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-rubric-language.put": { request: SAY_RUBRIC_LANGUAGE },
+  "teacher.assignment-rubric-variant.put": {
+    before: RUBRIC_TO_TRANSLATE,
+    request: SAVE_ENGLISH_RUBRIC,
+  },
+  "teacher.assignment-rubric-variant-confirmation.post": {
+    before: [...RUBRIC_TO_TRANSLATE, SAVE_ENGLISH_RUBRIC],
+    request: {
+      method: "POST",
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/variants/confirmation`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { language: "en", plain: false, revision: 1 },
+    },
+  },
+  "student.assignment-rubric-variants.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/variants`, as: "student" },
   },
   "teacher.assignment-similarity.get": {
     request: {

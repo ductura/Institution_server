@@ -138,6 +138,7 @@ import {
   teacherSubmissionVersionRoutes,
   teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
+  rubricVariantRoutes,
   writingPaceRoutes,
   studentTaskPlanRoutes,
   assignmentMilestonesRoutes,
@@ -1047,6 +1048,7 @@ export {
   assignmentRubricRoutes,
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
+  rubricVariantRoutes,
 } from "./routes/index.ts";
 export {
   studentAssignmentPlanGet,
@@ -1391,6 +1393,7 @@ const ROUTE_GROUPS: readonly (RouteContract | readonly RouteContract[])[] = [
   workDefenceRoutes,
   studioMentoringRoutes,
   assignmentRubricRoutes,
+  rubricVariantRoutes,
   writingPaceRoutes,
   studentTaskPlanRoutes,
   assignmentMilestonesRoutes,
