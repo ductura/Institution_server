@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.671.0",
+    "version": "1.672.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -61648,6 +61648,8 @@
                                 { "const": "chicago", "type": "string" },
                                 { "const": "ieee", "type": "string" },
                                 { "const": "vancouver", "type": "string" },
+                                { "const": "harvard", "type": "string" },
+                                { "const": "iso690", "type": "string" },
                                 { "const": "fusnote", "type": "string" },
                                 { "type": "null" }
                               ]
@@ -61702,6 +61704,8 @@
                               { "const": "chicago", "type": "string" },
                               { "const": "ieee", "type": "string" },
                               { "const": "vancouver", "type": "string" },
+                              { "const": "harvard", "type": "string" },
+                              { "const": "iso690", "type": "string" },
                               { "const": "fusnote", "type": "string" },
                               { "type": "null" }
                             ]
@@ -61890,6 +61894,8 @@
                       { "const": "chicago", "type": "string" },
                       { "const": "ieee", "type": "string" },
                       { "const": "vancouver", "type": "string" },
+                      { "const": "harvard", "type": "string" },
+                      { "const": "iso690", "type": "string" },
                       { "const": "fusnote", "type": "string" },
                       { "type": "null" }
                     ]
@@ -61953,6 +61959,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" },
                         { "type": "null" }
                       ]
@@ -113760,6 +113768,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" }
                       ]
                     },
@@ -113992,6 +114002,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" }
                       ]
                     },
@@ -116446,6 +116458,8 @@
                               { "const": "chicago", "type": "string" },
                               { "const": "ieee", "type": "string" },
                               { "const": "vancouver", "type": "string" },
+                              { "const": "harvard", "type": "string" },
+                              { "const": "iso690", "type": "string" },
                               { "const": "fusnote", "type": "string" }
                             ]
                           },
@@ -116844,6 +116858,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" }
                       ]
                     }
@@ -147535,6 +147551,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" }
                       ]
                     }
@@ -235024,6 +235042,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" }
                       ]
                     },
@@ -235185,6 +235205,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" }
                       ]
                     }
@@ -244184,6 +244206,8 @@
                               { "const": "chicago", "type": "string" },
                               { "const": "ieee", "type": "string" },
                               { "const": "vancouver", "type": "string" },
+                              { "const": "harvard", "type": "string" },
+                              { "const": "iso690", "type": "string" },
                               { "const": "fusnote", "type": "string" }
                             ]
                           },
@@ -253007,6 +253031,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" },
                         { "type": "null" }
                       ]
@@ -253159,6 +253185,8 @@
                       { "const": "chicago", "type": "string" },
                       { "const": "ieee", "type": "string" },
                       { "const": "vancouver", "type": "string" },
+                      { "const": "harvard", "type": "string" },
+                      { "const": "iso690", "type": "string" },
                       { "const": "fusnote", "type": "string" },
                       { "type": "null" }
                     ]
@@ -253192,6 +253220,8 @@
                         { "const": "chicago", "type": "string" },
                         { "const": "ieee", "type": "string" },
                         { "const": "vancouver", "type": "string" },
+                        { "const": "harvard", "type": "string" },
+                        { "const": "iso690", "type": "string" },
                         { "const": "fusnote", "type": "string" },
                         { "type": "null" }
                       ]

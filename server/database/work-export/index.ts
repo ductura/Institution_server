@@ -11,6 +11,11 @@ export {
   type WorkCommentsReader,
 } from "./comments.ts";
 export {
+  createWorkFileNameReader,
+  type WorkFileNameFacts,
+  type WorkFileNameReader,
+} from "./name.ts";
+export {
   createWorkExportFormatReader,
   printedStyleOf,
   readFollowed,

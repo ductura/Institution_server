@@ -16,7 +16,16 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 // The closed list of the catalogue key citation.style; kept equal to
 // server/domain/settings/catalogue.ts by the test in server/database/settings/text-check-config.test.ts.
-export const CITATION_STYLES = ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"] as const;
+export const CITATION_STYLES = [
+  "fpzg",
+  "apa",
+  "chicago",
+  "ieee",
+  "vancouver",
+  "harvard",
+  "iso690",
+  "fusnote",
+] as const;
 
 /** The version of our own printing a work is shown under (DAN-1684). */
 export const PrintVersion = Type.Optional(

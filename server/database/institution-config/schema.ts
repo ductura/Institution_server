@@ -24,7 +24,16 @@ export const FACULTY_SLUG_PATTERN = /^[a-z0-9-]{2,32}$/u;
  * The style IDs of the settings catalogue (`citation.style`, D-83), which stays
  * the source: `loader.test.ts` fails when the lists differ.
  */
-export const CITATION_STYLES = ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"] as const;
+export const CITATION_STYLES = [
+  "fpzg",
+  "apa",
+  "chicago",
+  "ieee",
+  "vancouver",
+  "harvard",
+  "iso690",
+  "fusnote",
+] as const;
 /** `institution.is_work_language`. */
 export const WORK_LANGUAGES = ["hr", "en"] as const;
 /** The bound of `app.institution_config.rules` and of a rules file. */

@@ -1,0 +1,57 @@
+{
+  "faculty": "harvard",
+  "style": "author-date",
+  "version": "2027-01-02.1",
+  "provenance": {
+    "decision": "ED-FAK-02: pravila su sažeta vlastitim riječima, bez prepisivanja tuđeg teksta; hrvatske oznake su naše (izvedene)",
+    "sourceWork": "Harvard (autor-godina) nema jednog izdavača; oblik slijedi raširenu praksu, usporedivu s priručnikom Cite Them Right",
+    "sourceUrl": "https://www.citethemrightonline.com/",
+    "createdAt": "2027-01-02",
+    "verifiedWith": "nije potvrđeno s nositeljem stila ni s fakultetom; stavke status=derived čekaju potvrdu",
+    "limits": "Harvard ima mnogo inačica; ustanova može propisati drukčiju interpunkciju"
+  },
+  "inText": {
+    "open": "(",
+    "close": ")",
+    "authorYearSeparator": ", ",
+    "pageSeparator": ", str. ",
+    "twoAuthorsJoiner": " i ",
+    "maxNamedAuthors": 2,
+    "manyAuthorsSuffix": " i sur."
+  },
+  "bibliography": {
+    "authorJoiner": " i ",
+    "editorLabel": "ur.",
+    "inLabel": "U:",
+    "accessedLabel": "pristupljeno",
+    "hangingIndentCm": 1.25,
+    "periodAfterYear": false
+  },
+  "rangeDash": "–",
+  "rules": [
+    {
+      "id": "in-text",
+      "status": "derived",
+      "rule": "Autor i godina odvojeni zarezom, stranica s oznakom „str.“",
+      "examples": [
+        "(Novak, 2007, str. 9)"
+      ],
+      "source": "Harvard (sažeto)"
+    },
+    {
+      "id": "book",
+      "status": "derived",
+      "rule": "Prezime, I. (godina) Naslov. Mjesto: Nakladnik.",
+      "examples": [
+        "Marić, A. (2003) Atlas oglednih općina. Zagreb: Ogledna naklada."
+      ],
+      "source": "Harvard (sažeto)"
+    },
+    {
+      "id": "same-year",
+      "status": "derived",
+      "rule": "Isti autori iste godine: 2013a, 2013b",
+      "source": "Harvard (sažeto)"
+    }
+  ]
+}

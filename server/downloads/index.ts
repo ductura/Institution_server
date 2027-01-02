@@ -158,3 +158,4 @@ export {
   type StudentDataExportWorkerPass,
   type StudentDataExportWorkerStorage,
 } from "./student-data-export/index.ts";
+export { attachmentOf, exportFileName, type FileNameFacts } from "./export/index.ts";
