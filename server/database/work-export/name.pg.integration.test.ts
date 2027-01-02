@@ -8,6 +8,7 @@ import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../index.ts";
+import { shownWorkIds } from "../work-ref/index.ts";
 import { createWorkFileNameReader } from "./name.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
@@ -51,6 +52,17 @@ it("reads author, year and kind for the student of the work alone", async () => 
     expect(await read(await tokenOf("vesna"), "doc-a")).toBeNull();
     expect(await read(await tokenOf("dora"), "doc-a")).toBeNull();
     expect(await read(await tokenOf("ana"), "doc-unknown")).toBeNull();
+
+    const teacher = await tokenOf("vesna");
+    const assignment = (await db.query<{ id: string }>("SELECT pg_temp.id('z1') AS id")).rows[0]!
+      .id;
+    await withActor(teacher, (tx) =>
+      tx.query("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [assignment]),
+    );
+    const label = (await withActor(teacher, (tx) => shownWorkIds(tx, ["doc-a"]))).get("doc-a");
+    expect(label).toBeDefined();
+    expect(label).not.toBe("doc-a");
+    expect(await read(teacher, label!)).toBeNull();
   } finally {
     await db.close();
   }

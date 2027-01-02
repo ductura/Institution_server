@@ -37,13 +37,22 @@ function cut(text: string, bytes: number): string {
 
 /** The name with its extension; a part that has no letter or digit is left out. */
 export function exportFileName(facts: FileNameFacts, extension: string): string {
-  const head = [wordsOf(facts.author ?? ""), String(facts.year), wordsOf(facts.workType)]
-    .filter(Boolean)
-    .join("_");
-  const room = NAME_BYTES - byteLength(head) - extension.length - 2;
-  const title = cut(wordsOf(facts.title), Math.max(0, room));
-  const base = title ? `${head}_${title}` : cut(head, NAME_BYTES - extension.length - 1);
-  return `${base}.${extension}`;
+  const author = wordsOf(facts.author ?? "");
+  const title = wordsOf(facts.title);
+  const year = String(facts.year);
+  const workType = wordsOf(facts.workType);
+  // Reserve the longest suffix for either download so the stems agree.
+  const stemBytes = NAME_BYTES - Math.max(byteLength(".docx"), byteLength(`.${extension}`));
+  const separators = [author, workType, title].filter(Boolean).length;
+  const room = stemBytes - byteLength(year) - separators;
+  // Even an unexpectedly long locale label must leave one UTF-8 code point
+  // for each nonempty free-text part. Short parts give the other their space.
+  const kind = cut(workType, room - 4 * [author, title].filter(Boolean).length);
+  const shared = room - byteLength(kind);
+  const titleReserve = Math.min(byteLength(title), Math.floor(shared / 2));
+  const by = cut(author, shared - titleReserve);
+  const subject = cut(title, shared - byteLength(by));
+  return `${[by, year, kind, subject].filter(Boolean).join("_")}.${extension}`;
 }
 
 /** "č" as "c" and "đ" as "d"; a letter of another script becomes "-". */
