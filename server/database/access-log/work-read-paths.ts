@@ -77,7 +77,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
   {
     fn: "collaboration.read_live_state",
     returns: "content",
-    surfaces: ["submitted_text"],
+    surfaces: ["live_view", "submitted_text"],
     proof: "db/main/tests/122-access-log-reader-roles.sql",
     callers: [
       "server/collaboration/live-route.ts",

@@ -245,6 +245,36 @@ AS $$
    ORDER BY c.revision DESC
    LIMIT 1
 $$;
+-- Rules and rules-state must follow the same submitted checkpoint a teacher can export.
+CREATE OR REPLACE FUNCTION app.submission_rules_of(
+  p_institution_id uuid, p_assignment_id uuid, p_principal_id uuid, p_document_id text, p_revision bigint
+) RETURNS TABLE (submission_id uuid, rules_source text, lekta_release text, profile_id text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  WITH reader AS MATERIALIZED (
+    SELECT app.work_teacher_review_limit(p_document_id) IS NOT NULL AS teacher
+  ), reviewed AS (
+    SELECT allowed.submission_id
+      FROM reader
+      CROSS JOIN LATERAL app.work_export_rows(p_document_id, p_revision) exported
+      CROSS JOIN LATERAL app.work_reviewed_submission(p_document_id, exported.revision) allowed
+     WHERE reader.teacher
+  )
+  SELECT s.id, r.rules_source, r.lekta_release, r.rules_profile_id
+    FROM evidence.submission s
+    JOIN evidence.submission_request r
+      ON r.id = s.submission_request_id AND r.institution_id = s.institution_id
+   CROSS JOIN LATERAL (
+     SELECT coalesce(r.document_id = p_document_id AND s.revision = p_revision, false) AS asked) v
+   CROSS JOIN reader
+   WHERE s.institution_id = p_institution_id
+     AND s.assignment_id = p_assignment_id
+     AND s.principal_id = p_principal_id
+     AND CASE WHEN reader.teacher THEN s.id = (SELECT reviewed.submission_id FROM reviewed)
+              ELSE v.asked OR NOT evidence.submission_withdrawn(s.id) END
+   ORDER BY v.asked DESC, s.requested_at DESC, s.id DESC
+   LIMIT 1
+$$;
 SET LOCAL ROLE ductus_identity;
 CREATE OR REPLACE FUNCTION app.read_process_summary_source(p_document_id text)
  RETURNS TABLE(outcome text, institution_id uuid, evidence_package_id text, segment_hashes text[])
@@ -803,6 +833,26 @@ BEGIN
   END IF;
 END
 $$;
+SET LOCAL ROLE ductus_evidence;
+CREATE OR REPLACE FUNCTION app.submission_rules_of(
+  p_institution_id uuid, p_assignment_id uuid, p_principal_id uuid, p_document_id text, p_revision bigint
+) RETURNS TABLE (submission_id uuid, rules_source text, lekta_release text, profile_id text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT s.id, r.rules_source, r.lekta_release, r.rules_profile_id
+    FROM evidence.submission s
+    JOIN evidence.submission_request r
+      ON r.id = s.submission_request_id AND r.institution_id = s.institution_id
+   CROSS JOIN LATERAL (
+     SELECT coalesce(r.document_id = p_document_id AND s.revision = p_revision, false) AS asked) v
+   WHERE s.institution_id = p_institution_id
+     AND s.assignment_id = p_assignment_id
+     AND s.principal_id = p_principal_id
+     AND (v.asked OR NOT evidence.submission_withdrawn(s.id))
+   ORDER BY v.asked DESC, s.requested_at DESC, s.id DESC
+   LIMIT 1
+$$;
+SET LOCAL ROLE ductus_identity;
 DROP FUNCTION collaboration.read_teacher_live_state(text,text);
 DROP FUNCTION app.work_teacher_review_limit(text);
 SET LOCAL ROLE ductus_evidence;

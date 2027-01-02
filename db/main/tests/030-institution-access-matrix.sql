@@ -1122,6 +1122,7 @@ SELECT bag_eq(
     'work_drawing_version_ok(p_version integer, p_summary text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_preview_media_type text, p_preview_byte_size integer, p_preview_sha256 text, p_preview_storage_ref text)',
     'refuse_work_drawing_change()',
     'work_drawing_rows(p_assignment_id uuid, p_student_id uuid, p_drawing_id uuid)',
+    'teacher_reviews_drawing(p_assignment uuid, p_student uuid, p_drawing uuid, p_number integer, p_submission uuid)',
     'work_drawing_within_bounds(p_assignment_id uuid, p_student_id uuid, p_new_drawing boolean, p_new_bytes bigint)',
     'add_work_drawing(p_assignment_id uuid, p_title text, p_summary text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_preview_media_type text, p_preview_byte_size integer, p_preview_sha256 text, p_preview_storage_ref text) definer app',
     'add_work_drawing_version(p_drawing_id uuid, p_expected_version integer, p_summary text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_preview_media_type text, p_preview_byte_size integer, p_preview_sha256 text, p_preview_storage_ref text) definer app',
@@ -4090,10 +4091,10 @@ SELECT is(
   format('PRILOG-CRTEZ-VERZIJE-SRV: %s reads the drawings of %s on %s: %s', c.actor, c.student, c.assignment, c.result)
 )
 FROM (VALUES
-  ('ana', '{z1}', 'NULL', '1'), ('vesna', '{z1}', '{ana}', '1'), ('dora', '{z1}', '{ana}', 'ZD403'),
+  ('ana', '{z1}', 'NULL', '1'), ('vesna', '{z1}', '{ana}', '0'), ('dora', '{z1}', '{ana}', 'ZD403'),
   ('marko', '{z1}', '{ana}', 'ZD403'), ('iva', '{z1}', '{ana}', 'ZD403'), ('boris', '{z1}', '{ana}', 'ZD403'),
   ('nina', '{z1}', '{ana}', 'ZD403'), ('lea', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'),
-  ('petra', '{z3}', '{tomo}', '1'), ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
+  ('petra', '{z3}', '{tomo}', '0'), ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
 ) AS c (actor, assignment, student, result);
 INSERT INTO ref VALUES
   ('dw_ana', pg_temp.ask('ana', $$ SELECT drawing_id::text FROM institution.work_drawings({z1}) $$)),
@@ -4105,9 +4106,9 @@ SELECT is(
   c.result, format('PRILOG-CRTEZ-VERZIJE-SRV: %s reads drawing version %s by id: %s', c.actor, c.ver, c.result)
 )
 FROM (VALUES
-  ('ana', '{dv_ana}', 'aaaaa'), ('vesna', '{dv_ana}', 'aaaaa'), ('dora', '{dv_ana}', 'ZD403'),
+  ('ana', '{dv_ana}', 'aaaaa'), ('vesna', '{dv_ana}', 'ZD403'), ('dora', '{dv_ana}', 'ZD403'),
   ('marko', '{dv_ana}', 'ZD403'), ('iva', '{dv_ana}', 'ZD403'), ('lea', '{dv_ana}', 'ZD403'),
-  ('petra', '{dv_ana}', 'ZD403'), ('tomo', '{dv_ana}', 'ZD403'), ('petra', '{dv_tomo}', 'ddddd'),
+  ('petra', '{dv_ana}', 'ZD403'), ('tomo', '{dv_ana}', 'ZD403'), ('petra', '{dv_tomo}', 'ZD403'),
   ('vesna', '{dv_tomo}', 'ZD403'), ('anon', '{dv_ana}', 'ZD401')
 ) AS c (actor, ver, result);
 -- TEH-135: the public check of a printed drawing answers everybody the same (582).

@@ -122,7 +122,7 @@ const institutionProfile = (profile: string) =>
     VALUES ('institution', pg_temp.id('fak_a'), 'lekta.profile', '"${profile}"')`);
 
 /** Everything a rule of the faculty shapes, as the student and the teacher get it. */
-async function seen(rulesOf: LektaRulesOf) {
+async function seen(rulesOf: LektaRulesOf, submitted?: Record<string, unknown>) {
   const [ana, vesna] = [await tokenOf("ana"), await tokenOf("vesna")];
   const format = createWorkExportFormatReader(withActor, rulesOf);
   const read = createWorkExportReader(withActor);
@@ -154,11 +154,13 @@ async function seen(rulesOf: LektaRulesOf) {
     const kept: Record<string, unknown> = {};
     for (const path of ["export?format=docx", "export/odt"]) {
       kept[path] = await file(path, ana);
-      expect(await file(path, vesna), `the teacher's ${path}`).toBe(kept[path]);
+      expect(await file(path, vesna), `the teacher's ${path}`).toBe((submitted ?? kept)[path]);
     }
     // REPRO-OBLIK-LISTA: the sheet of the replay has the page of the DOCX, for both of them.
     kept.page = await (await get(`/works/${DOC}/page-shape`, ana)).json();
-    expect(await (await get(`/works/${DOC}/page-shape`, vesna)).json()).toEqual(kept.page);
+    expect(await (await get(`/works/${DOC}/page-shape`, vesna)).json()).toEqual(
+      (submitted ?? kept).page,
+    );
     const pdf = await readPdfSource(withActor, format)(ana, ASSIGNMENT, DOC);
     kept.pdf = pdf.status === "found" ? pdf.faculty : pdf.status;
     kept.rules = await (
@@ -249,9 +251,9 @@ it("keeps every export, the rules and the title page of a submitted work", async
   await institutionProfile(OTHER);
   expect(await seen(NEW)).toEqual(then);
 
-  // Returned for revision, the work follows the rules of now.
+  // On return the author follows the current rules, while the teacher still sees the submission.
   await returnWork();
-  const now = await seen(NEW);
+  const now = await seen(NEW, then);
   expect(now).toMatchObject({
     pdf: { profileId: OTHER, spacing: 1.5 },
     page: { page: { spacing: 1.5, font: "Drugi Font" } },
@@ -271,8 +273,9 @@ it("records the rules of the click, not of the later record or of a repeated cli
 it("gives a work in progress the new rules, and a submission without a release the first one", async () => {
   await institutionProfile(HELD);
   await submit();
+  const then = await seen(NEW);
   await returnWork();
-  expect(await seen(NEW)).toMatchObject({ rules: { spacing: 1.5 }, titlePage: true });
+  expect(await seen(NEW, then)).toMatchObject({ rules: { spacing: 1.5 }, titlePage: true });
 
   // As clicked on a server from before the record: the same submission, without a release.
   await db.exec(`ALTER TABLE evidence.submission_return DISABLE TRIGGER USER;
@@ -313,7 +316,7 @@ it("answers unavailable, never other rules, for a release it does not know or a 
 });
 
 // LEKTA-IZVOZ-VERZIJE (DAN-1677, attack plan Ductus#2089, 16 to 18): the exact text needs no rules.
-const withdrawWork = () =>
+const withdrawWork = (onlyLatest = false) =>
   db.exec(`SET LOCAL ROLE ductus_evidence;
     INSERT INTO evidence.signing_key
       (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
@@ -325,14 +328,17 @@ const withdrawWork = () =>
     SELECT gen_random_uuid(), s.id, s.institution_id, s.principal_id, s.assignment_id, now(), s.due_at, 'key-a', '1',
            now(), 'izmisljeno', encode(sha256(convert_to('izmisljeno', 'UTF8')), 'hex')
       FROM evidence.submission s
-      JOIN evidence.submission_request r ON r.id = s.submission_request_id AND r.document_id = '${DOC}';
+      JOIN evidence.submission_request r ON r.id = s.submission_request_id AND r.document_id = '${DOC}'
+     WHERE (${!onlyLatest} OR r.attempt = (
+       SELECT max(q.attempt) FROM evidence.submission_request q WHERE q.document_id = r.document_id
+     ));
     RESET ROLE;`);
 
 it.each([
   ["held", async () => {}],
   ["returned", returnWork],
   ["withdrawn", withdrawWork],
-])("gives the exact text of a %s submission without its rules", async (_, then) => {
+])("gives the author the exact text of a %s submission without its rules", async (state, then) => {
   await institutionProfile(HELD);
   await submit();
   await then();
@@ -370,23 +376,37 @@ it.each([
     expect(own.headers.get("x-text-sha256")).toBe(createHash("sha256").update(BODY).digest("hex"));
     expect(await reads()).toBe(before);
     const teacher = await get("vesna");
-    expect(Buffer.from(await teacher.arrayBuffer()).equals(bytes)).toBe(true);
-    expect(await reads()).toBe(before + 1);
+    const teacherCanRead = state !== "withdrawn";
+    if (teacherCanRead) {
+      expect(teacher.status).toBe(200);
+      expect(Buffer.from(await teacher.arrayBuffer()).equals(bytes)).toBe(true);
+      expect(teacher.headers.get("x-text-sha256")).toBe(own.headers.get("x-text-sha256"));
+    } else {
+      expect(teacher.status).toBe(404);
+    }
+    const afterText = before + Number(teacherCanRead);
+    expect(await reads()).toBe(afterText);
 
     // The reason the Word export of this version is refused, without an opening of the work.
-    for (const name of ["ana", "vesna"]) {
+    for (const name of teacherCanRead ? ["ana", "vesna"] : ["ana"]) {
       const rules = await get(name, `${DOC}/export/rules?versionId=1`);
       expect([rules.status, await rules.json()]).toEqual([200, { rules: "not_recorded" }]);
       const page = await get(name, `${DOC}/page-shape?versionId=1`);
       expect([page.status, await page.json()]).toEqual([200, { page: null }]);
     }
-    expect(await reads()).toBe(before + 1);
+    expect(await reads()).toBe(afterText);
 
     // Another student, a teacher and a student without the relation, another institution, an
     // unknown work and an unknown version: one answer.
     // One after another: the test has one connection, and it carries the session of the caller.
     const refused: string[] = [];
+    const withdrawnPaths = [
+      `${DOC}/export/text?versionId=1`,
+      `${DOC}/export/rules?versionId=1`,
+      `${DOC}/page-shape?versionId=1`,
+    ];
     for (const [name, path] of [
+      ...(teacherCanRead ? [] : withdrawnPaths.map((path) => ["vesna", path] as const)),
       ["dora"],
       ["petra"],
       ["tomo"],
@@ -410,6 +430,7 @@ it.each([
     }
     expect(new Set(refused).size).toBe(1);
     expect(refused[0]).toMatch(/^\[404,/u);
+    expect(await reads()).toBe(afterText);
   } finally {
     await running.close();
   }
@@ -466,20 +487,60 @@ it.each([
     await returnWork();
     await institutionProfile(OTHER);
     expect(await exportsOf(version, both)).toBe(held);
-    const now = await exportsOf(path, both);
+    const now = await exportsOf(path, ["ana"]);
     expect(now).not.toMatch(/^\d{3} /u);
     expect(now).not.toBe(held);
+    expect(await exportsOf(path, ["vesna"])).toBe(held);
 
-    // The same version submitted again and withdrawn: its latest submission decides.
+    // The author can export the old version even after all its submissions are withdrawn.
     await submit(2);
     await withdrawWork();
-    expect(await exportsOf(path, both)).toBe(now);
-    const again = await exportsOf(version, both);
+    expect(await exportsOf(path, ["ana"])).toBe(now);
+    const again = await exportsOf(version, ["ana"]);
     expect(again).not.toMatch(/^\d{3} /u);
     expect(again).not.toBe(held);
     expect(again).not.toBe(now);
+    expect(await exportsOf(path, ["vesna"])).toBe("404 not_found");
+    expect(await exportsOf(version, ["vesna"])).toBe("404 not_found");
   },
 );
+
+it("keeps the teacher's P1 rules when only a later submission of the same version is withdrawn", async () => {
+  const path = "export?format=docx";
+  const version = path + "&versionId=1";
+  await institutionProfile(HELD);
+  await submit();
+  const held = await exportsOf(version, ["ana", "vesna"]);
+  expect(held).not.toMatch(/^\d{3} /u);
+
+  await returnWork();
+  await institutionProfile(OTHER);
+  await submit(2);
+  const second = await exportsOf(version, ["ana", "vesna"]);
+  expect(second).not.toMatch(/^\d{3} /u);
+  expect(second).not.toBe(held);
+  await withdrawWork(true);
+
+  expect(await exportsOf(version, ["ana"])).toBe(second);
+  const draft = await exportsOf(path, ["ana"]);
+  expect(draft).not.toMatch(/^\d{3} /u);
+  expect(draft).not.toBe(held);
+  expect(draft).not.toBe(second);
+  expect(await exportsOf(version, ["vesna"])).toBe(held);
+  expect(await exportsOf(path, ["vesna"])).toBe(held);
+
+  await db.exec(
+    `ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+     UPDATE evidence.submission_request
+        SET rules_source = CASE attempt WHEN 1 THEN 'found' END
+      WHERE document_id = '${DOC}';`,
+  );
+  const readState = createWorkExportRulesStateReader(withActor);
+  const [ana, vesna] = [await tokenOf("ana"), await tokenOf("vesna")];
+  expect(await readState(ana, DOC, 1)).toBe("not_recorded");
+  expect(await readState(vesna, DOC, 1)).toBe("found");
+  expect(await readState(vesna, DOC, null)).toBe("found");
+});
 
 it.each([
   "export?format=docx&versionId=1",

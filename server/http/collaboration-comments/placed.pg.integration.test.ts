@@ -19,10 +19,8 @@ const ORIGIN = "https://ductura.example.invalid";
 const NODE = "0f1e2d3c-4b5a-4968-8776-655443322110";
 const SNAPSHOT = `{"nodes":[{"children":[{"marks":[],"text":"Sintetički tekst i drugi primjer","type":"text"}],"id":"${NODE}","type":"paragraph"}],"schemaVersion":1}`;
 const WORK = { documentId: "doc-a" };
-// Revision 1 of Ana's work, as 231-comment-revision.sql commits it.
 const COMMIT_REVISION_1 =
-  "pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64)," +
-  " repeat('d', 64), repeat('b', 64))";
+  "SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64), $1, repeat('b',64)) AS answer";
 const TEXT = "Sintetički tekst i drugi primjer";
 const WHOLE = { type: "node", nodeId: NODE, quote: TEXT };
 
@@ -73,9 +71,14 @@ it("comments on the title and on a whole node only for the teacher of the work, 
       ]),
     );
     expect(
-      (await db.query<{ answer: unknown }>(`SELECT (${COMMIT_REVISION_1}) AS answer`)).rows[0]
-        ?.answer,
+      (await db.query<{ answer: unknown }>(COMMIT_REVISION_1, [SNAPSHOT])).rows[0]?.answer,
     ).toBe("reserved");
+    const privateDraft = await withActor(vesna!, (tx) =>
+      tx.query("SELECT outcome, content_hash, body FROM collaboration.read_live_state($1, NULL)", [
+        WORK.documentId,
+      ]),
+    );
+    expect(privateDraft.rows).toEqual([{ outcome: "empty", content_hash: null, body: null }]);
     const { title } = (
       await db.query<{ title: string }>(
         `SELECT v.title FROM institution.assignment a
@@ -132,9 +135,25 @@ it("comments on the title and on a whole node only for the teacher of the work, 
       expect((await post(vesna!, WHOLE, { revision: 9 })).status).toBe(422);
       expect(await threads()).toBe(before);
 
-      const node = await post(vesna!, WHOLE, { kind: "must" });
       const named = await post(vesna!, { type: "title", quote: title });
-      expect([node.status, named.status]).toEqual([200, 200]);
+      expect(named.status).toBe(200);
+      expect(await threads()).toBe(before + 1);
+
+      const requested = await withActor(ana!, (tx) =>
+        tx.query<{ id: string }>(
+          "SELECT outcome, submission_request_id AS id FROM app.request_submission($1, 1)",
+          [WORK.documentId],
+        ),
+      );
+      expect(requested.rows).toEqual([{ outcome: "requested", id: expect.any(String) }]);
+      const recorded = await withActor(ana!, (tx) =>
+        tx.query("SELECT outcome FROM app.record_requested_submission($1)", [
+          requested.rows[0]!.id,
+        ]),
+      );
+      expect(recorded.rows).toEqual([{ outcome: "recorded" }]);
+      const node = await post(vesna!, WHOLE, { kind: "must" });
+      expect(node.status).toBe(200);
       expect(await threads()).toBe(before + 2);
       for (const who of [ana!, vesna!]) {
         const answer = await withActor(who, (tx) => execute(tx, "list", WORK));

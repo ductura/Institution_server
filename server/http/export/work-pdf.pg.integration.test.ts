@@ -66,8 +66,25 @@ it("binds export to the real document owner or current mentor through the databa
       UPDATE institution.assignment SET course_id = NULL, mentorship_id = '00000000-0000-4000-8000-0000000000aa'
       WHERE id = pg_temp.id('z1');
       RESET ROLE;`);
+    expect(await read(MENTOR, ASSIGNMENT, DOC)).toEqual({ status: "not_found" });
+    const revision = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.call('ana', 'pkg-a', 'demo-export', pg_temp.descriptor(),
+                           0, repeat('a', 64), $1, repeat('b', 64)) AS outcome`,
+      [BODY],
+    );
+    expect(revision.rows[0]?.outcome).toBe("reserved");
+
+    const requested = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$) AS outcome`,
+    );
+    expect(requested.rows[0]?.outcome).toBe("requested");
+    const recorded = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)', id, content_hash)) AS outcome
+  FROM evidence.submission_request WHERE document_id='doc-a'`,
+    );
+    expect(recorded.rows[0]?.outcome).toBe("recorded");
     const mentorSource = await read(MENTOR, ASSIGNMENT, DOC);
-    expect(mentorSource).toMatchObject({ status: "found", body: BODY });
+    expect(mentorSource).toMatchObject({ status: "found", kind: "submitted", body: BODY });
     expect(mentorSource).toHaveProperty("faculty", null);
     expect(await read(OWNER, ASSIGNMENT, DOC)).toEqual({ ...mentorSource, faculty: null });
     expect(await read(MENTOR, ASSIGNMENT, "doc-b")).toEqual({ status: "not_found" });

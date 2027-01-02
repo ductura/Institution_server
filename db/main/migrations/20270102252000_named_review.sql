@@ -25,7 +25,7 @@ CREATE TABLE collaboration.named_review_share (
   shared_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   revoked_at timestamptz,
   FOREIGN KEY (document_id,institution_id,revision)
-    REFERENCES evidence.document_revision (document_id,institution_id,revision) ON DELETE CASCADE
+    REFERENCES evidence.document_revision (document_id,institution_id,revision)
 );
 CREATE UNIQUE INDEX named_review_active_recipient
   ON collaboration.named_review_share (document_id,institution_id,teacher_id) WHERE revoked_at IS NULL;

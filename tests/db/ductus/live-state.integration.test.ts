@@ -15,7 +15,7 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 import { recordFixtureSubmission, removeFixtureSubmission } from "./recorded-submission-fixture.ts";
 
 // B-LIVE step 3 (DAN-216, BACKEND 4.12 point 6): the live view route over the
-// real RPCs under withActor. The owner and the teacher read the same bytes
+// real RPCs under withActor. The owner and the teacher read the same submitted bytes
 // through the API (rule 5); only the owner who acknowledged the notice
 // publishes; a stale token never overwrites a newer state. Loopback only; one
 // random login and random synthetic rows per run, removed afterwards. Ana,
@@ -295,9 +295,9 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
       expect([refused.status, await refused.json()]).toStrictEqual([403, { error: "forbidden" }]);
     }
     expect(await openingsOfWork()).toBe(0);
-    // The same teacher with the header still has no text to open or log.
+    // A permitted visit is logged even though the teacher receives no private text.
     expect((await get(tokens.vesna)).status).toBe(204);
-    expect(await openingsOfWork()).toBe(0);
+    expect(await openingsOfWork()).toBe(1);
   });
 
   it("keeps owner writes private until submission and gives the teacher the exact submitted text", async () => {
@@ -367,7 +367,11 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
     ]);
     expect(Buffer.from(await changed.arrayBuffer()).equals(SECOND)).toBe(true);
     expect((await get(tokens.vesna)).status).toBe(204);
-    expect(await openingsOfWork()).toBe(0);
+    const beforeSubmission = await admin.query<{ surface: string }>(
+      "SELECT DISTINCT surface FROM audit.access_log WHERE document_id = $1 AND institution_id = $2",
+      [documentId, institutionId],
+    );
+    expect(beforeSubmission.rows).toStrictEqual([{ surface: "live_view" }]);
 
     await recordFixtureSubmission(admin, withActor, tokens.ana, {
       institutionId,
@@ -421,7 +425,7 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
       surface: string;
     }>(
       `SELECT DISTINCT owner_id, reader_id, reader_role, surface FROM audit.access_log
-        WHERE document_id = $1 AND institution_id = $2`,
+        WHERE document_id = $1 AND institution_id = $2 ORDER BY surface`,
       [documentId, institutionId],
     );
     expect(
@@ -429,7 +433,7 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
         (r) =>
           `${names.get(r.reader_id)} ${r.reader_role} ${r.surface} of ${names.get(r.owner_id)}`,
       ),
-    ).toStrictEqual(["vesna teacher submitted_text of ana"]);
+    ).toStrictEqual(["vesna teacher live_view of ana", "vesna teacher submitted_text of ana"]);
 
     // Log canary: no text of the work reaches a log line.
     const lines = JSON.stringify([...log.mock.calls, ...warn.mock.calls]);
