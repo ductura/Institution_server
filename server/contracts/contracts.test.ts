@@ -656,6 +656,7 @@ describe("route inventory", () => {
       "work.paragraph-restores.get: app/api/works/[documentId]/paragraph-restores/route.ts is not in the inventory",
       "work.record-state.get: app/api/works/[documentId]/record-state/route.ts is not in the inventory",
       "work.rules-at-start.get: app/api/works/[documentId]/rules-at-start/route.ts is not in the inventory",
+      "work.export-chapter.get: app/api/works/[documentId]/export/chapter/route.ts is not in the inventory",
       "work.export.get: app/api/works/[documentId]/export/route.ts is not in the inventory",
       "work.export-with-uncited.get: app/api/works/[documentId]/export/with-uncited/route.ts is not in the inventory",
       "work.export-choice.get: app/api/works/[documentId]/export/choice/route.ts is not in the inventory",
