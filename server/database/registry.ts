@@ -124,6 +124,20 @@ export function handleConnectionErrors<P extends pg.Pool>(pool: P, label?: strin
   return pool;
 }
 
+/** One connection of its own to the database at `url` for a command run by hand; ended after `use`. */
+export async function withPoolAt<T>(
+  url: string,
+  label: string,
+  use: (pool: pg.Pool) => Promise<T>,
+): Promise<T> {
+  const pool = handleConnectionErrors(new pg.Pool({ connectionString: url, max: 1 }), label);
+  try {
+    return await use(pool);
+  } finally {
+    await pool.end();
+  }
+}
+
 /** Raised when the registry is closed; the message is the one of S-1B-c. */
 export const CLOSED_MESSAGE = "database pools are closed";
 

@@ -10,6 +10,7 @@ export {
   parseAgeRecipients,
   urlEnvOf,
 } from "./backup.ts";
-export { RESTORE_URL_ENV, main as restoreMain } from "./restore.ts";
+export { RESTORE_FILES_ENV, RESTORE_URL_ENV, main as restoreMain } from "./restore.ts";
+export { compareRestored, main as trialMain } from "./trial.ts";
 export { main as uploadMain } from "./upload.ts";
 export { processLaunch, splitPassword } from "./launch.ts";

@@ -28,6 +28,7 @@ import { pathToFileURL } from "node:url";
 import { DATABASES, isPooledUrl } from "../../db/index.ts";
 import {
   AGE_RECIPIENT_ENV,
+  ATTACHMENT_DIRECTORY_ENV,
   BackupError,
   ageEncryptor,
   createDatabaseBackup,
@@ -37,6 +38,7 @@ import {
   S3_RETENTION_OFF,
   s3OffsiteFromEnv,
   uploadBackupSet,
+  type BackupErrorCode,
   type Encryptor,
   type Launch,
   type UploadBackupSetOptions,
@@ -55,6 +57,13 @@ export function urlEnvOf(name: string): string {
 }
 
 type Env = Readonly<Record<string, string | undefined>>;
+
+const REFUSED: readonly BackupErrorCode[] = [
+  "recipient_invalid",
+  "retention_invalid",
+  "target_invalid",
+  "files_unreadable",
+];
 
 /**
  * The recipients of DUCTURA_BACKUP_AGE_RECIPIENT: one or more age public keys
@@ -171,6 +180,7 @@ export async function main(
       directory,
       encryptor: backupEncryptor(launch, recipients),
       launch,
+      filesDirectory: env[ATTACHMENT_DIRECTORY_ENV] || undefined,
       retentionDays,
       pgBinDir: env[PG_BIN_DIR_ENV],
     });
@@ -189,6 +199,7 @@ export async function main(
         return 1;
       }
     }
+    const files = result.manifest.files;
     write(
       JSON.stringify({
         ok: true,
@@ -202,6 +213,15 @@ export async function main(
             durationMs,
           }),
         ),
+        files:
+          files === undefined
+            ? "off"
+            : {
+                count: files.count,
+                parts: files.parts.length,
+                bytes: files.parts.reduce((sum, part) => sum + part.bytes, 0),
+                durationMs: files.durationMs,
+              },
         removed: result.removed.length,
         offsite:
           uploaded === null
@@ -219,9 +239,7 @@ export async function main(
   } catch (error) {
     const code = error instanceof BackupError ? error.code : "dump_failed";
     write(JSON.stringify({ ok: false, problem: code }));
-    return code === "recipient_invalid" || code === "retention_invalid" || code === "target_invalid"
-      ? 2
-      : 1;
+    return REFUSED.includes(code) ? 2 : 1;
   }
 }
 
