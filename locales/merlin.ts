@@ -15,6 +15,16 @@ export const merlinHr = {
   ],
   yes: "da",
   no: "ne",
+  // The kind of work as a word of the name of the downloaded file (ED-NOV-21-SRV).
+  fileWorkTypes: {
+    short_paper: "kratki-rad",
+    essay: "esej",
+    seminar_paper: "seminarski-rad",
+    bachelor_thesis: "završni-rad",
+    master_thesis: "diplomski-rad",
+    specialist_thesis: "specijalistički-rad",
+    doctoral_thesis: "doktorski-rad",
+  },
   exportLabels: {
     listing: "Ispis",
     codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
