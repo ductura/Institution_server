@@ -25,7 +25,13 @@ import {
   runFormat,
   underlineOf,
 } from "./docx-format.ts";
-import { justifiedBlocks, type ExportBlock, type ExportModel, type ExportRun } from "./model.ts";
+import {
+  justifiedBlocks,
+  lineOf,
+  type ExportBlock,
+  type ExportModel,
+  type ExportRun,
+} from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import {
   imageGroupXml,
@@ -51,6 +57,9 @@ import {
   seqField,
   v5Styles,
   withoutDanglingRefs,
+  continuedSequences,
+  outsideChapter,
+  type PageFallback,
 } from "./docx-fields.ts";
 
 export { xmlEscape };
@@ -89,6 +98,8 @@ type Notes = {
   /** The macros of the work (v5 §2.27). */
   macros?: ExportModel["macros"];
   headingNumbers?: number;
+  /** Set for one chapter: its references with a page, should the target be outside the file. */
+  pageFallbacks?: PageFallback[];
   /** The text of each appendix a list collects, by the bookmark of its heading. */
   appendixMarks?: ReadonlyMap<string, string>;
   index?: IndexWords;
@@ -132,9 +143,12 @@ function run(r: ExportRun): string {
 }
 
 /** A cross reference: the page, the number of a footnote, or the name or number of a block. */
-function reference(r: ExportRun, anchor: string): string {
-  if (r.page !== undefined)
-    return run({ ...r, text: `${r.page} ` }) + pageField(anchor, run({ ...r, text: "?" }));
+function reference(r: ExportRun, anchor: string, notes: Notes): string {
+  if (r.page !== undefined) {
+    const paged = run({ ...r, text: `${r.page} ` }) + pageField(anchor, run({ ...r, text: "?" }));
+    notes.pageFallbacks?.push([anchor, paged, run(r)]);
+    return paged;
+  }
   return (r.noteRef === undefined ? refField : noteField)(anchor, run(r));
 }
 
@@ -164,7 +178,7 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
           const instr = xmlEscape(fieldInstruction(r.field, r.fieldAnchor));
           return `<w:fldSimple w:instr=" ${instr} ">${run({ ...r, text: r.text || "1" })}</w:fldSimple>`;
         }
-        if (r.ref !== undefined) return reference(r, r.ref);
+        if (r.ref !== undefined) return reference(r, r.ref, notes);
         if (r.href === undefined) return run(r);
         links.push(r.href);
         return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
@@ -411,6 +425,18 @@ const PAGE_END = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 const isLandscape = (b: ExportBlock): boolean =>
   (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
 
+/** For a scope without a level-1 heading, the name of the chapter it stands in, or "". */
+function parentChapter(
+  blocks: readonly ExportBlock[],
+  only: ReadonlySet<ExportBlock>,
+): string | undefined {
+  const isChapter = (b: ExportBlock) => b.kind === "heading" && b.level === 1;
+  if ([...only].some(isChapter)) return undefined;
+  const first = blocks.findIndex((b) => only.has(b));
+  const chapter = blocks.slice(0, first).findLast(isChapter);
+  return chapter?.kind === "heading" ? lineOf(chapter.runs).trim() : "";
+}
+
 /** The body of a page without the faculty's layout, split where the student opens a section. */
 function sectionedBody(
   page: PageSetup,
@@ -430,7 +456,8 @@ function sectionedBody(
     const opened = plan.opened.get(b);
     if (only && !only.has(b)) {
       // A section the student opened before the chapter still holds in it.
-      if (opened) section = { ...section, state: opened };
+      if (opened)
+        section = { ...section, state: opened, counter: opened.pageNumbering?.format ?? null };
       continue;
     }
     const state = opened ?? section.state ?? {};
@@ -484,6 +511,7 @@ export function renderDocx(
         .flatMap((list) => list.entries.map(({ anchor, text }) => [anchor, text] as const)),
     ),
     ...(model.index ? { index: model.index } : {}),
+    ...(only && { pageFallbacks: [] }),
   };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
@@ -508,7 +536,11 @@ export function renderDocx(
   const render = (b: ExportBlock, width: number, sheet?: Sheet): string =>
     commentedBlock(plain(b, width, sheet), b.kind, b.comments);
   const plan = sectionPlan(blocks);
-  const sections = plan ? { plan, parts: sectionParts(plan) } : undefined;
+  // A subchapter alone has no level-1 heading for a header to point at, so it prints its name.
+  const parent = only && parentChapter(blocks, only);
+  const sections = plan
+    ? { plan, parts: sectionParts({ ...plan, ...(parent !== undefined && { parent }) }) }
+    : undefined;
   const under = new Map<ExportBlock, string>();
   let together = "";
   for (const list of lists) {
@@ -584,6 +616,11 @@ export function renderDocx(
   if (styled) {
     const resolve = withoutDanglingRefs([mainBody, ...notes.xml]);
     mainBody = resolve(mainBody);
+    notes.xml = notes.xml.map(resolve);
+  }
+  if (only) {
+    const resolve = outsideChapter([mainBody, ...notes.xml], notes.pageFallbacks!);
+    mainBody = continuedSequences(resolve(mainBody));
     notes.xml = notes.xml.map(resolve);
   }
   if (model.comments) mainBody = commentedWork(mainBody, model.comments.onWork);

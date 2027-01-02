@@ -130,3 +130,118 @@ it("refuses an id that is no heading of the work", async () => {
   for (const wrong of [id(4), id(99)])
     expect(await render(wrong, null)).toEqual({ status: "unreadable", reason: "no_chapter" });
 });
+
+// What one chapter shares with the rest of the work: numbers, targets and the student's sections.
+const FIGURE_TITLE = "Shema";
+const numbered = (n: number) => [
+  {
+    type: "table",
+    id: id(n),
+    title: "Prinos",
+    rows: [["a"]],
+    header: false,
+    stripes: false,
+    landscape: false,
+  },
+  {
+    type: "image",
+    id: id(n + 1),
+    title: FIGURE_TITLE,
+    widthPercent: 100,
+    align: "center",
+    landscape: false,
+  },
+  { type: "formula", id: id(n + 2), tex: "a+b" },
+];
+const reference = (n: number, form?: "page") => ({
+  type: "crossReference",
+  targetId: id(n),
+  ...(form && { form }),
+});
+const NOTE = 40;
+const shared = [
+  {
+    ...heading(1, 1, "Uvod"),
+    section: {
+      headers: { default: { left: [{ type: "chapter" }] } },
+      pageNumbering: { format: "lowerRoman" },
+    },
+  },
+  ...numbered(10),
+  {
+    type: "paragraph",
+    id: id(2),
+    children: [text("Tekst."), { type: "footnote", id: id(NOTE), text: "Bilješka uvoda" }],
+  },
+  heading(3, 1, "Metoda"),
+  ...numbered(20),
+  {
+    type: "paragraph",
+    id: id(4),
+    children: [
+      text("Vidi "),
+      reference(10, "page"),
+      text(" i "),
+      reference(NOTE),
+      text(" u "),
+      { type: "field", field: "chapter" },
+    ],
+  },
+  heading(5, 2, "Uzorak"),
+  {
+    type: "paragraph",
+    id: id(6),
+    children: [text("U "), { type: "field", field: "chapter" }],
+  },
+];
+
+async function sharedFile(chapter: string) {
+  const out = await renderWorkDocxWithImages({
+    body: JSON.stringify({ schemaVersion: 5, sources: [], nodes: shared }),
+    revision: 1,
+    savedAt: "2027-01-01T10:00:00.000Z",
+    citations: { kind: "legacy" },
+    labels: merlinHr.exportLabels,
+    pageSetup: pageSetupOf(null, "word", 1),
+    fields: { title: "Izmišljeni rad", mentor: null },
+    chapter,
+  });
+  if (out.status !== "rendered") throw new Error(out.reason);
+  const xml = (name: string) => part(out.bytes, name);
+  const body = xml("word/document.xml").split("<w:body>")[1]!;
+  return { body, notes: xml("word/footnotes.xml"), header: xml("word/header1.xml") };
+}
+
+const plainText = (xml: string) => xml.replace(/<[^>]+>/gu, "");
+
+describe("a chapter that stands after others", () => {
+  it("goes on with the numbers of its tables, figures and formulas", async () => {
+    const { body } = await sharedFile(id(3));
+    const fields = [...body.matchAll(/w:instr="SEQ [^"]*?( \\r (\d+))?"/gu)];
+    expect(fields.map((m) => m[2])).toEqual(["2", "2", "2"]);
+  });
+
+  it("leaves no reference to a place outside the file", async () => {
+    const { body, notes } = await sharedFile(id(3));
+    const all = body + notes;
+    const targets = [...all.matchAll(/(?:NOTE|PAGE)?REF (_(?:Ref|Chapter)\d+)/gu)];
+    for (const [, target] of targets) expect(all).toContain(`w:name="${target}"`);
+    expect(all).not.toContain("NOTEREF");
+    expect(all).not.toContain("PAGEREF");
+    // The page form names its target; the footnote keeps its number.
+    expect(plainText(body)).toContain("Vidi Tablica 1 i bilješka 1 u Metoda");
+  });
+
+  it("names the chapter of a subchapter in its header and its text", async () => {
+    const { body, header } = await sharedFile(id(5));
+    expect(header).not.toContain("STYLEREF");
+    expect(plainText(header)).toBe("Metoda");
+    expect(plainText(body)).toContain("U Metoda");
+    expect(body).not.toContain("REF _Chapter");
+  });
+
+  it("keeps the page numbers of a section opened before it", async () => {
+    const { body } = await sharedFile(id(3));
+    expect(body).toContain('<w:pgNumType w:fmt="lowerRoman"/>');
+  });
+});

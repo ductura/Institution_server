@@ -100,4 +100,4 @@ Bajtovi privitaka slika još se ne čitaju iz pohrane (tablica privitaka je zase
 
 Vrijede rubovi iz [karte servera](../../../docs/server-map.md): `domain` kroz `index.ts`.
 
-ED-POB-53-SRV: ruta `work.export-chapter.get` (`format=docx`, `chapter=<id naslova>`, po želji `versionId`) daje DOCX jednog poglavlja: naslov, sve do idućeg naslova iste ili više razine i bilješke tog teksta. Nema naslovnice, popisa ni literature. Brojevi su kao u cijelom radu; `X-Export-Snapshot-Sha256` je otisak cijele verzije.
+ED-POB-53-SRV: ruta `work.export-chapter.get` (`format=docx`, `chapter=<id naslova>`, po želji `versionId`) daje DOCX jednog poglavlja: naslov, sve do idućeg naslova iste ili više razine i bilješke tog teksta. Nema naslovnice, popisa ni literature. Brojevi su kao u cijelom radu; `X-Export-Snapshot-Sha256` je otisak cijele verzije. U datoteci jednog poglavlja brojevi tablica, slika i formula nastavljaju se (`\r`), uputnica na mjesto izvan nje ostaje tekst (uz stranicu: ime cilja), a zaglavlje potpoglavlja ima ime poglavlja kao tekst.
