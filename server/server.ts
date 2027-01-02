@@ -96,6 +96,7 @@ import {
   createVersionNotesRoutesFor,
   createEditingPlaceRoutesFor,
   createRevisionRestoreRouteFor,
+  createParagraphRestoreRoutesFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
   createAiLevelRoutesFor,
@@ -766,6 +767,8 @@ async function main(): Promise<void> {
       // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.
       createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
+      // R-205: the paragraphs put back from an earlier revision.
+      ...createParagraphRestoreRoutesFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       ...createVersionNotesRoutesFor(databases.main),
       ...createEditingPlaceRoutesFor(databases.main),

@@ -2101,6 +2101,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "ductura/Institution_server#645",
   },
+  // R-205 (docs/contracts/paragraph-restores-v1.md): the restored paragraphs; Ductus has no such route.
+  "app/api/works/[documentId]/paragraph-restores/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/paragraph-restores.ts",
+  },
   // SRV-ED-VERZIJA-TOCKA (ED-CIJELI B74 "Spremi točku", Ductus#2063 c.7379940132): the owner names a saved point; Ductus has no such route.
   "app/api/works/[documentId]/checkpoints/route.ts": {
     methods: ["POST"],
