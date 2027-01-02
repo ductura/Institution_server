@@ -50,8 +50,7 @@ CREATE FUNCTION pg_temp.def() RETURNS text[] LANGUAGE sql STABLE AS $$ SELECT va
 -- same as Ana's revision 1.
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64),
   repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 1');
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
-  'fixture: Ana requests revision 1');
+SAVEPOINT before_request;
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-2',
     pg_temp.descriptor(p_segment => 'segment-a-2', p_sequence_from => 2, p_sequence_to => 2,
                        p_hash => repeat('c', 64), p_predecessor => repeat('b', 64)),
@@ -103,6 +102,15 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'evidence', 'USAGE')
   'the migration leaves no schema right behind');
 SELECT ok(pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'access_log_surface_check'))
   LIKE '%''replay''%', 'the access log accepts the replay surface');
+
+SELECT is(pg_temp.source('vesna'), 'not_found', 'a teacher cannot replay unsent work');
+SELECT is(pg_temp.texts('vesna', pg_temp.def()), '-', 'no private checkpoint by hash');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'requested', 'request the head');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
+  pg_temp.h('f'))), 'recorded', 'record the whole history for Ana');
+SELECT is(pg_temp.ask('tomo', $$ SELECT outcome FROM app.request_submission('doc-b', 1) $$), 'requested', 'request Tomo’s head');
+SELECT is(pg_temp.ask('tomo', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id='doc-b'), pg_temp.h('d'))), 'recorded', 'record the whole history for Tomo');
 
 -- The same record as the summary, for every reader and every refusal (rule 5, D-154).
 SELECT is(pg_temp.source(a.name), 'found 3 9', a.name || ' reads the record up to the package head')
@@ -164,6 +172,17 @@ SELECT is(pg_temp.texts('vesna', pg_temp.def()), 'ZD403: append-only row', 'nor 
 SELECT is(pg_temp.source('ana'), 'found 3 9', 'the owner''s read writes no row, so it is not affected');
 DROP TRIGGER access_log_refuse_insert ON audit.access_log;
 
+ROLLBACK TO before_request;
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
+  'fixture: Ana requests revision 1');
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-2',
+    pg_temp.descriptor(p_segment => 'segment-a-2', p_sequence_from => 2, p_sequence_to => 2,
+                       p_hash => repeat('c', 64), p_predecessor => repeat('b', 64)),
+    1, repeat('d', 64), repeat('e', 64), repeat('c', 64)), 'reserved', 'fixture: Ana commits revision 2');
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
+    pg_temp.descriptor(p_segment => 'segment-a-3', p_sequence_from => 3, p_sequence_to => 3,
+                       p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
+    2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 -- The submission of revision 1 cuts the replay there, for everyone who may read.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
   pg_temp.h('d'))), 'recorded', 'fixture: the submission of revision 1 is recorded');

@@ -139,9 +139,30 @@ SELECT is(pg_temp.sign_suggestion_receipt('tomo', 'r-foreign', 'pkg-b', 'suggest
 SELECT is(pg_temp.events(a.name), '-', a.name || ' cannot substitute a foreign signed receipt with the same result')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-3'), 'signed', 'the later package head is signed first');
-SELECT is(pg_temp.events(a.name), '9:a3:teacher:3:2:tri trga',
-  a.name || ' reads the signed head but not the pending historical candidate')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.events('ana'), '9:a3:teacher:3:2:tri trga', 'Ana reads the signed head but not the pending historical candidate');
+SELECT is(pg_temp.events('vesna'), '-', 'a signed editor receipt does not publish private replay events to Vesna');
+
+-- Exercise the same signed-result controls under a real submission. Restore
+-- the original pending request for the publication-boundary controls below.
+SAVEPOINT submitted_replay;
+SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
+  pg_temp.sha(repeat('e', 64)))) AS replay_p1 \gset
+SELECT pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a','Dopuni odlomak.',NULL) $$) AS replay_returned \gset
+SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$) AS replay_p2_requested \gset
+SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 3), pg_temp.sha(repeat('f', 64)))) AS replay_p2 \gset
+SELECT pg_temp.events('vesna') AS replay_head \gset
+SELECT pg_temp.sign_suggestion_receipt('ana', 'r-2') AS replay_historical_signed \gset
+SELECT pg_temp.events('vesna') AS replay_both \gset
+ROLLBACK TO SAVEPOINT submitted_replay;
+SELECT is(:'replay_p1'::text, 'recorded', 'fixture: Ana submits revision 2');
+SELECT is(:'replay_returned'::text, 'returned', 'fixture: Vesna returns revision 2');
+SELECT is(:'replay_p2_requested'::text, 'requested', 'fixture: Ana requests submission of revision 3');
+SELECT is(:'replay_p2'::text, 'recorded', 'fixture: Ana submits revision 3');
+SELECT is(:'replay_head'::text, '9:a3:teacher:3:2:tri trga', 'Vesna reads the submitted signed head but not the pending historical candidate');
+SELECT is(:'replay_historical_signed'::text, 'signed', 'fixture: the historical target signs after submission');
+SELECT is(:'replay_both'::text, 'c:a1:teacher:2:1:tri trga,9:a3:teacher:3:2:tri trga',
+  'Vesna reads each bound accepted suggestion in the submitted text at its own segment');
 SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-2'), 'signed', 'the exact historical target is signed after its head advanced');
 SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-2'), 'already_signed', 'repeated attachment leaves the exact receipt signed once');
 SELECT is(pg_temp.ask_as('ductus_evidence', 'ana', $$
@@ -151,9 +172,9 @@ SELECT is(pg_temp.ask_as('ductus_evidence', 'ana', $$
       JOIN evidence.document_revision r ON r.document_id = 'doc-a' AND r.revision = x.revision
       JOIN evidence.document_revision b ON b.document_id = 'doc-a' AND b.revision = x.revision - 1 $$),
   'b:1:true,c:2:true,9:3:true', 'each signed row is its own committed revision and stored canonical hashes');
-SELECT is(pg_temp.events(a.name), 'c:a1:teacher:2:1:tri trga,9:a3:teacher:3:2:tri trga',
-  a.name || ' reads each bound accepted suggestion at its segment, with the revision before it')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.events('ana'), 'c:a1:teacher:2:1:tri trga,9:a3:teacher:3:2:tri trga',
+  'Ana reads each bound accepted suggestion at its segment, with the revision before it');
+SELECT is(pg_temp.events('vesna'), '-', 'both signed events remain private before submission');
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM app.read_replay_suggestions('doc-a') r
     WHERE to_jsonb(r) ?| ARRAY['author_id', 'owner_id', 'text'] $$), '0',
   'the event names no author, owner or suggested text');

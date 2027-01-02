@@ -1097,6 +1097,8 @@ SELECT bag_eq(
     'refuse_work_attachment_change()',
     'add_work_attachment(p_assignment_id uuid, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_pixel_width integer, p_pixel_height integer) definer app',
     'work_attachments(p_assignment_id uuid, p_student_id uuid) definer app',
+    'reviewed_work_image(p_assignment uuid, p_principals uuid[], p_image uuid)',
+    'reviewed_work_image_file(p_image uuid, p_cutoff timestamp with time zone)',
     'read_work_attachment(p_attachment_id uuid) definer app',
     'attachment_served(p_assignment_id uuid, p_works uuid[], p_id uuid)',
     'add_attachment_blur(p_assignment_id uuid, p_copy_id uuid, p_original_id uuid) definer app',
@@ -3899,7 +3901,8 @@ FROM (VALUES
 -- through its three RPCs; the web role has no privilege or policy on the
 -- table. One cell per actor on Z1 of K1 and Z3 of fak-b; the rest (shape,
 -- bounds, the same bytes twice, append-only, seminar group, collaborator,
--- mentor) is in 156-work-attachment.sql.
+-- mentor) is in 156-work-attachment.sql. No submission or share exists for
+-- these attachments; 603 and 604 test the respective disclosure paths.
 CREATE FUNCTION pg_temp.attach(p_actor text, p_assignment text, p_sha text) RETURNS text
 LANGUAGE sql AS $$
   SELECT substr(pg_temp.ask(p_actor, format(
@@ -3920,9 +3923,9 @@ SELECT is(
   format('SRV-10B: %s reads the attachments of %s on %s: %s', c.actor, c.student, c.assignment, c.result)
 )
 FROM (VALUES
-  ('ana', '{z1}', 'NULL', '1'), ('ana', '{z1}', '{ana}', '1'), ('vesna', '{z1}', '{ana}', '1'),
+  ('ana', '{z1}', 'NULL', '1'), ('ana', '{z1}', '{ana}', '1'), ('vesna', '{z1}', '{ana}', '0'),
   ('dora', '{z1}', '{ana}', 'ZD403'), ('marko', '{z1}', '{ana}', 'ZD403'), ('iva', '{z1}', '{ana}', 'ZD403'),
-  ('boris', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'), ('petra', '{z3}', '{tomo}', '1'),
+  ('boris', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'), ('petra', '{z3}', '{tomo}', '0'),
   ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
 ) AS c (actor, assignment, student, result);
 INSERT INTO ref VALUES ('att_ana', pg_temp.ask('ana', $$ SELECT id::text FROM institution.work_attachments({z1}) $$)),
@@ -3932,18 +3935,19 @@ SELECT is(
   c.result, format('SRV-10B: %s reads attachment %s by id: %s', c.actor, c.att, c.result)
 )
 FROM (VALUES
-  ('ana', '{att_ana}', 'aaaaa'), ('vesna', '{att_ana}', 'aaaaa'), ('dora', '{att_ana}', 'ZD403'),
+  ('ana', '{att_ana}', 'aaaaa'), ('vesna', '{att_ana}', 'ZD403'), ('dora', '{att_ana}', 'ZD403'),
   ('marko', '{att_ana}', 'ZD403'), ('iva', '{att_ana}', 'ZD403'), ('boris', '{att_ana}', 'ZD403'),
   ('nina', '{att_ana}', 'ZD403'), ('lea', '{att_ana}', 'ZD403'), ('petra', '{att_ana}', 'ZD403'),
-  ('tomo', '{att_ana}', 'ZD403'), ('petra', '{att_tomo}', 'ddddd'), ('vesna', '{att_tomo}', 'ZD403'),
+  ('tomo', '{att_ana}', 'ZD403'), ('petra', '{att_tomo}', 'ZD403'), ('vesna', '{att_tomo}', 'ZD403'),
   ('ana', '''eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee''', 'ZD403'), ('anon', '{att_ana}', 'ZD401')
 ) AS c (actor, att, result);
 
 -- 1g1. ED-POB-142-SRV: the blurred copy of a picture
 -- (institution.work_attachment_blur) only through its two RPCs; the web role
 -- has no privilege or policy on the table. Only the author links a copy and
--- lists the links; whoever else reads the work gets the copy in place of the
--- original. The rest (submitted versions, teams, mentors) is in
+-- lists the links. An authorized reader of a shared or submitted picture
+-- gets the appropriate copy. A private picture and its blur stay private.
+-- The rest (submitted versions, teams, mentors) is in
 -- 583-work-attachment-blur.sql.
 SELECT is(pg_temp.attach('ana', '{z1}', repeat('e', 64)), 'ok', 'ED-POB-142: ana adds the copy');
 INSERT INTO ref SELECT 'copy_ana', id::text FROM institution.work_attachment WHERE sha256 = repeat('e', 64);
@@ -3968,7 +3972,7 @@ SELECT is(
   substr(pg_temp.ask(c.actor, format('SELECT left(sha256, 1) || blurred::text FROM institution.read_work_attachment(%s)', c.att)), 1, 5),
   c.result, format('ED-POB-142: %s reads %s: %s', c.actor, c.att, c.result))
 FROM (VALUES
-  ('ana', '{att_ana}', 'afals'), ('ana', '{copy_ana}', 'etrue'), ('vesna', '{att_ana}', 'etrue'), ('vesna', '{copy_ana}', 'etrue'),
+  ('ana', '{att_ana}', 'afals'), ('ana', '{copy_ana}', 'etrue'), ('vesna', '{att_ana}', 'ZD403'), ('vesna', '{copy_ana}', 'ZD403'),
   ('dora', '{att_ana}', 'ZD403'), ('marko', '{att_ana}', 'ZD403'), ('iva', '{att_ana}', 'ZD403'), ('boris', '{att_ana}', 'ZD403'),
   ('nina', '{att_ana}', 'ZD403'), ('lea', '{att_ana}', 'ZD403'), ('petra', '{att_ana}', 'ZD403'), ('tomo', '{att_ana}', 'ZD403'),
   ('anon', '{att_ana}', 'ZD401')
@@ -4001,7 +4005,7 @@ FROM (VALUES
 -- five RPCs; the web role has no privilege or policy on the tables. One cell
 -- per actor on Z1 of K1 and Z3 of fak-b; the rest (shape, bounds, the same
 -- bytes twice, append-only, the lock and the package of a submission) is in
--- 341-research-attachment.sql.
+-- 341-research-attachment.sql. These works have no confirmed submission.
 CREATE FUNCTION pg_temp.research(p_actor text, p_assignment text, p_sha text) RETURNS text
 LANGUAGE sql AS $$
   SELECT substr(pg_temp.ask(p_actor, format(
@@ -4022,10 +4026,10 @@ SELECT is(
   format('SRV-PRILOZI-ISTR: %s reads the research attachments of %s on %s: %s', c.actor, c.student, c.assignment, c.result)
 )
 FROM (VALUES
-  ('ana', '{z1}', 'NULL', '1'), ('vesna', '{z1}', '{ana}', '1'), ('dora', '{z1}', '{ana}', 'ZD403'),
+  ('ana', '{z1}', 'NULL', '1'), ('vesna', '{z1}', '{ana}', '0'), ('dora', '{z1}', '{ana}', 'ZD403'),
   ('marko', '{z1}', '{ana}', 'ZD403'), ('iva', '{z1}', '{ana}', 'ZD403'), ('boris', '{z1}', '{ana}', 'ZD403'),
   ('nina', '{z1}', '{ana}', 'ZD403'), ('lea', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'),
-  ('petra', '{z3}', '{tomo}', '1'), ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
+  ('petra', '{z3}', '{tomo}', '0'), ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
 ) AS c (actor, assignment, student, result);
 SELECT is(
   substr(pg_temp.ask(c.actor, format('SELECT state FROM institution.research_attachment_package(%s, %s)',
@@ -4044,9 +4048,9 @@ SELECT is(
   c.result, format('SRV-PRILOZI-ISTR: %s reads research attachment %s by id: %s', c.actor, c.att, c.result)
 )
 FROM (VALUES
-  ('ana', '{ra_ana}', 'aaaaa'), ('vesna', '{ra_ana}', 'aaaaa'), ('dora', '{ra_ana}', 'ZD403'),
+  ('ana', '{ra_ana}', 'aaaaa'), ('vesna', '{ra_ana}', 'ZD403'), ('dora', '{ra_ana}', 'ZD403'),
   ('marko', '{ra_ana}', 'ZD403'), ('iva', '{ra_ana}', 'ZD403'), ('lea', '{ra_ana}', 'ZD403'),
-  ('petra', '{ra_ana}', 'ZD403'), ('tomo', '{ra_ana}', 'ZD403'), ('petra', '{ra_tomo}', 'ddddd'),
+  ('petra', '{ra_ana}', 'ZD403'), ('tomo', '{ra_ana}', 'ZD403'), ('petra', '{ra_tomo}', 'ZD403'),
   ('vesna', '{ra_tomo}', 'ZD403'), ('anon', '{ra_ana}', 'ZD401')
 ) AS c (actor, att, result);
 SELECT is(

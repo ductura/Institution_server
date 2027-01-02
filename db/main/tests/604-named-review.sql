@@ -110,6 +110,36 @@ SELECT is(pg_temp.named_request('collaboration.suggestions',false),'new','reserv
 SELECT is(pg_temp.named_request('collaboration.suggestions',true),'','store suggestion key');
 SELECT matches(pg_temp.ask('vesna',format('SELECT collaboration.reply_comment_draft(''doc-a'', %L::uuid, ''Odgovor.'')::text',
   pg_temp.named_thread())),'^[0-9a-f-]{36}$','active recipient can draft a reply');
+SELECT is(pg_temp.sign_suggestion_receipt('ana','r2'),'signed','R2 has a signed segment receipt');
+-- Bind a synthetic accepted suggestion to the signed result to exercise both
+-- legacy readers with an otherwise admissible, identifiable origin row.
+SET LOCAL ROLE ductus_identity;
+UPDATE collaboration.suggestion SET state = 'accepted', decided_at = statement_timestamp()
+ WHERE document_id='doc-a' AND named_review_share_id IS NOT NULL;
+INSERT INTO collaboration.suggestion_application
+  (suggestion_id,institution_id,document_id,base_hash,result_hash,node_id,range_start,range_end,revision,bound_at)
+SELECT id,institution_id,document_id,pg_temp.sha(pg_temp.named_text('Odabrani tekst.')),
+       pg_temp.sha(pg_temp.named_text('Privatan nastavak.')),'6f36108d-22f3-4ee9-ac75-b3bf81501eae',0,4,2,statement_timestamp()
+ FROM collaboration.suggestion WHERE document_id='doc-a' AND named_review_share_id IS NOT NULL;
+RESET ROLE;
+
+-- The original active grant allows the suggested change to appear in replay
+-- only after the accepted segment becomes part of the recorded submission.
+SELECT is(pg_temp.ask('vesna',$$ SELECT count(*)::text FROM app.read_replay_suggestions('doc-a') $$),
+  '0','an active grant does not open replay before submission');
+SAVEPOINT submitted_named_suggestion;
+SELECT pg_temp.ask('ana',$$ SELECT outcome FROM app.request_submission('doc-a',2) $$) AS replay_request \gset
+SELECT pg_temp.ask('ana',format('SELECT outcome FROM app.record_submission(%L,%L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id='doc-a'),
+  pg_temp.sha(pg_temp.named_text('Privatan nastavak.')))) AS replay_submission \gset
+SELECT pg_temp.ask('vesna',$$ SELECT concat_ws('|', left(segment_hash,1), revision, before_revision, anchor->>'quote')
+  FROM app.read_replay_suggestions('doc-a') $$) AS replay_recipient \gset
+SELECT pg_temp.ask('marko',$$ SELECT count(*)::text FROM app.read_replay_suggestions('doc-a') $$) AS replay_other_teacher \gset
+ROLLBACK TO SAVEPOINT submitted_named_suggestion;
+SELECT is(:'replay_request'::text,'requested','fixture: owner requests submission with the accepted suggestion');
+SELECT is(:'replay_submission'::text,'recorded','fixture: owner submits the accepted suggestion');
+SELECT is(:'replay_recipient'::text,'e|2|1|Odabrani tekst.','active named recipient sees the exact accepted segment after submission');
+SELECT is(:'replay_other_teacher'::text,'0','another teacher sees no replay event from the named discussion');
 SELECT is(pg_temp.ask('ana',$$ SELECT collaboration.revoke_work_revision_share('doc-a',share_id)
   FROM collaboration.work_revision_shares('doc-a') $$),'revoked','owner revokes R1');
 SELECT is(pg_temp.named_live('vesna'),'empty','revocation hides R1');
@@ -130,18 +160,6 @@ SELECT is(pg_temp.ask('vesna',$$ SELECT count(*)::text FROM collaboration.list_s
 SELECT is((SELECT count(*) FROM audit.access_log WHERE document_id='doc-a' AND surface='shared_text'
   AND reader_id=pg_temp.id('vesna')),1::bigint,'shared read was audited');
 
-SELECT is(pg_temp.sign_suggestion_receipt('ana','r2'),'signed','R2 has a signed segment receipt');
--- Bind a synthetic accepted suggestion to the signed result to exercise both
--- legacy readers with an otherwise admissible, identifiable origin row.
-SET LOCAL ROLE ductus_identity;
-UPDATE collaboration.suggestion SET state = 'accepted', decided_at = statement_timestamp()
- WHERE document_id='doc-a' AND named_review_share_id IS NOT NULL;
-INSERT INTO collaboration.suggestion_application
-  (suggestion_id,institution_id,document_id,base_hash,result_hash,node_id,range_start,range_end,revision,bound_at)
-SELECT id,institution_id,document_id,pg_temp.sha(pg_temp.named_text('Odabrani tekst.')),
-       pg_temp.sha(pg_temp.named_text('Privatan nastavak.')),'6f36108d-22f3-4ee9-ac75-b3bf81501eae',0,4,2,statement_timestamp()
- FROM collaboration.suggestion WHERE document_id='doc-a' AND named_review_share_id IS NOT NULL;
-RESET ROLE;
 SELECT is(pg_temp.ask('ana',$$ SELECT count(*)::text FROM collaboration.suggestion_origin_ranges('doc-a',2) $$),
   '1','owner can read provenance of accepted named suggestion');
 SELECT is(pg_temp.ask('marko',$$ SELECT count(*)::text FROM collaboration.suggestion_origin_ranges('doc-a',2) $$),
@@ -163,6 +181,8 @@ SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.work_rev
   '1','failed replacement preserves the existing grant');
 SELECT is(pg_temp.ask('marko',$$ SELECT count(*)::text FROM app.read_replay_suggestions('doc-a') $$),
   '0','submission does not expose a named discussion to another teacher');
+SELECT is(pg_temp.ask('vesna',$$ SELECT count(*)::text FROM app.read_replay_suggestions('doc-a') $$),
+  '0','submission and a renewed grant do not restore replay of the revoked discussion');
 
 SELECT is(pg_temp.named_image('vesna','named-r1-image'),'pictures/named-r1','the renewed R1 grant still admits its image');
 SELECT is(pg_temp.ask('vesna',$$ SELECT count(*)::text FROM institution.research_attachments({z1},{ana}) $$),

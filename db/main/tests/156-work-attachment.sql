@@ -1,18 +1,19 @@
 -- SRV-10B (Ductus#2051; schema v4 §5): the attachments of a student's work,
 -- the images of the document. The student records the own; a reader of the
 -- work (teacher or collaborator of the course, seminar group teacher, mentor)
--- reads them, by work and by id; nobody changes or removes one. Every person,
+-- can read pictures included in a submission, by work and by id. Nobody
+-- changes or removes an attachment. Every person,
 -- course, hash and storage reference below is invented
--- (fixtures/institution.inc, fixtures/mentorship.inc).
+-- (fixtures/evidence-acceptance.inc, fixtures/mentorship.inc).
 BEGIN;
-\ir fixtures/institution.inc
+\ir fixtures/evidence-acceptance.inc
 -- mentorship.inc writes an assignment before its first version, as in 038.
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
 \ir fixtures/mentorship.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(65);
+SELECT plan(79);
 
 -- 'ok' (new), 'same' (the row already there) or the SQLSTATE of the refusal.
 CREATE FUNCTION pg_temp.add(p_actor text, p_assignment text, p_sha text,
@@ -138,6 +139,55 @@ SELECT is(pg_temp.add('dora', '{z1}', repeat('a', 64)), 'ok',
   'Dora records the same bytes in her own work: another work, another attachment');
 INSERT INTO ref SELECT 'att_d', id::text FROM institution.work_attachment
  WHERE student_id = pg_temp.id('dora');
+SELECT is(pg_temp.add('ana', '{zm1}', repeat('c', 64)), 'ok',
+  'Ana records an attachment on the mentorship''s assignment, apart from Z1');
+SELECT is(pg_temp.hashes('marko', '{z1}', '{ana}'), '-', 'the seminar teacher cannot list private pictures');
+SELECT is(pg_temp.read('marko', '{att_a}'), 'ZD403', 'the seminar teacher cannot open a private picture by id');
+SELECT is(pg_temp.hashes('vesna', '{z1}', '{dora}'), '-', 'the course teacher cannot list private pictures');
+SELECT is(pg_temp.read('vesna', '{att_d}'), 'ZD403', 'the course teacher cannot open a private picture by id');
+SELECT is(pg_temp.hashes('marko', '{zm1}', '{ana}'), '-', 'the mentor cannot list private pictures');
+
+-- Use the same evidence capture and submission RPCs as the other acceptance tests.
+INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+VALUES (pg_temp.id('z1'), 2, pg_temp.id('dora'), pg_temp.id('fak_a'));
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES
+  ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora')),
+  ('project-am', pg_temp.id('fak_a'), pg_temp.id('zm1'), pg_temp.id('ana'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash) VALUES
+  ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('a')),
+  ('doc-am', pg_temp.id('fak_a'), 'project-am', pg_temp.id('ana'), pg_temp.h('a'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash) VALUES
+  ('doc-d', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.h('a')),
+  ('doc-am', pg_temp.id('fak_a'), 0, pg_temp.id('ana'), pg_temp.h('a'));
+INSERT INTO evidence.package (
+  id, institution_id, evidence_domain_id, document_id, project_id, principal_id, evidence_profile_id, max_payload_bytes
+) VALUES
+  ('pkg-d', pg_temp.id('fak_a'), '00000000-0000-4000-8000-0000000000d1',
+   'doc-d', 'project-d', pg_temp.id('dora'), 'standard-v1', 2097152),
+  ('pkg-am', pg_temp.id('fak_a'), '00000000-0000-4000-8000-0000000000d1',
+   'doc-am', 'project-am', pg_temp.id('ana'), 'standard-v1', 2097152);
+RESET ROLE;
+
+CREATE TEMP TABLE picture_submissions AS
+SELECT d.doc, d.package, d.actor, jsonb_build_object('nodes', jsonb_agg(jsonb_build_object(
+    'type', 'image', 'attachmentId', w.id, 'attachmentSha256', w.sha256) ORDER BY w.id))::text AS body
+  FROM (VALUES ('doc-a', 'pkg-a', 'ana', 'z1'), ('doc-d', 'pkg-d', 'dora', 'z1'),
+               ('doc-am', 'pkg-am', 'ana', 'zm1')) AS d(doc, package, actor, assignment)
+  JOIN institution.work_attachment w ON w.assignment_id = pg_temp.id(d.assignment)
+   AND w.student_id = pg_temp.id(d.actor)
+ GROUP BY d.doc, d.package, d.actor;
+SELECT is(pg_temp.call(p.actor, p.package, 'picture-submission',
+  pg_temp.descriptor(p.package, p.doc, 'segment-' || p.doc), 0, repeat('a', 64), p.body, repeat('b', 64)),
+  'reserved', 'fixture: save the images in ' || p.doc)
+  FROM picture_submissions p ORDER BY p.doc;
+SELECT is(pg_temp.ask(p.actor, format('SELECT outcome FROM app.request_submission(%L, 1)', p.doc)),
+  'requested', 'fixture: request submission of ' || p.doc)
+  FROM picture_submissions p ORDER BY p.doc;
+SELECT is(pg_temp.ask(p.actor, format('SELECT outcome FROM app.record_submission(%L, %L)', r.id, pg_temp.sha(p.body))),
+  'recorded', 'fixture: record submission of ' || p.doc)
+  FROM picture_submissions p LEFT JOIN evidence.submission_request r ON r.document_id = p.doc ORDER BY p.doc;
+
 SELECT is(pg_temp.hashes(c.actor, c.assignment, c.student), c.outcome,
   format('%s reads the attachments of %s on %s: %s', c.actor, c.student, c.assignment, c.outcome))
 FROM (VALUES
@@ -154,8 +204,6 @@ FROM (VALUES
 ) AS c (actor, att, outcome);
 SELECT is(pg_temp.add('marko', '{z1}', repeat('e', 64)), 'ZD403',
   'the seminar group teacher records no attachment in his own name');
-SELECT is(pg_temp.add('ana', '{zm1}', repeat('c', 64)), 'ok',
-  'Ana records an attachment on the mentorship''s assignment, apart from Z1');
 SELECT is(pg_temp.hashes('marko', '{zm1}', '{ana}'), 'ccccc', 'her mentor reads it');
 SELECT is(pg_temp.hashes('vesna', '{zm1}', '{ana}'), 'ZD403', 'the teacher of K1 does not');
 SELECT is((SELECT count(*) FROM audit.access_log), 0::bigint, 'no read of the attachments writes the access log');

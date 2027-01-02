@@ -80,9 +80,9 @@ INSERT INTO collaboration.suggestion_application
 VALUES ('00000000-0000-4000-8000-0000000000a1', pg_temp.id('fak_a'), 'doc-a', pg_temp.h('d'), pg_temp.h('e'),
         '0f1e2d3c-4b5a-4968-8776-655443322110', 20, 31, 2, now());
 
--- 3. The head is the last segment: every row of the record.
-SELECT is(pg_temp.rows_of(a.name, r.fn, r.says), r.whole, format('%s reads the whole record: %s', a.name, r.fn))
-FROM reads r CROSS JOIN (VALUES ('ana'), ('vesna')) AS a (name);
+-- 3. The owner sees the complete draft record; the teacher cannot read it.
+SELECT is(pg_temp.rows_of('ana', r.fn, r.says), r.whole, 'Ana reads the whole record: ' || r.fn) FROM reads r;
+SELECT is(pg_temp.rows_of('vesna', r.fn, r.says), '-', 'Vesna reads no private record: ' || r.fn) FROM reads r;
 
 -- 4. The head of the package is another segment: no rows.
 SAVEPOINT whole_record;
@@ -100,6 +100,19 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%
   'fixture: revision 3 is submitted');
 SELECT is(pg_temp.rows_of(a.name, r.fn, r.says), r.submitted, format('%s reads up to the submission: %s', a.name, r.fn))
 FROM reads r CROSS JOIN (VALUES ('ana'), ('vesna')) AS a (name);
+
+-- A separately submitted head preserves the teacher's whole-record control.
+SAVEPOINT submitted_head;
+SELECT pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a','Dopravi uvod.',NULL) $$) AS head_returned \gset
+SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 4) $$) AS head_requested \gset
+SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 4), pg_temp.h('e'))) AS head_submitted \gset
+SELECT jsonb_object_agg(r.fn, pg_temp.rows_of('vesna', r.fn, r.says)) AS head_replay FROM reads r \gset
+ROLLBACK TO SAVEPOINT submitted_head;
+SELECT is(:'head_returned'::text, 'returned', 'fixture: Vesna returns revision 3');
+SELECT is(:'head_requested'::text, 'requested', 'fixture: Ana requests submission of the complete record');
+SELECT is(:'head_submitted'::text, 'recorded', 'fixture: Ana submits revision 4 at the package head');
+SELECT is(:'head_replay'::jsonb ->> r.fn, r.whole, 'Vesna reads the whole submitted record: ' || r.fn) FROM reads r;
 
 -- 6. No receipt names the submitted revision: no rows.
 ALTER TABLE evidence.receipt DISABLE TRIGGER evidence_receipt_immutable;

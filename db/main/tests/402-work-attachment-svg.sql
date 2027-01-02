@@ -4,13 +4,13 @@
 -- 156. Every person, course, hash and storage reference below is invented
 -- (fixtures/institution.inc, fixtures/mentorship.inc).
 BEGIN;
-\ir fixtures/institution.inc
+\ir fixtures/evidence-acceptance.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
 \ir fixtures/mentorship.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(14);
+SELECT plan(18);
 
 -- 'ok' (new), 'same' (the row already there) or the SQLSTATE of the refusal.
 CREATE FUNCTION pg_temp.add(p_actor text, p_assignment text, p_sha text,
@@ -59,6 +59,17 @@ SELECT is(pg_temp.add('boris', '{z1}', repeat('f', 64), 'image/svg+xml', 300, 'p
 -- 3. Who reads it: the student and a reader of the work, no one else.
 INSERT INTO ref SELECT 'att_svg', id::text FROM institution.work_attachment WHERE sha256 = repeat('a', 64);
 SELECT is(pg_temp.read('ana', '{att_svg}'), 'aaaaa image/svg+xml 524288', 'Ana reads her SVG');
+SELECT is(pg_temp.read('vesna', '{att_svg}'), 'ZD403', 'the SVG is private until submitted');
+CREATE FUNCTION pg_temp.svg_body() RETURNS text LANGUAGE sql AS $$
+  SELECT jsonb_build_object('nodes',jsonb_build_array(jsonb_build_object('type','image',
+    'attachmentId',pg_temp.id('att_svg'),'attachmentSha256',repeat('a',64))))::text
+$$;
+SELECT is(pg_temp.call('ana','pkg-a','r1',pg_temp.descriptor(),0,repeat('a',64),pg_temp.svg_body(),
+  repeat('b',64)),'reserved','save the SVG reference');
+SELECT is(pg_temp.ask('ana',$$ SELECT outcome FROM app.request_submission('doc-a',1) $$),'requested','request first submission');
+SELECT is(pg_temp.ask('ana',format('SELECT outcome FROM app.record_submission(%L,%L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id='doc-a'),pg_temp.sha(pg_temp.svg_body()))),
+  'recorded','record first submission');
 SELECT is(pg_temp.read('vesna', '{att_svg}'), 'aaaaa image/svg+xml 524288', 'the teacher of the course reads it');
 SELECT is(pg_temp.read('lea', '{att_svg}'), 'ZD403', 'another person does not');
 

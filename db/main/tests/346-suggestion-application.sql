@@ -203,6 +203,10 @@ SELECT pg_temp.sign_suggestion_receipt('ana', 'rq-v3') = 'signed'
   AND pg_temp.ranges('ana', 2) = 't:' || pg_temp.r('node') || ':0:5'
   AND pg_temp.ranges('vesna', 2) = 't:' || pg_temp.r('node') || ':0:5' AS v3_signed \gset
 SELECT pg_temp.replay('ana') AS v3_replay_ana_signed, pg_temp.replay('vesna') AS v3_replay_vesna_signed \gset
+SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 2) $$) AS v3_submit_request \gset
+SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.r('h1'))) AS v3_submitted \gset
+SELECT pg_temp.replay('vesna') AS v3_replay_vesna_submitted \gset
 ROLLBACK TO SAVEPOINT before_v3_commit;
 SELECT ok(:'v3_candidate'::boolean, 'a supported v3 segment captures the exact private candidate');
 SELECT ok(:'v3_pending'::boolean, 'neither role reads a pending v3 candidate');
@@ -210,7 +214,10 @@ SELECT ok(:'v3_signed'::boolean, 'both roles read v3 only after its own receipt 
 SELECT is(:'v3_replay_ana_pending'::text, 'none', 'Ana reads no v3 replay event while the exact receipt is pending');
 SELECT is(:'v3_replay_vesna_pending'::text, 'none', 'Vesna reads no v3 replay event while the exact receipt is pending');
 SELECT is(:'v3_replay_ana_signed'::text, 't:t:2:1:teacher', 'Ana reads the exact v3 suggestion and segment after attachment');
-SELECT is(:'v3_replay_vesna_signed'::text, 't:t:2:1:teacher', 'Vesna reads the same exact v3 suggestion and segment after attachment');
+SELECT is(:'v3_replay_vesna_signed'::text, 'none', 'Vesna cannot replay the signed v3 event in a private draft');
+SELECT is(:'v3_submit_request'::text, 'requested', 'fixture: Ana requests submission of the signed v3 revision');
+SELECT is(:'v3_submitted'::text, 'recorded', 'fixture: Ana submits the signed v3 revision');
+SELECT is(:'v3_replay_vesna_submitted'::text, 't:t:2:1:teacher', 'Vesna reads the exact signed v3 suggestion and segment after submission');
 SELECT is(pg_temp.commit('rq-2', 2, pg_temp.r('b0'), pg_temp.r('b1'), false), 'reserved', 'revision 2: b0 to b1 in a v2 segment');
 -- The v2 entry is the ordinary editor's real wire form, including on v4
 -- documents. Roll its successful binding back to exercise the old v4 cases

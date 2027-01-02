@@ -80,7 +80,7 @@ SELECT ok(NOT EXISTS (
   WHERE has_table_privilege(r, t, p)
 ), 'no runtime role reads or writes the team document tables directly');
 SELECT is(
-  (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f)
+  (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f COLLATE "C")
      FROM unnest(ARRAY['app.shared_document_team_of(uuid,uuid)', 'app.actor_shared_document_teams()',
                        'app.lock_team_document(uuid)', 'app.lock_team_document_shared(uuid)',
                        'app.team_document_team(uuid,uuid)',
@@ -173,8 +173,8 @@ SELECT is(pg_temp.code('dora', $$ SELECT 1 FROM collaboration.publish_live_state
   'Dora publishes the live state of the team''s document');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM collaboration.publish_live_state('doc-a', NULL, 'drugo živo stanje') $$),
   'conflict', 'Ana, without Dora''s token, meets the live channel''s conflict');
-SELECT is(pg_temp.ask('vesna', $$ SELECT outcome || ' ' || body FROM collaboration.read_live_state('doc-a', NULL) $$),
-  'state živo stanje', 'the teacher reads the live state of the team''s document');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM collaboration.read_live_state('doc-a', NULL) $$),
+  'empty', 'the teacher cannot read the private draft of the team''s document');
 SELECT is(pg_temp.code('boris', $$ SELECT 1 FROM collaboration.read_live_state('doc-a', NULL) $$), 'ZD403',
   'Boris reads no live state of it');
 
@@ -305,6 +305,8 @@ SELECT is(pg_temp.code('ana', format($$ SELECT 1 FROM app.team_action({z1}, 'joi
 SELECT is(pg_temp.on_request('ana', format('SELECT outcome FROM app.record_submission({request}, %L)',
                                            pg_temp.sha('Dorin nastavak'))),
   'recorded', 'and, a member again, records the same request');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome || ' ' || body FROM collaboration.read_live_state('doc-a', NULL) $$),
+  'submitted Dorin nastavak', 'the teacher reads the submitted checkpoint of the team''s document');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'found',
   'she reads its reconstruction');
 CREATE TEMP TABLE ana_submission AS SELECT id FROM evidence.submission WHERE principal_id = pg_temp.id('ana');

@@ -108,10 +108,10 @@ SELECT is(pg_temp.point('ana', 'Prije preslagivanja Analize'), 'saved@2', 'Ana n
 SELECT is(pg_temp.point('ana', 'Drugi naziv'), 'already_saved@2', 'a second name for revision 2 keeps the first');
 SELECT is(pg_temp.records(), '1=Prva verzija uvoda,2=Prije preslagivanja Analize', 'two names, one per revision');
 
--- The owner and the teacher read the names; another student reads nothing.
-SELECT is(pg_temp.names(a.name, ARRAY[2, 1]::bigint[]),
-  'r2=Prije preslagivanja Analize,r1=Prva verzija uvoda', a.name || ' reads the names of the saved points')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+-- The owner reads the names; the teacher cannot read private names before submission.
+SELECT is(pg_temp.names('ana', ARRAY[2, 1]::bigint[]),
+  'r2=Prije preslagivanja Analize,r1=Prva verzija uvoda', 'Ana reads the names of her saved points');
+SELECT is(pg_temp.names('vesna', ARRAY[2, 1]::bigint[]), '', 'Vesna reads no private names before submission');
 SELECT is(pg_temp.names('ana', ARRAY[1]::bigint[]), 'r1=Prva verzija uvoda', 'only the revisions asked for');
 SELECT is(pg_temp.names('ana', ARRAY[]::bigint[]), '', 'no revision asked, no name');
 SELECT is(pg_temp.names(a.name, ARRAY[2, 1]::bigint[]), 'not_found', a.name || ' reads not_found')
@@ -172,6 +172,8 @@ SELECT is(pg_temp.commit(3, 'e', 'f', '7'), 'reserved', 'fixture: revision 3 is 
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
     (SELECT id::text FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('e'))),
   'recorded', 'fixture: the submission of revision 2 is recorded');
+SELECT is(pg_temp.names('vesna', ARRAY[2, 1]::bigint[]),
+  'r2=Prije preslagivanja Analize,r1=Prva verzija uvoda', 'Vesna reads the names of the submitted and earlier points');
 SELECT is(pg_temp.point('ana', 'Nakon predaje'), 'saved@3', 'Ana names revision 3, after the submission');
 SELECT is(pg_temp.records(), '1=Prva verzija uvoda,2=Prije preslagivanja Analize,3=Nakon predaje',
   'the name of revision 3 is kept');

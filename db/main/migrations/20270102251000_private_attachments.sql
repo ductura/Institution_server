@@ -1,8 +1,32 @@
 -- migrate:up
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_evidence;
-GRANT CREATE ON SCHEMA institution TO ductus_identity;
+GRANT CREATE ON SCHEMA institution, collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_evidence;
+
+-- The timestamp cutoff is valid only when publishing and writing a blur
+-- serialize. Use the assignment, since a team submission can include a
+-- different member's picture. Shared publication locks do not block other
+-- publishers. The blur writer records its clock time after the lock.
+DO $patch$
+DECLARE
+  change text[];
+  definition text;
+BEGIN
+  FOREACH change SLICE 1 IN ARRAY ARRAY[
+    ARRAY['app.record_submission(uuid,text)', $old$  INSERT INTO evidence.submission ($old$, $new$  -- Serialize the publication timestamp with blur links on the assignment.
+  PERFORM pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || v_request.assignment_id::text, 0));
+  INSERT INTO evidence.submission ($new$]
+  ] LOOP
+    definition := pg_catalog.pg_get_functiondef(change[1]::regprocedure);
+    IF (length(definition) - length(replace(definition,change[2],''))) <> length(change[2]) THEN
+      RAISE EXCEPTION 'expected one publication step in %', change[1];
+    END IF;
+    EXECUTE replace(definition,change[2],change[3]);
+  END LOOP;
+END
+$patch$;
 
 -- Each confirmed, unwithdrawn attempt fixes which version of its package
 -- existed when submission was recorded. Waiting attempts grant no access.
@@ -19,14 +43,60 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION app.reviewed_attachment_cutoffs(uuid,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.reviewed_attachment_cutoffs(uuid,uuid) TO ductus_identity;
+-- The latest available snapshot can authorize a newer blur for the same ID.
+-- An ID-only request must prefer the blur when that snapshot allows it.
+CREATE FUNCTION app.submitted_picture_cutoff(p_assignment uuid,p_principals uuid[],p_image uuid)
+RETURNS timestamptz LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT max(s.recorded_at)
+    FROM app.current_actor() a
+    JOIN evidence.submission s ON s.institution_id = a.institution_id
+    JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
+    JOIN evidence.document_checkpoint c
+      ON c.document_id = q.document_id AND c.institution_id = q.institution_id
+     AND c.revision = q.revision AND c.content_hash = q.content_hash
+   WHERE s.assignment_id = p_assignment AND s.principal_id = ANY(p_principals)
+     AND NOT EXISTS (SELECT 1 FROM evidence.submission_withdrawal w
+                      WHERE w.submission_id = s.id AND w.institution_id = s.institution_id)
+     AND CASE WHEN strpos(c.body,p_image::text) > 0 AND pg_catalog.pg_input_is_valid(c.body,'jsonb')
+              THEN jsonb_path_exists(c.body::jsonb,
+                'strict $.** ? (@.type == "image" && @.attachmentId == $id)',
+                jsonb_build_object('id',p_image::text),true)
+              ELSE false END
+$$;
+REVOKE ALL ON FUNCTION app.submitted_picture_cutoff(uuid,uuid[],uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.submitted_picture_cutoff(uuid,uuid[],uuid) TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
+DO $patch$
+DECLARE
+  change text[];
+  definition text;
+BEGIN
+  FOREACH change SLICE 1 IN ARRAY ARRAY[
+    ARRAY['institution.add_attachment_blur(uuid,uuid,uuid)', $old$  INSERT INTO institution.work_attachment_blur (copy_id, original_id, institution_id) VALUES (p_copy_id, p_original_id, v_institution);$old$, $new$  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || p_assignment_id::text, 0));
+  INSERT INTO institution.work_attachment_blur (copy_id, original_id, institution_id, created_at)
+  VALUES (p_copy_id, p_original_id, v_institution, pg_catalog.clock_timestamp());$new$],
+    ARRAY['collaboration.share_milestone_version(text,uuid,uuid)', $old$  INSERT INTO collaboration.milestone_version_share (version_id, institution_id, document_id, owner_id, shared_at)$old$, $new$  PERFORM pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || scope.assignment_id::text, 0));
+  v_now := pg_catalog.clock_timestamp();
+  INSERT INTO collaboration.milestone_version_share (version_id, institution_id, document_id, owner_id, shared_at)$new$]
+  ] LOOP
+    definition := pg_catalog.pg_get_functiondef(change[1]::regprocedure);
+    IF (length(definition) - length(replace(definition,change[2],''))) <> length(change[2]) THEN
+      RAISE EXCEPTION 'expected one publication step in %', change[1];
+    END IF;
+    EXECUTE replace(definition,change[2],change[3]);
+  END LOOP;
+END
+$patch$;
+
 CREATE FUNCTION institution.reviewed_work_image(p_assignment uuid,p_principals uuid[],p_image uuid)
-RETURNS boolean LANGUAGE sql STABLE SET search_path = ''
+RETURNS timestamptz LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  SELECT app.submitted_picture(p_assignment,p_principals,p_image,'infinity'::timestamptz)
-    OR EXISTS (
-      SELECT 1 FROM app.current_actor() a
+  SELECT greatest(app.submitted_picture_cutoff(p_assignment,p_principals,p_image), (
+      SELECT max(s.shared_at) FROM app.current_actor() a
       JOIN collaboration.milestone_version m ON m.institution_id = a.institution_id
       JOIN collaboration.milestone_version_share s ON s.institution_id = m.institution_id AND s.version_id = m.version_id
       WHERE m.assignment_id = p_assignment AND m.owner_id = ANY(p_principals)
@@ -35,10 +105,25 @@ AS $$
                  THEN jsonb_path_exists(m.content::jsonb,
                    'strict $.** ? (@.type == "image" && @.attachmentId == $id)',
                    jsonb_build_object('id',p_image::text),true)
-                 ELSE false END)
+                 ELSE false END))
 $$;
 REVOKE ALL ON FUNCTION institution.reviewed_work_image(uuid,uuid[],uuid) FROM PUBLIC;
 
+-- The copy inherits access only through the image ID in the snapshot. Its
+-- own ID still requires separate snapshot authorization.
+CREATE FUNCTION institution.reviewed_work_image_file(p_image uuid,p_cutoff timestamptz)
+RETURNS uuid LANGUAGE sql STABLE STRICT SET search_path = ''
+AS $$
+  SELECT coalesce((
+    SELECT b.copy_id FROM institution.work_attachment w
+    LEFT JOIN institution.work_attachment_blur x ON x.copy_id = w.id AND x.institution_id = w.institution_id
+    JOIN institution.work_attachment_blur b ON b.institution_id = w.institution_id
+      AND b.original_id = coalesce(x.original_id,w.id) AND b.position > coalesce(x.position,0)
+    WHERE w.id = p_image AND b.created_at <= p_cutoff
+    ORDER BY b.position DESC LIMIT 1
+  ),p_image)
+$$;
+REVOKE ALL ON FUNCTION institution.reviewed_work_image_file(uuid,timestamptz) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION institution.work_attachments(p_assignment_id uuid, p_student_id uuid DEFAULT NULL)
 RETURNS TABLE (id uuid, media_type text, byte_size integer, sha256 text, pixel_width integer, pixel_height integer,
@@ -66,11 +151,11 @@ BEGIN
            EXISTS (SELECT 1 FROM institution.work_attachment_blur b WHERE b.copy_id = f.id)
       FROM institution.work_attachment w
       JOIN institution.work_attachment f
-        ON f.id = w.id
+        ON f.id = CASE WHEN v_needed = 'student' THEN w.id
+                       WHEN institution.actor_reads_student_row(p_assignment_id, v_student, w.created_at, w.created_at, v_works)
+                       THEN institution.reviewed_work_image_file(w.id,
+                              institution.reviewed_work_image(p_assignment_id,v_works,w.id)) END
      WHERE w.institution_id = v_institution AND w.assignment_id = p_assignment_id AND w.student_id = v_student
-       AND (v_needed = 'student'
-            OR (institution.actor_reads_student_row(p_assignment_id, v_student, w.created_at, w.created_at, v_works)
-                AND institution.reviewed_work_image(p_assignment_id,v_works,w.id)))
      ORDER BY w.created_at, w.id;
 END
 $$;
@@ -96,10 +181,11 @@ BEGIN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   IF v_needed <> 'student' THEN
-    IF NOT institution.reviewed_work_image(v_row.assignment_id,
-      institution.actor_student_works(v_row.assignment_id,v_row.student_id),v_row.id) THEN
-      RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-    END IF;
+    SELECT * INTO v_row FROM institution.work_attachment w
+     WHERE w.id = institution.reviewed_work_image_file(v_row.id,
+       institution.reviewed_work_image(v_row.assignment_id,
+         institution.actor_student_works(v_row.assignment_id,v_row.student_id),v_row.id));
+    IF NOT FOUND THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403'; END IF;
   END IF;
   RETURN QUERY SELECT p_attachment_id, v_row.assignment_id, v_row.student_id, v_row.media_type, v_row.byte_size,
                       v_row.sha256, v_row.pixel_width, v_row.pixel_height, v_row.storage_ref, v_row.created_at,
@@ -163,11 +249,12 @@ END
 $$;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA app FROM ductus_evidence;
-REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA institution, collaboration FROM ductus_identity;
 
 -- migrate:down
 SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA institution TO ductus_identity;
+GRANT CREATE ON SCHEMA institution, collaboration TO ductus_identity;
+GRANT CREATE ON SCHEMA app TO ductus_evidence;
 SET LOCAL ROLE ductus_identity;
 CREATE OR REPLACE FUNCTION institution.work_attachments(p_assignment_id uuid, p_student_id uuid DEFAULT NULL)
 RETURNS TABLE (id uuid, media_type text, byte_size integer, sha256 text, pixel_width integer, pixel_height integer,
@@ -281,8 +368,53 @@ BEGIN
     FROM institution.research_attachment_rows(v_row.assignment_id, v_row.student_id, v_row.id) r;
 END
 $$;
+DO $patch$
+DECLARE
+  change text[];
+  definition text;
+BEGIN
+  FOREACH change SLICE 1 IN ARRAY ARRAY[
+    ARRAY['institution.add_attachment_blur(uuid,uuid,uuid)', $old$  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || p_assignment_id::text, 0));
+  INSERT INTO institution.work_attachment_blur (copy_id, original_id, institution_id, created_at)
+  VALUES (p_copy_id, p_original_id, v_institution, pg_catalog.clock_timestamp());$old$, $new$  INSERT INTO institution.work_attachment_blur (copy_id, original_id, institution_id) VALUES (p_copy_id, p_original_id, v_institution);$new$],
+    ARRAY['collaboration.share_milestone_version(text,uuid,uuid)', $old$  PERFORM pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || scope.assignment_id::text, 0));
+  v_now := pg_catalog.clock_timestamp();
+  INSERT INTO collaboration.milestone_version_share (version_id, institution_id, document_id, owner_id, shared_at)$old$, $new$  INSERT INTO collaboration.milestone_version_share (version_id, institution_id, document_id, owner_id, shared_at)$new$]
+  ] LOOP
+    definition := pg_catalog.pg_get_functiondef(change[1]::regprocedure);
+    IF (length(definition) - length(replace(definition,change[2],''))) <> length(change[2]) THEN
+      RAISE EXCEPTION 'expected one publication step in %', change[1];
+    END IF;
+    EXECUTE replace(definition,change[2],change[3]);
+  END LOOP;
+END
+$patch$;
+DROP FUNCTION institution.reviewed_work_image_file(uuid,timestamptz);
 DROP FUNCTION institution.reviewed_work_image(uuid,uuid[],uuid);
 SET LOCAL ROLE ductus_evidence;
+DO $patch$
+DECLARE
+  change text[];
+  definition text;
+BEGIN
+  FOREACH change SLICE 1 IN ARRAY ARRAY[
+    ARRAY['app.record_submission(uuid,text)', $old$  -- Serialize the publication timestamp with blur links on the assignment.
+  PERFORM pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || v_request.assignment_id::text, 0));
+  INSERT INTO evidence.submission ($old$, $new$  INSERT INTO evidence.submission ($new$]
+  ] LOOP
+    definition := pg_catalog.pg_get_functiondef(change[1]::regprocedure);
+    IF (length(definition) - length(replace(definition,change[2],''))) <> length(change[2]) THEN
+      RAISE EXCEPTION 'expected one publication step in %', change[1];
+    END IF;
+    EXECUTE replace(definition,change[2],change[3]);
+  END LOOP;
+END
+$patch$;
+DROP FUNCTION app.submitted_picture_cutoff(uuid,uuid[],uuid);
 DROP FUNCTION app.reviewed_attachment_cutoffs(uuid,uuid);
 SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA institution, collaboration FROM ductus_identity;
+REVOKE CREATE ON SCHEMA app FROM ductus_evidence;

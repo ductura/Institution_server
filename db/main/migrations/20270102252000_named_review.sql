@@ -123,9 +123,11 @@ BEGIN
   UPDATE collaboration.named_review_share g SET revoked_at = statement_timestamp()
    WHERE g.document_id = p_document_id AND g.institution_id = scope.institution_id
      AND g.teacher_id = p_teacher_id AND g.revoked_at IS NULL;
+  PERFORM pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended(
+    'work_attachment_publication:' || scope.assignment_id::text, 0));
   RETURN QUERY INSERT INTO collaboration.named_review_share AS g
-    (document_id, institution_id, revision, owner_id, teacher_id)
-  VALUES (p_document_id, scope.institution_id, p_revision, scope.owner_id, p_teacher_id)
+    (document_id, institution_id, revision, owner_id, teacher_id, shared_at)
+  VALUES (p_document_id, scope.institution_id, p_revision, scope.owner_id, p_teacher_id, pg_catalog.clock_timestamp())
   RETURNING g.id, g.revision, g.teacher_id;
 END
 $$;
@@ -430,6 +432,7 @@ DECLARE
   v_role text;
   v_record record;
   v_hashes text[];
+  v_head text;
   v_packages integer := 0;
 BEGIN
   -- The session first, before the input: no session is ZD401 whatever is asked.
@@ -447,11 +450,13 @@ BEGIN
     PERFORM audit.record_work_opening(v_scope.institution_id, p_document_id, v_scope.assignment_id,
                                       v_scope.principal_id, 'replay');
   END IF;
-  FOR v_record IN SELECT r.segment_hashes FROM app.process_summary_record(p_document_id) r LOOP
+  FOR v_record IN SELECT r.head_segment_hash, r.segment_hashes FROM app.process_summary_record(p_document_id) r LOOP
     v_packages := v_packages + 1;
     v_hashes := v_record.segment_hashes;
+    v_head := v_record.head_segment_hash;
   END LOOP;
-  IF v_packages <> 1 OR v_hashes IS NULL THEN
+  IF v_packages <> 1 OR v_hashes IS NULL
+     OR v_head IS DISTINCT FROM v_hashes[pg_catalog.cardinality(v_hashes)] THEN
     RETURN;
   END IF;
   RETURN QUERY
@@ -464,7 +469,7 @@ BEGIN
       JOIN collaboration.suggestion s
         ON s.id = a.suggestion_id AND s.institution_id = a.institution_id
        AND s.document_id = a.document_id AND s.state = 'accepted'
-     WHERE s.named_review_share_id IS NULL OR v_role = 'student'
+     WHERE collaboration.named_review_discussion_visible(s.named_review_share_id, app.current_user_id(), v_role)
      ORDER BY m.revision, a.suggestion_id;
 END
 $$;
@@ -792,11 +797,10 @@ GRANT EXECUTE ON FUNCTION collaboration.work_revision_share_recipients(text), co
   collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text) TO ductus_app;
 
 CREATE OR REPLACE FUNCTION institution.reviewed_work_image(p_assignment uuid,p_principals uuid[],p_image uuid)
-RETURNS boolean LANGUAGE sql STABLE SET search_path = ''
+RETURNS timestamptz LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  SELECT app.submitted_picture(p_assignment,p_principals,p_image,'infinity'::timestamptz)
-    OR EXISTS (
-      SELECT 1 FROM app.current_actor() a
+  SELECT greatest(app.submitted_picture_cutoff(p_assignment,p_principals,p_image), (
+      SELECT max(s.shared_at) FROM app.current_actor() a
       JOIN collaboration.milestone_version m ON m.institution_id = a.institution_id
       JOIN collaboration.milestone_version_share s ON s.institution_id = m.institution_id AND s.version_id = m.version_id
       WHERE m.assignment_id = p_assignment AND m.owner_id = ANY(p_principals)
@@ -805,9 +809,8 @@ AS $$
                  THEN jsonb_path_exists(m.content::jsonb,
                    'strict $.** ? (@.type == "image" && @.attachmentId == $id)',
                    jsonb_build_object('id',p_image::text),true)
-                 ELSE false END)
-    OR EXISTS (
-      SELECT 1 FROM app.current_actor() a
+                 ELSE false END), (
+      SELECT max(g.shared_at) FROM app.current_actor() a
       JOIN collaboration.named_review_share g ON g.institution_id = a.institution_id AND g.teacher_id = a.user_id
       JOIN institution.work_attachment w ON w.id = p_image AND w.institution_id = g.institution_id
         AND w.assignment_id = p_assignment AND w.student_id = g.owner_id
@@ -821,7 +824,7 @@ AS $$
                  THEN jsonb_path_exists(c.body::jsonb,
                    'strict $.** ? (@.type == "image" && @.attachmentId == $id && @.attachmentSha256 == $hash)',
                    jsonb_build_object('id',p_image::text,'hash',w.sha256),true)
-                 ELSE false END)
+                 ELSE false END))
 $$;
 
 SET LOCAL ROLE ductus_evidence;
@@ -1117,6 +1120,7 @@ DECLARE
   v_role text;
   v_record record;
   v_hashes text[];
+  v_head text;
   v_packages integer := 0;
 BEGIN
   -- The session first, before the input: no session is ZD401 whatever is asked.
@@ -1134,11 +1138,13 @@ BEGIN
     PERFORM audit.record_work_opening(v_scope.institution_id, p_document_id, v_scope.assignment_id,
                                       v_scope.principal_id, 'replay');
   END IF;
-  FOR v_record IN SELECT r.segment_hashes FROM app.process_summary_record(p_document_id) r LOOP
+  FOR v_record IN SELECT r.head_segment_hash, r.segment_hashes FROM app.process_summary_record(p_document_id) r LOOP
     v_packages := v_packages + 1;
     v_hashes := v_record.segment_hashes;
+    v_head := v_record.head_segment_hash;
   END LOOP;
-  IF v_packages <> 1 OR v_hashes IS NULL THEN
+  IF v_packages <> 1 OR v_hashes IS NULL
+     OR v_head IS DISTINCT FROM v_hashes[pg_catalog.cardinality(v_hashes)] THEN
     RETURN;
   END IF;
   RETURN QUERY
@@ -1389,11 +1395,10 @@ DROP FUNCTION collaboration.named_review_recipient(uuid,uuid,uuid,uuid);
 ALTER TABLE collaboration.suggestion DROP COLUMN named_review_share_id;
 ALTER TABLE collaboration.comment_thread DROP COLUMN named_review_share_id;
 CREATE OR REPLACE FUNCTION institution.reviewed_work_image(p_assignment uuid,p_principals uuid[],p_image uuid)
-RETURNS boolean LANGUAGE sql STABLE SET search_path = ''
+RETURNS timestamptz LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  SELECT app.submitted_picture(p_assignment,p_principals,p_image,'infinity'::timestamptz)
-    OR EXISTS (
-      SELECT 1 FROM app.current_actor() a
+  SELECT greatest(app.submitted_picture_cutoff(p_assignment,p_principals,p_image), (
+      SELECT max(s.shared_at) FROM app.current_actor() a
       JOIN collaboration.milestone_version m ON m.institution_id = a.institution_id
       JOIN collaboration.milestone_version_share s ON s.institution_id = m.institution_id AND s.version_id = m.version_id
       WHERE m.assignment_id = p_assignment AND m.owner_id = ANY(p_principals)
@@ -1402,7 +1407,7 @@ AS $$
                  THEN jsonb_path_exists(m.content::jsonb,
                    'strict $.** ? (@.type == "image" && @.attachmentId == $id)',
                    jsonb_build_object('id',p_image::text),true)
-                 ELSE false END)
+                 ELSE false END))
 $$;
 DROP TABLE collaboration.named_review_share;
 ALTER TABLE audit.access_log DROP CONSTRAINT access_log_surface_check;

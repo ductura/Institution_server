@@ -338,8 +338,11 @@ SELECT ok(EXISTS (SELECT 1 FROM before WHERE tbl = 'audit.access_log'), 'the pri
 SELECT is_empty('SELECT * FROM pg_temp.changed()', 'no probe wrote anything, in any table');
 -- Negative control: Vesna's read kept (not rolled back) writes an access log
 -- row, and the print sees it there and nowhere else.
-SELECT is(pg_temp.ask('vesna', 'SELECT outcome FROM app.read_replay_source({dora_work})'), 'found',
-  'Vesna reads Dora''s work and keeps the read');
+SELECT is(pg_temp.ask('vesna', 'SELECT outcome FROM app.read_replay_source({dora_work})'), 'not_found',
+  'Vesna cannot replay Dora''s unsubmitted work');
+SELECT is_empty('SELECT * FROM pg_temp.changed()', 'a refused draft replay writes no access log');
+SELECT is(pg_temp.ask('vesna', 'SELECT outcome FROM app.read_replay_source({ana_submitted})'), 'found',
+  'Vesna replays Ana''s recorded submission and keeps the read');
 SELECT set_eq('SELECT * FROM pg_temp.changed()', ARRAY['audit.access_log'], 'the kept read changes the access log');
 SELECT ok(EXISTS (SELECT 1 FROM audit.access_log WHERE reader_id = pg_temp.id('vesna')), 'with Vesna as the reader');
 
