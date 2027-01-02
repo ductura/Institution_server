@@ -134,8 +134,10 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE')
 SELECT is_empty('SELECT * FROM evidence.owner_separation_problems()', 'the guards of the new table are on the list and in place');
 
 -- 1. Revision 3 puts back b and d of revision 1, which revision 2 does not hold.
+SAVEPOINT empty_record;
 SELECT is(pg_temp.marks(a.name), '-', a.name || ' reads no mark of a work without segments')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+ROLLBACK TO SAVEPOINT empty_record;
 SELECT is(pg_temp.commit(n), 'reserved', 'fixture: revision ' || n) FROM generate_series(1, 3) AS n ORDER BY n;
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'requested',
   'fixture: the submission of revision 3 is requested');
@@ -194,9 +196,15 @@ SELECT matches(pg_temp.ask('ana', $$ SELECT count(*)::text FROM evidence.paragra
 SET CONSTRAINTS ALL DEFERRED;
 
 -- 4. The read: the owner and the teacher, nobody else.
-SELECT is(pg_temp.marks(a.name), '7:362<1,7:364<1,9:562<3',
-  a.name || ' reads each restored paragraph with its segment, revision and source, nothing else')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.marks('ana'), '7:362<1,7:364<1,9:562<3',
+  'the owner reads each restored paragraph with its segment, revision and source, nothing else');
+SAVEPOINT private_marks;
+SELECT is(pg_temp.marks('vesna'), '-', 'the teacher sees no restore marks before the submission is recorded');
+SELECT is(
+  (SELECT array_agg(format('%s|%s|%s', l.document_id, r.name, l.reader_role) ORDER BY l.document_id, r.name)
+     FROM audit.access_log l JOIN ref r ON r.val = l.reader_id::text WHERE l.surface = 'replay'),
+  ARRAY['doc-a|vesna|teacher'], 'the empty authorized visit is logged');
+ROLLBACK TO SAVEPOINT private_marks;
 SELECT is(pg_temp.marks(a.name), '-', a.name || ' reads no mark of doc-a, as for a missing document')
 FROM (VALUES ('dora'), ('marko'), ('iva'), ('boris'), ('nina'), ('petra'), ('tomo')) AS a (name);
 SELECT is(pg_temp.marks('tomo', 'doc-b'), '-', 'Tomo''s own work without segments has no mark');
@@ -208,8 +216,8 @@ FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a',
 SELECT is(
   (SELECT array_agg(format('%s|%s|%s', l.document_id, r.name, l.reader_role) ORDER BY l.document_id, r.name)
      FROM audit.access_log l JOIN ref r ON r.val = l.reader_id::text WHERE l.surface = 'replay'),
-  ARRAY['doc-a|vesna|teacher'],
-  'the teacher''s read is logged as replay; the owner''s and every refused read are not');
+  NULL::text[],
+  'the owner and the refused reads do not log a replay');
 SELECT is(pg_temp.ask_as('ductus_identity', h.actor, format($$ SELECT count(*)::text
     FROM app.replay_paragraph_restore_marks(%L, ARRAY[repeat(%L, 64)]) $$, h.doc, h.hash)), h.n, h.label)
 FROM (VALUES
@@ -233,6 +241,23 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%
   'fixture: the submission of revision 3 is recorded');
 SELECT is(pg_temp.marks(a.name), '7:362<1,7:364<1', a.name || ' reads only the marks up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(
+  (SELECT array_agg(format('%s|%s|%s', l.document_id, r.name, l.reader_role) ORDER BY l.document_id, r.name)
+     FROM audit.access_log l JOIN ref r ON r.val = l.reader_id::text WHERE l.surface = 'replay'),
+  ARRAY['doc-a|vesna|teacher'],
+  'the teacher''s read of the submission is logged as replay');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Dopuni uvod.', NULL) $$),
+  'returned', 'fixture: the submission of revision 3 is returned');
+INSERT INTO body SELECT 14, body, 'a' FROM body WHERE revision = 5;
+SELECT is(pg_temp.commit(14), 'reserved', 'fixture: revision 14 saves a valid snapshot');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 14) $$), 'requested',
+  'fixture: the submission of revision 14 is requested');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 14),
+    (SELECT pg_temp.sha(body) FROM body WHERE revision = 14))), 'recorded',
+  'fixture: the submission of revision 14 is recorded');
+SELECT is(pg_temp.marks('vesna'), '7:362<1,7:364<1,9:562<3',
+  'the teacher sees the later restore mark once revision 14 is submitted');
 
 SELECT * FROM finish();
 ROLLBACK;

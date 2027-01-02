@@ -54,6 +54,59 @@ let db: TestDatabase;
 let store: Suggestions;
 let withActor: WithActor;
 
+const evidenceInput = (n: number, initial: string, final: string): EvidenceCommitInput => ({
+  context: {
+    evidencePackageId: "pkg-a",
+    institutionId: "unused",
+    evidenceDomainId: "00000000-0000-4000-8000-0000000000d1",
+    evidenceProfileId: "standard-v1",
+    maxPayloadBytes: 2097152,
+    transactionKnown: false,
+  } as EvidenceCommitInput["context"],
+  documentId: "doc-a",
+  clientTransactionId: `pg-${n}`,
+  baseRevision: n - 1,
+  initialDocumentHash: sha(initial),
+  finalDocumentHash: sha(final),
+  descriptor: {
+    evidencePackageId: "pkg-a",
+    documentId: "doc-a",
+    sessionId: "capture-session-a",
+    segmentId: `segment-pg-${n}`,
+    evidenceSchema: "ductus-evidence-segment-v4",
+    canonicalization: "RFC8785-JCS",
+    hashAlgorithm: "sha256",
+    evidenceProfileId: "standard-v1",
+    sequenceFrom: n,
+    sequenceTo: n,
+    eventCount: 1,
+    observedStartedAt: "2026-10-14T10:00:00.000Z",
+    observedEndedAt: "2026-10-14T10:00:00.000Z",
+    segmentHash: String(n).repeat(64),
+    predecessorSegmentHash: n === 1 ? null : String(n - 1).repeat(64),
+    payloadBytes: 123,
+  },
+  storageRef: `synthetic://pkg-a/pg-${n}`,
+  snapshot: final,
+  aiTransferLinks: [],
+  resolution: null,
+});
+
+const evidenceCommitter = () =>
+  createEvidenceCommitter(withActor, {
+    sign: () => Promise.reject(new Error("deferred signing signs nothing here")),
+  });
+
+async function share(revision: number) {
+  const grant = await withActor(ANA, (tx) =>
+    tx.query(
+      "SELECT share_id AS id FROM collaboration.share_work_revision('doc-a', $1, pg_temp.id('vesna'), gen_random_uuid())",
+      [revision],
+    ),
+  );
+  expect(grant.rows).toEqual([{ id: expect.any(String) }]);
+}
+
 beforeAll(async () => {
   db = await createTestDatabase("main", { authority: true });
   await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
@@ -87,6 +140,13 @@ beforeAll(async () => {
     }
   };
   store = createSuggestions(withActor);
+  expect(
+    await evidenceCommitter().commit(
+      ANA,
+      evidenceInput(1, "a".repeat(64), snapshot(TEXT)),
+      "deferred",
+    ),
+  ).toEqual({ status: "committed_pending", revision: 1 });
   const published = await withActor(ANA, (tx) =>
     tx.query("SELECT outcome FROM collaboration.publish_live_state('doc-a', NULL, $1)", [
       snapshot(TEXT),
@@ -111,7 +171,16 @@ const evidence = async () =>
 describe("suggestions over PostgreSQL", () => {
   it("a teacher suggests, both sides list, the owner accepts once, and the work stays as it was", async () => {
     const before = await evidence();
-    const created = await store.create(VESNA, "doc-a", ANCHOR, "četiri trga");
+    expect(await store.create(VESNA, "doc-a", ANCHOR, "četiri trga")).toEqual({
+      status: "conflict",
+    });
+    expect(await store.createShared(VESNA, "doc-a", 1, ANCHOR, "četiri trga")).toEqual({
+      status: "conflict",
+    });
+    expect(await store.list(ANA, "doc-a")).toEqual({ status: "ok", suggestions: [] });
+
+    await share(1);
+    const created = await store.createShared(VESNA, "doc-a", 1, ANCHOR, "četiri trga");
     expect(created).toMatchObject({ status: "ok", baseHash: sha(snapshot(TEXT)) });
     if (created.status !== "ok") return;
 
@@ -177,13 +246,17 @@ describe("suggestions over PostgreSQL", () => {
     ] as const) {
       expect(await store.create(token, work, ANCHOR, "drugi")).toEqual({ status: "not_found" });
     }
-    expect(await store.create(VESNA, "doc-a", { ...ANCHOR, quote: "dva trga" }, "x")).toEqual({
+    expect(
+      await store.createShared(VESNA, "doc-a", 1, { ...ANCHOR, quote: "dva trga" }, "x"),
+    ).toEqual({
       status: "conflict",
     });
-    expect(await store.create(VESNA, "doc-a", ANCHOR, "tri trga")).toEqual({ status: "invalid" });
+    expect(await store.createShared(VESNA, "doc-a", 1, ANCHOR, "tri trga")).toEqual({
+      status: "invalid",
+    });
 
     // The owner rejects a pending suggestion; the work does not change.
-    const created = await store.create(VESNA, "doc-a", ANCHOR, "pet trgova");
+    const created = await store.createShared(VESNA, "doc-a", 1, ANCHOR, "pet trgova");
     if (created.status !== "ok") throw new Error("create failed");
     const reason = "Izraz je naziv iz izvora.";
     expect(await store.reject(ANA, created.suggestionId, " ")).toEqual({ status: "invalid" });
@@ -199,19 +272,7 @@ describe("suggestions over PostgreSQL", () => {
       expect(read.suggestions.at(-1)).toMatchObject({ state: "rejected", rejectReason: reason });
       expect(read.suggestions.filter((row) => "rejectReason" in row)).toHaveLength(1);
     }
-    // A live state that moved on no longer takes the anchor of the old one.
-    const current = (
-      await db.query<{ write_token: string }>(
-        "SELECT write_token FROM collaboration.live_state WHERE document_id = 'doc-a'",
-      )
-    ).rows[0]!.write_token;
-    await withActor(ANA, (tx) =>
-      tx.query("SELECT outcome FROM collaboration.publish_live_state('doc-a', $1, $2)", [
-        current,
-        snapshot("Izmišljeni grad nema trgova."),
-      ]),
-    );
-    expect(await store.create(VESNA, "doc-a", ANCHOR, "šest trgova")).toEqual({
+    expect(await store.createShared(VESNA, "doc-a", 2, ANCHOR, "šest trgova")).toEqual({
       status: "conflict",
     });
   });
@@ -223,48 +284,7 @@ describe("suggestions over PostgreSQL", () => {
   it("binds the accepted suggestion to the v4 revision that holds exactly it, and reads it only there", async () => {
     const before = snapshot(TEXT);
     const after = snapshot("Izmišljeni grad ima četiri trga.");
-    // The evidence commit as the route makes it (deferred signing needs no
-    // key), over a withActor that refuses what production refuses.
-    const committer = createEvidenceCommitter(withActor, {
-      sign: () => Promise.reject(new Error("deferred signing signs nothing here")),
-    });
-    const input = (n: number, initial: string, final: string): EvidenceCommitInput => ({
-      context: {
-        evidencePackageId: "pkg-a",
-        institutionId: "unused",
-        evidenceDomainId: "00000000-0000-4000-8000-0000000000d1",
-        evidenceProfileId: "standard-v1",
-        maxPayloadBytes: 2097152,
-        transactionKnown: false,
-      } as EvidenceCommitInput["context"],
-      documentId: "doc-a",
-      clientTransactionId: `pg-${n}`,
-      baseRevision: n - 1,
-      initialDocumentHash: sha(initial),
-      finalDocumentHash: sha(final),
-      descriptor: {
-        evidencePackageId: "pkg-a",
-        documentId: "doc-a",
-        sessionId: "capture-session-a",
-        segmentId: `segment-pg-${n}`,
-        evidenceSchema: "ductus-evidence-segment-v4",
-        canonicalization: "RFC8785-JCS",
-        hashAlgorithm: "sha256",
-        evidenceProfileId: "standard-v1",
-        sequenceFrom: n,
-        sequenceTo: n,
-        eventCount: 1,
-        observedStartedAt: "2026-10-14T10:00:00.000Z",
-        observedEndedAt: "2026-10-14T10:00:00.000Z",
-        segmentHash: String(n).repeat(64),
-        predecessorSegmentHash: n === 1 ? null : String(n - 1).repeat(64),
-        payloadBytes: 123,
-      },
-      storageRef: `synthetic://pkg-a/pg-${n}`,
-      snapshot: final,
-      aiTransferLinks: [],
-      resolution: null,
-    });
+    const committer = evidenceCommitter();
     const bound = async () =>
       (
         await db.query<{ revision: string | null }>(
@@ -280,18 +300,14 @@ describe("suggestions over PostgreSQL", () => {
         return rows[0]?.bound;
       });
 
-    expect(await committer.commit(ANA, input(1, "a".repeat(64), before), "deferred")).toEqual({
-      status: "committed_pending",
-      revision: 1,
-    });
     expect(await bound()).toEqual([null]);
-    expect(await committer.commit(ANA, input(2, before, after), "deferred")).toEqual({
+    expect(await committer.commit(ANA, evidenceInput(2, before, after), "deferred")).toEqual({
       status: "committed_pending",
       revision: 2,
     });
     expect(await bound()).toEqual(["2"]);
     // A retry of the same commit and a second ask bind nothing more.
-    expect(await committer.commit(ANA, input(2, before, after), "deferred")).toMatchObject({
+    expect(await committer.commit(ANA, evidenceInput(2, before, after), "deferred")).toMatchObject({
       status: "duplicate_pending",
     });
     expect(await bind(VESNA, 2)).toBe(0);
@@ -311,10 +327,27 @@ describe("suggestions over PostgreSQL", () => {
     ).toEqual([{ outcome: "signed" }]);
     expect(await bound()).toEqual(["2"]);
 
+    // A signed segment and a grant for its input do not open the private continuation.
+    expect(await store.origins(VESNA, "doc-a", 2)).toEqual({ status: "ok", ranges: [] });
+    expect(await createReplaySuggestionReader(withActor, VESNA).readSuggestions("doc-a")).toEqual({
+      status: "found",
+      events: [],
+    });
+    const requested = await withActor(ANA, (tx) =>
+      tx.query<{ id: string; outcome: string }>(
+        "SELECT submission_request_id AS id, outcome FROM app.request_submission('doc-a', 2)",
+      ),
+    );
+    expect(requested.rows).toEqual([{ id: expect.any(String), outcome: "requested" }]);
+    const submitted = await withActor(ANA, (tx) =>
+      tx.query("SELECT outcome FROM app.record_requested_submission($1)", [requested.rows[0]!.id]),
+    );
+    expect(submitted.rows).toEqual([{ outcome: "recorded" }]);
+
     const range = { nodeId: NODE, start: 20, end: 31 };
+    expect(await store.origins(ANA, "doc-a", 2)).toMatchObject({ status: "ok", ranges: [range] });
+    expect(await store.origins(VESNA, "doc-a", 2)).toEqual({ status: "ok", ranges: [] });
     for (const token of [ANA, VESNA]) {
-      const read = await store.origins(token, "doc-a", 2);
-      expect(read).toMatchObject({ status: "ok", ranges: [range] });
       expect(await store.origins(token, "doc-a", 1)).toEqual({ status: "ok", ranges: [] });
     }
     for (const token of [DORA, MARKO, TOMO]) {
@@ -379,8 +412,19 @@ describe("suggestions over PostgreSQL", () => {
       );
       expect(rows).toEqual([{ outcome: "accepted" }]);
     };
-    await publish(TEXT);
-    const created = await store.create(VESNA, "doc-a", ANCHOR, "sedam trgova");
+    const returned = await withActor(VESNA, (tx) =>
+      tx.query("SELECT outcome FROM app.return_work_for_revision('doc-a', 'Doradi uvod.', NULL)"),
+    );
+    expect(returned.rows).toEqual([{ outcome: "returned" }]);
+    expect(
+      await evidenceCommitter().commit(
+        ANA,
+        evidenceInput(3, snapshot("Izmišljeni grad ima četiri trga."), snapshot(TEXT)),
+        "deferred",
+      ),
+    ).toEqual({ status: "committed_pending", revision: 3 });
+    await share(3);
+    const created = await store.createShared(VESNA, "doc-a", 3, ANCHOR, "sedam trgova");
     if (created.status !== "ok") throw new Error("create failed");
     // The student rewrites the sentence the suggestion quoted.
     await publish("Izmišljeni grad ima dva trga.");

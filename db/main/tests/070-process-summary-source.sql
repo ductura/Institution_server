@@ -74,7 +74,7 @@ INSERT INTO evidence.receipt (
   payload_sha256, descriptor, receipt_payload, status
 )
 SELECT h.receipt::uuid, s.evidence_package_id, s.institution_id, k.evidence_domain_id, s.id, s.principal_id,
-       'synthetic-request-' || s.id, s.segment_hash, '{}', '{}', 'pending_signature'
+       'synthetic-request-' || s.id, s.segment_hash, '{}', '{"revision":1}', 'pending_signature'
 FROM (VALUES ('segment-a3', '00000000-0000-4000-8000-0000000000e1'),
              ('segment-s1', '00000000-0000-4000-8000-0000000000e2'),
              ('segment-b1', '00000000-0000-4000-8000-0000000000e3'),
@@ -147,14 +147,41 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'evidence', 'USAGE')
   AND NOT pg_has_role('ductus_identity', 'ductus_evidence', 'MEMBER'),
   'the migration leaves no schema right or role membership behind');
 
+-- A draft is private, including its summary, regardless of record quality.
+SELECT is(pg_temp.source(t.reader, t.doc), pg_temp.expected('not_found'),
+          t.reader || ' cannot read the draft ' || t.doc)
+FROM (VALUES ('vesna','doc-a'), ('vesna','doc-short'), ('petra','doc-b')) t(reader,doc);
+
+-- Publish the three synthetic package heads with matching receipts.
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO evidence.document_revision (document_id,institution_id,revision,base_revision,principal_id,content_hash)
+SELECT id,institution_id,1,0,principal_id,repeat('b',64) FROM evidence.document
+ WHERE id IN ('doc-a','doc-b','doc-short');
+INSERT INTO evidence.submission_request
+  (institution_id,assignment_id,assignment_version,project_id,document_id,principal_id,revision,content_hash,requested_at)
+SELECT d.institution_id,p.assignment_id,v.version_no,p.id,d.id,d.principal_id,1,repeat('b',64),now()
+  FROM evidence.document d JOIN evidence.project p ON p.id=d.project_id
+  JOIN institution.assignment_version v ON v.assignment_id=p.assignment_id
+ WHERE d.id IN ('doc-a','doc-b','doc-short')
+   AND v.version_no=(SELECT max(x.version_no) FROM institution.assignment_version x WHERE x.assignment_id=p.assignment_id);
+INSERT INTO evidence.submission
+  (submission_request_id,institution_id,principal_id,assignment_id,assignment_version,revision,artifact_hash,requested_at,due_at,recorded_at)
+SELECT q.id,q.institution_id,q.principal_id,q.assignment_id,q.assignment_version,q.revision,q.content_hash,
+       q.requested_at,v.due_at,now()
+  FROM evidence.submission_request q JOIN institution.assignment_version v
+    ON v.assignment_id=q.assignment_id AND v.version_no=q.assignment_version
+ WHERE q.document_id IN ('doc-a','doc-b','doc-short');
+SET CONSTRAINTS ALL IMMEDIATE;
+
 -- One answer for the owner and the teacher (items 1, 2, 7). Owner decision
 -- 19. 10. 2026. (#87 6256655038, point 3): after D-142 there is no P-03 cut,
 -- so segment-a3, accepted just now, is in the record.
 SELECT is(pg_temp.source(a.name, 'doc-a'), pg_temp.expected('a'),
   a.name || ' gets package pkg-a and all three segments in chain order, the one accepted just now included')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
-SELECT is(pg_temp.source(a.name, 'doc-empty'), pg_temp.expected('empty'),
-  a.name || ' gets an empty record for a package with no segment yet')
+SELECT is(pg_temp.source(a.name, 'doc-empty'),
+  pg_temp.expected(CASE WHEN a.name='ana' THEN 'empty' ELSE 'not_found' END),
+  a.name || ' gets only the authorized view of a package with no segment yet')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.source(a.name, 'doc-b'), pg_temp.expected('b'),
   a.name || ' reads Tomo''s record in fak-b')
@@ -195,8 +222,9 @@ FROM (VALUES ('dora'), ('marko'), ('petra')) AS a (name);
 
 -- No package, two packages or a listing that does not end at the head: no
 -- guess which record is the work's.
-SELECT is(pg_temp.source(a.name, d.id), pg_temp.expected('unavailable'),
-  a.name || ' gets unavailable for ' || d.label)
+SELECT is(pg_temp.source(a.name, d.id),
+  pg_temp.expected(CASE WHEN a.name='ana' THEN 'unavailable' ELSE 'not_found' END),
+  a.name || ' gets no record for ' || d.label)
 FROM (VALUES ('ana'), ('vesna')) AS a (name)
 CROSS JOIN (VALUES ('doc-none', 'a document without a package'), ('doc-two', 'a document with two packages'),
                    ('doc-behind', 'a package whose head is not its last segment')) AS d (id, label);

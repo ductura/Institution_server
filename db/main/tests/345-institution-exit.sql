@@ -81,6 +81,7 @@ INSERT INTO exit_excluded VALUES
     ('collaboration.self_note_key', 'salts of the private notes key: with the ciphertext they allow guessing the phrase'),
     ('collaboration.student_studio', 'the student''s private Studio notebook: no operator reads it (student-studio-v1, S-2); it is in the student''s own export'),
     ('collaboration.version_note', 'the student''s own note with a named version, never given to the institution: no teacher or operator reads it (version-note-v1); it is in the student''s own export'),
+    ('collaboration.named_review_share', 'the student authorizes only the named teacher to read the selected draft revision; the grant and its revocation history are outside the approved institutional exit sources'),
     ('collaboration.editing_place', 'where the student last edited, for the student''s own devices: no text, and no teacher or operator reads it (editing-place-v1)'),
     ('collaboration.work_sealed_hole_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('collaboration.work_self_note', 'encrypted private notes of the student, unreadable to the institution'),
@@ -124,7 +125,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 33, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 34, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,
@@ -137,11 +138,17 @@ SELECT is_empty(
 SELECT set_eq(
   $$ SELECT s.source || ' ' || array_to_string(s.redact, ',') FROM app.institution_exit_sources() s
       WHERE cardinality(s.redact) > 0 $$,
-  ARRAY['app.my_data_export token_hash', 'app.student_data_export self_token_hash,token_hash', 'collaboration.live_state write_token',
-        'identity.session oidc_sid_hash,token_hash', 'institution.addin_link code_hash,token_hash',
+  ARRAY['app.my_data_export token_hash', 'app.student_data_export self_token_hash,token_hash',
+        'collaboration.comment_thread named_review_share_id', 'collaboration.live_state write_token',
+        'collaboration.suggestion named_review_share_id', 'identity.session oidc_sid_hash,token_hash', 'institution.addin_link code_hash,token_hash',
         'institution.course_enrollment_code code_hash', 'institution.push_subscription auth,endpoint,p256dh',
         'institution.student_calendar_feed token_sha256'],
-  'the keys of sessions, links, codes, feeds, push subscriptions and the live view never leave');
+  'the export omits private keys and identifiers, including named review references');
+SELECT set_eq(
+  $$ SELECT source || ' ' || data_class FROM app.institution_exit_sources()
+      WHERE source IN ('collaboration.comment_thread', 'collaboration.suggestion') $$,
+  ARRAY['collaboration.comment_thread 18', 'collaboration.suggestion 18'],
+  'redacting named review references preserves the class of discussions and suggestions');
 -- A column whose name says token or hash leaves only if it is named here with
 -- its reason; a new one fails here until it is redacted or placed.
 CREATE TEMP TABLE exit_named_hash (col text PRIMARY KEY, reason text NOT NULL);
@@ -316,7 +323,7 @@ FROM unnest(ARRAY['identity.webauthn_credential', 'identity.platform_operator', 
                   'institution.course; SELECT 1', 'INSTITUTION.COURSE', 'course', 'evidence.domain',
                   'identity.app_admin', 'audit.operator_action_log', 'identity.session_webauthn_confirmation',
                   'identity.totp_credential', 'identity.totp_recovery_code', 'identity.operator_aps_code',
-                  'collaboration.student_studio', 'collaboration.version_note', 'collaboration.editing_place', 'institution.student_task_plan', 'institution.repository_details', 'institution.lti_launch']) AS u (s);
+                  'collaboration.student_studio', 'collaboration.version_note', 'collaboration.named_review_share', 'collaboration.editing_place', 'institution.student_task_plan', 'institution.repository_details', 'institution.lti_launch']) AS u (s);
 -- Every source of the list is read by the reader (first page), so a table
 -- placed on the list that the reader cannot page or reach fails here.
 SELECT is_empty(

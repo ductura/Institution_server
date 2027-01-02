@@ -53,10 +53,36 @@ async function step(db: TestDatabase, sql: string): Promise<unknown> {
   return rows[0]?.answer;
 }
 
-// Revision 1 of Ana's work, as 231-comment-revision.sql commits it.
-const COMMIT_REVISION_1 =
-  "pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64)," +
-  " repeat('d', 64), repeat('b', 64))";
+async function saveCheckpoint(db: TestDatabase) {
+  const saved = await db.query<{ outcome: string }>(
+    `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(),
+                         0, repeat('a',64), $1, repeat('b',64)) AS outcome`,
+    [SNAPSHOT],
+  );
+  expect(saved.rows[0]?.outcome).toBe("reserved");
+  const checkpoint = await db.query<{ outcome: string }>(
+    `SELECT pg_temp.ask_as('ductus_worker', 'anon', format(
+       'SELECT app.worker_record_reconstruction_checkpoint(%L::uuid, %L, 1, %L, %L)',
+       '00000000-0000-4000-8000-0000000000d1', 'pkg-a', repeat('b',64), $1::text)) AS outcome`,
+    [SNAPSHOT],
+  );
+  expect(checkpoint.rows[0]?.outcome).toBe("recorded");
+}
+
+async function submitCheckpoint(db: TestDatabase) {
+  expect(
+    await step(
+      db,
+      `pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$)`,
+    ),
+  ).toBe("requested");
+  const recorded = await db.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+               id, content_hash)) AS outcome
+       FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 1`,
+  );
+  expect(recorded.rows[0]?.outcome).toBe("recorded");
+}
 
 it("stores shared comments under ductus_app without changing the work or its revision", async () => {
   const db = await createTestDatabase("main", { authority: true });
@@ -76,8 +102,7 @@ it("stores shared comments under ductus_app without changing the work or its rev
           WHERE d.id = $1 ORDER BY r.revision`,
         [WORK.documentId],
       );
-    expect(await step(db, COMMIT_REVISION_1)).toBe("reserved");
-    const before = (await evidence()).rows;
+    await saveCheckpoint(db);
     const anchor = {
       nodeId: NODE,
       quote: "tekst",
@@ -96,6 +121,10 @@ it("stores shared comments under ductus_app without changing the work or its rev
           ...(revision === null ? {} : { revision }),
         }),
       );
+    expect(await create(anchor)).toEqual({ status: 409 });
+    await expect(create(null)).rejects.toMatchObject({ code: "ZD422" });
+    await submitCheckpoint(db);
+    const before = (await evidence()).rows;
     expect(await create({ ...anchor, quote: "nacrt" })).toEqual({ status: 409 });
     expect((await create(anchor)).status).toBe(200);
     expect((await create(null)).status).toBe(200);
@@ -233,8 +262,16 @@ it.each([
         signatureBase64Url: `${"A".repeat(85)}A`,
       });
 
+      const body = { documentId };
+      const create = (revision: number) =>
+        withActor(teacher, (tx) =>
+          execute(tx, "create", { ...body, body: `Krug ${revision}.`, anchor: null, revision }),
+        );
+
       expect(await commit("r1", 0, initial, "repeat('d', 64)", "b", null)).toBe("reserved");
+      await expect(create(1)).rejects.toMatchObject({ code: "ZD422" });
       await handIn(1, "d");
+      expect((await create(1)).status).toBe(200);
       const submission1 = await id(
         `SELECT s.id::text FROM evidence.submission s WHERE s.assignment_id = pg_temp.id('${assignment.slice(1, -1)}')`,
       );
@@ -270,12 +307,7 @@ it.each([
       // The history the teacher reads: revision 1 twice (handed in, withdrawn), revision 2 once.
       expect(await step(db, reader)).toBe("submission:1 withdrawal:1 submission:2");
 
-      const body = { documentId };
-      const create = (revision: number) =>
-        withActor(teacher, (tx) =>
-          execute(tx, "create", { ...body, body: `Krug ${revision}.`, anchor: null, revision }),
-        );
-      expect((await create(1)).status).toBe(200);
+      await expect(create(1)).rejects.toMatchObject({ code: "ZD422" });
       expect((await create(2)).status).toBe(200);
       // The kind a published draft of kind must carries (20261220300000_comment_kind.sql).
       await db.query("UPDATE collaboration.comment SET kind = 'must' WHERE body = 'Krug 2.'");
@@ -315,16 +347,12 @@ function literal(text: string): string {
   return `'${text.replaceAll("'", "''")}'`;
 }
 
-it("checks the live checkpoint before writing a thread and rejects later mismatches", async () => {
+it("requires the submitted checkpoint for a shown comment and rejects mismatches", async () => {
   const db = await createTestDatabase("main", { authority: true });
   try {
     const withActor = await open(db);
     const hash = createHash("sha256").update(SNAPSHOT).digest("hex");
-    const { rows } = await db.query(
-      "SELECT pg_temp.call('ana','pkg-a','request-1',pg_temp.descriptor(),0,repeat('a',64),$1,repeat('b',64)) AS result",
-      [SNAPSHOT],
-    );
-    expect(rows).toEqual([{ result: "reserved" }]);
+    await saveCheckpoint(db);
     const publish = (previous: unknown, body: string) =>
       withActor(STUDENT, (tx) =>
         tx.query("SELECT * FROM collaboration.publish_live_state($1, $2, $3)", [
@@ -334,22 +362,28 @@ it("checks the live checkpoint before writing a thread and rejects later mismatc
         ]),
       );
     const live = await publish(null, SNAPSHOT);
-    const create = (revision: number, submitted: boolean) =>
+    const create = (revision: number, submitted: boolean, shownHash = hash) =>
       withActor(TEACHER, (tx) =>
         execute(
           tx,
           "create",
           { ...WORK, body: "Dopuni izvor.", anchor: null, revision, kind: "must" },
-          { hash, submitted },
+          { hash: shownHash, submitted },
         ),
       );
-    expect((await create(1, false)).status).toBe(200);
+    await expect(create(1, false)).rejects.toMatchObject({ code: "ZD409" });
     await expect(create(2, false)).rejects.toMatchObject({ code: "ZD409" });
     await expect(create(1, true)).rejects.toMatchObject({ code: "ZD409" });
-    expect(
-      (await publish(live.rows[0]?.write_token, SNAPSHOT.replace("tekst", "rad"))).rows,
-    ).toMatchObject([{ outcome: "accepted" }]);
+    const draft = SNAPSHOT.replace("tekst", "rad");
+    expect((await publish(live.rows[0]?.write_token, draft)).rows).toMatchObject([
+      { outcome: "accepted" },
+    ]);
+    await submitCheckpoint(db);
     await expect(create(1, false)).rejects.toMatchObject({ code: "ZD409" });
+    await expect(create(2, true)).rejects.toMatchObject({ code: "ZD409" });
+    const draftHash = createHash("sha256").update(draft).digest("hex");
+    await expect(create(1, true, draftHash)).rejects.toMatchObject({ code: "ZD409" });
+    expect((await create(1, true)).status).toBe(200);
     expect(
       (
         await db.query(

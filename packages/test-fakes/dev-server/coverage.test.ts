@@ -409,6 +409,13 @@ const livePut: Step = {
 };
 // SRV-ED42-PRIJEDLOZI: the live state and the pending suggestion of the suggestion scenarios.
 const SUGGESTION_ID = randomUUID();
+const SHARE_ID = randomUUID();
+const SHARE_PATH = `/api/v1/student/works/${IDS.document}/revision-shares`;
+function prepareShare(state: State) {
+  const work = state.works.find((w) => w.documentId === IDS.document)!;
+  work.revisionShares = [{ shareId: SHARE_ID, teacherId: IDS.teacher, revision: 1 }];
+}
+
 function prepareSuggestion(state: State) {
   const work = state.works.find((w) => w.documentId === IDS.document)!;
   work.live = {
@@ -2174,6 +2181,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { anchor: ANCHOR, documentId: IDS.document, text: "Primjer" },
     },
   },
+  "collaboration.shared-suggestions.post": {
+    prepare(state) {
+      prepareSuggestion(state);
+      prepareShare(state);
+      const w = state.works.find((work) => work.documentId === IDS.document)!;
+      w.versionSnapshots.set(1, Buffer.from(w.live!.json).toString("base64"));
+    },
+    request: {
+      path: "/api/v1/collaboration/suggestions/shared",
+      as: "nastavnik",
+      body: { anchor: ANCHOR, documentId: IDS.document, revision: 1, text: "Primjer" },
+    },
+  },
   "collaboration.suggestion-accept.post": {
     prepare: prepareSuggestion,
     request: {
@@ -2624,6 +2644,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/live/${IDS.document}`,
       as: "nastavnik",
       headers: { "ductus-protocol": "1" },
+    },
+  },
+  "teacher.work.live.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/live`,
+      as: "nastavnik",
+      headers: EVIDENCE,
+    },
+  },
+  "student.work.revision-shares.get": { request: { path: SHARE_PATH, as: "student" } },
+  "student.work.revision-shares.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: SHARE_PATH,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { teacherId: IDS.teacher, revision: 1, requestKey: randomUUID() },
+    },
+  },
+  "student.work.revision-share.delete": {
+    prepare: prepareShare,
+    request: {
+      path: `${SHARE_PATH}/${SHARE_ID}`,
+      method: "DELETE",
+      as: "student",
+      headers: ORIGIN,
     },
   },
   "live.document.put": { request: livePut },
@@ -8241,6 +8289,27 @@ describe("dev fake server covers the whole contract", () => {
     expect(Object.keys(DEV_HANDLERS).sort()).toEqual([...ROUTES].sort());
     expect(ROUTES.filter((route) => typeof DEV_HANDLERS[route] !== "function")).toEqual([]);
     expect(Object.keys(SCENARIOS).sort()).toEqual([...ROUTES].sort());
+  });
+
+  it("does not restore a revoked review grant on a delayed retry", async () => {
+    const state = createState();
+    const scenario = SCENARIOS["student.work.revision-shares.post"];
+    for (const step of scenario.before ?? [])
+      expect((await run(state, step)).status).toBeLessThan(300);
+    const first = await run(state, scenario.request);
+    expect(first.status).toBe(201);
+    expect(first.json).not.toHaveProperty("requestKey");
+    expect((await run(state, scenario.request)).json).toEqual(first.json);
+    const { shareId } = first.json as { shareId: string };
+    const revoked = await run(state, {
+      ...SCENARIOS["student.work.revision-share.delete"].request,
+      path: SHARE_PATH + "/" + shareId,
+    });
+    expect(revoked.status).toBe(204);
+    expect((await run(state, scenario.request)).status).toBe(409);
+    expect(
+      (await run(state, SCENARIOS["student.work.revision-shares.get"].request)).json,
+    ).toMatchObject({ shares: [] });
   });
 
   it.each(ROUTES)("%s answers (not 501) and the answer fits the contract", async (route) => {

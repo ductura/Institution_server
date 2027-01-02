@@ -12,9 +12,10 @@ import {
 import { createWithActor, type WithActor } from "../../../server/database/with-actor.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
+import { recordFixtureSubmission, removeFixtureSubmission } from "./recorded-submission-fixture.ts";
 
 // B-LIVE step 3 (DAN-216, BACKEND 4.12 point 6): the live view route over the
-// real RPCs under withActor. The owner and the teacher read the same bytes
+// real RPCs under withActor. The owner and the teacher read the same submitted bytes
 // through the API (rule 5); only the owner who acknowledged the notice
 // publishes; a stale token never overwrites a newer state. Loopback only; one
 // random login and random synthetic rows per run, removed afterwards. Ana,
@@ -144,6 +145,15 @@ async function insertFixture() {
        VALUES ($1, $2, 0, $3, $4)`,
       [documentId, institutionId, people.ana, "a".repeat(64)],
     );
+    await client.query(
+      `INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+       VALUES ($1, $2, 1, 0, $3, $4)`,
+      [documentId, institutionId, people.ana, sha256(SECOND)],
+    );
+    await client.query(
+      "INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body) VALUES ($1, $2, 1, $3)",
+      [documentId, institutionId, SECOND.toString("utf8")],
+    );
     await client.query("COMMIT");
     fixtureReady = true;
   } catch (error) {
@@ -163,6 +173,10 @@ async function removeFixture() {
     await admin.query("DELETE FROM audit.access_log WHERE institution_id = $1", [institutionId]);
     await admin.query("DELETE FROM collaboration.live_state WHERE institution_id = $1", [
       institutionId,
+    ]);
+    await removeFixtureSubmission(admin, documentId);
+    await admin.query("DELETE FROM evidence.document_checkpoint WHERE document_id = $1", [
+      documentId,
     ]);
     await admin.query("DELETE FROM evidence.document_revision WHERE document_id = $1", [
       documentId,
@@ -281,12 +295,12 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
       expect([refused.status, await refused.json()]).toStrictEqual([403, { error: "forbidden" }]);
     }
     expect(await openingsOfWork()).toBe(0);
-    // The same teacher with the header is logged, so the count above can see a row.
+    // A permitted visit is logged even though the teacher receives no private text.
     expect((await get(tokens.vesna)).status).toBe(204);
     expect(await openingsOfWork()).toBe(1);
   });
 
-  it("publishes only for the owner who acknowledged the notice, reads the same bytes for her and the teacher, and keeps a newer state", async () => {
+  it("keeps owner writes private until submission and gives the teacher the exact submitted text", async () => {
     const log = vi.spyOn(console, "error");
     const warn = vi.spyOn(console, "warn");
 
@@ -311,21 +325,19 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
     const accepted = (await first.json()) as { outcome: string; token: string };
     expect(accepted.outcome).toBe("accepted");
 
-    // One reading for the owner and the teacher: status, ETag and bytes.
-    const [ana, vesna] = [await get(tokens.ana), await get(tokens.vesna)];
-    for (const answer of [ana, vesna]) {
-      expect(answer.status).toBe(200);
-      expect(answer.headers.get("etag")).toBe(`"${sha256(FIRST)}"`);
-      expect(answer.headers.get("cache-control")).toBe("no-store");
-    }
-    const [anaBytes, vesnaBytes] = [
-      Buffer.from(await ana.arrayBuffer()),
-      Buffer.from(await vesna.arrayBuffer()),
-    ];
-    expect(anaBytes.equals(FIRST)).toBe(true);
-    expect(vesnaBytes.equals(anaBytes)).toBe(true);
-    const same = await get(tokens.vesna, documentId, { "if-none-match": `"${sha256(FIRST)}"` });
+    const ana = await get(tokens.ana);
+    expect(ana.status).toBe(200);
+    expect(ana.headers.get("etag")).toBe(`"${sha256(FIRST)}"`);
+    expect(ana.headers.get("cache-control")).toBe("no-store");
+    expect(Buffer.from(await ana.arrayBuffer()).equals(FIRST)).toBe(true);
+    const same = await get(tokens.ana, documentId, { "if-none-match": `"${sha256(FIRST)}"` });
     expect([same.status, await same.text()]).toStrictEqual([304, ""]);
+    const hidden = await get(tokens.vesna, documentId, { "if-none-match": `"${sha256(FIRST)}"` });
+    expect([hidden.status, hidden.headers.get("etag"), await hidden.text()]).toStrictEqual([
+      204,
+      null,
+      "",
+    ]);
 
     // A stale token never overwrites; the same body with it only refreshes the token.
     const stale = await put(tokens.ana, SECOND, { "if-match": `"${randomUUID()}"` });
@@ -343,17 +355,43 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
       409,
       { outcome: "conflict", token: accepted.token },
     ]);
-    expect(Buffer.from(await (await get(tokens.vesna)).arrayBuffer()).equals(FIRST)).toBe(true);
+    expect(Buffer.from(await (await get(tokens.ana)).arrayBuffer()).equals(FIRST)).toBe(true);
 
     const next = await put(tokens.ana, SECOND, { "if-match": `"${accepted.token}"` });
     expect(next.status).toBe(200);
     expect(((await next.json()) as { outcome: string }).outcome).toBe("accepted");
-    const changed = await get(tokens.vesna, documentId, { "if-none-match": `"${sha256(FIRST)}"` });
+    const changed = await get(tokens.ana, documentId, { "if-none-match": `"${sha256(FIRST)}"` });
     expect([changed.status, changed.headers.get("etag")]).toStrictEqual([
       200,
       `"${sha256(SECOND)}"`,
     ]);
     expect(Buffer.from(await changed.arrayBuffer()).equals(SECOND)).toBe(true);
+    expect((await get(tokens.vesna)).status).toBe(204);
+    const beforeSubmission = await admin.query<{ surface: string }>(
+      "SELECT DISTINCT surface FROM audit.access_log WHERE document_id = $1 AND institution_id = $2",
+      [documentId, institutionId],
+    );
+    expect(beforeSubmission.rows).toStrictEqual([{ surface: "live_view" }]);
+
+    await recordFixtureSubmission(admin, withActor, tokens.ana, {
+      institutionId,
+      assignmentId,
+      projectId,
+      documentId,
+      principalId: people.ana,
+      revision: 1,
+      contentHash: sha256(SECOND),
+    });
+    const vesna = await get(tokens.vesna);
+    expect(vesna.status).toBe(200);
+    expect(vesna.headers.get("cache-control")).toBe("no-store");
+    expect(vesna.headers.get("etag")).toBe(`"${sha256(SECOND)}"`);
+    expect(vesna.headers.get("ductus-live-state")).toBe("submitted");
+    expect(Buffer.from(await vesna.arrayBuffer()).equals(SECOND)).toBe(true);
+    const unchanged = await get(tokens.vesna, documentId, {
+      "if-none-match": `"${sha256(SECOND)}"`,
+    });
+    expect([unchanged.status, await unchanged.text()]).toStrictEqual([304, ""]);
 
     // Nobody else publishes; the classmate reads nothing; a missing document is the same answer.
     for (const response of [
@@ -387,7 +425,7 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
       surface: string;
     }>(
       `SELECT DISTINCT owner_id, reader_id, reader_role, surface FROM audit.access_log
-        WHERE document_id = $1 AND institution_id = $2`,
+        WHERE document_id = $1 AND institution_id = $2 ORDER BY surface`,
       [documentId, institutionId],
     );
     expect(
@@ -395,7 +433,7 @@ describe("live view over the API and the RPCs (B-LIVE step 3, rule 5)", () => {
         (r) =>
           `${names.get(r.reader_id)} ${r.reader_role} ${r.surface} of ${names.get(r.owner_id)}`,
       ),
-    ).toStrictEqual(["vesna teacher live_view of ana"]);
+    ).toStrictEqual(["vesna teacher live_view of ana", "vesna teacher submitted_text of ana"]);
 
     // Log canary: no text of the work reaches a log line.
     const lines = JSON.stringify([...log.mock.calls, ...warn.mock.calls]);

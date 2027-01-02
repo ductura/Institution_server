@@ -94,7 +94,7 @@ function actingIn(db: TestDatabase): WithActor {
   };
 }
 
-it("E28 shares a named checkpoint and its minute with the active mentor without sharing the draft text", async () => {
+it("E28 shows a named checkpoint and its minute to the active mentor after submission", async () => {
   const db = await createTestDatabase("main", { authority: true });
   try {
     await setup(db);
@@ -119,16 +119,34 @@ it("E28 shares a named checkpoint and its minute with the active mentor without 
         },
       ],
     });
-    expect(await list("marko", "doc-m1", null)).toEqual(owner);
+    expect(await list("marko", "doc-m1", null)).toEqual({
+      status: "found",
+      versions: [],
+      nextBeforeRevision: null,
+    });
     const store = createTimeMachineStore(withActor, STORAGE_NOT_CONFIGURED);
     expect(await store.read("marko", "doc-m1", [1])).toEqual({ status: "not_found" });
+    expect(await list("dora", "doc-m1", null)).toEqual({ status: "not_found" });
+
+    await submit(db, document);
+    const submitted = await list("ana", "doc-m1", null);
+    if (owner.status !== "found" || submitted.status !== "found")
+      throw new Error("expected versions");
+    expect(submitted.versions[0]).toMatchObject({ kind: "submission", revision: 1 });
+    expect(submitted.versions.slice(1)).toEqual(owner.versions);
+    expect(await list("marko", "doc-m1", null)).toEqual(submitted);
+    expect(await store.read("marko", "doc-m1", [1])).toMatchObject({
+      status: "found",
+      snapshots: [{ body: document }],
+    });
     expect(await list("dora", "doc-m1", null)).toEqual({ status: "not_found" });
     await db.exec(
       "UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1')",
     );
     expect(await list("marko", "doc-m1", null)).toEqual({ status: "not_found" });
+    expect(await store.read("marko", "doc-m1", [1])).toEqual({ status: "not_found" });
     await db.exec("UPDATE institution.mentorship SET ended_at = NULL WHERE id = pg_temp.id('ms1')");
-    expect(await list("ana", "doc-m1", null)).toEqual(owner);
+    expect(await list("ana", "doc-m1", null)).toEqual(submitted);
   } finally {
     await db.close();
   }

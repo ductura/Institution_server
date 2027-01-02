@@ -33,6 +33,12 @@ SELECT is(pg_temp.ask('marko', $$ SELECT institution.grant_can('read_text', 'doc
 SELECT is(pg_temp.replay('marko'), ARRAY['not_found', '0', '0'],
   'the text grant alone discloses no record, sessions or checkpoints');
 
+SELECT is(pg_temp.replay('vesna'), ARRAY['not_found', '0', '0'], 'the active course role alone cannot read a private draft');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
+  'fixture: Ana requests submission of the checkpoint');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d'))),
+  'recorded', 'fixture: Ana submits the checkpoint');
 SELECT is(pg_temp.replay('vesna'), ARRAY['found', '1', '1'],
   'the teacher of the course reads the record before the end of the role');
 CREATE TEMP TABLE opened AS

@@ -187,9 +187,9 @@ CREATE FUNCTION pg_temp.added(p_actor text, p_owner text) RETURNS text LANGUAGE 
                          (5, 'read_work_attachment', 'image'), (6, 'read_work_drawing_version', 'version'), (7, 'read_research_attachment', 'research')) AS f (n, name, of)) x
 $$;
 SELECT is(pg_temp.added(a.who, a.owner), a.said, 'attachments, drawings, sources and research of ' || a.owner || ' for ' || a.who)
-  FROM (VALUES ('vesna', 'boris', '1 1 1 1 1 1 1'), ('nina', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('karlo', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'),
+  FROM (VALUES ('vesna', 'boris', '0 0 1 0 ZD403 ZD403 ZD403'), ('nina', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('karlo', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'),
                ('lena', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('marko', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('boris', 'boris', '1 1 1 1 1 1 1'),
-               ('vesna', 'ana', '1 1 1 1 1 1 1'), ('nina', 'ana', '1 1 1 1 1 1 1'), ('marko', 'ana', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403')) AS a (who, owner, said);
+               ('vesna', 'ana', '0 0 1 0 ZD403 ZD403 ZD403'), ('nina', 'ana', '0 0 1 0 ZD403 ZD403 ZD403'), ('marko', 'ana', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403')) AS a (who, owner, said);
 
 -- A row names a student and an assignment, not one work, so a teacher reads it
 -- with every work it can belong to by its own time: the shared document of each
@@ -208,6 +208,7 @@ BEGIN
     END IF;
   END LOOP;
   SELECT string_agg(a.who || ' ' || CASE a.r WHEN '1 1 1 1 1 1 1' THEN 'reads'
+                      WHEN '0 0 1 0 ZD403 ZD403 ZD403' THEN 'reads without private files'
                       WHEN 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403' THEN 'refused'
                       WHEN '0 0 0 0 ZD403 ZD403 ZD403' THEN 'left out' ELSE a.r END, ', ' ORDER BY a.n)
     INTO v_said
@@ -220,45 +221,45 @@ INSERT INTO ref VALUES ('doc_boris', '00000000-0000-4000-8000-0000000d0e04'), ('
 SELECT is(pg_temp.added_after(a.steps, 'boris'), a.said, 'what Boris added, after ' || a.what)
   FROM (VALUES
     ('he leaves the team', ARRAY[$q$boris: SELECT app.team_action({z1}, 'leave', NULL)::text$q$],
-     'vesna reads, nina refused, karlo refused, lena refused, marko refused'),
+     'vesna reads without private files, nina refused, karlo refused, lena refused, marko refused'),
     ('the teacher takes him out of the team', ARRAY[$q$vesna: SELECT 'ok' FROM app.teacher_team_member({z1}, {team_dora}, {boris}, 'remove')$q$],
-     'vesna reads, nina refused, karlo refused, lena refused, marko refused'),
+     'vesna reads without private files, nina refused, karlo refused, lena refused, marko refused'),
     ('his membership of the course ends', ARRAY[$q$UPDATE institution.course_member SET member_to = clock_timestamp()
                                                    WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('boris') AND role = 'student'$q$],
-     'vesna reads, nina refused, karlo refused, lena refused, marko refused'),
+     'vesna reads without private files, nina refused, karlo refused, lena refused, marko refused'),
     ('he goes over to a newer team', ARRAY[$q$boris: SELECT app.team_action({z1}, 'leave', NULL)::text$q$,
                                            $q$boris: SELECT app.team_action({z1}, 'join', {team_ana})::text$q$],
-     'vesna reads, nina left out, karlo left out, lena refused, marko refused'),
+     'vesna reads without private files, nina left out, karlo left out, lena refused, marko refused'),
     ('he starts a work of his own and leaves the team', ARRAY[$q$SELECT pg_temp.add_work('boris')$q$,
                                                               $q$boris: SELECT app.team_action({z1}, 'leave', NULL)::text$q$],
-     'vesna reads, nina left out, karlo left out, lena left out, marko refused')) AS a (what, steps, said);
+     'vesna reads without private files, nina left out, karlo left out, lena left out, marko refused')) AS a (what, steps, said);
 -- Only her own work is older here: Tena's one team is the newer one.
 SELECT is(pg_temp.added_after(ARRAY[
             $q$SELECT pg_temp.add_work('tena')$q$,
             $q$UPDATE evidence.project SET created_at = (SELECT p.created_at FROM evidence.project p WHERE p.id = 'project-' || pg_temp.val('doc_dora')) WHERE id = 'project-' || pg_temp.val('doc_tena')$q$,
             $q$tena: SELECT app.team_action({z1}, 'join', {team_ana})::text$q$], 'tena'),
-          'vesna reads, nina left out, karlo left out, lena refused, marko refused', 'what Tena added, with an older work of her own and a newer team');
+          'vesna reads without private files, nina left out, karlo left out, lena refused, marko refused', 'what Tena added, with an older work of her own and a newer team');
 -- With no older work a later teacher reads on, in the team and after it. Lena was
 -- in the newer team and in one without a document.
 SELECT is(pg_temp.added_after(ARRAY[
             $q$tena: SELECT app.team_action({z1}, 'join', {team_ana})::text$q$] || a.steps, 'tena'),
-          'vesna reads, nina reads, karlo reads, lena refused, marko refused', 'what Tena added to the newer work: ' || a.what)
+          'vesna reads without private files, nina reads without private files, karlo reads without private files, lena refused, marko refused', 'what Tena added to the newer work: ' || a.what)
   FROM (VALUES ('in the team', '{}'::text[]), ('after she left it', ARRAY[$q$tena: SELECT app.team_action({z1}, 'leave', NULL)::text$q$])) AS a (what, steps);
-SELECT is(pg_temp.added_after('{}', 'lena'), 'vesna reads, nina reads, karlo reads, lena refused, marko refused', 'what a former member added to the newer work');
+SELECT is(pg_temp.added_after('{}', 'lena'), 'vesna reads without private files, nina reads without private files, karlo reads without private files, lena refused, marko refused', 'what a former member added to the newer work');
 SELECT is(pg_temp.added_after(ARRAY[$q$boris: SELECT app.team_action({z1}, 'leave', NULL)::text$q$, $q$vesna: SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna})$q$,
                                     $q$iva: SELECT institution.hand_over_course({k1}, {marko}, {vesna})::text$q$], 'boris'),
-          'vesna refused, nina refused, karlo refused, lena refused, marko reads', 'after the handover the new holder reads what Boris added');
+          'vesna refused, nina refused, karlo refused, lena refused, marko reads without private files', 'after the handover the new holder reads what Boris added');
 
 -- A mentored work has no team: the mentor reads its rows, and so does a
 -- substitute once confirmed.
 SELECT is(pg_temp.added_after(a.steps, 'mentored'), a.said, 'what Ana added to the mentored work, ' || a.what)
   FROM (VALUES
-    ('with no substitute', '{}'::text[], 'vesna refused, nina refused, karlo refused, lena refused, marko reads'),
-    ('with a proposed substitute', ARRAY[$q$marko: SELECT status FROM app.propose_mentor_substitute({ms1}, {vesna}, now(), now() + interval '30 days')$q$], 'vesna refused, nina refused, karlo refused, lena refused, marko reads'),
+    ('with no substitute', '{}'::text[], 'vesna refused, nina refused, karlo refused, lena refused, marko reads without private files'),
+    ('with a proposed substitute', ARRAY[$q$marko: SELECT status FROM app.propose_mentor_substitute({ms1}, {vesna}, now(), now() + interval '30 days')$q$], 'vesna refused, nina refused, karlo refused, lena refused, marko reads without private files'),
     ('with a confirmed substitute', ARRAY[$q$marko: SELECT status FROM app.propose_mentor_substitute({ms1}, {vesna}, now(), now() + interval '30 days')$q$,
         $q$INSERT INTO ref SELECT 'substitution', s.id::text FROM institution.mentor_substitution s WHERE s.mentorship_id = pg_temp.id('ms1')$q$,
         $q$iva: SELECT status FROM app.decide_mentor_substitution({substitution}, true)$q$],
-     'vesna reads, nina refused, karlo refused, lena refused, marko reads')) AS a (what, steps, said);
+     'vesna reads without private files, nina refused, karlo refused, lena refused, marko reads without private files')) AS a (what, steps, said);
 
 -- Every kind of row, at every time of one student, for every reader. Luka is in
 -- Dora's team from minute 2 to 6 and in Ana's from minute 10 to 14, both with
@@ -334,6 +335,10 @@ BEGIN
     FROM (SELECT y.n, y.at, string_agg(y.who || ' ' || y.said, ', ' ORDER BY y.o) AS said
             FROM (SELECT z.n, z.at, z.who, z.o,
                          CASE WHEN bool_and(z.r = '1') THEN 'reads'
+                              WHEN bool_and(z.r = CASE
+                                WHEN z.kind IN ('attachments', 'research', 'drawings') THEN '0'
+                                WHEN z.kind IN ('attachment', 'dataset', 'drawing') THEN 'ZD403'
+                                ELSE '1' END) THEN 'reads without private files'
                               WHEN bool_and(z.r = 'ZD403') THEN 'refused'
                               WHEN bool_and(z.r = CASE WHEN z.lists THEN '0' ELSE 'ZD403' END) THEN 'left out'
                               ELSE string_agg(z.kind || '=' || z.r, ' ' ORDER BY z.kind) END AS said
@@ -371,7 +376,10 @@ END $$;
 CREATE TEMP TABLE row_said ON COMMIT DROP AS
 SELECT o.own, r.n, r.said FROM (VALUES ('none'), ('older'), ('newer'), ('between the teams')) AS o (own)
  CROSS JOIN LATERAL unnest(pg_temp.row_reads(o.own)) WITH ORDINALITY AS r (said, n);
-SELECT is(r.said, format('%s: vesna reads, nina %s, karlo %s, lena %s, marko refused, luka reads', e.at, e.later, e.later, e.lena),
+SELECT is(r.said, format('%s: vesna reads without private files, nina %s, karlo %s, lena %s, marko refused, luka reads', e.at,
+  CASE e.later WHEN 'reads' THEN 'reads without private files' ELSE e.later END,
+  CASE e.later WHEN 'reads' THEN 'reads without private files' ELSE e.later END,
+  CASE e.lena WHEN 'reads' THEN 'reads without private files' ELSE e.lena END),
           'every row of a student, own work ' || e.own || ', ' || e.at)
   FROM (VALUES
     ('none', 1, 'before', 'left out', 'refused'),
@@ -613,15 +621,24 @@ SET CONSTRAINTS ALL DEFERRED;
 CREATE TEMP TABLE z1_now ON COMMIT DROP AS SELECT a.current_version, v.due_at
   FROM institution.assignment a JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version WHERE a.id = pg_temp.id('z1');
 GRANT SELECT ON z1_now TO PUBLIC;
+CREATE FUNCTION pg_temp.submitted_body() RETURNS text LANGUAGE sql AS $$
+  SELECT jsonb_build_object('type', 'image', 'attachmentId', pg_temp.id('image_ana'),
+                            'attachmentSha256', repeat('a', 64))::text
+$$;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-SELECT pg_temp.val('doc_' || w.who), pg_temp.id('fak_a'), 1, 0, pg_temp.id(w.who), pg_temp.text_hash() FROM (VALUES ('ana'), ('dora')) AS w (who);
+SELECT pg_temp.val('doc_' || w.who), pg_temp.id('fak_a'), 1, 0, pg_temp.id(w.who),
+       CASE WHEN w.who = 'ana' THEN encode(sha256(convert_to(pg_temp.submitted_body(), 'UTF8')), 'hex') ELSE pg_temp.text_hash() END
+  FROM (VALUES ('ana'), ('dora')) AS w (who);
+INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body)
+VALUES (pg_temp.val('doc_ana'), pg_temp.id('fak_a'), 1, pg_temp.submitted_body());
 INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id, revision, content_hash, requested_at)
 SELECT pg_temp.id('request_' || w.who), pg_temp.id('fak_a'), pg_temp.id('z1'), z.current_version, 'project-' || pg_temp.val('doc_' || w.who),
-       pg_temp.val('doc_' || w.who), pg_temp.id(w.who), 1, pg_temp.text_hash(), now()
+       pg_temp.val('doc_' || w.who), pg_temp.id(w.who), 1,
+       CASE WHEN w.who = 'ana' THEN encode(sha256(convert_to(pg_temp.submitted_body(), 'UTF8')), 'hex') ELSE pg_temp.text_hash() END, now()
   FROM (VALUES ('ana'), ('dora')) AS w (who), z1_now z;
 INSERT INTO evidence.submission (id, submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision, artifact_hash, requested_at, due_at, recorded_at)
-SELECT pg_temp.id('handed_' || w.who), q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash, q.requested_at, z.due_at, now()
+SELECT pg_temp.id('handed_' || w.who), q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash, q.requested_at, z.due_at, clock_timestamp()
   FROM (VALUES ('ana'), ('dora')) AS w (who) JOIN evidence.submission_request q ON q.id = pg_temp.id('request_' || w.who), z1_now z;
 RESET ROLE;
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -641,6 +658,23 @@ CREATE FUNCTION pg_temp.news(p_actor text) RETURNS text LANGUAGE sql AS $$
 $$;
 SELECT is(pg_temp.news(a.who), a.said, 'notifications about messages, slots, submissions and revisions for ' || a.who || ': ' || a.said)
   FROM (VALUES ('vesna', 'ana,dora | ana,dora | ana,dora | ana,dora'), ('nina', 'ana | ana | ana | ana'), ('lena', '- | - | - | -')) AS a (who, said);
+
+-- The named image in Ana's recorded submission opens before a receipt.
+-- Its research attachment opens only after the receipt names the same submission.
+SELECT is(pg_temp.added('vesna', 'ana'), '1 0 1 0 1 ZD403 ZD403', 'Vesna reads the submitted image but not an unconfirmed research file');
+SET LOCAL session_replication_role = replica;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.submission_receipt (submission_id, institution_id, principal_id, issuance_id,
+  key_id, key_version, signed_at, receipt_payload, payload_digest_sha256, signature)
+SELECT s.id, s.institution_id, s.principal_id, gen_random_uuid(), 'fixture', '1', clock_timestamp(), '{}',
+       encode(sha256('{}'), 'hex'), '{"keyId":"fixture","keyVersion":"1"}'
+FROM evidence.submission s WHERE s.id = pg_temp.id('handed_ana');
+RESET ROLE;
+SET LOCAL session_replication_role = origin;
+SELECT is(pg_temp.added('vesna', 'ana'), '1 0 1 1 1 ZD403 1', 'Vesna reads Ana''s image and research file once both are published');
+SELECT is(pg_temp.added('nina', 'ana'), '1 0 1 1 1 ZD403 1', 'Nina has the same access to the published files of Ana''s work');
+SELECT is(pg_temp.added('marko', 'ana'), 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403',
+  'publication does not give a different course teacher access to the files');
 
 -- A mentorship that ended opens nothing of its work; the one that lasts does.
 SELECT ok(NOT institution.conversation_context_member(pg_temp.id('vesna'), NULL, pg_temp.id('zm2'), pg_temp.id('dora')),
@@ -748,6 +782,11 @@ SELECT is(concat_ws(' | ', pg_temp.team_doc(a.who, 'team_ana'), pg_temp.team_doc
           'a former teacher of the course, ' || a.who || ': ' || a.said)
   FROM (VALUES ('nina', 'ZD404+ZD404 | ZD404+ZD404 | ZD404 | - | dora | - | ZD403 | false'),
                ('karlo', 'ZD404+ZD404 | ZD404+ZD404 | ZD404 | karlo | - | karlo | ZD403 | false')) AS a (who, said);
+
+SELECT is(pg_temp.added('marko', 'ana'), '1 0 1 1 1 ZD403 1',
+  'the new holder reads the same published files after the handover');
+SELECT is(pg_temp.added('vesna', 'ana'), 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403',
+  'the former holder loses access to the published files');
 
 SELECT * FROM finish();
 ROLLBACK;

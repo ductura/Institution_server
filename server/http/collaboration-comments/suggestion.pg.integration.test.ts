@@ -5,6 +5,7 @@
 // suggestion pending and, after Ana decides, its state. Ana is 403, a text
 // equal to the quote is 422 and a submitted work ZD409, each without a thread.
 // Personas of institution.inc and evidence-acceptance.inc, all invented.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -21,10 +22,9 @@ const ORIGIN = "https://ductura.example.invalid";
 const NODE = "0f1e2d3c-4b5a-4968-8776-655443322110";
 const SNAPSHOT = `{"nodes":[{"children":[{"marks":[],"text":"Sintetički tekst i drugi primjer","type":"text"}],"id":"${NODE}","type":"paragraph"}],"schemaVersion":1}`;
 const DOCUMENT = "doc-a";
-// Revision 1 of Ana's work, as 231-comment-revision.sql commits it.
+const HASH = createHash("sha256").update(SNAPSHOT).digest("hex");
 const COMMIT_REVISION_1 =
-  "pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64)," +
-  " repeat('d', 64), repeat('b', 64))";
+  "SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64), $1, repeat('b',64)) AS answer";
 const ANCHOR = {
   nodeId: NODE,
   quote: "tekst",
@@ -74,8 +74,7 @@ it("writes a teacher's thread and its suggestion together and lists the decision
       ]),
     );
     expect(
-      (await db.query<{ answer: unknown }>(`SELECT (${COMMIT_REVISION_1}) AS answer`)).rows[0]
-        ?.answer,
+      (await db.query<{ answer: unknown }>(COMMIT_REVISION_1, [SNAPSHOT])).rows[0]?.answer,
     ).toBe("reserved");
     const server = await startServer({
       host: "127.0.0.1",
@@ -85,26 +84,32 @@ it("writes a teacher's thread and its suggestion together and lists the decision
       routes: [createCollaborationCommentsRouteFor({ withActor })],
     });
     try {
-      const post = async (who: string, action: string, body: unknown) => {
+      const post = async (who: string, action: string, body: unknown, shared = false) => {
         const answer = await fetch(`http://127.0.0.1:${server.port}/api/v1/comments/${action}`, {
           method: "POST",
           headers: {
             origin: ORIGIN,
             cookie: `__Host-ductus_session=${who}`,
             "content-type": "application/json",
+            ...(shared ? { "ductus-shown-state": `shared:${HASH}` } : {}),
           },
           body: JSON.stringify(body),
         });
         return { status: answer.status, json: answer.status === 200 ? await answer.json() : null };
       };
-      const create = (who: string, suggestion: string) =>
-        post(who, "create", {
-          documentId: DOCUMENT,
-          body: "Predlažem drugu riječ.",
-          anchor: ANCHOR,
-          revision: 1,
-          suggestion,
-        });
+      const create = (who: string, suggestion: string, shared = false) =>
+        post(
+          who,
+          "create",
+          {
+            documentId: DOCUMENT,
+            body: "Predlažem drugu riječ.",
+            anchor: ANCHOR,
+            revision: 1,
+            suggestion,
+          },
+          shared,
+        );
       const stored = async () =>
         (
           await db.query<{ n: string }>(
@@ -124,11 +129,19 @@ it("writes a teacher's thread and its suggestion together and lists the decision
       // The student owner may not suggest; a text equal to the quote is not a
       // suggestion. Neither leaves a thread behind.
       expect((await create(ana!, "riječ")).status).toBe(403);
-      expect((await create(vesna!, "tekst")).status).toBe(422);
+      expect((await create(vesna!, "sadržaj", true)).status).toBe(409);
       expect(await stored()).toBe("0|0");
+      const grant = await withActor(ana!, (tx) =>
+        tx.query(
+          "SELECT revision::int FROM collaboration.share_work_revision($1, 1, pg_temp.id('vesna'), gen_random_uuid())",
+          [DOCUMENT],
+        ),
+      );
+      expect(grant.rows).toEqual([{ revision: 1 }]);
+      expect((await create(vesna!, "tekst", true)).status).toBe(422);
 
       // The thread and its suggestion, linked, on the live state the anchor was checked on.
-      const created = await create(vesna!, "sadržaj");
+      const created = await create(vesna!, "sadržaj", true);
       expect(created.status).toBe(200);
       const thread = (created.json as { id: string }).id;
       const linked = (
@@ -179,19 +192,50 @@ it("writes a teacher's thread and its suggestion together and lists the decision
       expect((await post(ana!, "create", typed)).status).toBe(403);
       expect((await post(vesna!, "create", { ...typed, revision: 9 })).status).toBe(422);
       expect(
-        (await post(vesna!, "create", { ...typed, anchor: ANCHOR, suggestion: ANCHOR.quote }))
+        (await post(vesna!, "create", { ...typed, anchor: ANCHOR, suggestion: ANCHOR.quote }, true))
           .status,
       ).toBe(422);
       expect(await stored()).toBe("1|1");
+      const suggested = await post(
+        vesna!,
+        "create",
+        {
+          ...typed,
+          kind: "sugg",
+          anchor: ANCHOR,
+          suggestion: "odlomak",
+        },
+        true,
+      );
+      expect(suggested.status).toBe(200);
+      const suggestedThreadId = (suggested.json as { id: string }).id;
+
+      const requested = await withActor(ana!, (tx) =>
+        tx.query<{ id: string }>(
+          "SELECT outcome, submission_request_id AS id FROM app.request_submission($1, 1)",
+          [DOCUMENT],
+        ),
+      );
+      expect(requested.rows).toEqual([{ outcome: "requested", id: expect.any(String) }]);
+      const recorded = await withActor(ana!, (tx) =>
+        tx.query("SELECT outcome FROM app.record_requested_submission($1)", [
+          requested.rows[0]!.id,
+        ]),
+      );
+      expect(recorded.rows).toEqual([{ outcome: "recorded" }]);
+
       for (const fields of [
         { kind: "must" },
         { kind: "q", anchor: ANCHOR },
         { kind: "praise", anchor: ANCHOR },
         { kind: "sugg", anchor: ANCHOR, suggestion: "odlomak" },
       ]) {
-        const createdTyped = await post(vesna!, "create", { ...typed, ...fields });
-        expect(createdTyped.status).toBe(200);
-        const threadId = (createdTyped.json as { id: string }).id;
+        let threadId = suggestedThreadId;
+        if (!fields.suggestion) {
+          const createdTyped = await post(vesna!, "create", { ...typed, ...fields });
+          expect(createdTyped.status).toBe(200);
+          threadId = (createdTyped.json as { id: string }).id;
+        }
         expect((await post(ana!, "reply", { threadId, body: "Hvala." })).status).toBe(200);
         for (const who of [vesna!, ana!]) {
           const result = await post(who, "list", { documentId: DOCUMENT });
@@ -212,27 +256,12 @@ it("writes a teacher's thread and its suggestion together and lists the decision
       expect(await stored()).toBe("5|2");
 
       // A submitted work takes no suggestion and keeps no thread of the attempt.
-      await db.query(
-        "SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$)",
-      );
-      await db.query(
-        `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
-           (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d')))`,
-      );
-      // The route's anchor check reads the submitted revision, which this
-      // fixture does not hold as text; the database is asked directly, with
-      // the live hash the suggestion was made on (ZD409 is 409, as above).
-      const live = (
-        await db.query<{ hash: string }>(
-          "SELECT content_hash AS hash FROM collaboration.live_state WHERE document_id = $1",
-          [DOCUMENT],
-        )
-      ).rows[0]!.hash;
+      expect((await create(vesna!, "nacrt", true)).status).toBe(409);
       await expect(
         withActor(vesna!, (tx) =>
           tx.query(
-            "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, 1, $4, $5) AS id",
-            [DOCUMENT, "Predlažem drugu riječ.", JSON.stringify(ANCHOR), "nacrt", live],
+            "SELECT collaboration.create_shared_suggestion_comment($1, $2, $3::jsonb, 1, $4, $5, NULL) AS id",
+            [DOCUMENT, "Predlažem drugu riječ.", JSON.stringify(ANCHOR), "nacrt", HASH],
           ),
         ),
       ).rejects.toMatchObject({ code: "ZD409" });

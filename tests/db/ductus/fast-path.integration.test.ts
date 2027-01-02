@@ -26,6 +26,7 @@ import { evidenceIngestDependencies } from "../../../server/http/evidence-deps.t
 import { readProcessSummary } from "../../../server/projection/process-summary-reader.ts";
 import { createSummaryStepsNotReceivedReader } from "../../../server/database/replay-steps-not-received/index.ts";
 import { processSummarySource } from "./process-summary-source.ts";
+import { recordFixtureSubmission, removeFixtureSubmission } from "./recorded-submission-fixture.ts";
 import { handleFastPathRequest, type FastPathRead } from "../../../server/teacher/fast-path.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
@@ -383,6 +384,7 @@ async function removeFixture() {
     await admin.query("DELETE FROM evidence.receipt WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.segment WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.package WHERE id = $1", [packageId]);
+    await removeFixtureSubmission(admin, documentId);
     await admin.query("DELETE FROM evidence.document_checkpoint WHERE document_id = $1", [
       documentId,
     ]);
@@ -507,8 +509,37 @@ afterAll(async () => {
   if (cleanupError) throw cleanupError;
 });
 
+async function submitFixture(attempt = 1) {
+  await recordFixtureSubmission(admin, withActor, tokens.ana, {
+    institutionId,
+    assignmentId,
+    projectId,
+    documentId,
+    principalId: people.ana,
+    revision: 1,
+    contentHash: await sha256WebCrypto(BODY),
+    attempt,
+  });
+}
+
+async function expireFastPathWindow() {
+  await admin.query(
+    "UPDATE evidence.fast_path_window SET opened_at = opened_at - interval '5 minutes' WHERE institution_id = $1 AND assignment_id = $2",
+    [institutionId, assignmentId],
+  );
+}
+
 describe("teacher fast path over the API and app.fast_path_works (B-11c, #757)", () => {
   it("gives Vesna Ana's text, work id and the summary the process-summary route returns, and Dora without a name or work", async () => {
+    const before = await fastPath(tokens.vesna);
+    expect(before.status).toBe(200);
+    const draft = (await before.json()) as FastPathRead;
+    if (draft.kind !== "ok") throw new Error("Expected the list before submission");
+    expect(draft.students.find((student) => student.id === people.ana)?.record).toBeNull();
+    expect(await openings()).toStrictEqual([]);
+
+    await submitFixture();
+    await expireFastPathWindow();
     const response = await fastPath(tokens.vesna);
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -519,7 +550,7 @@ describe("teacher fast path over the API and app.fast_path_works (B-11c, #757)",
     expect(
       read.students.map((s) => [s.id, s.givenName, s.surname, s.documentId, s.work]),
     ).toStrictEqual([
-      [people.ana, "Ana", "Testić", documentId, "writing"],
+      [people.ana, "Ana", "Testić", documentId, "submitted"],
       [people.dora, null, null, null, "notice_pending"],
     ]);
     const [ana, dora] = read.students;
@@ -570,6 +601,19 @@ describe("teacher fast path over the API and app.fast_path_works (B-11c, #757)",
   });
 
   it("shows Vesna labels in place of the ids while names are hidden, with the same record (ARH-S8c-3c)", async () => {
+    // Reopen the assignment before enabling anonymous grading. The real
+    // command refuses changes while a submission is current.
+    const returned = await withActor(
+      tokens.vesna,
+      async (tx) =>
+        (
+          await tx.query<{ outcome: string }>(
+            "SELECT outcome FROM app.return_work_for_revision($1, $2, NULL)",
+            [documentId, "Pripremi anonimnu provjeru."],
+          )
+        ).rows[0],
+    );
+    expect(returned?.outcome).toBe("returned");
     await inOneTransaction(admin, async (client) => {
       await client.query("SELECT pg_catalog.set_config('app.session_token', $1, true)", [
         tokens.vesna,
@@ -578,6 +622,8 @@ describe("teacher fast path over the API and app.fast_path_works (B-11c, #757)",
         assignmentId,
       ]);
     });
+    await submitFixture(2);
+    await expireFastPathWindow();
     const summary = await processSummary(tokens.ana);
     if (summary.status !== "ok") throw new Error("Expected the process summary");
     const response = await fastPath(tokens.vesna);

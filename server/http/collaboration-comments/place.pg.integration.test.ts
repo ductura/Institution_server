@@ -4,6 +4,7 @@
 // owner is 403, everybody else 404, a place that is not in the text is 409 and
 // leaves nothing behind, and the list of comments shows the places to both
 // sides. Personas of institution.inc and evidence-acceptance.inc, all invented.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -21,10 +22,9 @@ const ORIGIN = "https://ductura.example.invalid";
 const NODE = "0f1e2d3c-4b5a-4968-8776-655443322110";
 const SNAPSHOT = `{"nodes":[{"children":[{"marks":[],"text":"Sintetički tekst i drugi primjer","type":"text"}],"id":"${NODE}","type":"paragraph"}],"schemaVersion":1}`;
 const WORK = { documentId: "doc-a" };
-// Revision 1 of Ana's work, as 231-comment-revision.sql commits it.
+const HASH = createHash("sha256").update(SNAPSHOT).digest("hex");
 const COMMIT_REVISION_1 =
-  "pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64)," +
-  " repeat('d', 64), repeat('b', 64))";
+  "SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64), $1, repeat('b',64)) AS answer";
 const at = (quote: string, start: number, prefix = "", suffix = "") => ({
   nodeId: NODE,
   quote,
@@ -84,17 +84,51 @@ it("adds further places to a teacher's thread only for the teacher of the work, 
       ]),
     );
     expect(
-      (await db.query<{ answer: unknown }>(`SELECT (${COMMIT_REVISION_1}) AS answer`)).rows[0]
-        ?.answer,
+      (await db.query<{ answer: unknown }>(COMMIT_REVISION_1, [SNAPSHOT])).rows[0]?.answer,
     ).toBe("reserved");
+    const opening = {
+      ...WORK,
+      body: "Isto vrijedi na više mjesta.",
+      anchor: FIRST,
+      revision: 1,
+      suggestion: "Izmišljeni",
+    };
+    expect(
+      await withActor(vesna!, (tx) => execute(tx, "create", opening, { shared: true, hash: HASH })),
+    ).toEqual({ status: 409 });
+    const grant = await withActor(ana!, (tx) =>
+      tx.query<{ id: string }>(
+        "SELECT share_id AS id FROM collaboration.share_work_revision($1, 1, pg_temp.id('vesna'), gen_random_uuid())",
+        [WORK.documentId],
+      ),
+    );
+    expect(grant.rows).toEqual([{ id: expect.any(String) }]);
     const created = await withActor(vesna!, (tx) =>
+      execute(tx, "create", opening, { shared: true, hash: HASH }),
+    );
+    expect(created.status).toBe(200);
+    // The place route checks its quote against the submitted text.
+    const requested = await withActor(ana!, (tx) =>
+      tx.query<{ id: string }>(
+        "SELECT outcome, submission_request_id AS id FROM app.request_submission($1, 1)",
+        [WORK.documentId],
+      ),
+    );
+    expect(requested.rows).toEqual([{ outcome: "requested", id: expect.any(String) }]);
+    const recorded = await withActor(ana!, (tx) =>
+      tx.query("SELECT outcome FROM app.record_requested_submission($1)", [requested.rows[0]!.id]),
+    );
+    expect(recorded.rows).toEqual([{ outcome: "recorded" }]);
+    const ordinary = await withActor(vesna!, (tx) =>
       execute(tx, "create", {
         ...WORK,
-        body: "Isto vrijedi na više mjesta.",
+        body: "Izmišljena napomena na predanom radu.",
         anchor: FIRST,
         revision: 1,
       }),
     );
+    expect(ordinary.status).toBe(200);
+    const ordinaryThread = (ordinary as { body: { id: string } }).body.id;
     const thread = (created as { body: { id: string } }).body.id;
     const server = await startServer({
       host: "127.0.0.1",
@@ -137,8 +171,10 @@ it("adds further places to a teacher's thread only for the teacher of the work, 
           ).rows[0]!.n,
         );
 
-      // Who: the student owner is refused, anybody else does not see the thread.
-      expect(await post(ana!, SECOND)).toBe(403);
+      // A student cannot add a place. A named thread's write is available
+      // only to its named teacher, including when the student owns the work.
+      expect(await post(ana!, SECOND, ordinaryThread)).toBe(403);
+      expect(await post(ana!, SECOND)).toBe(404);
       for (const other of [dora!, marko!, tomo!]) expect(await post(other, SECOND)).toBe(404);
       expect(await post(vesna!, SECOND, crypto.randomUUID())).toBe(404);
       expect(await post(vesna!, SECOND, thread, "doc-b")).toBe(404);
@@ -168,6 +204,17 @@ it("adds further places to a teacher's thread only for the teacher of the work, 
       expect(await post(vesna!, at("nacrt", 19, "i "))).toBe(409);
       expect(await post(vesna!, { ...at("drugi", 19, "i "), endHint: 25 })).toBe(422);
       expect(await post(vesna!, at("drugi", 19, "i "))).toBe(204);
+
+      const beforeRevocation = await stored();
+      const revoked = await withActor(ana!, (tx) =>
+        tx.query("SELECT collaboration.revoke_work_revision_share($1, $2) AS outcome", [
+          WORK.documentId,
+          grant.rows[0]!.id,
+        ]),
+      );
+      expect(revoked.rows).toEqual([{ outcome: "revoked" }]);
+      expect(await post(vesna!, at("i", 17, "tekst ", " drugi"))).toBe(404);
+      expect(await stored()).toBe(beforeRevocation);
     } finally {
       await server.close();
     }

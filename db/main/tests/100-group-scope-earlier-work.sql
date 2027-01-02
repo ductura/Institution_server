@@ -22,7 +22,10 @@ CREATE FUNCTION pg_temp.add_work(p_owner text) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE
   v_id text := 'doc-' || p_owner || '-z1';
+  fixture_due timestamptz;
 BEGIN
+  SELECT v.due_at INTO STRICT fixture_due FROM institution.assignment_version v
+   WHERE v.assignment_id = pg_temp.id('z1') AND v.version_no = 2;
   SET CONSTRAINTS ALL DEFERRED;
   SET LOCAL ROLE ductus_evidence;
   INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
@@ -33,9 +36,28 @@ BEGIN
   VALUES (v_id, pg_temp.id('fak_a'), 0, pg_temp.id(p_owner), pg_temp.text_hash());
   INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body, content_hash, created_at)
   VALUES (v_id, pg_temp.id('fak_a'), 0, 'Prvi odlomak.', pg_temp.text_hash(), now());
+  INSERT INTO evidence.document_revision (document_id,institution_id,revision,base_revision,principal_id,content_hash)
+  VALUES (v_id,pg_temp.id('fak_a'),1,0,pg_temp.id(p_owner),pg_temp.text_hash());
+  INSERT INTO evidence.document_checkpoint (document_id,institution_id,revision,body)
+  VALUES (v_id,pg_temp.id('fak_a'),1,'Prvi odlomak.');
+  INSERT INTO evidence.submission_request
+    (institution_id,assignment_id,assignment_version,project_id,document_id,principal_id,revision,content_hash,requested_at)
+  VALUES (pg_temp.id('fak_a'),pg_temp.id('z1'),2,'project-'||v_id,v_id,pg_temp.id(p_owner),1,pg_temp.text_hash(),now());
+  INSERT INTO evidence.submission
+    (submission_request_id,institution_id,principal_id,assignment_id,assignment_version,revision,artifact_hash,requested_at,due_at,recorded_at)
+  SELECT q.id,q.institution_id,q.principal_id,q.assignment_id,q.assignment_version,q.revision,q.content_hash,
+         q.requested_at,fixture_due,now()
+    FROM evidence.submission_request q WHERE q.document_id=v_id;
   SET CONSTRAINTS ALL IMMEDIATE;
   RESET ROLE;
 END
+$$;
+
+CREATE FUNCTION pg_temp.submitted_reach(p_actor text, p_doc text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT CASE WHEN pg_temp.ask(p_actor, format(
+    'SELECT outcome FROM collaboration.read_live_state(%L, NULL)', p_doc)) = 'submitted'
+    THEN 'text,' ELSE '' END || pg_temp.reach(p_actor, p_doc)
 $$;
 
 -- The expected answer of every row of a stage. A work row gives the
@@ -58,7 +80,7 @@ CREATE FUNCTION pg_temp.check_stage(p_stage text) RETURNS SETOF text
 LANGUAGE sql AS $$
   SELECT is(
            CASE WHEN e.doc IS NULL THEN pg_temp.lists(e.actor)
-                ELSE pg_temp.reach(e.actor, 'doc-' || e.doc || '-z1') || ' | ' || pg_temp.can(e.actor, 'doc-' || e.doc || '-z1') END,
+                ELSE pg_temp.submitted_reach(e.actor, 'doc-' || e.doc || '-z1') || ' | ' || pg_temp.can(e.actor, 'doc-' || e.doc || '-z1') END,
            CASE WHEN e.doc IS NULL
                 THEN format('course=%1$s; names=%2$s; submissions=%2$s; works=%3$s',
                             split_part(e.want, '|', 1), split_part(e.want, '|', 2), split_part(e.want, '|', 3))
@@ -263,6 +285,21 @@ INSERT INTO expect VALUES
   ('handover', 3, '6 owner', 'boris', 'boris', 'owner'),
   ('handover', 4, '6 course teacher', 'vesna', 'boris', 'teacher');
 SELECT check_stage FROM pg_temp.check_stage('handover') check_stage;
+
+-- The same authorized reader can replay P1, but a later private checkpoint
+-- is closed even when its digest is supplied.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document_revision (document_id,institution_id,revision,base_revision,principal_id,content_hash)
+VALUES ('doc-boris-z1',pg_temp.id('fak_a'),2,1,pg_temp.id('boris'),
+        encode(sha256(convert_to('Privatna dorada.','UTF8')),'hex'));
+INSERT INTO evidence.document_checkpoint (document_id,institution_id,revision,body)
+VALUES ('doc-boris-z1',pg_temp.id('fak_a'),2,'Privatna dorada.');
+RESET ROLE;
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM app.read_replay_checkpoints(
+  'doc-boris-z1',ARRAY[encode(sha256(convert_to('Privatna dorada.','UTF8')),'hex')]) $$),
+  '0','authorized teacher cannot read the private revision after P1');
 
 SELECT * FROM finish();
 ROLLBACK;

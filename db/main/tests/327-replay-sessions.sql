@@ -87,11 +87,9 @@ CREATE FUNCTION pg_temp.arrivals(p_actor text) RETURNS text LANGUAGE sql AS $$
 $$;
 SELECT is(pg_temp.arrivals('ana'), '3', 'the owner sees the three arrival flags');
 SELECT is(pg_temp.arrivals('dora'), '0', 'a classmate sees no arrival flags');
-SELECT is(pg_temp.replay_log(), ARRAY[]::text[], 'neither the owner nor the refused read logs a replay');
-SELECT is(pg_temp.arrivals('vesna'), '3', 'the teacher sees the three arrival flags');
-SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the arrivals read logs one teacher opening');
-SELECT is(pg_temp.arrivals('vesna'), '3', 'the teacher reads the arrivals again');
-SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'no duplicate in the same five-minute interval');
+SELECT is(pg_temp.replay_log(), ARRAY[]::text[], 'neither the owner nor the refused reads log a replay');
+SELECT is(pg_temp.arrivals('vesna'), '0', 'the teacher sees no arrival flags before the submission is recorded');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the empty authorized arrival visit is logged');
 -- The three fixture segments were recorded long before they were accepted; this one within the
 -- minute. The flags must tell them apart, so an answer that is the same for every segment fails.
 SELECT is(pg_temp.call('ana', 'pkg-a', 'r-4',
@@ -100,26 +98,40 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'r-4',
       || jsonb_build_object('observedStartedAt', m.minute, 'observedEndedAt', m.minute),
     3, repeat('f', 64), repeat('8', 64), repeat('7', 64)), 'reserved', 'fixture: segment 4, accepted as it was recorded')
 FROM (SELECT to_char(date_trunc('minute', now()) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:00.000"Z"')) AS m (minute);
-SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1) || '=' || received_offline::text, ',' ORDER BY ordinality)
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(left(segment_hash, 1) || '=' || received_offline::text, ',' ORDER BY ordinality)
     FROM app.read_replay_sessions_with_arrivals('doc-a') WITH ORDINALITY $$),
-  'b=true,c=true,9=true,7=false', a.name || ' reads each segment''s own flag: late for the first three, not for the fourth')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+  'b=true,c=true,9=true,7=false', 'the owner reads each segment''s own flag: late for the first three, not for the fourth');
+SELECT is(pg_temp.arrivals('vesna'), '0', 'the teacher sees neither late nor timely private arrivals');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
+  pg_temp.sha(repeat('e', 64)))), 'recorded', 'arrivals fixture: the earlier submission is recorded');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Dopuni uvod.', NULL) $$),
+  'returned', 'arrivals fixture: the earlier submission is returned');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 4) $$), 'requested',
+  'arrivals fixture: revision 4 is requested');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 4),
+  pg_temp.sha(repeat('8', 64)))), 'recorded', 'arrivals fixture: revision 4 is recorded');
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(left(segment_hash, 1) || '=' || received_offline::text, ',' ORDER BY ordinality)
+    FROM app.read_replay_sessions_with_arrivals('doc-a') WITH ORDINALITY $$),
+  'b=true,c=true,9=true,7=false', 'the teacher sees both late and timely flags once revision 4 is submitted');
 ROLLBACK TO SAVEPOINT arrivals;
 
 -- 3. The read: the owner and the teacher, nobody else.
-SELECT is(pg_temp.sessions(a.name), 'b:capture-session-a,c:capture-session-b,9:capture-session-a',
-  a.name || ' reads every segment with its session, in chain order')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.sessions('ana'), 'b:capture-session-a,c:capture-session-b,9:capture-session-a',
+  'the owner reads every segment with its session, in chain order');
+SAVEPOINT private_sessions;
+SELECT is(pg_temp.sessions('vesna'), '-', 'the teacher sees no sessions of the private draft');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the authorized session visit is logged without showing data');
+ROLLBACK TO SAVEPOINT private_sessions;
 -- The commit reads clock_timestamp() and now() is the start of this transaction, so the test
 -- may cross a full minute: the minute lies from that of now() to that of the read. The next
 -- test holds it to the stored minute of its own segment.
-SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(DISTINCT (
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(DISTINCT (
       s.accepted_at ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:00\.000Z$'
       AND s.accepted_at::timestamptz BETWEEN pg_catalog.date_trunc('minute', pg_catalog.now())
                                          AND pg_catalog.clock_timestamp())::text, ',')
     FROM app.read_replay_sessions('doc-a') s $$),
-  'true', a.name || ' reads the whole UTC minute the server accepted each segment in, as a receipt''s acceptedAt')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+  'true', 'the owner reads the whole UTC minute the server accepted each segment in, as a receipt''s acceptedAt');
 SELECT is(pg_temp.ask_as('ductus_evidence', 'ana', $$
     SELECT string_agg((s.session_id = x.session_id AND x.accepted_at = pg_catalog.to_char(
              s.accepted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:00.000"Z"'))::text, ',' ORDER BY s.sequence_from)
@@ -137,8 +149,7 @@ SELECT is(pg_temp.sessions('vesna', d.id), '-', 'Vesna reads nothing for ' || d.
 FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a', 'an id with a blank at its edge'),
              ('doc-a' || chr(1), 'an id with a control character'), (repeat('x', 257), 'an id over 256 characters'))
   AS d (id, label);
-SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
-  'the teacher''s read is logged in audit.access_log as replay; the owner''s and every refused read are not');
+SELECT is(pg_temp.replay_log(), ARRAY[]::text[], 'the owner and the refused reads do not log a replay');
 -- The helper answers only the caller's institution's segments of the document named.
 SELECT is(pg_temp.ask_as('ductus_identity', 'tomo', $$ SELECT count(*)::text
     FROM app.replay_segment_sessions('doc-a', ARRAY[repeat('b', 64)]) $$), '0',
@@ -150,9 +161,14 @@ SELECT is(pg_temp.ask_as('ductus_identity', 'ana', $$ SELECT count(*)::text
 -- 4. The submission of revision 2 cuts the read.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
   pg_temp.sha(repeat('e', 64)))), 'recorded', 'fixture: the submission of revision 2 is recorded');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(received_offline)::text
+  FROM app.read_replay_sessions_with_arrivals('doc-a') $$),
+  '2', 'the teacher sees the submitted arrival flags only');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the arrivals read logs one teacher opening');
 SELECT is(pg_temp.sessions(a.name), 'b:capture-session-a,c:capture-session-b',
   a.name || ' reads only the sessions up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'another opening in the same interval is deduplicated');
 
 -- R-132: same cut and viewers. The helper is private to the two owner roles.
 SELECT ok(NOT has_function_privilege('ductus_app', 'app.replay_arrival_flags(text,text[])', 'EXECUTE'),

@@ -19,6 +19,7 @@ import { evidenceIngestDependencies } from "../../../server/http/evidence-deps.t
 import { readProcessSummary } from "../../../server/projection/process-summary-reader.ts";
 import { createSummaryStepsNotReceivedReader } from "../../../server/database/replay-steps-not-received/index.ts";
 import { processSummarySource } from "./process-summary-source.ts";
+import { recordFixtureSubmission, removeFixtureSubmission } from "./recorded-submission-fixture.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 
@@ -57,6 +58,9 @@ const projectId = `project-${suffix}`;
 const documentId = `doc-${suffix}`;
 const packageId = `pkg-${suffix}`;
 const receiptId = randomUUID();
+const submittedRevision = 1;
+const submittedBody = '{"nodes":[],"schemaVersion":1}';
+const submittedHash = await sha256WebCrypto(submittedBody);
 const S3_ENDPOINT = process.env.S3_ENDPOINT ?? "http://127.0.0.1:9100";
 if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(S3_ENDPOINT).hostname)) {
   throw new Error(
@@ -148,6 +152,7 @@ let fixtureReady = false;
 
 async function segments() {
   const hash = (n: number) => n.toString(16).padStart(64, "0");
+  const contentHash = (n: number) => (n === 4 ? submittedHash : hash(n));
   const out: { id: string; payload: string; hash: string }[] = [];
   for (const [i, minute] of ["10:00", "10:20", "11:30"].entries()) {
     const at = `2026-10-20T${minute}:00.000Z`;
@@ -163,7 +168,7 @@ async function segments() {
       observedStartedAt: at,
       observedEndedAt: at,
       initialDocumentHash: hash(i + 1),
-      finalDocumentHash: hash(i + 2),
+      finalDocumentHash: contentHash(i + 2),
       predecessorSegmentHash: out.at(-1)?.hash ?? null,
       events: [
         {
@@ -178,7 +183,7 @@ async function segments() {
             },
           ],
           beforeDocumentHash: hash(i + 1),
-          afterDocumentHash: hash(i + 2),
+          afterDocumentHash: contentHash(i + 2),
         },
       ],
       captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
@@ -275,6 +280,15 @@ async function insertFixture() {
       [documentId, institutionId, people.ana, "a".repeat(64)],
     );
     await client.query(
+      `INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+       VALUES ($1, $2, $3, 0, $4, $5)`,
+      [documentId, institutionId, submittedRevision, people.ana, submittedHash],
+    );
+    await client.query(
+      "INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body) VALUES ($1, $2, $3, $4)",
+      [documentId, institutionId, submittedRevision, submittedBody],
+    );
+    await client.query(
       `INSERT INTO evidence.package (id, institution_id, evidence_domain_id, document_id, project_id, principal_id,
          evidence_profile_id, max_payload_bytes)
        VALUES ($1, $2, $3, $4, $5, $6, 'standard-v1', 2097152)`,
@@ -312,8 +326,17 @@ async function insertFixture() {
     await client.query(
       `INSERT INTO evidence.receipt (id, evidence_package_id, institution_id, evidence_domain_id, segment_id,
          principal_id, client_request_id, payload_sha256, descriptor, receipt_payload, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'request-ana', $7, '{}', '{}', 'pending_signature')`,
-      [receiptId, packageId, institutionId, domainId, last.id, people.ana, last.hash],
+       VALUES ($1, $2, $3, $4, $5, $6, 'request-ana', $7, '{}', $8, 'pending_signature')`,
+      [
+        receiptId,
+        packageId,
+        institutionId,
+        domainId,
+        last.id,
+        people.ana,
+        last.hash,
+        JSON.stringify({ revision: submittedRevision }),
+      ],
     );
     await client.query(
       `UPDATE evidence.package SET head_receipt_id = $1, head_segment_hash = $2, last_sequence_to = $3
@@ -341,6 +364,10 @@ async function removeFixture() {
     await admin.query("DELETE FROM evidence.receipt WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.segment WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.package WHERE id = $1", [packageId]);
+    await removeFixtureSubmission(admin, documentId);
+    await admin.query("DELETE FROM evidence.document_checkpoint WHERE document_id = $1", [
+      documentId,
+    ]);
     await admin.query("DELETE FROM evidence.document_revision WHERE document_id = $1", [
       documentId,
     ]);
@@ -387,6 +414,24 @@ async function openings() {
   return rows.rows.map(
     (r) => `${names.get(r.reader_id)} ${r.reader_role} ${r.surface} of ${names.get(r.owner_id)}`,
   );
+}
+
+async function setFixtureReceiptPayload(payload: string) {
+  const client = await admin.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SET LOCAL session_replication_role = replica");
+    await client.query("UPDATE evidence.receipt SET receipt_payload = $1 WHERE id = $2", [
+      payload,
+      receiptId,
+    ]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 function ask(name: keyof typeof tokens) {
@@ -447,8 +492,20 @@ afterAll(async () => {
 describe("process summary over storage and the read RPC (B-13, D-80 point 6)", () => {
   it("summarises the stored record for Ana and Vesna alike, never 503, and gives Dora the answer for a missing document", async () => {
     const ana = await ask("ana");
-    const vesna = await ask("vesna");
     expect(ana.status).toBe("ok");
+    expect(await openings()).toStrictEqual([]);
+    expect(await ask("vesna")).toEqual({ status: "not_found" });
+    expect(await openings()).toStrictEqual([]);
+    await recordFixtureSubmission(admin, withActor, tokens.ana, {
+      institutionId,
+      assignmentId,
+      projectId,
+      documentId,
+      principalId: people.ana,
+      revision: submittedRevision,
+      contentHash: submittedHash,
+    });
+    const vesna = await ask("vesna");
     expect(vesna).toEqual(ana);
     if (ana.status !== "ok") throw new Error("Expected the process summary");
     expect(JSON.parse(ana.body)).toMatchObject({
@@ -463,6 +520,18 @@ describe("process summary over storage and the read RPC (B-13, D-80 point 6)", (
     // PRODUCT 5 rule 17 (DAN-228 step 2): Vesna's opening is logged, Ana's own
     // read and Dora's refused one are not.
     expect(await openings()).toStrictEqual(["vesna teacher process_summary of ana"]);
+  });
+
+  it("reports an unreadable submitted record as unavailable", async () => {
+    await setFixtureReceiptPayload("{}");
+    try {
+      expect(await ask("vesna")).toEqual({
+        status: "unavailable",
+        reason: "source_unavailable",
+      });
+    } finally {
+      await setFixtureReceiptPayload(JSON.stringify({ revision: submittedRevision }));
+    }
   });
 
   // DAN-85 (#458 review point 1): like the comment and live-view reads.

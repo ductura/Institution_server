@@ -137,9 +137,9 @@ SELECT is(pg_temp.restore('ana', 2), 'already_recorded@4', 'a retry of the resto
 SELECT is(pg_temp.restore('ana', 3), 'no_matching_revision', 'revision 5 is taken, so 3 has no match');
 SELECT is(pg_temp.records(), '3<1,4<2,5<1', 'three records, each against its own revision');
 
--- The owner and the teacher read the revision restored from in the list.
-SELECT is(pg_temp.versions(a.name), 'c5<1,c4<2,c3<1,c2,c1', a.name || ' reads which saved point restored which')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+-- Only the owner sees restore metadata before submission.
+SELECT is(pg_temp.versions('ana'), 'c5<1,c4<2,c3<1,c2,c1', 'Ana reads which saved point restored which');
+SELECT is(pg_temp.versions('vesna'), 'empty', 'the teacher sees no private version or restore');
 SELECT is(pg_temp.versions('dora'), 'not_found', 'another student still reads no list');
 
 -- A revision of Ana's work written by someone else cannot exist: the key to
@@ -226,6 +226,8 @@ SELECT is(pg_temp.sign_receipt('tomo', 'request-b-8', 'pkg-b', 'restore-key-b'),
 SELECT is(pg_temp.restore_exact('ana', 1, 8), 'no_matching_revision', 'another work receipt for revision 8 cannot authorize the target');
 SELECT is(pg_temp.records(), '3<1,4<2,5<1', 'the foreign signed receipt leaves the target unrecorded');
 
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 8) $$), 'requested',
+  'fixture: Ana requests the exact restored revision');
 SELECT is(pg_temp.commit(9, 'd', 'e', 'a'), 'reserved', 'fixture: the document advances beyond the target');
 SELECT is(pg_temp.sign_receipt('ana', 'request-9'), 'signed', 'fixture: the later package head has a signed receipt');
 SELECT is(pg_temp.restore_exact('ana', 1, 8), 'no_matching_revision', 'a later signed package head cannot authorize the pending target');
@@ -258,6 +260,18 @@ SELECT bag_eq(
 SELECT ok(NOT has_function_privilege('public', 'app.record_revision_restore(text,bigint,bigint)', 'EXECUTE')
   AND NOT has_function_privilege('public', 'app.revision_restore_record(text,bigint,bigint)', 'EXECUTE'),
   'PUBLIC executes neither exact overload');
+
+-- The positive teacher read does not alter the evidence chain used above.
+SELECT is(pg_temp.versions('vesna'), 'empty', 'the outstanding request does not reveal the restores');
+SELECT is(pg_temp.ask('ana',format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id='doc-a' AND revision=8),pg_temp.h('d'))),
+  'recorded','fixture: Ana hands in the restored revision');
+SELECT is(pg_temp.versions('vesna'),pg_temp.versions('ana'),
+  'teacher and owner see the same saved restore points under the submission cut');
+SELECT matches(pg_temp.versions('vesna'),'8<1.*5<1.*4<2.*3<1',
+  'the published history still names every restore through revision 8');
+SELECT doesnt_match(pg_temp.versions('vesna'), '(^|,)c9(,|$)', 'the later private revision is absent');
+SELECT is(pg_temp.versions('dora'), 'not_found', 'submission does not change the outsider result');
 
 SELECT * FROM finish();
 ROLLBACK;

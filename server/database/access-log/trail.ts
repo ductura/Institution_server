@@ -115,7 +115,12 @@ export function workAccessTrailRowOf(row: Record<string, unknown>): WorkAccessTr
   // another; a reader in an unknown role is not identified (it may be a student).
   if (!text(row.readerRole) || !text(row.surface)) return undefined;
   const readerRole = member(READER_ROLES, row.readerRole) ? row.readerRole : "unknown";
-  const surface = member(SURFACES, row.surface) ? row.surface : "unknown";
+  const surface =
+    row.surface === "shared_text"
+      ? "live_view"
+      : member(SURFACES, row.surface)
+        ? row.surface
+        : "unknown";
   const readerName = nameOf(row.readerGivenName, row.readerFamilyName);
   if (readerName === undefined) return undefined;
   let reader: WorkAccessTrailRow["reader"];

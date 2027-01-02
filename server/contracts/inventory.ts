@@ -68,6 +68,22 @@ const STUDENT_SUBMISSION_SOURCE = "danielrisavi77-create/Ductus#2028:issuecommen
 export const SERVER_SOURCES: Readonly<
   Record<string, { readonly methods: readonly Method[]; readonly source: string }>
 > = {
+  "app/api/teacher/works/[documentId]/live/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@c679e7d3:docs/plan/podrucja/arhitektura-zadaci.md",
+  },
+  "app/api/student/works/[documentId]/revision-shares/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github@c679e7d3:docs/plan/podrucja/arhitektura-zadaci.md",
+  },
+  "app/api/student/works/[documentId]/revision-shares/[shareId]/route.ts": {
+    methods: ["DELETE"],
+    source: "ductura/.github@c679e7d3:docs/plan/podrucja/arhitektura-zadaci.md",
+  },
+  "app/api/collaboration/suggestions/shared/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@c679e7d3:docs/plan/podrucja/arhitektura-zadaci.md",
+  },
   // SRV-MENTOR-1 (NF-6, MK-7, MK-3, MK-10, MK-5): opening, slot details and moves, agreed tasks.
   "app/api/mentorships/route.ts": {
     methods: ["POST"],

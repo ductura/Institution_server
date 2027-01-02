@@ -415,6 +415,11 @@ export const EVIDENCE_HANDLERS: Handlers = {
       payloadDigestSha256: sha256(canonicalizeJcs(payload)),
       signature: UNSIGNED_SUBMISSION,
     };
+    (work.submittedSnapshots ??= []).push({
+      id: payload.submissionId,
+      revision: payload.revision,
+      json: work.submittedDocument,
+    });
     work.submissionReceipt = receipt;
     return { status: 200, body: { status: "submitted", receipt } };
   },

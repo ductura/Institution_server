@@ -41,6 +41,37 @@ const REVISION_ZERO_SQL = `SELECT content_hash FROM evidence.document_revision
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 const MALFORMED = { status: "unavailable", reason: "row_malformed" };
 
+it("keeps the submitted attempt on a matching ETag and omits it for a share", async () => {
+  const submitted = {
+    outcome: "submitted",
+    content_hash: HASH,
+    body: null,
+    revision: "5",
+    attempt: 2,
+  };
+  expect(await fake([submitted]).states.readTeacher(TOKEN, DOC, HASH)).toEqual({
+    status: "not_modified",
+    hash: HASH,
+    submitted: true,
+    visibility: "submitted",
+    revision: 5,
+    attempt: 2,
+  });
+  expect(
+    await fake([{ ...submitted, outcome: "shared", attempt: null }]).states.readTeacher(
+      TOKEN,
+      DOC,
+      HASH,
+    ),
+  ).toEqual({
+    status: "not_modified",
+    hash: HASH,
+    submitted: false,
+    visibility: "shared",
+    revision: 5,
+  });
+});
+
 describe("publish", () => {
   it("passes the work, the expected token and the text; answers the written token", async () => {
     const { states, seen } = fake([{ outcome: "accepted", write_token: WRITE }]);

@@ -73,11 +73,17 @@ const wordFor = async (name: string, work: Work) =>
 const log = () =>
   one(`SELECT coalesce(string_agg(format('%s|%s|%s', p.name, l.reader_role, l.surface), ' ' ORDER BY p.name, l.opened_at), '') AS value
     FROM audit.access_log l JOIN person p ON p.id = l.reader_id`);
-const submit = (owner: string) =>
+const submit = (owner: "ana" | "dora" | "tomo") =>
   db.exec(`SELECT pg_temp.submit('${owner}', 1, '2 hours');
     ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
     UPDATE evidence.submission_request SET rules_source = 'click' WHERE rules_source IS NULL;
     ALTER TABLE evidence.submission_request ENABLE TRIGGER USER;`);
+
+async function submitWorks() {
+  await submit("ana");
+  await submit("dora");
+  await submit("tomo");
+}
 
 /** Everyone who gets the PDF as a teacher; fails where a teacher's Word file and PDF differ. */
 async function teachers(): Promise<string> {
@@ -97,9 +103,11 @@ async function teachers(): Promise<string> {
 }
 
 it("follows the Word file for every teacher through the states of a work", async () => {
+  expect(await teachers()).toBe("");
+  expect(await pdfFor("vesna", "ana")).toEqual({ status: "not_found" });
+  expect(await log()).toBe("");
+  await submitWorks();
   expect(await teachers()).toBe("vesna:ana vesna:dora petra:tomo");
-  expect(await pdfFor("vesna", "ana")).toMatchObject({ kind: "saved", title: "Z1" });
-  await submit("ana");
   expect(await pdfFor("vesna", "ana")).toMatchObject({
     status: "found",
     kind: "submitted",
@@ -111,10 +119,11 @@ it("follows the Word file for every teacher through the states of a work", async
   await db.exec("SELECT pg_temp.return_work('ana', 'vesna')");
   expect(await teachers()).toBe("vesna:ana vesna:dora petra:tomo");
   await db.exec("SELECT pg_temp.withdraw('ana')");
-  expect(await teachers()).toBe("vesna:ana vesna:dora petra:tomo");
+  expect(await teachers()).toBe("vesna:dora petra:tomo");
 });
 
 it("follows the Word file when the relation of the teacher or the student changes", async () => {
+  await submitWorks();
   // Marko joins the course after both works began: they stay closed to him, as in Word.
   await db.exec(`INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
     VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher')`);
@@ -140,6 +149,7 @@ it("follows the Word file for the teacher of a seminar group", async () => {
     VALUES (pg_temp.id('group'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('vesna'), now() - interval '1 hour');
     INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
     VALUES (pg_temp.id('group'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna'), now() - interval '1 hour');`);
+  await submitWorks();
   expect(await teachers()).toBe("vesna:ana marko:ana vesna:dora petra:tomo");
   expect(await log()).toContain("marko|seminar_teacher|replay");
 });
@@ -155,6 +165,7 @@ it("follows the Word file for the shared document of a team", async () => {
       FROM (VALUES ('ana'), ('dora')) AS m (who);
     INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
     VALUES (pg_temp.val('doc_ana'), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('team'), pg_temp.id('ana'));`);
+  await submitWorks();
   expect(await teachers()).toBe("vesna:ana vesna:dora petra:tomo");
   // The other member has the Word file, but stays on the path of the student, which holds only
   // the holder's own work: a gap of the PDF from before, for a task of its own.
@@ -167,6 +178,7 @@ it("follows the Word file while the assignment hides the names", async () => {
   await db.exec(
     `SELECT pg_temp.ask('vesna', 'SELECT collaboration.set_anonymous_grading({z1}, true)::text')`,
   );
+  await submitWorks();
   // The id of the work is no longer an address for a teacher, in either file.
   expect(await teachers()).toBe("petra:tomo");
   const label = await one(
@@ -184,6 +196,7 @@ it("follows the Word file while the assignment hides the names", async () => {
 });
 
 it("gives no file of a practice work, as Word does not", async () => {
+  await submitWorks();
   await db.exec(`ALTER TABLE institution.assignment DISABLE TRIGGER USER;
     UPDATE institution.assignment SET is_practice = true WHERE id = pg_temp.id('z1');
     ALTER TABLE institution.assignment ENABLE TRIGGER USER;`);
@@ -192,6 +205,7 @@ it("gives no file of a practice work, as Word does not", async () => {
 });
 
 it("refuses a work under another assignment before its text is read, and logs nothing", async () => {
+  await submitWorks();
   // Vesna also teaches K2, so both assignments are hers.
   await db.exec(`INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
     VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher')`);
@@ -225,6 +239,7 @@ it("leaves the row of the Word file in the access log, one in five minutes", asy
     db.exec(`ALTER TABLE audit.access_log DISABLE TRIGGER USER;
       UPDATE audit.access_log SET opened_at = opened_at - interval '5 minutes';
       ALTER TABLE audit.access_log ENABLE TRIGGER USER;`);
+  await submit("ana");
   const row = "vesna|teacher|replay";
   await wordFor("vesna", "ana");
   await pdfFor("vesna", "ana");

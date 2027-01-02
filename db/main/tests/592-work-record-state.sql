@@ -124,7 +124,7 @@ SELECT matches(pg_temp.state(a.name), '^ZD401', a.name || ' is not signed in')
   FROM (VALUES ('anon'), ('expired'), ('closed'), ('unknown')) AS a (name);
 SELECT is(pg_temp.state('ana', 'no-such-work'), 'ZD403: forbidden', 'a work that does not exist reads the same');
 SELECT is(pg_temp.shown('ana'), 'found:2 found:2', 'while writing the record is shown');
-SELECT is(pg_temp.class(), 'doc-a|f|2|pkg-a|c|2|e; doc-d|f|0|pkg-d|-|0|f', 'and the teacher lists both works');
+SELECT is(pg_temp.class(), '-|-|-; -|-|-', 'the teacher sees no private content for either student');
 
 -- Submitted: the check is still going on, then the record is found complete.
 SELECT is(pg_temp.submit(1), 'recorded', 'fixture: Ana submits revision 1');
@@ -147,19 +147,19 @@ SELECT is(pg_temp.state('ana'), 'not_submitted f f', 'after the withdrawal the r
 ROLLBACK TO SAVEPOINT submitted;
 
 -- Unreadable: nothing of it is shown to anyone, at once and not only in the
--- next window; the text of Ana and the work of Dora stay on the list.
+-- next window. Only Ana's submitted text stays on the list.
 SELECT pg_temp.expire();
-SELECT is(pg_temp.class(), 'doc-a|t|1|pkg-a|b|1|d; doc-d|f|0|pkg-d|-|0|f', 'the window opens before the finding');
+SELECT is(pg_temp.class(), 'doc-a|t|1|pkg-a|b|1|d; -|-|-', 'the window opens before the finding');
 SELECT is(pg_temp.keep(1, 'unreadable'), 'unreadable', 'the record cannot be read');
 SELECT is(pg_temp.state(a.name), 'unreadable f f', a.name || ' learns that')
   FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.state('dora'), 'ZD403: forbidden', 'a classmate still learns nothing');
 SELECT is(pg_temp.shown(a.name), 'unavailable unavailable', a.name || ' is shown neither the replay nor the summary')
   FROM (VALUES ('ana'), ('vesna')) AS a (name);
-SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; doc-d|f|0|pkg-d|-|0|f',
-  'in the open window the record of Ana is gone, her submitted text and the work of Dora are not');
+SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; -|-|-',
+  'in the open window the record of Ana is gone, her submitted text remains while Dora stays private');
 SELECT pg_temp.expire();
-SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; doc-d|f|0|pkg-d|-|0|f', 'and the next window says the same');
+SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; -|-|-', 'and the next window says the same');
 SELECT is((SELECT count(*) FROM audit.access_log WHERE surface = 'fast_path' AND document_id = 'doc-a'
              AND reader_id = pg_temp.id('vesna') AND owner_id = pg_temp.id('ana')) > 0, true,
   'the opening of the text is still logged');
@@ -169,9 +169,9 @@ SAVEPOINT unreadable;
 -- submission has a record that is read in order.
 SELECT pg_temp.withdraw(1);
 SELECT is(pg_temp.state('vesna'), 'unreadable f f', 'a withdrawal does not make the record readable');
-SELECT is(pg_temp.shown('vesna'), 'unavailable unavailable', 'and nothing of it is shown');
+SELECT is(pg_temp.shown('vesna'), 'not_found not_found', 'withdrawal hides the replay and its summary');
 SELECT pg_temp.expire();
-SELECT is(pg_temp.class(), 'doc-a|f|2|-|-|-|e; doc-d|f|0|pkg-d|-|0|f', 'the teacher has the text as it is now');
+SELECT is(pg_temp.class(), '-|-|-; -|-|-', 'withdrawal does not reveal the private current text');
 SET LOCAL session_replication_role = replica;
 UPDATE evidence.submission SET requested_at = requested_at - interval '1 hour';
 SET LOCAL session_replication_role = origin;
@@ -201,11 +201,11 @@ ROLLBACK TO SAVEPOINT submitted;
 SET LOCAL session_replication_role = replica;
 DELETE FROM evidence.receipt WHERE evidence_package_id = 'pkg-a';
 SET LOCAL session_replication_role = origin;
-SELECT is(pg_temp.class(), 'doc-a|f|2|-|-|-|e; doc-d|f|0|pkg-d|-|0|f',
+SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; -|-|-',
   'receipts that are gone within the window take away only the record of Ana');
 SELECT pg_temp.expire();
-SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; doc-d|f|0|pkg-d|-|0|f',
-  'and a new window opens with the submitted text of Ana and the work of Dora');
+SELECT is(pg_temp.class(), 'doc-a|t|1|-|-|-|d; -|-|-',
+  'and a new window opens with the submitted text of Ana while Dora stays private');
 ROLLBACK TO SAVEPOINT submitted;
 SELECT is(pg_temp.state('vesna') || ' ' || pg_temp.shown('vesna'), 'checking f f found:1 found:1',
   'the submission is as it was');

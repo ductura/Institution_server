@@ -121,6 +121,13 @@ SELECT bag_eq(
             ('collaboration.create_marked_revision_plan_with_key(text,uuid,bigint,jsonb)'),
             ('collaboration.publish_live_state(text,uuid,text)'),
             ('collaboration.read_live_state(text,text)'),
+            ('collaboration.read_teacher_live_state(text,text)'),
+            ('collaboration.work_revision_share_recipients(text)'),
+            ('collaboration.work_revision_shares(text)'),
+            ('collaboration.share_work_revision(text,bigint,uuid,uuid)'),
+            ('collaboration.revoke_work_revision_share(text,uuid)'),
+            ('collaboration.create_shared_suggestion(text,bigint,jsonb,text,text)'),
+            ('collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text)'),
             ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
             ('collaboration.list_revision_requests(text)'),
             -- SRV-8D (304): the due date of a revision request.
@@ -451,16 +458,14 @@ SELECT is(pg_temp.publish_as('ana', 'doc-a', NULL, pg_temp.val('b3')), 'conflict
   'no token while a state exists is a conflict with the current token');
 SELECT is(pg_temp.stored('doc-a'), pg_temp.val('t2') || '|' || pg_temp.val('b2'), 'a conflict writes nothing');
 
--- One reading for everyone who may read (PRODUCT 5, rule 5).
-SELECT is(pg_temp.read_as('vesna', 'doc-a', NULL), pg_temp.read_as('ana', 'doc-a', NULL),
-  'the teacher reads byte for byte what the student reads');
-SELECT is(pg_temp.read_as('vesna', 'doc-a', NULL), 'state|' || pg_temp.hex_sha(pg_temp.val('b2')) || '|' || pg_temp.val('b2'),
-  'the reading is the latest accepted state');
-SELECT is(pg_temp.read_as(a.name, 'doc-a', pg_temp.hex_sha(pg_temp.val('b2'))), 'unchanged|' || pg_temp.hex_sha(pg_temp.val('b2')) || '|',
-  a.name || ' with the current hash gets unchanged without a body')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
-SELECT is(pg_temp.read_as('vesna', 'doc-a', pg_temp.hex_sha(pg_temp.val('b1'))), pg_temp.read_as('vesna', 'doc-a', NULL),
-  'an older hash gets the whole state');
+-- The owner reads the live draft; the teacher sees neither its bytes nor its hash.
+SELECT is(pg_temp.read_as('vesna', 'doc-a', NULL), 'empty||', 'the teacher cannot read the private draft');
+SELECT is(pg_temp.read_as('ana', 'doc-a', NULL), 'state|' || pg_temp.hex_sha(pg_temp.val('b2')) || '|' || pg_temp.val('b2'),
+  'the owner reads the latest accepted state');
+SELECT is(pg_temp.read_as('ana','doc-a',pg_temp.hex_sha(pg_temp.val('b2'))),'unchanged|' || pg_temp.hex_sha(pg_temp.val('b2')) || '|',
+  'the owner receives no bytes for their current hash');
+SELECT is(pg_temp.read_as('vesna','doc-a',pg_temp.hex_sha(pg_temp.val('b2'))),'empty||','the current draft hash does not disclose state');
+SELECT is(pg_temp.read_as('vesna','doc-a',pg_temp.hex_sha(pg_temp.val('b1'))),'empty||','an earlier draft hash does not disclose state');
 
 -- The teacher reads and may not publish.
 SELECT is(pg_temp.publish_as('vesna', 'doc-a', pg_temp.val('t2'), pg_temp.val('b3')), 'ZD403: forbidden', 'the teacher cannot publish');
@@ -501,7 +506,7 @@ SELECT is(pg_temp.publish_as('tomo', 'doc-b', '00000000-0000-4000-8000-00000000b
 SELECT is(pg_temp.stored('doc-b'), 'none', 'that conflict writes nothing');
 INSERT INTO ref SELECT 'tb', split_part(pg_temp.publish_as('tomo', 'doc-b', NULL, pg_temp.val('b3')), '|', 2);
 SELECT is(pg_temp.stored('doc-b'), pg_temp.val('tb') || '|' || pg_temp.val('b3'), 'the student of the other institution publishes with no token');
-SELECT is(pg_temp.read_as('petra', 'doc-b', NULL), pg_temp.read_as('tomo', 'doc-b', NULL), 'his teacher reads what he reads');
+SELECT is(pg_temp.read_as('petra', 'doc-b', NULL), 'empty||', 'his teacher cannot read the private draft');
 
 -- The notice: without the current version acknowledged no publishing, reading
 -- stays. Dora acknowledged only the first version of Z1.
@@ -513,7 +518,7 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT institution.publish_assignment_version(
   'the teacher publishes a third version of Z1');
 SELECT is(pg_temp.publish_as('ana', 'doc-a', pg_temp.val('t3'), pg_temp.val('b2')), 'ZD403: forbidden',
   'after a new version of the assignment the owner cannot publish until she acknowledges it');
-SELECT is(pg_temp.read_as('ana', 'doc-a', NULL), pg_temp.read_as('vesna', 'doc-a', NULL), 'reading stays allowed');
+SELECT matches(pg_temp.read_as('ana', 'doc-a', NULL), '^state[|]', 'the owner still reads their draft');
 SELECT matches(pg_temp.ask('dora', $$ SELECT institution.acknowledge_notice({z1}, 3, 1) $$), '^[0-9]{4}-', 'Dora acknowledges the third version');
 SELECT matches(pg_temp.publish_as('dora', 'doc-d', NULL, pg_temp.val('b1')), '^accepted\|', 'with the current notice acknowledged she publishes');
 

@@ -18,7 +18,13 @@
 
 /** The surfaces audit.access_log allows (20261208100000). */
 export type LoggedSurface =
-  "live_view" | "process_summary" | "fast_path" | "replay" | "submitted_text" | "declaration";
+  | "live_view"
+  | "process_summary"
+  | "fast_path"
+  | "replay"
+  | "submitted_text"
+  | "shared_text"
+  | "declaration";
 
 export type WorkReadPath = {
   /** schema.name of the function the web role executes. */
@@ -46,6 +52,28 @@ export type NotAPersonRead = {
 };
 
 export const WORK_READ_PATHS: readonly WorkReadPath[] = [
+  {
+    fn: "collaboration.read_teacher_live_state",
+    returns: "content",
+    surfaces: ["submitted_text", "shared_text"],
+    proof: "db/main/tests/604-named-review.sql",
+    callers: ["server/database/live-state.ts"],
+  },
+  {
+    fn: "collaboration.create_shared_suggestion",
+    returns: "content",
+    surfaces: ["submitted_text", "shared_text"],
+    proof: "db/main/tests/604-named-review.sql",
+    callers: ["server/database/suggestions/suggestions.ts"],
+  },
+  {
+    fn: "collaboration.create_shared_suggestion_comment",
+    returns: "content",
+    surfaces: ["submitted_text", "shared_text"],
+    proof: "db/main/tests/604-named-review.sql",
+    callers: ["server/http/collaboration-comments/store.ts"],
+  },
+
   {
     fn: "collaboration.read_live_state",
     returns: "content",
@@ -275,6 +303,12 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 ];
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
+  {
+    fn: "collaboration.share_work_revision",
+    why: "no_content",
+    note: "Checks the checkpoint and returns only the share id, teacher id and revision.",
+    callers: ["server/http/live-revision-shares.ts"],
+  },
   {
     fn: "app.record_requested_submission",
     why: "write",
@@ -561,6 +595,15 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "no_content",
     note: "R-9: reads the record only to find which transfers of the assistant it names; returns the id, the time and the assignment's AI level of each, never the text or the answer",
     callers: ["server/database/ai-transfer/index.ts"],
+  },
+  {
+    fn: "app.work_export_rules",
+    why: "no_content",
+    note: "app.submission_rules_of checks the eligible submission against its checkpoint; only the outcome, submission ID and rule identifiers leave this function, never the work or its hash",
+    callers: [
+      "server/database/settings/citation-style.ts",
+      "server/database/work-export/format.ts",
+    ],
   },
   // LEKTA-IZVOZ-VERZIJE: whether the rules of an exported version are known (DAN-1677).
   {

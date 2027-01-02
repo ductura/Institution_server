@@ -19,7 +19,7 @@ const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const FPZG = "fpzg-nacionalna-sigurnost-diplomski";
 const FFZG = "ffzg-psihologija-diplomski";
 const OF_FPZG = { id: "hr:fpzg", family: "fpzg", confirmed: true };
-const OF_FFZG = { id: "hr:ffzg-apa7", family: "apa", confirmed: true };
+const OF_FFZG = { id: "hr:ffzg-apa7", family: "apa", confirmed: true } as const;
 const NONE = { id: null, family: null, confirmed: false };
 const chosen = (family: string) => ({ id: null, family, confirmed: true });
 
@@ -83,10 +83,14 @@ const choose = async (
   student = "ema",
 ): ReturnType<typeof write> => write(await tokenOf(name), await work(student), style);
 
-/** The style of a work: one answer for its student, the teacher and the export of the work. */
-async function style(student = "ana", teacher = "vesna") {
+/** The author's style and export agree. A teacher can still see the returned submission's style. */
+async function style(
+  student = "ana",
+  teacher = "vesna",
+  teacherExpected?: Awaited<ReturnType<typeof styleFor>>,
+) {
   const own = await styleFor(student, student);
-  expect(await styleFor(teacher, student), "the teacher's").toEqual(own);
+  expect(await styleFor(teacher, student), "the teacher's").toEqual(teacherExpected ?? own);
   const format = await createWorkExportFormatReader(withActor)(
     await tokenOf(student),
     await work(student),
@@ -105,7 +109,14 @@ const setting = (from: string | null, to: string, ago: string) =>
   );
 /** Submitted with a record of its rules: the profile of that moment. */
 const submit = (ago: string, profile: string, student = "ana") =>
-  db.exec(`SELECT pg_temp.submit('${student}', 1, '${ago}');
+  db.exec(`SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.document_checkpoint
+      (document_id, institution_id, revision, body, content_hash, created_at)
+    SELECT document_id, institution_id, revision, 'Prvi odlomak.', content_hash, now()
+      FROM evidence.document_revision
+     WHERE document_id = pg_temp.val('doc_${student}') AND revision = 1;
+    RESET ROLE;
+    SELECT pg_temp.submit('${student}', 1, '${ago}');
     ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
     UPDATE evidence.submission_request SET rules_source = 'click', rules_profile_id = '${profile}';
     ALTER TABLE evidence.submission_request ENABLE TRIGGER USER;`);
@@ -120,7 +131,7 @@ it("comes from the faculty by itself, and names none without one, never FPZG", a
   expect(await style()).toEqual(chosen("ieee"));
 });
 
-it("keeps the faculty and the setting of the submission until the work is returned", async () => {
+it("keeps the faculty and setting of the submission in the teacher's view after return", async () => {
   await facultyProfile(FFZG);
   await submit("2 hours", FFZG);
   await facultyProfile(FPZG);
@@ -128,7 +139,7 @@ it("keeps the faculty and the setting of the submission until the work is return
   await setting(null, "vancouver", "1 hour");
   expect(await style()).toEqual(OF_FFZG);
   await db.exec("SELECT pg_temp.return_work('ana', 'vesna')");
-  expect(await style()).toEqual(chosen("vancouver"));
+  expect(await style("ana", "vesna", OF_FFZG)).toEqual(chosen("vancouver"));
 });
 
 it("tells nobody else the style, one answer for all of them", async () => {
@@ -140,7 +151,7 @@ it("tells nobody else the style, one answer for all of them", async () => {
 });
 
 const ADU = "adu-dramaturgija-diplomski";
-const ofStudent = (family: string) => ({ id: null, family, confirmed: false });
+const ofStudent = <T extends string>(family: T) => ({ id: null, family, confirmed: false });
 /** A third institution: Ksenija its administrator, Luka the teacher and Ema the student of K4. */
 const thirdInstitution = () =>
   db.exec(`SET CONSTRAINTS ALL DEFERRED;
@@ -220,7 +231,7 @@ it("gives two institutions their own styles and lets a student of a third one ch
   expect(await style("tomo", "petra")).toEqual(OF_FPZG);
 });
 
-it("keeps the student's choice of a submitted work until it is returned", async () => {
+it("keeps the student's choice on the teacher's copy while the author resumes editing", async () => {
   await thirdInstitution();
   await facultyProfile(ADU, "fak_c");
   await choose("ema", "vancouver");
@@ -233,7 +244,7 @@ it("keeps the student's choice of a submitted work until it is returned", async 
   await facultyProfile(FPZG, "fak_c");
   expect(await style("ema", "luka")).toEqual(ofStudent("vancouver"));
   await db.exec("SELECT pg_temp.return_work('ema', 'luka')");
-  expect(await style("ema", "luka")).toEqual(OF_FPZG);
+  expect(await style("ema", "luka", ofStudent("vancouver"))).toEqual(OF_FPZG);
   expect(await choose("ema", "apa")).toBe("conflict");
   await facultyProfile(ADU, "fak_c");
   expect(await choose("ema", "apa")).toEqual(ofStudent("apa"));

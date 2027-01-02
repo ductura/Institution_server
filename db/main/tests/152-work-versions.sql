@@ -89,10 +89,10 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 
--- The same list for the owner and the teacher (rule 5); a request is no submission.
-SELECT is(pg_temp.versions(a.name), 'c3,c2,c1', a.name || ' reads the three saved points, newest first')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
-SELECT is(pg_temp.ask('vesna', $$ SELECT bool_and(saved_minute = date_trunc('minute', saved_minute, 'UTC'))::text
+-- The owner sees saved points. A request alone grants no view to the teacher.
+SELECT is(pg_temp.versions('ana'), 'c3,c2,c1', 'Ana reads the three saved points, newest first');
+SELECT is(pg_temp.versions('vesna'), 'empty', 'Vesna cannot list private points');
+SELECT is(pg_temp.ask('ana', $$ SELECT bool_and(saved_minute = date_trunc('minute', saved_minute, 'UTC'))::text
                                      FROM app.read_work_versions('doc-a') $$), 'true',
   'every time is a whole minute (D-24)');
 SELECT is(pg_temp.versions('ana', 'doc-a', b.before), b.list, 'below revision ' || b.before || ': ' || b.list)
@@ -135,8 +135,8 @@ INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision,
 SELECT 'doc-a', pg_temp.id('fak_a'), r, 'izmisljeno-' || r FROM generate_series(4, 202) AS r;
 RESET ROLE;
 SET CONSTRAINTS ALL IMMEDIATE;
-SELECT is(pg_temp.page('vesna'), '201 c202 c2', 'the first page is 201 rows, from revision 202 to 2');
-SELECT is(pg_temp.page('vesna', 3), '2 c2 c1', 'the next page below revision 3');
+SELECT is(pg_temp.page('ana'), '201 c202 c2', 'the first page is 201 rows, from revision 202 to 2');
+SELECT is(pg_temp.page('ana', 3), '2 c2 c1', 'the next page below revision 3');
 
 -- The submission of revision 1 cuts the saved points there, for both readers.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),

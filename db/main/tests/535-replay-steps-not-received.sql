@@ -72,12 +72,16 @@ SELECT is_empty(
   'no runtime role reads or writes the table directly; the read adds no right');
 
 -- 1. A record of no segment, then one whose commits carry no statement.
+SAVEPOINT empty_record;
 SELECT is(pg_temp.stated(a.name), '-', a.name || ' reads no statement of a work without segments')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+ROLLBACK TO SAVEPOINT empty_record;
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(p_segment => 'segment-a-1', p_hash => repeat('b', 64)),
     0, repeat('a', 64), repeat('d', 64), repeat('b', 64)), 'reserved', 'fixture: revision 1 of a client that knows no statement');
+SAVEPOINT old_record;
 SELECT is(pg_temp.stated(a.name), '-', a.name || ' reads no statement of an older record')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+ROLLBACK TO SAVEPOINT old_record;
 
 -- 2. Revisions 2 and 4 carry the statement, revision 3 does not.
 SELECT is(pg_temp.commit(2, 'd', 'e', 'c', 'b', true), 'reserved', 'fixture: revision 2 with the statement');
@@ -88,9 +92,12 @@ SELECT is(pg_temp.commit(4, 'f', 'e', '8', '7', true, 'offline'), 'reserved',
   'fixture: revision 4 with the statement and its cause (R-143)');
 
 -- 3. The read: the owner and the teacher, nobody else.
-SELECT is(pg_temp.stated(a.name), 'c:client,8:client',
-  a.name || ' reads each segment whose commit carried the statement, in order, and no other')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.stated('ana'), 'c:client,8:client',
+  'the owner reads each segment whose commit carried the statement, in order, and no other');
+SAVEPOINT private_steps;
+SELECT is(pg_temp.stated('vesna'), '-', 'the teacher sees no statement before the submission is recorded');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the empty authorized visit is logged');
+ROLLBACK TO SAVEPOINT private_steps;
 SELECT is(pg_temp.stated(a.name), '-', a.name || ' reads no statement of doc-a, as for a missing document')
 FROM (VALUES ('dora'), ('marko'), ('iva'), ('boris'), ('nina'), ('petra'), ('tomo')) AS a (name);
 SELECT is(pg_temp.stated('tomo', 'doc-b'), '-', 'Tomo''s own work without segments has no statement');
@@ -101,11 +108,9 @@ SELECT is(pg_temp.stated('vesna', d.id), '-', 'Vesna reads nothing for ' || d.la
 FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a', 'an id with a blank at its edge'),
              ('doc-a' || chr(1), 'an id with a control character'), (repeat('x', 257), 'an id over 256 characters'))
   AS d (id, label);
-SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
-  'the teacher''s read is logged in audit.access_log as replay; the owner''s and every refused read are not');
-SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
-    FROM app.read_replay_steps_not_received('doc-a') $$), 'c:-,8:offline', a.name || ' reads the cause where the client stated one, NULL elsewhere (R-143)')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.replay_log(), ARRAY[]::text[], 'the owner and the refused reads do not log a replay');
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
+    FROM app.read_replay_steps_not_received('doc-a') $$), 'c:-,8:offline', 'the owner reads the cause where the client stated one, NULL elsewhere (R-143)');
 -- The helper answers only the caller's institution's segments of the document named.
 SELECT is(pg_temp.ask_as('ductus_identity', c.actor, format($$ SELECT count(*)::text
     FROM app.replay_steps_not_received_marks(%L, ARRAY[repeat(%L, 64)]) $$, c.document, c.hash)), c.answer, c.label)
@@ -122,6 +127,20 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%
   pg_temp.sha(repeat('f', 64)))), 'recorded', 'fixture: the submission of revision 3 is recorded');
 SELECT is(pg_temp.stated(a.name), 'c:client', a.name || ' reads only the statements up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
+    FROM app.read_replay_steps_not_received('doc-a') $$), 'c:-', 'the teacher sees only the submitted interruption information');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
+  'the teacher''s reads of the submission log one replay opening');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Dopuni uvod.', NULL) $$),
+  'returned', 'fixture: the submission of revision 3 is returned');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 4) $$), 'requested',
+  'fixture: the submission of revision 4 is requested');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 4),
+  pg_temp.sha(repeat('e', 64)))), 'recorded', 'fixture: the submission of revision 4 is recorded');
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',' ORDER BY ordinality)
+    FROM app.read_replay_steps_not_received('doc-a') WITH ORDINALITY $$),
+  'c:-,8:offline', 'the teacher sees the stated interruption cause once revision 4 is submitted');
 
 SELECT * FROM finish();
 ROLLBACK;

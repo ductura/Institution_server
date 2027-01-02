@@ -62,7 +62,7 @@ SELECT is(pg_get_function_result('collaboration.read_live_state(text,text)'::reg
 
 -- Before the submission: publishing and reading work as before.
 SELECT matches(pg_temp.publish_as('ana', NULL, 'nacrt-1'), '^accepted\|', 'before anything Ana publishes');
-SELECT is(pg_temp.read_as('vesna'), format('state|%s|nacrt-1', pg_temp.sha('nacrt-1')), 'and Vesna reads the live state');
+SELECT is(pg_temp.read_as('vesna'), 'empty||', 'Vesna cannot read the private draft before submission');
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64),
   repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 1');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
@@ -102,8 +102,8 @@ SELECT is(pg_temp.read_as('petra'), 'ZD403: forbidden', 'the teacher of another 
 SELECT is(pg_temp.read_as('marko'), 'ZD403: forbidden', 'the teacher of another course is refused');
 SELECT is(pg_temp.read_as('dora'), 'ZD403: forbidden', 'a classmate is refused');
 SELECT is(pg_temp.read_as('tomo'), 'ZD403: forbidden', 'a student of another institution is refused');
-SELECT cmp_ok((SELECT count(*) FROM audit.access_log WHERE document_id = 'doc-a' AND surface = 'live_view'), '>', 0::bigint,
-  'the teacher''s reads are still logged');
+SELECT cmp_ok((SELECT count(*) FROM audit.access_log WHERE document_id = 'doc-a' AND surface = 'submitted_text'), '>', 0::bigint,
+  'the teacher''s reads of the submitted text are logged');
 
 -- Another student's document is not affected.
 SELECT matches(pg_temp.publish_as('tomo', NULL, 'nacrt-b', 'doc-b'), '^accepted\|', 'Tomo publishes his own work normally');

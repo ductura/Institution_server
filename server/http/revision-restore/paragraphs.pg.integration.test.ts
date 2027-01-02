@@ -84,6 +84,23 @@ it("records a restored paragraph and names it in the replay", async () => {
     expect(await record("ana", "doc-a", { ...asked, revision: 1 })).toEqual({ status: "invalid" });
     expect(await record("anon", "doc-a", asked)).toEqual({ status: "unauthenticated" });
 
+    expect(await read("vesna", "doc-a")).toEqual({ status: "not_found" });
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("requested");
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+          (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 3),
+          (SELECT content_hash FROM evidence.document_revision WHERE document_id = 'doc-a' AND revision = 3))) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("recorded");
     for (const actor of ["ana", "vesna"]) {
       expect(await read(actor, "doc-a")).toEqual({
         status: "ok",

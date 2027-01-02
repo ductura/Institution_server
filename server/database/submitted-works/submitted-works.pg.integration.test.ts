@@ -52,6 +52,48 @@ const change = (from: string | null, to: string, ago: string) =>
 const submit = (attempt: number, ago: string, revision = 1) =>
   db.exec(`SELECT pg_temp.submit('ana', ${attempt}, '${ago}', ${revision})`);
 
+async function prepareClassWork() {
+  await db.exec(`SELECT pg_temp.add_work('ana', 'fak_a', 'z1'); SELECT pg_temp.tick();
+    SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body)
+    VALUES (pg_temp.val('doc_ana'), pg_temp.id('fak_a'), 1, 'Prvi odlomak.');
+    UPDATE evidence.document SET current_revision = 1 WHERE id = pg_temp.val('doc_ana');
+    RESET ROLE;`);
+}
+
+async function submitClassWork(ago?: string) {
+  const [work, student] = await Promise.all([valueOf("doc_ana"), tokenOf("ana")]);
+  const requested = await withActor(student, (tx) =>
+    tx.query<{ outcome: string; id: string | null }>(
+      "SELECT outcome, submission_request_id::text AS id FROM app.request_submission($1, 1)",
+      [work],
+    ),
+  );
+  const request = requested.rows[0];
+  expect(request?.outcome).toBe("requested");
+  if (!request?.id) throw new Error("expected a submission request");
+  if (ago !== undefined) {
+    // Keep distinct requested minutes without waiting for the clock during the test.
+    await db.exec("ALTER TABLE evidence.submission_request DISABLE TRIGGER USER");
+    try {
+      await db.query(
+        "UPDATE evidence.submission_request SET requested_at = now() - $2::interval WHERE id = $1",
+        [request.id, ago],
+      );
+    } finally {
+      await db.exec("ALTER TABLE evidence.submission_request ENABLE TRIGGER USER");
+    }
+  }
+  const artifactHash = await one("SELECT pg_temp.text_hash() AS value", []);
+  const recorded = await withActor(student, (tx) =>
+    tx.query<{ outcome: string }>("SELECT outcome FROM app.record_submission($1, $2)", [
+      request.id,
+      artifactHash,
+    ]),
+  );
+  expect(recorded.rows[0]?.outcome).toBe("recorded");
+}
+
 /** As if the only submission was made under this version of the printing. */
 async function printedUnder(version: number | null) {
   await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
@@ -73,10 +115,10 @@ async function stylesFor(name: string, revision = 1) {
 }
 
 it("gives the style of the submission of the printed revision, and none once another one holds", async () => {
-  await db.exec("SELECT pg_temp.add_work('ana', 'fak_a', 'z1'); SELECT pg_temp.tick();");
+  await prepareClassWork();
   expect(await stylesFor("vesna")).toEqual([]);
   await change(null, "apa", "3 hours");
-  await submit(1, "2 hours");
+  await submitClassWork("2 hours");
   await change("apa", "ieee", "1 hour");
   const first = await stylesFor("vesna");
   expect(first).toEqual([
@@ -93,9 +135,16 @@ it("gives the style of the submission of the printed revision, and none once ano
   expect(await stylesFor("ana")).toEqual([]);
 
   // Returned: nothing holds. The same revision again: its own style and minute.
-  await db.exec("SELECT pg_temp.return_work('ana', 'vesna')");
+  const work = await valueOf("doc_ana");
+  const returned = await withActor(await tokenOf("vesna"), (tx) =>
+    tx.query<{ outcome: string }>(
+      "SELECT outcome FROM app.return_work_for_revision($1, 'Dopuni treći odlomak.', NULL)",
+      [work],
+    ),
+  );
+  expect(returned.rows[0]?.outcome).toBe("returned");
   expect(await stylesFor("vesna")).toEqual([]);
-  await submit(2, "30 minutes");
+  await submitClassWork();
   const again = await stylesFor("vesna");
   expect(again).toMatchObject([{ citationStyle: "ieee" }]);
   expect(again[0]!.requestedMinute).not.toBe(first[0]!.requestedMinute);
@@ -154,9 +203,10 @@ it("prints the package of a defended thesis in the style it was submitted in", a
 });
 
 it("reads the print version of the submission for the package of a class (DAN-1684)", async () => {
-  await db.exec("SELECT pg_temp.add_work('ana', 'fak_a', 'z1'); SELECT pg_temp.tick();");
+  await prepareClassWork();
+  expect(await stylesFor("vesna")).toEqual([]);
   await change(null, "apa", "3 hours");
-  await submit(1, "2 hours");
+  await submitClassWork();
   // Recorded before the version was: null in the table, read as version 1.
   for (const [recorded, read] of [
     [null, 1],

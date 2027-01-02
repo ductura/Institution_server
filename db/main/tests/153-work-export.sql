@@ -60,9 +60,9 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 
--- Without a revision the newest saved version, the same for the owner and the teacher.
-SELECT is(left(pg_temp.export(a.name), 14), 'found:3:saved:', a.name || ' reads revision 3 as the newest saved version')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+-- The owner exports the newest saved version; the teacher awaits submission.
+SELECT is(left(pg_temp.export('ana'), 14), 'found:3:saved:', 'Ana exports the newest saved version');
+SELECT is(pg_temp.export('vesna'), 'not_found', 'Vesna cannot export an unsubmitted work');
 SELECT is(left(pg_temp.export('ana', 'doc-a', c.revision), 14), c.line, 'Ana reads revision ' || c.revision)
 FROM (VALUES (1::bigint, 'found:1:saved:'), (2, 'found:2:saved:')) AS c (revision, line);
 SELECT is(pg_temp.export('vesna', 'doc-a', 9), 'not_found', 'a revision that does not exist is not_found');
@@ -81,9 +81,7 @@ FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a',
              ('doc-a' || chr(1), 'an id with a control character'), (repeat('x', 257), 'an id over 256 characters'))
   AS d (id, label);
 
--- The teacher's successful reads are logged as replay reads; the owner's and the refused ones are not.
-SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
-  'one row for Vesna on doc-a; no row for an owner or a refused read');
+SELECT is(pg_temp.replay_log(), '{}'::text[], 'no audit entry for owner or refused export');
 
 -- The submission of revision 1 cuts the versions there, for both readers.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
@@ -91,6 +89,8 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%
 SELECT is(left(pg_temp.export(a.name), 18), 'found:1:submitted:', a.name || ' reads the submitted revision, nothing after')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.export('vesna', 'doc-a', 2), 'not_found', 'a revision after the submission is not_found');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'],
+  'teacher export of the actual submission writes one replay audit entry');
 
 -- Revocation is immediate: a teacher who left the course reads nothing.
 UPDATE institution.course_member SET member_to = now()

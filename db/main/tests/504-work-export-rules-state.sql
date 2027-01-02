@@ -33,7 +33,7 @@ SELECT pg_temp.tick();
 CREATE FUNCTION pg_temp.state(p_actor text, p_doc text, p_revision text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT app.work_export_rules_state(%L, %s)', p_doc, p_revision))
 $$;
--- The same for the student and the teacher, by version and without one.
+-- Compare both roles. When access differs, the owner comes first.
 CREATE FUNCTION pg_temp.ana(p_revision text) RETURNS text LANGUAGE sql AS $$
   SELECT CASE WHEN s = t THEN s ELSE s || ' <> ' || t END
     FROM (SELECT pg_temp.state('ana', pg_temp.val('doc_ana'), p_revision) AS s,
@@ -53,7 +53,7 @@ CREATE FUNCTION pg_temp.unlike_the_export() RETURNS text LANGUAGE sql AS $$
               ELSE q.state IS DISTINCT FROM q.export END
 $$;
 
-SELECT is(pg_temp.ana('NULL'), 'in_force', 'a work in progress follows the rules of now');
+SELECT is(pg_temp.ana('NULL'), 'in_force <> not_found', 'only the owner can inspect rules for a private draft');
 SELECT is(pg_temp.ana('4'), 'not_found', 'a version without its text is not there');
 SELECT is(pg_temp.unlike_the_export(), 'none', 'before a submission: the readers and versions of the export');
 
@@ -65,7 +65,7 @@ FROM (VALUES ('dora'), ('vesna')) AS a (name), (VALUES ('NULL'), ('1')) AS r (re
 SELECT pg_temp.submit('ana', 1, '5 hours', 2);
 SELECT is(pg_temp.ana('NULL'), 'in_force', 'submitted: its rules are recorded');
 SELECT is(pg_temp.ana('2'), 'in_force', 'the same by its version');
-SELECT is(pg_temp.ana('1'), 'in_force', 'an earlier version follows the submission that holds');
+SELECT is(pg_temp.ana('1'), 'in_force <> not_found', 'only the owner can inspect the earlier unsubmitted version');
 SELECT is(pg_temp.state(a.name, pg_temp.val('doc_ana'), '3'), 'not_found', a.name || ' reads nothing of a version after the submission')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.unlike_the_export(), 'none', 'submitted: the readers and versions of the export');
@@ -75,18 +75,18 @@ ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
 UPDATE evidence.submission_request SET rules_source = 'history' WHERE document_id = pg_temp.val('doc_ana');
 SELECT is(pg_temp.ana('2'), 'in_force', 'rules known from the history of the settings');
 UPDATE evidence.submission_request SET rules_source = 'found' WHERE document_id = pg_temp.val('doc_ana');
-SELECT is(pg_temp.ana(r.revision), 'found', 'rules found when recording began, version ' || r.revision)
+SELECT is(pg_temp.ana(r.revision), CASE WHEN r.revision = '1' THEN 'found <> not_found' ELSE 'found' END, 'rules found when recording began, version ' || r.revision)
 FROM (VALUES ('NULL'), ('1'), ('2')) AS r (revision);
 UPDATE evidence.submission_request SET rules_source = NULL, rules_profile_id = NULL, lekta_release = NULL
  WHERE document_id = pg_temp.val('doc_ana');
-SELECT is(pg_temp.ana(r.revision), 'not_recorded', 'a submission without a record, version ' || r.revision)
+SELECT is(pg_temp.ana(r.revision), CASE WHEN r.revision = '1' THEN 'not_recorded <> not_found' ELSE 'not_recorded' END, 'a submission without a record, version ' || r.revision)
 FROM (VALUES ('NULL'), ('1'), ('2')) AS r (revision);
 SELECT is(pg_temp.unlike_the_export(), 'none', 'without a record: the readers and versions of the export');
 
 SELECT pg_temp.return_work('ana', 'vesna');
-SELECT is(pg_temp.ana('NULL'), 'in_force', 'returned: the work follows the rules of now');
+SELECT is(pg_temp.ana('NULL'), 'in_force <> not_recorded', 'after return the teacher still follows P1 and the owner follows current rules');
 SELECT is(pg_temp.ana('2'), 'not_recorded', 'the returned version still has no record');
-SELECT is(pg_temp.ana('3'), 'in_force', 'a version after it is there again');
+SELECT is(pg_temp.ana('3'), 'in_force <> not_found', 'after return the newer draft belongs only to its author');
 SELECT is(pg_temp.unlike_the_export(), 'none', 'returned: the readers and versions of the export');
 
 -- Only the export opened the work: the state writes nothing.

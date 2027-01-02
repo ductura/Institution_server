@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import {
   createWorkExportFormatReader,
+  createWorkExportReader,
   readAssignmentSubmissionCitationStyles,
   readWorkSubmissionCitationStyles,
   type WithActor,
@@ -20,7 +21,14 @@ beforeEach(async () => {
   db = await createTestDatabase("main", { authority: true });
   for (const file of ["institution", "mentorship", "work-reach", "citation-style"])
     await db.exec(readFileSync(new URL(`${file}.inc`, FIXTURES), "utf8"));
-  await db.exec("SELECT pg_temp.add_work('ana', 'fak_a', 'z1'), pg_temp.tick()");
+  await db.exec(`SELECT pg_temp.add_work('ana', 'fak_a', 'z1'), pg_temp.tick();
+    SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.document_checkpoint
+      (document_id, institution_id, revision, body, content_hash, created_at)
+    SELECT document_id, institution_id, revision, 'Prvi odlomak.', content_hash, now()
+      FROM evidence.document_revision
+     WHERE document_id = pg_temp.val('doc_ana') AND revision = 1;
+    RESET ROLE;`);
 });
 afterEach(async () => {
   await db.close();
@@ -41,6 +49,7 @@ const withActor: WithActor = async (token, run) => {
   }
 };
 const reader = createWorkExportFormatReader(withActor);
+const readExport = createWorkExportReader(withActor);
 const one = async (sql: string, args: unknown[]) =>
   (await db.query<{ value: string }>(sql, args)).rows[0]!.value;
 
@@ -68,6 +77,11 @@ async function formatOf(name: string, revision: number | null, meanwhile?: () =>
     error instanceof Error ? error.message : "failed",
   );
 }
+async function availableFor(name: string, revision: number | null) {
+  const token = await one("SELECT token AS value FROM tok WHERE name = $1", [name]);
+  const work = await one("SELECT val AS value FROM ref WHERE name = 'doc_ana'", []);
+  return (await readExport(token, work, revision)).status;
+}
 const UNKNOWN = "work export print version: not known";
 /** The first version this code does not print (KNOWN_PRINT_VERSIONS). */
 const UNKNOWN_VERSION = "4";
@@ -85,10 +99,15 @@ it.each(["ana", "vesna"])("goes by the submission the export follows, for %s", a
   expect(await exported(name)).toBe(UNKNOWN);
   expect(await exported(name, 1)).toBe(UNKNOWN);
 
-  // Withdrawn: the version keeps its submission, the work in progress is printed as of now.
+  // The author can still export the withdrawn version. The teacher loses access to it.
   await withdraw();
-  expect(await exported(name, 1)).toBe(UNKNOWN);
-  expect(await exported(name)).toBe("fpzg");
+  if (name === "ana") {
+    expect(await exported(name, 1)).toBe(UNKNOWN);
+    expect(await exported(name)).toBe("fpzg");
+  } else {
+    expect(await availableFor(name, 1)).toBe("not_found");
+    expect(await availableFor(name, null)).toBe("not_found");
+  }
 
   await submit(3, "3 hours", "1");
   expect(await exported(name, 1)).toBe("fpzg");
@@ -112,7 +131,12 @@ it.each(["ana", "vesna"])(
       await submit(attempt, ago, String(version));
       expect([await versionOf(), await versionOf(1)]).toEqual([version, version]);
       await withdraw();
-      expect([await versionOf(), await versionOf(1)]).toEqual([RECORDED, version]);
+      if (name === "ana") {
+        expect([await versionOf(), await versionOf(1)]).toEqual([RECORDED, version]);
+      } else {
+        expect(await availableFor(name, 1)).toBe("not_found");
+        expect(await availableFor(name, null)).toBe("not_found");
+      }
     }
   },
 );

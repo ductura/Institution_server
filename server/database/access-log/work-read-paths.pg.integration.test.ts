@@ -40,7 +40,8 @@ const SCHEMAS = [
   "identity",
   "assistant",
 ];
-const SURFACES = "live_view|process_summary|fast_path|replay|submitted_text|declaration";
+const SURFACES =
+  "live_view|process_summary|fast_path|replay|submitted_text|shared_text|declaration";
 
 // One row per function the web role may execute: whether it reaches a content
 // table and the writer, and the surfaces named by the functions on the way
@@ -116,23 +117,98 @@ describe("the content reads of the web role (M10.4-P02)", () => {
   });
 });
 
-describe("a read writes the row of the reader, not the owner's", () => {
+describe("a read writes the row of the reader, and a private draft offers no content to a teacher", () => {
   // doc-a is Ana's work on Z1 of K1; Vesna teaches K1 (evidence-acceptance.inc).
-  const reads: Record<string, (doc: string) => string> = {
-    "collaboration.read_live_state": (doc) =>
-      `SELECT outcome FROM collaboration.read_live_state('${doc}', repeat('0', 64))`,
-    "app.read_process_summary_source": (doc) =>
-      `SELECT outcome FROM app.read_process_summary_source('${doc}')`,
-    "app.read_replay_source": (doc) => `SELECT outcome FROM app.read_replay_source('${doc}')`,
-    "app.read_work_versions": (doc) => `SELECT outcome FROM app.read_work_versions('${doc}', NULL)`,
-    "app.read_shown_versions": (doc) =>
-      `SELECT outcome FROM app.read_shown_versions('${doc}', false, repeat('0', 64))`,
-  };
+  const reads = [
+    {
+      fn: "collaboration.read_live_state",
+      args: "'doc-a', repeat('0', 64)",
+      owner: "state",
+      ownerSubmitted: "submitted",
+      draft: "empty",
+      draftSurface: "live_view",
+      submitted: "submitted",
+      surface: "submitted_text",
+    },
+    {
+      fn: "collaboration.read_teacher_live_state",
+      args: "'doc-a', repeat('0', 64)",
+      owner: /^ZD403/u,
+      ownerSubmitted: /^ZD403/u,
+      draft: "empty",
+      draftSurface: null,
+      submitted: "submitted",
+      surface: "submitted_text",
+    },
+    {
+      fn: "app.read_process_summary_source",
+      args: "'doc-a'",
+      owner: "found",
+      ownerSubmitted: "found",
+      draft: "not_found",
+      draftSurface: null,
+      submitted: "found",
+      surface: "process_summary",
+    },
+    {
+      fn: "app.read_replay_source",
+      args: "'doc-a'",
+      owner: "found",
+      ownerSubmitted: "found",
+      draft: "not_found",
+      draftSurface: null,
+      submitted: "found",
+      surface: "replay",
+    },
+    {
+      fn: "app.read_work_versions",
+      args: "'doc-a', NULL",
+      owner: "found",
+      ownerSubmitted: "found",
+      draft: "empty",
+      draftSurface: "replay",
+      submitted: "found",
+      surface: "replay",
+    },
+    {
+      fn: "app.read_shown_versions",
+      args: "'doc-a', false, repeat('0', 64)",
+      owner: "found",
+      ownerSubmitted: "found",
+      draft: "empty",
+      draftSurface: "replay",
+      submitted: "found",
+      surface: "replay",
+    },
+  ] as const;
 
-  it.each(Object.keys(reads))("%s", async (fn) => {
+  it.each(reads)("$fn", async (read) => {
     await db.reset();
     await db.exec(institution);
+    // Repeated reads in the same interval coalesce. A second course teacher proves
+    // the submitted-version read wrote its own row for the metadata surfaces.
+    const reader = read.surface === read.draftSurface ? "marko" : "vesna";
+    if (reader === "marko") {
+      await db.exec(`INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+        VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher')`);
+    }
     await db.exec(evidence);
+    const draft = '{"schemaVersion":5,"content":[]}';
+    const ask = async (who: string, sql = `SELECT outcome FROM ${read.fn}(${read.args})`) =>
+      (await db.query<{ v: string }>("SELECT pg_temp.ask($1, $2) AS v", [who, sql])).rows[0]?.v;
+    const saved = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64),
+        $1, repeat('b',64)) AS outcome`,
+      [draft],
+    );
+    expect(saved.rows[0]?.outcome).toBe("reserved");
+    const live = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', format($cmd$ SELECT outcome FROM
+        collaboration.publish_live_state('doc-a', NULL, %L) $cmd$, $1::text)) AS outcome`,
+      [draft],
+    );
+    expect(live.rows[0]?.outcome).toBe("accepted");
+
     const rows = async () =>
       (
         await db.query<{ who: string; surface: string }>(
@@ -140,19 +216,35 @@ describe("a read writes the row of the reader, not the owner's", () => {
             WHERE l.document_id = 'doc-a' ORDER BY 1, 2`,
         )
       ).rows;
-    const sql = reads[fn]!("doc-a");
-    const ask = async (who: string) =>
-      (await db.query<{ v: string }>("SELECT pg_temp.ask($1, $2) AS v", [who, sql])).rows[0]?.v;
+    const expectOutcome = (outcome: string | undefined, expected: string | RegExp) => {
+      if (typeof expected === "string") expect(outcome).toBe(expected);
+      else expect(outcome).toMatch(expected);
+    };
 
-    expect(await ask("ana")).not.toMatch(/^ZD/);
+    expectOutcome(await ask("ana"), read.owner);
+    expect(await ask("dora")).toMatch(/^(ZD403|not_found$)/u);
     expect(await rows()).toEqual([]);
-    // Another student of the course is refused, as the read refuses (an error or not_found).
-    expect(await ask("dora")).toMatch(/^(ZD403|not_found$)/);
-    expect(await rows()).toEqual([]);
-    expect(await ask("vesna")).not.toMatch(/^ZD/);
-    const path = WORK_READ_PATHS.find((p) => p.fn === fn);
-    const written = await rows();
-    expect(written.map((r) => r.who)).toEqual(["vesna"]);
-    expect(path?.surfaces).toContain(written[0]?.surface);
+    expect(await ask("vesna")).toBe(read.draft);
+    const draftAudit =
+      read.draftSurface === null ? [] : [{ who: "vesna", surface: read.draftSurface }];
+    expect(await rows()).toEqual(draftAudit);
+
+    expect(await ask("ana", "SELECT outcome FROM app.request_submission('doc-a', 1)")).toBe(
+      "requested",
+    );
+    const recorded = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+        id, content_hash)) AS outcome FROM evidence.submission_request WHERE document_id = 'doc-a'`,
+    );
+    expect(recorded.rows[0]?.outcome).toBe("recorded");
+    expectOutcome(await ask("ana"), read.ownerSubmitted);
+    expect(await ask("dora")).toMatch(/^(ZD403|not_found$)/u);
+    expect(await rows()).toEqual(draftAudit);
+
+    expect(await ask(reader)).toBe(read.submitted);
+    const written = [...draftAudit, { who: reader, surface: read.surface }].sort(
+      (a, b) => a.who.localeCompare(b.who) || a.surface.localeCompare(b.surface),
+    );
+    expect(await rows()).toEqual(written);
   });
 });

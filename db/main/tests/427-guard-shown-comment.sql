@@ -20,7 +20,7 @@ SELECT is(pg_temp.publish('d'), 'accepted', 'A is live');
 SELECT is(pg_temp.guard(1, 'd'), 'ZD409: conflict', 'no saved revision');
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64), repeat('d',64),
   repeat('b',64)), 'reserved', 'A saved at 1');
-SELECT is(pg_temp.guard(1, 'd'), 'true', 'the saved and live A agree');
+SELECT is(pg_temp.guard(1, 'd'), 'ZD409: conflict', 'matching saved and live A are private');
 SELECT is(pg_temp.guard(1, 'd', true), 'ZD409: conflict', 'not yet submitted');
 SELECT is(pg_temp.guard(1, 'e'), 'ZD409: conflict', 'wrong hash');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
@@ -38,7 +38,7 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
                        p_hash => repeat('9',64), p_predecessor => repeat('c',64)),
     2, repeat('e',64), repeat('d',64), repeat('9',64)), 'reserved', 'A saved at 3');
 SELECT is(pg_temp.guard(1, 'd'), 'ZD409: conflict', 'A at 1 is stale even with identical text');
-SELECT is(pg_temp.guard(3, 'd'), 'true', 'current A at 3');
+SELECT is(pg_temp.guard(3, 'd'), 'ZD409: conflict', 'current A at 3 is private until a submission is recorded');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
   (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d'))),
   'recorded', 'the frozen submission is A at 1');

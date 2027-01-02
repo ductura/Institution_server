@@ -53,7 +53,13 @@ SELECT is(pg_get_function_result('collaboration.list_comments_v3(text)'::regproc
   replace(pg_get_function_result('collaboration.list_comments_v2(text)'::regprocedure), 'suggestion_state text)', 'suggestion_state text, place jsonb)'),
   'list_comments_v3 is list_comments_v2 with the place as its last column');
 INSERT INTO ref SELECT 'ev-revision-0', pg_temp.evidence_print();
-SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64),
+INSERT INTO ref SELECT 'snapshot', jsonb_build_object('schemaVersion', 1, 'nodes', jsonb_build_array(
+  jsonb_build_object('type', 'paragraph', 'id', 'aaaaaaaa-0000-4000-8000-000000000002',
+    'children', jsonb_build_array(jsonb_build_object('type', 'text', 'marks', '[]'::jsonb,
+      'text', 'Ovo je izmišljeni odlomak.'))),
+  jsonb_build_object('type', 'paragraph', 'id', 'aaaaaaaa-0000-4000-8000-000000000003',
+    'children', '[]'::jsonb)))::text;
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), pg_temp.v('snapshot'),
   repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 1');
 INSERT INTO ref SELECT 'ev-before', pg_temp.evidence_print();
 SELECT isnt(pg_temp.v('ev-before'), pg_temp.v('ev-revision-0'), 'fixture: the print of the evidence sees a new revision');
@@ -95,6 +101,16 @@ INSERT INTO ref SELECT 'assignment-title', v.title FROM institution.assignment a
   JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
   JOIN collaboration.document_scope('doc-a') s ON s.assignment_id = a.id;
 INSERT INTO ref SELECT 'by-assignment', jsonb_build_object('type', 'title', 'quote', pg_temp.v('assignment-title'))::text;
+SELECT is(pg_temp.placed('vesna', pg_temp.v('by-assignment')), 'ZD422: invalid input',
+  'an accurate title is not a license to comment on a private revision');
+SELECT is(pg_temp.placed('vesna', pg_temp.v('node')), 'ZD422: invalid input',
+  'the teacher cannot place a node comment before the revision is submitted');
+SELECT is(pg_temp.threads()::text, pg_temp.v('before'), 'the private work has no new thread');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$),
+  'requested', 'fixture: Ana requests revision 1');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha(pg_temp.v('snapshot')))),
+  'recorded', 'fixture: revision 1 is recorded');
 SELECT is(pg_temp.placed('vesna', pg_temp.v('titled')), 'ZD409: conflict', 'a title the work does not have is a conflict');
 INSERT INTO ref SELECT 'title-1', pg_temp.placed('vesna', pg_temp.v('by-assignment'));
 SELECT is(pg_temp.listed('ana', pg_temp.v('title-1')), '1|-|1|t|' || pg_temp.v('by-assignment')::jsonb::text,

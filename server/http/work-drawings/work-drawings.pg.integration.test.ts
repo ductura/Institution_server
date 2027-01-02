@@ -182,6 +182,28 @@ async function start() {
 
 const drawingOf = async (response: Response) =>
   (await response.json()) as { drawing: Drawing; created: boolean };
+const DOCUMENT = '{"schemaVersion":5,"content":[]}';
+
+async function saveDrawingWork(base: TestDatabase, segmentHash: string) {
+  const { rows } = await base.query<{ outcome: string }>(
+    `SELECT pg_temp.call('ana', 'pkg-a', 'r-1', pg_temp.descriptor(p_segment => 'seg-1', p_hash => $1),
+                         0, repeat('a',64), $2, $1) AS outcome`,
+    [segmentHash, DOCUMENT],
+  );
+  expect(rows[0]?.outcome).toBe("reserved");
+}
+
+async function submitDrawingWork(base: TestDatabase) {
+  const requested = await base.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$) AS outcome`,
+  );
+  expect(requested.rows[0]?.outcome).toBe("requested");
+  const recorded = await base.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+       id, content_hash)) AS outcome FROM evidence.submission_request WHERE document_id = 'doc-a'`,
+  );
+  expect(recorded.rows[0]?.outcome).toBe("recorded");
+}
 
 it("records a DWG with its image and later versions, and reads the history, the image and the file", async () => {
   const api = await start();
@@ -230,18 +252,30 @@ it("records a DWG with its image and later versions, and reads the history, the 
   expect(await stale.json()).toMatchObject({ code: "conflict" });
 
   const v1 = created.drawing.versions[0]!.versionId;
-  for (const who of ["ana", "vesna"] as const) {
-    const preview = await api.preview(v1, who);
+  expect((await api.preview(v1, "vesna")).status).toBe(404);
+  expect((await api.file(v1, "vesna")).status).toBe(404);
+  expect(await (await api.teacher("vesna")).json()).toEqual({ drawings: [] });
+  await saveDrawingWork(api.base, "1".repeat(64));
+  await submitDrawingWork(api.base);
+
+  const v2 = history.drawing.versions[0]!.versionId;
+  expect((await api.file(v1, "vesna")).status).toBe(404);
+  for (const [who, version, bytes] of [
+    ["ana", v1, DWG],
+    ["vesna", v2, DWG_2],
+  ] as const) {
+    const preview = await api.preview(version, who);
     expect(preview.status).toBe(200);
     expect(preview.headers.get("cache-control")).toBe("no-store");
     expect(((await preview.json()) as { previewBase64: string }).previewBase64).toBe(b64(PDF));
-    const file = await api.file(v1, who);
-    expect(((await file.json()) as { contentBase64: string }).contentBase64).toBe(b64(DWG));
+    const file = await api.file(version, who);
+    expect(file.status).toBe(200);
+    expect(((await file.json()) as { contentBase64: string }).contentBase64).toBe(b64(bytes));
   }
   const list = await api.teacher("vesna");
   expect(list.status).toBe(200);
   expect(await list.json()).toMatchObject({
-    drawings: [{ drawingId: id, versions: [{ version: 2 }, { version: 1 }] }],
+    drawings: [{ drawingId: id, versions: [{ version: 2 }] }],
   });
   const evidence = await api.base.query<{ version: number; sha256: string; principalId: string }>(
     'SELECT version, sha256, principal_id AS "principalId" FROM evidence.work_drawing_record ORDER BY version',
@@ -250,6 +284,23 @@ it("records a DWG with its image and later versions, and reads the history, the 
     { version: 1, sha256: sha256(DWG), principalId: ANA_ID },
     { version: 2, sha256: sha256(DWG_2), principalId: ANA_ID },
   ]);
+
+  const returned = await api.base.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Doradi.', NULL) $$) AS outcome`,
+  );
+  expect(returned.rows[0]?.outcome).toBe("returned");
+  const pending = await api.next(
+    id,
+    2,
+    Buffer.from("AC1032\0\0izmisljena privatna dorada", "latin1"),
+  );
+  expect(pending.status).toBe(200);
+  const v3 = (await drawingOf(pending)).drawing.versions[0]!.versionId;
+  expect((await api.file(v2, "vesna")).status).toBe(200);
+  expect((await api.file(v3, "vesna")).status).toBe(404);
+  expect(await (await api.teacher("vesna")).json()).toMatchObject({
+    drawings: [{ drawingId: id, versions: [{ versionId: v2 }] }],
+  });
 });
 
 it("stores an SVG only sanitized and a PNG without its metadata, each its own image", async () => {
@@ -270,12 +321,6 @@ it("stores an SVG only sanitized and a PNG without its metadata, each its own im
   );
   const pngVersion = png.drawing.versions[0]!;
   expect(pngVersion.file).toMatchObject({ mediaType: "image/png", sha256: sha256(CLEAN_PNG) });
-  const stored = Buffer.from(
-    ((await (await api.file(pngVersion.versionId, "vesna")).json()) as { contentBase64: string })
-      .contentBase64,
-    "base64",
-  );
-  expect(stored.equals(CLEAN_PNG)).toBe(true);
 
   const dxf = await drawingOf(
     await api.create("situacija.dxf", DXF, Buffer.from(SVG), "ana", { title: "Situacija" }),
@@ -284,6 +329,16 @@ it("stores an SVG only sanitized and a PNG without its metadata, each its own im
     file: { mediaType: "image/vnd.dxf" },
     preview: { mediaType: "image/svg+xml", sameAsFile: false },
   });
+  expect((await api.file(pngVersion.versionId, "vesna")).status).toBe(404);
+  await saveDrawingWork(api.base, "1".repeat(64));
+  await submitDrawingWork(api.base);
+  const file = await api.file(pngVersion.versionId, "vesna");
+  expect(file.status).toBe(200);
+  const stored = Buffer.from(
+    ((await file.json()) as { contentBase64: string }).contentBase64,
+    "base64",
+  );
+  expect(stored.equals(CLEAN_PNG)).toBe(true);
 });
 
 it("refuses bytes that are not the type of the name, a DWG without an image and a second image", async () => {
@@ -349,30 +404,90 @@ it("adds nothing while the work has a live submission", async () => {
   expect(locked.status).toBe(409);
   expect(await locked.json()).toMatchObject({ code: "already_submitted" });
   expect((await api.create("plan.pdf", PDF, null)).status).toBe(409);
-  expect((await (await api.teacher("vesna")).json()) as unknown).toMatchObject({
-    drawings: [{ versions: [{ version: 1 }] }],
+  expect(await (await api.teacher("vesna")).json()).toEqual({ drawings: [] });
+});
+
+it("keeps drawings private during named sharing of text", async () => {
+  const api = await start();
+  const { drawing } = await drawingOf(await api.create("tlocrt.dwg", DWG, PDF));
+  const first = drawing.versions[0]!.versionId;
+  await saveDrawingWork(api.base, "1".repeat(64));
+  const { drawing: updated } = await drawingOf(await api.next(drawing.drawingId, 1, DWG_2));
+  const second = updated.versions[0]!.versionId;
+  expect((await api.file(first, "vesna")).status).toBe(404);
+  const grant = await api.base.query<{ shareId: string }>(
+    `SELECT pg_temp.ask('ana', format('SELECT share_id::text FROM collaboration.share_work_revision(%L, 1, %L, gen_random_uuid())',
+       'doc-a', pg_temp.id('vesna'))) AS "shareId"`,
+  );
+  const shareId = grant.rows[0]?.shareId;
+  expect(shareId).toMatch(/^[a-f0-9-]{36}$/u);
+  expect(await (await api.teacher("vesna")).json()).toEqual({ drawings: [] });
+  expect((await api.file(first, "vesna")).status).toBe(404);
+  expect((await api.file(second, "vesna")).status).toBe(404);
+  expect((await api.file(first, "marko")).status).toBe(404);
+  const revoked = await api.base.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('ana', format('SELECT collaboration.revoke_work_revision_share(%L, %L::uuid)',
+       'doc-a', $1::text)) AS outcome`,
+    [shareId],
+  );
+  expect(revoked.rows[0]?.outcome).toBe("revoked");
+  expect(await (await api.teacher("vesna")).json()).toEqual({ drawings: [] });
+  expect((await api.preview(first, "vesna")).status).toBe(404);
+  expect((await api.file(first, "ana")).status).toBe(200);
+  expect((await api.file(second, "ana")).status).toBe(200);
+});
+
+it("keeps the submitted preview bound to its exact drawing version", async () => {
+  const api = await start();
+  const { drawing } = await drawingOf(await api.create("tlocrt.dwg", DWG, PDF));
+  const published = drawing.versions[0]!.versionId;
+  await saveDrawingWork(api.base, "1".repeat(64));
+  await submitDrawingWork(api.base);
+  const returned = await api.base.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Doradi.', NULL) $$) AS outcome`,
+  );
+  expect(returned.rows[0]?.outcome).toBe("returned");
+  const otherPreview = Buffer.from("%PDF-1.7\n%drugi izmisljeni prikaz\n%%EOF\n", "latin1");
+  const created = await api.create("tlocrt.dwg", DWG, otherPreview);
+  expect(created.status).toBe(200);
+  const { drawing: privateDrawing } = await drawingOf(created);
+  const unpublished = privateDrawing.versions[0]!.versionId;
+  expect(unpublished).not.toBe(published);
+
+  expect(await (await api.teacher("vesna")).json()).toMatchObject({
+    drawings: [{ versions: [{ versionId: published }] }],
   });
+  const preview = await api.preview(published, "vesna");
+  expect(preview.status).toBe(200);
+  expect(await preview.json()).toMatchObject({ previewBase64: b64(PDF) });
+  expect((await api.preview(unpublished, "vesna")).status).toBe(404);
+  expect((await api.preview(unpublished, "ana")).status).toBe(200);
 });
 
 it("R-11: places each version after the last segment received before it, for both readers alike", async () => {
   const api = await start();
   expect(await (await api.places("ana")).json()).toEqual({ drawingVersions: [] });
   const { drawing } = await drawingOf(await api.create("tlocrt.dwg", DWG, PDF));
+  const { drawing: early } = await drawingOf(
+    await api.create(
+      "detalj.dwg",
+      Buffer.from("AC1032\0\0izmisljeni detalj", "latin1"),
+      PDF,
+      "ana",
+      {
+        title: "Detalj",
+      },
+    ),
+  );
   // Everything here is one transaction, whose now() stands still: the first
   // version is moved a minute back, and the segment stands between the two.
   await api.base.exec(`
     SET LOCAL session_replication_role = replica;
-    UPDATE evidence.work_drawing_record SET recorded_at = recorded_at - interval '2 minutes';
+    UPDATE evidence.work_drawing_record SET recorded_at = recorded_at - CASE
+      WHEN drawing_id = '${early.drawingId}' THEN interval '3 minutes' ELSE interval '2 minutes' END;
     SET LOCAL session_replication_role = origin;`);
   const segmentHash = "1".repeat(64);
-  const committed = await api.base.query<{ answer: string }>(
-    `SELECT pg_temp.ask('ana', format(
-       'SELECT outcome FROM app.commit_evidence_segment(%L, %L, 0, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
-       'pkg-a', 'r-1', pg_temp.sha(repeat('a', 64)), pg_temp.sha('tekst 1'),
-       pg_temp.descriptor('pkg-a', 'doc-a', 'seg-1', 1, 1, 1, $1, NULL)::text, $1, 'synthetic://pkg-a/r-1', 'tekst 1')) AS answer`,
-    [segmentHash],
-  );
-  expect(committed.rows).toEqual([{ answer: "reserved" }]);
+  await saveDrawingWork(api.base, segmentHash);
   await api.base.exec(`
     SET LOCAL session_replication_role = replica;
     UPDATE evidence.receipt SET created_at = created_at - interval '1 minute' WHERE segment_id = 'seg-1';
@@ -383,6 +498,15 @@ it("R-11: places each version after the last segment received before it, for bot
   const same = { drawingId: drawing.drawingId, title: "Tlocrt prizemlja", preview: shown };
   const expected = {
     drawingVersions: [
+      {
+        drawingId: early.drawingId,
+        title: "Detalj",
+        preview: shown,
+        afterSegmentHash: null,
+        versionId: early.versions[0]!.versionId,
+        version: 1,
+        summary: null,
+      },
       {
         ...same,
         afterSegmentHash: null,
@@ -399,14 +523,39 @@ it("R-11: places each version after the last segment received before it, for bot
       },
     ],
   };
+  expect((await api.places("vesna")).status).toBe(404);
+  expect(await (await api.places("ana")).json()).toEqual(expected);
+  await submitDrawingWork(api.base);
   for (const who of ["ana", "vesna"] as const) {
     const got = await api.places(who);
     expect(got.status).toBe(200);
     expect(got.headers.get("cache-control")).toBe("no-store");
-    expect(await got.json()).toEqual(expected);
+    expect(await got.json()).toEqual({
+      drawingVersions:
+        who === "ana"
+          ? expected.drawingVersions
+          : [expected.drawingVersions[0], expected.drawingVersions[2]],
+    });
   }
   for (const who of ["dora", "petra", "marko"] as const) {
     expect((await api.places(who)).status).toBe(404);
   }
   expect((await api.places("ana", "nepoznat-rad")).status).toBe(404);
+  // The recorded withdrawal is the visibility boundary; signing is covered separately.
+  await api.base.exec(`
+    SET LOCAL session_replication_role = replica;
+    SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.submission_withdrawal
+      (id,submission_id,institution_id,principal_id,assignment_id,withdrawn_at,due_at,key_id,key_version,
+       signed_at,receipt_payload,payload_digest_sha256)
+    SELECT gen_random_uuid(),s.id,s.institution_id,s.principal_id,s.assignment_id,clock_timestamp(),
+           clock_timestamp()+interval '1 day','fixture','1',clock_timestamp(),'withdrawn',pg_temp.sha('withdrawn')
+      FROM evidence.submission s WHERE s.revision=1;
+    RESET ROLE;
+    SET LOCAL session_replication_role = origin;
+  `);
+  expect((await api.places("vesna")).status).toBe(404);
+  expect(await (await api.teacher("vesna")).json()).toEqual({ drawings: [] });
+  expect((await api.file(second.drawing.versions[0]!.versionId, "vesna")).status).toBe(404);
+  expect(await (await api.places("ana")).json()).toEqual(expected);
 });

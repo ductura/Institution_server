@@ -12,12 +12,12 @@ SELECT no_plan();
 
 CREATE FUNCTION pg_temp.list(p_actor text) RETURNS text
 LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, $q$ SELECT coalesce(string_agg(body || ':' || mine::text, ',' ORDER BY body), '-')
+  SELECT pg_temp.ask(p_actor, $q$ SELECT coalesce(string_agg(body || ':' || mine::text, ',' ORDER BY body COLLATE "C"), '-')
                                      FROM collaboration.list_comment_bank() $q$)
 $$;
 CREATE FUNCTION pg_temp.usage(p_actor text) RETURNS text
 LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, $q$ SELECT coalesce(string_agg(l.body || ':' || u.uses::text, ',' ORDER BY l.body), '-')
+  SELECT pg_temp.ask(p_actor, $q$ SELECT coalesce(string_agg(l.body || ':' || u.uses::text, ',' ORDER BY l.body COLLATE "C"), '-')
                                      FROM collaboration.list_comment_bank_usage() u
                                      JOIN collaboration.list_comment_bank() l USING (template_id) $q$)
 $$;
@@ -53,7 +53,7 @@ SELECT ok(pg_temp.ask('vesna', $$ SELECT template_id::text
   'the form with a course makes a shared entry');
 CREATE TEMP TABLE shared_one AS SELECT id FROM collaboration.comment_template WHERE body = 'Zajednički.';
 INSERT INTO ref SELECT 'shared', id::text FROM shared_one;
-SELECT is((SELECT string_agg(coalesce(shared_course_id::text, '-'), ',' ORDER BY body)
+SELECT is((SELECT string_agg(coalesce(shared_course_id::text, '-'), ',' ORDER BY body COLLATE "C")
              FROM collaboration.comment_template), '-,-,' || pg_temp.id('k1')::text, 'only the third one has a course');
 
 -- 2. Who sees it.

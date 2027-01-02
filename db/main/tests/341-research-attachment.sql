@@ -10,7 +10,7 @@ BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 
-SELECT plan(92);
+SELECT plan(96);
 
 -- 'ok' (new), 'same' (the row already there) or the SQLSTATE of the refusal.
 CREATE FUNCTION pg_temp.add(p_actor text, p_assignment text, p_sha text,
@@ -161,17 +161,17 @@ SELECT throws_ok($$ TRUNCATE institution.research_attachment_version $$, 'ZD403'
 SELECT throws_ok($$ UPDATE institution.research_attachment_version SET included = false $$, 'ZD403', NULL,
   'no description is changed');
 
--- 5. Who reads: the teacher of the course and the mentor; nobody else.
+-- 5. The teacher has a relation, but draft files are still private.
 SELECT is(pg_temp.files(c.actor, c.assignment, c.student), c.outcome,
   format('%s reads the files of %s on %s: %s', c.actor, c.student, c.assignment, c.outcome))
 FROM (VALUES
-  ('vesna', '{z1}', '{ana}', 'aaaaav1|bbbbbv2'), ('dora', '{z1}', '{ana}', 'ZD403'), ('marko', '{z1}', '{ana}', 'ZD403'),
+  ('vesna', '{z1}', '{ana}', '-'), ('dora', '{z1}', '{ana}', 'ZD403'), ('marko', '{z1}', '{ana}', 'ZD403'),
   ('petra', '{z1}', '{ana}', 'ZD403'), ('tomo', '{z1}', '{ana}', 'ZD403'), ('vesna', '{z1}', '{nobody}', 'ZD403'),
   ('anon', '{z1}', '{ana}', 'ZD401')
 ) AS c (actor, assignment, student, outcome);
 SELECT is(pg_temp.read(c.actor, c.att), c.outcome, format('%s reads %s by id: %s', c.actor, c.att, c.outcome))
 FROM (VALUES
-  ('vesna', '{ra_a}', 'aaaaa dataset anketa.csv v1'), ('dora', '{ra_a}', 'ZD403'), ('petra', '{ra_a}', 'ZD403'),
+  ('vesna', '{ra_a}', 'ZD403'), ('dora', '{ra_a}', 'ZD403'), ('petra', '{ra_a}', 'ZD403'),
   ('anon', '{ra_a}', 'ZD401')
 ) AS c (actor, att, outcome);
 SELECT is(pg_temp.add('vesna', '{z1}', repeat('e', 64)), 'ZD403', 'the teacher records no file in her own name');
@@ -213,6 +213,8 @@ RESET ROLE;
 SELECT is(pg_temp.pack('ana', '{z1}', 'NULL'), 'ceka: aaaaav1|bbbbbv2 @',
   'Ana''s package: both files with their newest descriptions');
 SELECT is(pg_temp.pack('vesna', '{z1}', '{ana}'), 'none: -', 'before the receipt the teacher sees no package');
+SELECT is(pg_temp.files('vesna', '{z1}', '{ana}'), '-', 'recorded without a receipt: the teacher lists no files');
+SELECT is(pg_temp.read('vesna', '{ra_a}'), 'ZD403', 'recorded without a receipt: even a known file stays private');
 SELECT is(pg_temp.add('ana', '{z1}', repeat('c', 64)), 'ZD423', 'submitted: no new file');
 SELECT is(pg_temp.describe('ana', '{ra_b}', 2), 'ZD423', 'submitted: no new description');
 SELECT is(pg_temp.add('ana', '{z1}', repeat('a', 64)), 'ZD423', 'submitted: not even the same bytes again');
@@ -230,6 +232,8 @@ RESET ROLE;
 SET LOCAL session_replication_role = origin;
 SELECT is(pg_temp.pack('vesna', '{z1}', '{ana}'), 'potvrdeno: aaaaav1|bbbbbv2 @',
   'confirmed: the teacher reads the same package');
+SELECT is(pg_temp.files('vesna', '{z1}', '{ana}'), 'aaaaav1|bbbbbv2', 'confirmed: the teacher lists the two submitted files');
+SELECT is(pg_temp.read('vesna', '{ra_a}'), 'aaaaa dataset anketa.csv v1', 'confirmed: the teacher reads the submitted file by id');
 SELECT is(pg_temp.pack('ana', '{z1}', 'NULL'), 'potvrdeno: aaaaav1|bbbbbv2 @', 'and so does Ana');
 SELECT is(pg_temp.pack('marko', '{z1}', '{ana}'), 'ZD403', 'a teacher without a relation reads none');
 

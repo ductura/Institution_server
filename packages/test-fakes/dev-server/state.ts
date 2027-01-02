@@ -141,6 +141,8 @@ export type Work = {
   submittedAt: string | null;
   /** The revision of every submission so far, withdrawn or returned too (V11-RUNDA-PREDANE). */
   submittedRevisions?: number[];
+  revisionShares?: { shareId: string; teacherId: string; revision: number }[];
+  submittedSnapshots?: { id: string; revision: number; json: string }[];
   submissionReceipt: Operations["submission.submit.post"]["success"]["body"]["receipt"] | null;
   submittedDocument: string | null;
   /** The document of `revision`: standard base64 of its JSON bytes. */
@@ -308,6 +310,7 @@ export type Comment = {
   readonly anchor: Record<string, unknown> | null;
   /** The revision of the work the thread was written on (INT-15-SRV); a reply has its thread's. */
   readonly revision: number | null;
+  readonly revisionShareId?: string;
   readonly at: string;
   deletedAt: string | null;
 };
@@ -334,6 +337,7 @@ export type DevSuggestion = {
   rejectReason?: string;
   /** ED-D-PRIJEDLOG-SRV: the comment thread it was written with, if any. */
   readonly threadId?: string;
+  readonly revisionShareId?: string;
 };
 
 /** SRV-ED43-DORADA-POSALJI: one sent round of a work, with the counters of the open requests it answered. */

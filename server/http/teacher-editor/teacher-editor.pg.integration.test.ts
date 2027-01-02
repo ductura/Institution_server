@@ -42,7 +42,7 @@ it("keeps comment usage, revision plans with their steps and task details along 
     await db.query(
       `INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
        SELECT document_id, institution_id, 1, 0, principal_id, content_hash
-         FROM evidence.document_revision WHERE revision = 0 AND document_id IN ('doc-a', 'doc-b')`,
+         FROM evidence.document_revision WHERE revision = 0 AND document_id = 'doc-b'`,
     );
     await db.query(
       `INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
@@ -50,7 +50,21 @@ it("keeps comment usage, revision plans with their steps and task details along 
          FROM evidence.document_revision WHERE revision = 1 AND document_id = 'doc-b'`,
     );
 
-    await db.query("UPDATE evidence.document SET current_revision = 1 WHERE id = 'doc-a'");
+    const runFixture = async (sql: string) =>
+      (await db.query<{ outcome: string }>(sql)).rows[0]!.outcome;
+    expect(
+      await runFixture(`SELECT pg_temp.call('ana','pkg-a','request-1',pg_temp.descriptor(),
+              0,repeat('a',64),repeat('d',64),repeat('b',64)) AS outcome`),
+    ).toBe("reserved");
+    expect(
+      await runFixture(
+        `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$) AS outcome`,
+      ),
+    ).toBe("requested");
+    expect(
+      await runFixture(`SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+           (SELECT id FROM evidence.submission_request WHERE document_id='doc-a'),pg_temp.h('d'))) AS outcome`),
+    ).toBe("recorded");
     // One connection: calls, the routes' fire-and-forget activity write included, run one at a time.
     let queue: Promise<unknown> = Promise.resolve();
     const withOneActor: WithActor = async (token, run) => {

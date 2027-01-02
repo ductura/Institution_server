@@ -70,12 +70,43 @@ it("shows the owner who opened the work, and nobody else the log", async () => {
     expect(empty.status).toBe(200);
     expect(await empty.json()).toEqual({ days: [], next: null, continued: false });
 
-    // Vesna, teacher of K1, opens the summary of Ana's work twice in one window.
+    const readSummary = async () =>
+      (
+        await db.query<{ v: string }>("SELECT pg_temp.ask('vesna', $1) AS v", [
+          "SELECT outcome FROM app.read_process_summary_source('doc-a')",
+        ])
+      ).rows[0]?.v;
+    expect(await readSummary()).toBe("not_found");
+    expect(await (await get(ANA)).json()).toEqual({ days: [], next: null, continued: false });
+
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64),
+            '{"schemaVersion":5,"content":[]}', repeat('b',64)) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("reserved");
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("requested");
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+          (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 1),
+          (SELECT content_hash FROM evidence.document_revision WHERE document_id = 'doc-a' AND revision = 1))) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("recorded");
+
+    // Vesna, teacher of K1, opens the submitted work twice in one window.
     for (let i = 0; i < 2; i += 1) {
-      const { rows } = await db.query<{ v: string }>("SELECT pg_temp.ask('vesna', $1) AS v", [
-        "SELECT outcome FROM app.read_process_summary_source('doc-a')",
-      ]);
-      expect(rows[0]?.v).not.toMatch(/^ZD/);
+      expect(await readSummary()).toBe("found");
     }
 
     const owner = await get(ANA);

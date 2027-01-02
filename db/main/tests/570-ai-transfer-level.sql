@@ -164,8 +164,8 @@ FROM (VALUES ('dora', 'doc-a', 'ZD403'), ('boris', 'doc-a', 'ZD403'), ('marko', 
              ('anon', 'doc-a', 'ZD401'), ('expired', 'doc-a', 'ZD401')) AS x (who, doc, expected);
 SELECT is(pg_temp.ask('ana', 'SELECT count(*)::text FROM app.read_work_ai_transfers(NULL)') ~ '^ZD403', true, 'no document: refused');
 
--- 4. The teacher reads what the replay shows the teacher.
-SELECT is(pg_temp.reads('vesna'), 't1=-,t2=uz_izjavu', 'the course teacher reads the same list of a draft the replay shows');
+-- 4. The teacher cannot inspect transfers from the private draft.
+SELECT is(pg_temp.reads('vesna'), 'none', 'the course teacher sees no transfers before submission');
 
 -- 5. The record ends at the submitted revision, for both. The later segment is
 -- written directly, because the submission closes the package.

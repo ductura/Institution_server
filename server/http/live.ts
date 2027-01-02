@@ -32,6 +32,7 @@ import {
 import { checkSession, liveSessionTokenFromCookie, recordActivity } from "../session/index.ts";
 
 import type { Databases } from "./databases.ts";
+import { createRevisionShareRoutesFor } from "./live-revision-shares.ts";
 import { reportServerError } from "./error-catalog.ts";
 import { declaredLengthRefusal, readBodyWithLimit } from "./mutation-request.ts";
 import { sendDeclaredResponse, sendProblem } from "./problem.ts";
@@ -66,6 +67,7 @@ const contractOf = (id: string) => {
   return found;
 };
 const GET = contractOf("live.document.get");
+const TEACHER_GET = contractOf("teacher.work.live.get");
 const PUT = contractOf("live.document.put");
 
 /** The one value of a header sent exactly once; absent is undefined, repeated is null. */
@@ -114,8 +116,8 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
   const documentIdOf = (params: Readonly<Record<string, string>> | undefined) =>
     workIdFromPath(params?.documentId ?? "") ?? "";
 
-  const read: Route = {
-    contract: GET,
+  const read = (contract: Route["contract"], teacherOnly = false): Route => ({
+    contract,
     async handle(request, response, params) {
       // A teacher's read writes the access log (PRODUCT §5 rule 17), so it needs
       // positive proof that a page of this origin sent it (F-107): the protocol
@@ -133,8 +135,21 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
       // Only the exact form of an ETag this route sent; anything else reads in full.
       const known = ETAG.exec(single(request, "if-none-match")?.trim() ?? "")?.[1] ?? null;
       try {
-        const state = await options.states.read(token, documentId, known);
-        const submitted = (on: boolean) => (on ? { [LIVE_STATE_HEADER]: "submitted" } : {});
+        const teacher = teacherOnly
+          ? await options.states.readTeacher(token, documentId, known)
+          : undefined;
+        const state = teacher ?? (await options.states.read(token, documentId, known));
+        const submitted = (on: boolean): Record<string, string> => {
+          if (teacher?.status !== "state" && teacher?.status !== "not_modified")
+            return on ? { [LIVE_STATE_HEADER]: "submitted" } : {};
+          return {
+            [LIVE_STATE_HEADER]: teacher.visibility,
+            "ductus-live-revision": String(teacher.revision),
+            ...(teacher.visibility === "submitted"
+              ? { "ductus-live-attempt": String(teacher.attempt) }
+              : {}),
+          };
+        };
         switch (state.status) {
           case "empty":
             response.writeHead(204, { "cache-control": "no-store" });
@@ -159,11 +174,11 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
             return refuseOutcome(response, state.status);
         }
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), GET.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
     },
-  };
+  });
 
   const publish: Route = {
     contract: PUT,
@@ -255,17 +270,20 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
     },
   };
 
-  return [read, publish];
+  return [read(GET), publish, read(TEACHER_GET, true)];
 }
 
 /** The two routes over main's application withActor and actor reader; server.ts mounts them. */
 export function createLiveRoutesFor(
   main: Pick<Databases["main"], "withActor" | "actorReader">,
 ): Route[] {
-  return createLiveRoutes({
-    states: createLiveStates(main.withActor),
-    actors: main.actorReader,
-    recordActivity: (token) => recordActivity(token, main.withActor),
-    teacherEdits: createDirectEdits(main.withActor),
-  });
+  return [
+    ...createLiveRoutes({
+      states: createLiveStates(main.withActor),
+      actors: main.actorReader,
+      recordActivity: (token) => recordActivity(token, main.withActor),
+      teacherEdits: createDirectEdits(main.withActor),
+    }),
+    ...createRevisionShareRoutesFor(main.withActor),
+  ];
 }

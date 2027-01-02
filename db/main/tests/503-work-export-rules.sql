@@ -17,13 +17,16 @@ SELECT pg_temp.add_work('dora', 'fak_a', 'z1');
 -- Two more versions of Ana's work, with the same invented text.
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
 SELECT pg_temp.val('doc_ana'), pg_temp.id('fak_a'), r, r - 1, pg_temp.id('ana'), pg_temp.text_hash() FROM generate_series(2, 3) AS r;
+INSERT INTO evidence.document_checkpoint(document_id,institution_id,revision,body)
+SELECT document_id,institution_id,revision,'Prvi odlomak.' FROM evidence.document_revision
+ WHERE document_id = pg_temp.val('doc_ana') AND revision > 0;
 SELECT pg_temp.tick();
 
 CREATE FUNCTION pg_temp.rules(p_actor text, p_doc text, p_revision text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     'SELECT concat_ws('':'', outcome, rules_source, lekta_release, profile_id) FROM app.work_export_rules(%L, %s)', p_doc, p_revision))
 $$;
--- The same for the student and the teacher, by version and without one.
+-- Report owner and teacher results separately when their visible versions differ.
 CREATE FUNCTION pg_temp.ana(p_revision text) RETURNS text LANGUAGE sql AS $$
   SELECT CASE WHEN s = t THEN s ELSE s || ' <> ' || t END
     FROM (SELECT pg_temp.rules('ana', pg_temp.val('doc_ana'), p_revision) AS s,
@@ -48,18 +51,18 @@ SELECT is(pg_temp.ana('1'), pg_temp.ana('NULL'), 'the same by its version');
 SELECT is(pg_temp.rules('vesna', pg_temp.val('doc_dora'), 'NULL'), 'none', 'the other student''s work has none');
 
 SELECT pg_temp.return_work('ana', 'vesna');
-SELECT is(pg_temp.ana('NULL'), 'none', 'returned: the work follows the rules of now');
+SELECT is(pg_temp.ana('NULL'), 'none <> submitted:click:aaaaaaaaaaaa:demo-a', 'after return only the teacher still follows P1');
 SELECT is(pg_temp.ana('2'), 'none', 'as does a version never submitted');
 SELECT is(pg_temp.ana('1'), 'submitted:click:aaaaaaaaaaaa:demo-a', 'the returned version keeps its rules');
 
 SELECT pg_temp.submit_as(2, 3, 'b', '4 hours');
 SELECT is(pg_temp.ana('NULL'), 'submitted:click:bbbbbbbbbbbb:demo-b', 'submitted again: the rules of the new submission');
-SELECT is(pg_temp.ana('2'), pg_temp.ana('NULL'), 'a version between the two follows the one that holds');
+SELECT is(pg_temp.ana('2'), 'submitted:click:bbbbbbbbbbbb:demo-b <> none', 'the owner keeps the active rules for the intervening private revision');
 SELECT is(pg_temp.ana('1'), 'submitted:click:aaaaaaaaaaaa:demo-a', 'the replaced version keeps its own');
 
 SELECT pg_temp.withdraw('ana');
-SELECT is(pg_temp.ana('NULL'), 'none', 'withdrawn: none holds');
-SELECT is(pg_temp.ana('3'), 'submitted:click:bbbbbbbbbbbb:demo-b', 'the withdrawn version keeps its rules');
+SELECT is(pg_temp.ana('NULL'), 'none <> submitted:click:aaaaaaaaaaaa:demo-a', 'withdrawal restores the teacher view of returned P1');
+SELECT is(pg_temp.ana('3'), 'submitted:click:bbbbbbbbbbbb:demo-b <> none', 'only the owner can still read the withdrawn rules');
 
 SELECT pg_temp.submit_as(3, 3, 'c', '3 hours');
 SELECT is(pg_temp.ana('3'), 'submitted:click:cccccccccccc:demo-c', 'one version submitted twice: its latest submission decides');

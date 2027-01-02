@@ -27,8 +27,29 @@ SELECT is((SELECT count(*) FROM openings), 0::bigint, 'a version and a request a
 SELECT is(pg_temp.read_versions('ana'), 'found', 'owner reads the version');
 SELECT is(pg_temp.read_versions('petra'), 'not_found', 'teacher of another assignment is refused');
 SELECT is((SELECT count(*) FROM openings), 0::bigint, 'neither action creates an opening');
+-- A legacy metadata opening cannot take the audit slot of the positive
+-- check below. Capture its response and roll back just this opening.
+CREATE FUNCTION pg_temp.probe_draft_versions() RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  result text;
+BEGIN
+  BEGIN
+    result := pg_temp.ask('vesna', $q$ SELECT concat_ws('|', outcome, kind, revision, saved_minute, after_deadline, restored_from_revision)
+      FROM app.read_work_versions('doc-a', NULL) $q$);
+    RAISE EXCEPTION USING ERRCODE = 'ZZ999';
+  EXCEPTION WHEN SQLSTATE 'ZZ999' THEN NULL;
+  END;
+  RETURN result;
+END
+$$;
+SELECT is(pg_temp.probe_draft_versions(), 'empty', 'a pending request gives the teacher no private version data');
+SELECT is(pg_temp.ask('ana', format($$ SELECT outcome FROM app.record_submission(%L::uuid,%L) $$,
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d'))),
+  'recorded', 'the student records the requested submission');
 SELECT is(pg_temp.read_versions('vesna'), 'found', 'authorized teacher opens the work');
 SELECT is(pg_temp.read_versions('vesna'), 'found', 'teacher opens it again');
+SELECT is((SELECT count(*) FROM openings), 1::bigint, 'the two readings of the submitted revision record one opening');
 SELECT ok(EXISTS (
   SELECT FROM openings a JOIN evidence.document d
     ON (a.institution_id,a.document_id) = (d.institution_id,d.id)

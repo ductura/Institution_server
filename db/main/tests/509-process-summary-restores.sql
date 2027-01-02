@@ -71,7 +71,7 @@ FROM (VALUES ('ana'), ('vesna')) AS a (name);
 -- 2. Revision 1 types text d, revision 2 text e, revision 3 puts text d back.
 SELECT is(pg_temp.commit(1, 'a', 'd', 'b', NULL), 'reserved', 'fixture: revision 1 (text d)');
 SELECT is(pg_temp.commit(2, 'd', 'e', 'c', 'b'), 'reserved', 'fixture: revision 2 (text e)');
--- The submission of revision 3 is asked for before revision 4; it is recorded in 5.
+-- The submission of revision 3 is requested before revision 4 and recorded after it.
 SELECT is(pg_temp.commit(3, 'e', 'd', '7', 'c'), 'reserved', 'fixture: revision 3 puts text d back');
 SELECT is(pg_temp.restores(a.name), '-', a.name || ' reads no restore before the owner records one')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
@@ -82,9 +82,19 @@ SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-
 SELECT is(pg_temp.commit(4, 'd', 'e', '8', '7'), 'reserved', 'fixture: revision 4 puts text e back');
 SELECT is(pg_temp.record_restore(2), 'recorded@4', 'fixture: Ana records revision 4 as the restore of revision 2');
 
--- 3. The read: the owner and the teacher, nobody else.
-SELECT is(pg_temp.restores(a.name), '7:3<1,8:4<2',
-  a.name || ' reads each restoring segment with its revision and the revision restored from, nothing else')
+-- 3. Revision 4 belongs to the owner, while the teacher cannot read even
+-- revision 3 until the requested submission is recorded.
+SELECT is(pg_temp.restores('ana'), '7:3<1,8:4<2',
+  'Ana reads each restoring segment with its revision and the revision restored from, nothing else');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$),
+  'not_found', 'an unrecorded submission does not open the process summary');
+SELECT is(pg_temp.restores('vesna'), '-', 'an unrecorded submission does not open the restore rows');
+
+-- 4. The submission of revision 3 opens the teacher read up to revision 3.
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
+  pg_temp.sha(repeat('d', 64)))), 'recorded', 'fixture: the submission of revision 3 is recorded');
+SELECT is(pg_temp.restores(a.name), '7:3<1',
+  a.name || ' reads only the restores up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.restores(a.name), '-', a.name || ' reads no restore of doc-a, as for a missing document')
 FROM (VALUES ('dora'), ('marko'), ('iva'), ('boris'), ('nina'), ('petra'), ('tomo')) AS a (name);
@@ -96,19 +106,23 @@ FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a',
              ('doc-a' || chr(1), 'an id with a control character'), (repeat('x', 257), 'an id over 256 characters'))
   AS d (id, label);
 SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|process_summary'],
-  'this read alone logs the teacher''s opening');
+  'the teacher has one opening of the process summary');
 -- The details route reads the summary first; the two reads are one opening.
 SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$), 'found',
   'the teacher reads the summary itself');
 SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|process_summary'],
   'the teacher has one opening, of the process summary and never of the replay; the owner and the refused have none');
 
--- 4. The submission of revision 3 cuts the read.
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
-  pg_temp.sha(repeat('d', 64)))), 'recorded', 'fixture: the submission of revision 3 is recorded');
-SELECT is(pg_temp.restores(a.name), '7:3<1',
-  a.name || ' reads only the restores up to the submitted revision')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Doradi uvod.', NULL) $$),
+  'returned', 'fixture: P1 is returned for revision');
+SELECT is(pg_temp.restores('vesna'), '7:3<1', 'returning P1 does not disclose a restore from the later draft');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 4) $$),
+  'requested', 'fixture: Ana requests P2 for revision 4');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 4),
+  pg_temp.sha(repeat('e', 64)))), 'recorded', 'fixture: P2 is recorded');
+SELECT is(pg_temp.restores('vesna'), '7:3<1,8:4<2',
+  'Vesna reads each restore with its revision and the revision restored from once P2 is recorded');
 
 SELECT * FROM finish();
 ROLLBACK;

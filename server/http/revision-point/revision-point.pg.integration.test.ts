@@ -108,7 +108,37 @@ it("names the saved point of the owner and shows it to the owner and the teacher
       nextBeforeRevision: null,
     });
     expect(owner.status === "found" && "name" in owner.versions[1]!).toBe(false);
-    expect(await list("vesna", "doc-a", null)).toEqual(owner);
+    expect(await list("vesna", "doc-a", null)).toEqual({
+      status: "found",
+      versions: [],
+      nextBeforeRevision: null,
+    });
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 2) $$) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("requested");
+    expect(
+      (
+        await db.query<{ outcome: string }>(
+          `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+          (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 2),
+          (SELECT content_hash FROM evidence.document_revision WHERE document_id = 'doc-a' AND revision = 2))) AS outcome`,
+        )
+      ).rows[0]?.outcome,
+    ).toBe("recorded");
+    const published = await list("ana", "doc-a", null);
+    expect(published).toMatchObject({
+      status: "found",
+      versions: [
+        { kind: "submission", revision: 2 },
+        { kind: "checkpoint", revision: 2, name: "Prije preslagivanja Analize" },
+        { kind: "checkpoint", revision: 1 },
+      ],
+    });
+    expect(await list("vesna", "doc-a", null)).toEqual(published);
     expect(await list("dora", "doc-a", null)).toEqual({ status: "not_found" });
     expect(await list("ana", "doc-a", 2)).toEqual({
       status: "found",

@@ -1,6 +1,6 @@
 // ED-D-DOCX-SRV (Daniel 5. 12.): work.export.get with format=docx is live on
 // the server, through the real database and the same route server.ts mounts.
-// The owner and the teacher of the assignment get the same DOCX of the saved
+// The owner and the teacher of the assignment get the same DOCX of the submitted
 // version; another student, an unknown work and no session do not.
 // Invented people and text only (the shared fixture of db/main/tests).
 import { readFileSync } from "node:fs";
@@ -17,7 +17,7 @@ const WORK_TEXT = "Izmisljeni tekst rada za izvoz u docx.";
 const BODY = `{"nodes":[{"children":[{"marks":[],"text":"${WORK_TEXT}","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-it("exports the saved version as a DOCX for its owner and its teacher, and for no one else", async () => {
+it("exports the submitted version as a DOCX for its owner and its teacher, and for no one else", async () => {
   const db = await createTestDatabase("main", { authority: true });
   try {
     await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
@@ -73,6 +73,19 @@ it("exports the saved version as a DOCX for its owner and its teacher, and for n
         });
       const docxPath = `/api/v1/works/${DOC}/export?format=docx`;
 
+      expect((await get(docxPath, teacher)).status).toBe(404);
+      const draft = await get(docxPath, owner);
+      expect(draft.status).toBe(200);
+      expect(Buffer.from(await draft.arrayBuffer()).toString("utf8")).toContain(WORK_TEXT);
+      const requested = await db.query<{ outcome: string }>(
+        `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$) AS outcome`,
+      );
+      expect(requested.rows[0]?.outcome).toBe("requested");
+      const recorded = await db.query<{ outcome: string }>(
+        `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)', id, content_hash)) AS outcome
+  FROM evidence.submission_request WHERE document_id='doc-a'`,
+      );
+      expect(recorded.rows[0]?.outcome).toBe("recorded");
       const first = await get(docxPath, owner);
       expect(first.status).toBe(200);
       expect(first.headers.get("content-type")).toBe(DOCX_TYPE);

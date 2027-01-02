@@ -1,7 +1,6 @@
 -- INT-15-SRV (Ductus#2055): a comment thread names the revision of the work it
 -- was written on (20261214140000). A teacher must name one, the owning student
--- may; it must exist and be one the caller may read: for the teacher up to the
--- newest standing submission, or the current revision before there is one. A
+-- may. The general teacher route accepts a recorded, unwithdrawn revision. A
 -- stranger learns nothing of the document or its revisions. Every person,
 -- document, text and hash below is invented.
 BEGIN;
@@ -81,12 +80,17 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 
--- Before a submission the teacher may comment on any revision up to the current one, not only the newest.
-INSERT INTO ref SELECT 'v3', pg_temp.comment('vesna', 3);
-SELECT matches((SELECT val FROM ref WHERE name = 'v3'), '^[0-9a-f-]{36}$', 'Vesna comments on the current revision 3');
-INSERT INTO ref SELECT 'v2', pg_temp.comment('vesna', 2,
+-- Even an outstanding request is private. Do not distinguish a real draft from a missing revision.
+SELECT is(pg_temp.comment('vesna', r), 'ZD422: invalid input', 'unsubmitted revision ' || r || ' cannot be confirmed')
+FROM (VALUES (1::bigint), (2), (3)) t(r);
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
+  pg_temp.h('d'))), 'recorded', 'fixture: the submission of revision 1 is recorded');
+
+INSERT INTO ref SELECT 'vGeneral', pg_temp.comment('vesna', 1);
+SELECT matches((SELECT val FROM ref WHERE name = 'vGeneral'), '^[0-9a-f-]{36}$', 'Vesna comments on the submitted revision 1');
+INSERT INTO ref SELECT 'vAnchor', pg_temp.comment('vesna', 1,
   p_anchor => '{"nodeId":"0f1e2d3c-4b5a-4968-8776-655443322110","quote":"odlomak","prefix":"","suffix":"","startHint":0,"endHint":7}');
-SELECT matches((SELECT val FROM ref WHERE name = 'v2'), '^[0-9a-f-]{36}$', 'Vesna anchors a comment on the older revision 2');
+SELECT matches((SELECT val FROM ref WHERE name = 'vAnchor'), '^[0-9a-f-]{36}$', 'Vesna anchors a comment on the submitted revision behind the head');
 SELECT is(pg_temp.comment('vesna', NULL), 'ZD422: invalid input', 'a teacher''s thread without a revision is refused');
 SELECT is(pg_temp.comment('vesna', r.revision), 'ZD422: invalid input',
   'Vesna is refused revision ' || r.revision || ', which ' || r.why)
@@ -117,27 +121,24 @@ SELECT is(pg_temp.comment('vesna', 1, p_anchor => '{"nodeId":"x"}'), 'ZD422: inv
 -- The row: the revision on the thread, scope from the document, author from the session.
 SELECT row_eq(
   $$ SELECT institution_id, document_id, owner_id, created_by, state, revision FROM collaboration.comment_thread
-      WHERE id = pg_temp.id('v3') $$,
-  ROW(pg_temp.id('fak_a'), 'doc-a'::text, pg_temp.id('ana'), pg_temp.id('vesna'), 'open'::text, 3::bigint),
+      WHERE id = pg_temp.id('vGeneral') $$,
+  ROW(pg_temp.id('fak_a'), 'doc-a'::text, pg_temp.id('ana'), pg_temp.id('vesna'), 'open'::text, 1::bigint),
   'the thread holds the revision it was written on');
-SELECT throws_ok($$ UPDATE collaboration.comment_thread SET revision = 0 WHERE id = pg_temp.id('v3') $$,
+SELECT throws_ok($$ UPDATE collaboration.comment_thread SET revision = 0 WHERE id = pg_temp.id('vGeneral') $$,
   '23514', NULL, 'the table refuses a revision below 1');
 
 -- A reply carries its thread's revision; the old thread lists null. Teacher and owner read the same.
-SELECT matches(pg_temp.ask('ana', $$ SELECT collaboration.reply_comment({v2}, 'Izmišljeni odgovor.') $$),
-  '^[0-9a-f-]{36}$', 'Ana answers the thread on revision 2');
+SELECT matches(pg_temp.ask('ana', $$ SELECT collaboration.reply_comment({vAnchor}, 'Izmišljeni odgovor.') $$),
+  '^[0-9a-f-]{36}$', 'Ana answers the thread on revision 1');
 SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(format('%s:%s:%s', t.name, comment_position, coalesce(revision::text, '-')),
                                     ',' ORDER BY t.name, comment_position)
                                  FROM collaboration.list_comments('doc-a') l JOIN ref t ON t.val = l.thread_id::text $$),
-  'a0:1:-,a3:1:3,old:1:-,v2:1:2,v2:2:2,v3:1:3', a.name || ' reads every thread with its revision, the reply with its thread''s')
+  'a0:1:-,a3:1:3,old:1:-,vAnchor:1:1,vAnchor:2:1,vGeneral:1:1', a.name || ' reads every thread with its revision, the reply with its thread''s')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.ask('dora', $$ SELECT count(*) FROM collaboration.list_comments('doc-a') $$), 'ZD403: forbidden',
   'a stranger still reads no thread');
 
--- After the submission of revision 1 the teacher reads that one: older and
--- submitted revisions stay open to comment, later ones are not hers to read.
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
-  pg_temp.h('d'))), 'recorded', 'fixture: the submission of revision 1 is recorded');
+-- Only a recorded revision can receive a teacher comment here.
 SELECT matches(pg_temp.comment('vesna', 1), '^[0-9a-f-]{36}$', 'Vesna comments on the submitted revision 1');
 SELECT is(pg_temp.comment('vesna', r.revision), 'ZD422: invalid input',
   'Vesna cannot comment on revision ' || r.revision || ', after the submission')

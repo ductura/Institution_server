@@ -42,7 +42,9 @@ const hidden = scene("hidden");
 const waiting = scene("waiting");
 const open = scene("open");
 const renewed = scene("renewed");
-const scenes = [hidden, waiting, open, renewed];
+const anonymousPicture = scene("anonymous-picture");
+const namedPicture = scene("named-picture");
+const scenes = [hidden, waiting, open, renewed, anonymousPicture, namedPicture];
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 const app = new pg.Pool({ connectionString: process.env.APP_DATABASE_URL ?? "", max: 2 });
@@ -103,7 +105,7 @@ beforeAll(async () => {
      VALUES ($1, $2, $3, $4)`,
     [student.id, world.institution, NAME.given, NAME.family],
   );
-  for (const { assignment } of [hidden, waiting]) {
+  for (const { assignment } of [hidden, waiting, anonymousPicture]) {
     await asTeacher("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [assignment]);
   }
   for (const submitted of [hidden, open]) await submitWork(admin, world, submitted);
@@ -128,6 +130,17 @@ async function addImage({ assignment }: Scene): Promise<string> {
   });
   if (outcome.status !== "added") throw new Error(`the image was refused: ${outcome.status}`);
   return outcome.attachment.id;
+}
+
+async function submitImage(at: Scene): Promise<string> {
+  const attachmentId = await addImage(at);
+  expect(await images.read(teacher.token, attachmentId)).toMatchObject({ status: "not_found" });
+  const body = JSON.stringify({ type: "doc", content: [{ type: "image", attachmentId }] });
+  await submitWork(admin, world, at, body);
+  expect(await images.read(teacher.token, await addImage(at))).toMatchObject({
+    status: "not_found",
+  });
+  return attachmentId;
 }
 
 /** Whether the reader's copy of the image has to leave out what names its author. */
@@ -203,19 +216,23 @@ it.each(["research attachments", "drawings"])("opens in an open assignment: %s",
 });
 
 it("withholds the author of an image from the teacher while the names are hidden", async () => {
-  const image = await addImage(hidden);
+  const image = await submitImage(anonymousPicture);
   expect(await imageWithheld(teacher.token, image)).toBe(true);
   expect(await imageWithheld(student.token, image)).toBe(false);
-  expect(await imageWithheld(teacher.token, await addImage(open))).toBe(false);
+  expect(await imageWithheld(teacher.token, await submitImage(namedPicture))).toBe(false);
 });
 
 it("answers the real id again once the names are revealed", async () => {
   const label = await shownIn(waiting);
   expect(label.document).not.toBe(waiting.document);
   expect(await read("drawings", waiting, label)).toEqual({ status: "not_found" });
-  const image = await addImage(waiting);
+  const image = await submitImage(waiting);
   expect(await imageWithheld(teacher.token, image)).toBe(true);
 
+  await asTeacher("SELECT collaboration.publish_assessment($1, 0, '[]', 'Izmišljeno.')", [
+    waiting.document,
+  ]);
+  await asTeacher("SELECT collaboration.put_work_grade($1, '4', NULL, true)", [waiting.document]);
   await asTeacher("SELECT collaboration.reveal_anonymous_grading($1::uuid)", [waiting.assignment]);
 
   expect(await imageWithheld(teacher.token, image)).toBe(false);

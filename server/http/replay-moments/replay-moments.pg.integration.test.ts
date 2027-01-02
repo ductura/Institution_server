@@ -46,13 +46,28 @@ it("gives the place of a comment to who reads the replay", async () => {
     await db.exec("SET CONSTRAINTS ALL DEFERRED");
     const read = createReplayMoments(actingIn(db));
     expect(await read("ana", "doc-a")).toEqual({ status: "ok", comments: [], declarations: [] });
-    await db.query(
-      `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64), repeat('b', 64))`,
+    const saved = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(),
+                           0, repeat('a',64), repeat('d',64), repeat('b',64)) AS outcome`,
     );
-    const { rows } = await db.query<{ id: string }>(
-      `SELECT pg_temp.ask('vesna', $$ SELECT collaboration.create_revision_comment('doc-a', 'Izmišljeni komentar.',
+    expect(saved.rows[0]?.outcome).toBe("reserved");
+    const comment = () =>
+      db.query<{ id: string }>(
+        `SELECT pg_temp.ask('vesna', $$ SELECT collaboration.create_revision_comment('doc-a', 'Izmišljeni komentar.',
          '{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "quote": "a", "prefix": "", "suffix": "", "startHint": 0, "endHint": 1}'::jsonb, 1) $$) AS id`,
+      );
+    expect((await comment()).rows[0]?.id).toBe("ZD422: invalid input");
+    expect(await read("vesna", "doc-a")).toEqual({ status: "ok", comments: [], declarations: [] });
+    const requested = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$) AS outcome`,
     );
+    expect(requested.rows[0]?.outcome).toBe("requested");
+    const submission = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+           id, content_hash)) AS outcome FROM evidence.submission_request WHERE document_id = 'doc-a'`,
+    );
+    expect(submission.rows[0]?.outcome).toBe("recorded");
+    const { rows } = await comment();
     expect(rows[0]!.id).toMatch(/^[0-9a-f-]{36}$/u);
     const seen = await read("ana", "doc-a");
     expect(seen).toMatchObject({

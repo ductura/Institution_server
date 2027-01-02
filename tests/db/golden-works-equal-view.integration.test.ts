@@ -48,9 +48,9 @@ import {
 // works (server/evidence/fixtures/golden-works.json; the finished text itself
 // is checked by server/evidence/golden-works.test.ts). Each work is written
 // through the real routes over real PostgreSQL with RLS and a ductus_app
-// login, then read by both roles through every route that shows how it was
-// written, before and after submission: the same events, order, times,
-// sources and finished text (PRODUCT §5 rule 5). The team work is committed
+// login. Drafts are only read by the owner. After submission, both roles see
+// the same events, order, times, sources and finished text through every route
+// that shows how the work was written (PRODUCT §5 rule 5). The team work is committed
 // by its one owner; its sessions stay as recorded. Every person, token and
 // key is random; the login exists only while this file runs.
 
@@ -413,24 +413,32 @@ describe.each(works)("the golden work $id for the student and the teacher", (gol
     await ok(call("PUT", notesPath(), "teacher", { paragraphId: first!.id, text: NOTE }));
   });
 
-  async function expectEqualViews() {
-    const student = await viewsOf(work, "student");
-    const teacher = await viewsOf(work, "teacher");
-    for (const views of [student, teacher]) {
-      for (const [name, answer] of Object.entries(views)) {
-        expect(answer.status, `${name}: ${answer.text}`).toBe(200);
-        expect(answer.text).not.toContain(NOTE);
-      }
-      // Against the golden work itself, so both roles cannot be wrong together.
-      expect(eventsOf(views.replay.body.segments as string[])).toEqual(eventsOf(golden.segments));
-      expect(finishedOf(views.replay.body)).toBe(work.finished);
+  function expectGoldenViews(views: Views) {
+    for (const [name, answer] of Object.entries(views)) {
+      expect(answer.status, `${name}: ${answer.text}`).toBe(200);
+      expect(answer.text).not.toContain(NOTE);
     }
-    expect(differences(student, teacher)).toEqual(INTENDED_DIFFERENCES.answers);
+    // Check the golden work itself so a matching owner and teacher response cannot both be wrong.
+    expect(eventsOf(views.replay.body.segments as string[])).toEqual(eventsOf(golden.segments));
+    expect(finishedOf(views.replay.body)).toBe(work.finished);
   }
 
-  it("shows both the same events, order, times, sources and finished text while it is written", async () => {
+  it("shows the current events, order, times, sources and text only to the owner before submission", async () => {
     expect(paragraphsOf(work.finished)).toEqual(golden.paragraphs);
-    await expectEqualViews();
+    expectGoldenViews(await viewsOf(work, "student"));
+    const teacher = await viewsOf(work, "teacher");
+    const missing = await viewsOf(
+      { ...work, documentId: `dokument-nepostojeci-${suffix}` },
+      "teacher",
+    );
+    for (const name of Object.keys(teacher) as (keyof Views)[]) {
+      const answer = teacher[name];
+      expect(answer.status, `${name}: ${answer.text}`).toBe(404);
+      expect(missing[name].status).toBe(404);
+      expect(
+        differences(answer.body, missing[name].body).filter((path) => path !== "requestId"),
+      ).toEqual([]);
+    }
   });
 
   it("shows both the same after submission, ending at the submitted text", async () => {
@@ -440,7 +448,11 @@ describe.each(works)("the golden work $id for the student and the teacher", (gol
       call("GET", `/api/v1/teacher/works/${documentId}/submitted-versions/${revision}`, "teacher"),
     );
     expect(submitted.document).toBe(work.finished);
-    await expectEqualViews();
+    const student = await viewsOf(work, "student");
+    const teacher = await viewsOf(work, "teacher");
+    expectGoldenViews(student);
+    expectGoldenViews(teacher);
+    expect(differences(student, teacher)).toEqual(INTENDED_DIFFERENCES.answers);
   });
 
   it("differs between the roles only where it is meant to", async () => {

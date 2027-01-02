@@ -42,10 +42,13 @@ SET CONSTRAINTS evidence.evidence_document_current_revision_fkey DEFERRED;
 
 type Item = { documentId: string; outcome: string; reason?: string; published?: number };
 type Answer = { status: number; body: { items: Item[]; code?: string } };
+type ReturnRow = { submissionId: string; documentId: string; comment: string };
 
 let db: TestDatabase;
 let server: Running | undefined;
 let base = "";
+let fixtureReturns: ReturnRow[];
+let submissionId: string;
 
 const withActor: WithActor = async (token, run) => {
   await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
@@ -86,6 +89,7 @@ beforeEach(async () => {
     ),
   );
   await db.exec(DORA_WORK);
+  fixtureReturns = await returnRows();
   // Revision 1 of Ana's work, then her submission of it.
   const { rows } = await db.query<{ answer: string }>(
     "SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64), repeat('d',64), repeat('b',64)) AS answer",
@@ -100,6 +104,13 @@ beforeEach(async () => {
       "SELECT outcome FROM app.record_submission((SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' ORDER BY attempt DESC LIMIT 1), pg_temp.h('d'))",
     ),
   ).toBe("recorded");
+  const submitted = await ask(
+    "vesna",
+    "SELECT submission_id FROM app.submission_acceptance('doc-a', NULL)",
+  );
+  expect(submitted).toEqual(expect.any(String));
+  submissionId = submitted!;
+  expect(fixtureReturns.some((row) => row.submissionId === submissionId)).toBe(false);
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -138,11 +149,21 @@ const returns = (person: string, assignment: string, body: Record<string, unknow
 const publish = (person: string, assignment: string, body: Record<string, unknown>) =>
   post("comments-publish", person, assignment, body);
 
-async function returnCount(): Promise<number> {
-  const { rows } = await db.query<{ n: string }>(
-    "SELECT count(*)::text AS n FROM evidence.submission_return",
+async function returnRows(): Promise<ReturnRow[]> {
+  const { rows } = await db.query<ReturnRow>(
+    'SELECT submission_id AS "submissionId", document_id AS "documentId", comment FROM evidence.submission_return ORDER BY submission_id',
   );
-  return Number(rows[0]!.n);
+  return rows;
+}
+
+async function expectReturns(expected: ReturnRow[]): Promise<void> {
+  const rows = await returnRows();
+  expect(rows.filter((row) => row.submissionId !== submissionId)).toEqual(fixtureReturns);
+  expect(rows.filter((row) => row.submissionId === submissionId)).toEqual(expected);
+}
+
+async function expectNewReturn(): Promise<void> {
+  await expectReturns([{ submissionId, documentId: "doc-a", comment: "Dopuni uvod." }]);
 }
 async function draftOn(documentId: string, text: string): Promise<void> {
   await withActor(await tokenOf("vesna"), (tx) =>
@@ -176,33 +197,32 @@ describe("returns for revision of several works", () => {
       body: JSON.stringify({ documentIds }),
     });
     expect(snapshot.status).toBe(200);
-    const id = await ask(
-      "vesna",
-      "SELECT submission_id FROM app.submission_acceptance('doc-a', NULL)",
-    );
     expect(await snapshot.json()).toEqual({
       items: [
         { documentId: "doc-d", submissionId: null, revision: null },
-        { documentId: "doc-a", submissionId: id, revision: 1 },
+        { documentId: "doc-a", submissionId, revision: 1 },
       ],
     });
     // doc-a is locked first. A mismatch on doc-d must prevent the first write.
     for (const expectedSubmissionIds of [
-      [NONE, id],
+      [NONE, submissionId],
       [null, NONE],
       [null, null],
     ]) {
       const stale = await returns("vesna", Z1, { documentIds, expectedSubmissionIds });
       expect(stale.status).toBe(409);
-      expect(await returnCount()).toBe(0);
+      await expectReturns([]);
     }
-    const fresh = await returns("vesna", Z1, { documentIds, expectedSubmissionIds: [null, id] });
+    const fresh = await returns("vesna", Z1, {
+      documentIds,
+      expectedSubmissionIds: [null, submissionId],
+    });
     expect(fresh.status).toBe(200);
     expect(fresh.body.items.map((item) => [item.documentId, item.outcome])).toEqual([
       ["doc-d", "skipped"],
       ["doc-a", "returned"],
     ]);
-    expect(await returnCount()).toBe(1);
+    await expectNewReturn();
   });
 
   it("returns the submitted work and skips the one without a submission, in the order sent", async () => {
@@ -221,13 +241,13 @@ describe("returns for revision of several works", () => {
         }),
       },
     ]);
-    expect(await returnCount()).toBe(1);
+    await expectNewReturn();
   });
 
   it("a work of another faculty refuses the whole request with 404 and returns nothing", async () => {
     const refused = await returns("vesna", Z1, { documentIds: ["doc-a", "doc-b"] });
     expect(refused.status).toBe(404);
-    expect(await returnCount()).toBe(0);
+    await expectReturns([]);
   });
 
   it("another teacher, the student owner and an unknown assignment read the same 404", async () => {
@@ -238,12 +258,12 @@ describe("returns for revision of several works", () => {
     ] as const) {
       expect((await returns(person, assignment, { documentIds: ["doc-a"] })).status).toBe(404);
     }
-    expect(await returnCount()).toBe(0);
+    await expectReturns([]);
   });
 
   it("a repeated id is 422 and returns nothing", async () => {
     expect((await returns("vesna", Z1, { documentIds: ["doc-a", "doc-a"] })).status).toBe(422);
-    expect(await returnCount()).toBe(0);
+    await expectReturns([]);
   });
 
   it("the same requestKey answers the same items without writing; another body under it is 409", async () => {
@@ -251,14 +271,14 @@ describe("returns for revision of several works", () => {
     const again = await returns("vesna", Z1, { documentIds: ["doc-a", "doc-d"] });
     expect(first.status).toBe(200);
     expect(again).toEqual(first);
-    expect(await returnCount()).toBe(1);
+    await expectNewReturn();
     expect((await returns("vesna", Z1, { documentIds: ["doc-a"] })).status).toBe(409);
     // A new key asks the database again: the work has no live submission any more.
     const later = await returns("vesna", Z1, { requestKey: KEY2, documentIds: ["doc-a"] });
     expect(later.body.items).toEqual([
       { documentId: "doc-a", outcome: "skipped", reason: "not_submitted" },
     ]);
-    expect(await returnCount()).toBe(1);
+    await expectNewReturn();
   });
 });
 

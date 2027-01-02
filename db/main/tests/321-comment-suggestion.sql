@@ -11,27 +11,36 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 SELECT no_plan();
 
--- Ana's document has revisions up to 10, as in 260.
+-- Revisions 1–9 precede the saved revision Ana will explicitly share.
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-SELECT 'doc-a', pg_temp.id('fak_a'), n, n - 1, pg_temp.id('ana'), pg_temp.h('a') FROM generate_series(1, 10) AS n;
-UPDATE evidence.document SET current_revision = 10 WHERE id = 'doc-a';
+SELECT 'doc-a', pg_temp.id('fak_a'), n, n - 1, pg_temp.id('ana'), pg_temp.h('a') FROM generate_series(1, 9) AS n;
+UPDATE evidence.document SET current_revision = 9 WHERE id = 'doc-a';
 RESET ROLE;
 
 INSERT INTO ref VALUES
-  ('body-a', '{"nodes":[],"schemaVersion":1,"synthetic":"izmisljeni tekst A"}'),
+  ('body-a', '{"nodes":[{"id":"0f0e0d0c-0b0a-4000-8000-000000000001","type":"paragraph","children":[{"type":"text","text":"prvi odlomak teksta","marks":[]}]}],"schemaVersion":1}'),
   ('anchor', '{"nodeId":"0f0e0d0c-0b0a-4000-8000-000000000001","quote":"prvi odlomak","prefix":"","suffix":" teksta","startHint":0,"endHint":12}');
 SELECT is(split_part(pg_temp.ask('ana', $$ SELECT outcome FROM collaboration.publish_live_state('doc-a', NULL, {body-a}) $$), '|', 1),
   'accepted', 'fixture: Ana publishes her live state');
 INSERT INTO ref SELECT 'hash-a', content_hash FROM collaboration.live_state WHERE document_id = 'doc-a';
 
 CREATE FUNCTION pg_temp.v(p_name text) RETURNS text LANGUAGE sql STABLE AS $$ SELECT val FROM ref WHERE name = p_name $$;
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 9, repeat('a', 64), pg_temp.v('body-a'),
+  repeat('b', 64)), 'reserved', 'fixture: Ana saves revision 10');
 -- A comment with a suggestion as one line: the thread id, or the error.
 CREATE FUNCTION pg_temp.make(p_actor text, p_text text, p_revision bigint DEFAULT 10, p_hash text DEFAULT NULL,
   p_doc text DEFAULT 'doc-a') RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     'SELECT collaboration.create_suggestion_comment(%L, %L, %L::jsonb, %L::bigint, %L, %L)::text',
     p_doc, 'Izmišljeni komentar s prijedlogom.', pg_temp.v('anchor'), p_revision, p_text,
+    coalesce(p_hash, pg_temp.v('hash-a'))))
+$$;
+CREATE FUNCTION pg_temp.make_shared(p_actor text, p_text text, p_hash text DEFAULT NULL) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT collaboration.create_shared_suggestion_comment(%L, %L, %L::jsonb, 10, %L, %L, NULL)::text',
+    'doc-a', 'Izmišljeni komentar s prijedlogom.', pg_temp.v('anchor'), p_text,
     coalesce(p_hash, pg_temp.v('hash-a'))))
 $$;
 -- What stands in the tables for doc-a: threads, comments, suggestions.
@@ -96,12 +105,26 @@ SELECT is(pg_temp.make('vesna', 'prvi odlomak'), 'ZD422: invalid input', 'a text
 SELECT is(pg_temp.make('vesna', E'a\u0007b'), 'ZD422: invalid input', 'a control character');
 SELECT is(pg_temp.make('vesna', repeat('a', 2001)), 'ZD422: invalid input', 'a text above 2000 characters');
 SELECT is(pg_temp.make('vesna', 'drugi odlomak', NULL), 'ZD422: invalid input', 'the teacher names a revision');
-SELECT is(pg_temp.make('vesna', 'drugi odlomak', 10, repeat('0', 64)), 'ZD409: conflict',
-  'a state that moved on is a conflict');
+SELECT is(pg_temp.make('vesna', 'drugi odlomak'), 'ZD422: invalid input',
+  'the ordinary path cannot use the private revision');
+SELECT is(pg_temp.make_shared('vesna', 'drugi odlomak'), 'ZD409: conflict',
+  'the named path cannot use an unshared revision');
 SELECT is(pg_temp.stored(), '0|0|0', 'none of the refusals left a thread, a comment or a suggestion');
 
--- 3. The teacher's comment with a suggestion: one thread, one comment, one linked suggestion.
-INSERT INTO ref SELECT 't1', pg_temp.make('vesna', 'drugi odlomak');
+-- 3. Ana grants Vesna the saved revision. One thread, one comment, one linked suggestion.
+SELECT is(pg_temp.ask('ana', $$ SELECT revision::text FROM collaboration.share_work_revision('doc-a', 10, {vesna}, gen_random_uuid()) $$),
+  '10', 'Ana explicitly shares revision 10 with Vesna');
+SELECT is(pg_temp.make_shared('marko', 'drugi odlomak'), 'ZD403: forbidden', 'another teacher cannot use her grant');
+SELECT is(pg_temp.make_shared('vesna', 'prvi odlomak'), 'ZD422: invalid input',
+  'a suggestion on the shared revision must change the quote');
+SELECT is(pg_temp.make_shared('vesna', E'a\u0007b'), 'ZD422: invalid input',
+  'a suggestion on the shared revision cannot contain a control character');
+SELECT is(pg_temp.make_shared('vesna', repeat('a', 2001)), 'ZD422: invalid input',
+  'a suggestion on the shared revision cannot exceed 2000 characters');
+SELECT is(pg_temp.make_shared('vesna', 'drugi odlomak', repeat('0', 64)), 'ZD409: conflict',
+  'a state that moved on is a conflict');
+SELECT is(pg_temp.stored(), '0|0|0', 'the failed writes leave no partial discussion');
+INSERT INTO ref SELECT 't1', pg_temp.make_shared('vesna', 'drugi odlomak');
 SELECT ok(pg_temp.v('t1') ~ '^[0-9a-f-]{36}$', 'the teacher of the work comments with a suggestion');
 SELECT is(pg_temp.stored(), '1|1|1', 'one thread, its opening comment and one suggestion');
 SELECT is((SELECT concat_ws('|', s.anchor = t.anchor, s.text, s.state, s.base_hash = pg_temp.v('hash-a'),
@@ -109,7 +132,7 @@ SELECT is((SELECT concat_ws('|', s.anchor = t.anchor, s.text, s.state, s.base_ha
     FROM collaboration.suggestion s JOIN collaboration.comment_thread t ON t.id = s.thread_id
     WHERE t.id = pg_temp.v('t1')::uuid),
   't|drugi odlomak|pending|t|t|t', 'the suggestion has the thread''s anchor, the live hash and its teacher');
-INSERT INTO ref SELECT 't2', pg_temp.make('vesna', '');
+INSERT INTO ref SELECT 't2', pg_temp.make_shared('vesna', '');
 SELECT ok(pg_temp.v('t2') ~ '^[0-9a-f-]{36}$', 'an empty text (removing the quote) is a suggestion too');
 
 -- 4. The list: the suggestion on the opening comment, for both sides.
@@ -119,9 +142,6 @@ SELECT is(pg_temp.listed('ana', pg_temp.v('t2')), '1|t||pending', 'an empty text
 SELECT is(pg_temp.ask('ana', format('SELECT collaboration.reply_comment(%L::uuid, %L) IS NOT NULL', pg_temp.v('t1'), 'Razmislit ću.')),
   'true', 'Ana answers the comment');
 SELECT is(pg_temp.listed('vesna', pg_temp.v('t1')), '1|t|drugi odlomak|pending;2|f|-|-', 'the reply carries no suggestion');
-INSERT INTO ref SELECT 'plain', pg_temp.ask('vesna',
-  format('SELECT collaboration.create_revision_comment(%L, %L, %L::jsonb, 10)::text', 'doc-a', 'Bez prijedloga.', pg_temp.v('anchor')));
-SELECT is(pg_temp.listed('ana', pg_temp.v('plain')), '1|f|-|-', 'a comment without a suggestion lists none');
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(concat_ws('|', l.thread_id, l.comment_id), ';' ORDER BY n)
     FROM collaboration.list_comments_v2('doc-a') WITH ORDINALITY AS l(thread_id, comment_id, p, ar, o, b, an, st, cw, dw, r, k, c, al, si, stx, sst, n) $$),
   pg_temp.ask('ana', $$ SELECT string_agg(concat_ws('|', l.thread_id, l.comment_id), ';' ORDER BY n)
@@ -156,15 +176,24 @@ SELECT throws_ok(format($$ UPDATE collaboration.suggestion SET thread_id = %L::u
   '23505', NULL, 'one suggestion per thread');
 
 -- 7. A submitted work takes no comment with a suggestion, and writes nothing.
-SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 10, repeat('a', 64), repeat('d', 64),
-  repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 11');
+INSERT INTO ref SELECT 'body-b', replace(pg_temp.v('body-a'), 'odlomak teksta', 'odlomak teksta za predaju');
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-2',
+  pg_temp.descriptor(p_segment => 'segment-a-2', p_sequence_from => 2, p_sequence_to => 2,
+    p_hash => repeat('c', 64), p_predecessor => repeat('b', 64)),
+  10, pg_temp.v('body-a'), pg_temp.v('body-b'), repeat('c', 64)), 'reserved', 'fixture: Ana commits revision 11');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 11) $$), 'requested', 'fixture: Ana requests revision 11');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
-    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d'))), 'recorded',
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha(pg_temp.v('body-b')))), 'recorded',
   'fixture: the submission is recorded');
 INSERT INTO ref SELECT 'before-submitted', pg_temp.stored();
-SELECT is(pg_temp.make('vesna', 'četvrti odlomak'), 'ZD409: not allowed', 'a submitted work takes no suggestion');
+SELECT is(pg_temp.make('vesna', 'četvrti odlomak', 11, pg_temp.sha(pg_temp.v('body-b'))),
+  'ZD409: not allowed', 'a submitted work takes no suggestion');
+SELECT is(pg_temp.make_shared('vesna', 'četvrti odlomak'), 'ZD409: not allowed',
+  'the old named share cannot add suggestions during a submission');
 SELECT is(pg_temp.stored(), pg_temp.v('before-submitted'), 'and keeps no thread of it');
+INSERT INTO ref SELECT 'plain', pg_temp.ask('vesna',
+  format('SELECT collaboration.create_revision_comment(%L, %L, %L::jsonb, 11)::text', 'doc-a', 'Bez prijedloga.', pg_temp.v('anchor')));
+SELECT is(pg_temp.listed('ana', pg_temp.v('plain')), '1|f|-|-', 'a comment without a suggestion on a submitted revision lists none');
 
 SELECT * FROM finish();
 ROLLBACK;

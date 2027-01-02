@@ -220,7 +220,13 @@ async function checkSuggestions(signing: "inline" | "deferred") {
       ],
     });
     try {
-      const post = async (token: string, path: string, body: unknown, protocol = "1") => {
+      const post = async (
+        token: string,
+        path: string,
+        body: unknown,
+        protocol = "1",
+        sharedHash?: string,
+      ) => {
         const answer = await fetch(`http://127.0.0.1:${running.port}/api/v1${path}`, {
           method: "POST",
           headers: {
@@ -229,6 +235,7 @@ async function checkSuggestions(signing: "inline" | "deferred") {
             "sec-fetch-site": "same-origin",
             "content-type": "application/json",
             "ductus-protocol": protocol,
+            ...(sharedHash === undefined ? {} : { "ductus-shown-state": `shared:${sharedHash}` }),
           },
           body: JSON.stringify(body),
         });
@@ -306,7 +313,8 @@ async function checkSuggestions(signing: "inline" | "deferred") {
         prefix: string,
         quote: string,
         replacement: string,
-        revision?: number,
+        revision: number,
+        withComment = false,
       ) => {
         const anchor = {
           nodeId: NODE,
@@ -316,22 +324,48 @@ async function checkSuggestions(signing: "inline" | "deferred") {
           startHint: prefix.length,
           endHint: prefix.length + quote.length,
         };
+        const sharedInput = { documentId, revision, anchor, text: replacement };
+        if (revision === 1) {
+          expect(
+            await post(vesna, "/suggestions", { documentId, anchor, text: replacement }),
+          ).toMatchObject({ status: 409 });
+          expect(await post(vesna, "/collaboration/suggestions/shared", sharedInput)).toMatchObject(
+            { status: 409 },
+          );
+          expect(await post(ana, "/suggestions/list", { documentId })).toMatchObject({
+            status: 200,
+            body: { suggestions: [] },
+          });
+        }
+        const share = await withActor(ana, (tx) =>
+          tx.query(
+            "SELECT revision::int FROM collaboration.share_work_revision($1, $2, pg_temp.id('vesna'), gen_random_uuid())",
+            [documentId, revision],
+          ),
+        );
+        expect(share.rows).toEqual([{ revision }]);
         let suggestionId: string;
-        if (revision === undefined) {
-          const made = await post(vesna, "/suggestions", { documentId, anchor, text: replacement });
+        if (!withComment) {
+          const made = await post(vesna, "/collaboration/suggestions/shared", sharedInput);
           expect(made).toMatchObject({ status: 200, body: { baseHash: before.hash } });
           suggestionId = made.body.suggestionId as string;
         } else {
           // The teacher's editor creates its suggestion with a typed comment.
           expect(
-            await post(vesna, "/comments/create", {
-              documentId,
-              anchor,
-              revision,
-              body: "Izmišljeni prijedlog nastavnice.",
-              suggestion: replacement,
-              kind: "sugg",
-            }),
+            await post(
+              vesna,
+              "/comments/create",
+              {
+                documentId,
+                anchor,
+                revision,
+                body: "Izmišljeni prijedlog nastavnice.",
+                suggestion: replacement,
+                kind: "sugg",
+              },
+              "1",
+              before.hash,
+            ),
           ).toMatchObject({ status: 200 });
           const listed = await post(vesna, "/suggestions/list", { documentId });
           expect(listed.status).toBe(200);
@@ -390,7 +424,7 @@ async function checkSuggestions(signing: "inline" | "deferred") {
         to: prefix.length + 2 + quote.length,
         slice: { content: [{ type: "text", text, marks: MARKS }] },
       });
-      const first = await accept(initial.after, PREFIX, QUOTE, "četiri trga");
+      const first = await accept(initial.after, PREFIX, QUOTE, "četiri trga", 1);
       const isolated = segmentOf({
         documentId,
         evidenceProfileId,
@@ -465,7 +499,7 @@ async function checkSuggestions(signing: "inline" | "deferred") {
         ).toEqual({ status: "found", events: [] });
       await publish(mixed.after);
 
-      const second = await accept(mixed.after, `!${PREFIX}`, "četiri trga", "pet trgova", 2);
+      const second = await accept(mixed.after, `!${PREFIX}`, "četiri trga", "pet trgova", 2, true);
       const exact = segmentOf({
         documentId,
         evidenceProfileId,
@@ -539,24 +573,27 @@ async function checkSuggestions(signing: "inline" | "deferred") {
       if (signing === "deferred") {
         const laterEvents: typeof expectedEvents = [];
         const readPending = async () => {
-          const pages: Record<string, unknown>[] = [];
           for (const token of [ana, vesna]) {
             expect(await post(token, "/suggestions/origins", { documentId, revision: 3 })).toEqual({
               status: 200,
               body: { revision: 3, ranges: [] },
             });
-            expect(
-              await createReplaySuggestionReader(withActor, token).readSuggestions(documentId),
-            ).toEqual({ status: "found", events: laterEvents });
-            const page = await post(token, "/evidence/replay", { documentId, from: 0 });
-            expect(page.status).toBe(200);
-            expect(page.body.segments).toEqual(expectedSegments);
-            expect(page.body.segmentCount).toBe(expectedSegments.length);
-            expect(page.body.suggestions).toEqual(marksOf(laterEvents));
-            pages.push(page.body);
           }
-          expect(pages[0]).toEqual(pages[1]);
-          return pages[0]!;
+          expect(
+            await createReplaySuggestionReader(withActor, ana).readSuggestions(documentId),
+          ).toEqual({ status: "found", events: laterEvents });
+          expect(
+            await createReplaySuggestionReader(withActor, vesna).readSuggestions(documentId),
+          ).toEqual({ status: "found", events: [] });
+          expect(await post(vesna, "/evidence/replay", { documentId, from: 0 })).toMatchObject({
+            status: 404,
+          });
+          const page = await post(ana, "/evidence/replay", { documentId, from: 0 });
+          expect(page.status).toBe(200);
+          expect(page.body.segments).toEqual(expectedSegments);
+          expect(page.body.segmentCount).toBe(expectedSegments.length);
+          expect(page.body.suggestions).toEqual(marksOf(laterEvents));
+          return page.body;
         };
         await readPending();
         expect(await post(ana, "/suggestions/list", { documentId })).toMatchObject({
@@ -596,7 +633,7 @@ async function checkSuggestions(signing: "inline" | "deferred") {
           body: { status: "committed", revision: 4 },
         });
         await publish(reverted.after);
-        const later = await accept(reverted.after, `!${PREFIX}`, "četiri trga", "pet trgova");
+        const later = await accept(reverted.after, `!${PREFIX}`, "četiri trga", "pet trgova", 4);
         expect(later.suggestionId).not.toBe(second.suggestionId);
         const repeated = segmentOf({
           documentId,
@@ -710,18 +747,39 @@ async function checkSuggestions(signing: "inline" | "deferred") {
         expect(await applications()).toEqual(candidates);
         expectedEvents.push(...laterEvents);
       }
+      expect(await post(vesna, "/evidence/replay", { documentId, from: 0 })).toMatchObject({
+        status: 404,
+      });
+      const submittedRevision = signing === "deferred" ? 5 : 3;
+      const requested = await withActor(ana, (tx) =>
+        tx.query<{ id: string }>(
+          "SELECT outcome, submission_request_id AS id FROM app.request_submission($1, $2)",
+          [documentId, submittedRevision],
+        ),
+      );
+      expect(requested.rows).toEqual([{ outcome: "requested", id: expect.any(String) }]);
+      const recorded = await withActor(ana, (tx) =>
+        tx.query("SELECT outcome FROM app.record_requested_submission($1)", [
+          requested.rows[0]!.id,
+        ]),
+      );
+      expect(recorded.rows).toEqual([{ outcome: "recorded" }]);
+
+      // Re-sharing a newer revision revokes the earlier grant. Publication
+      // does not restore access to a revoked named suggestion.
       for (const token of [ana, vesna]) {
+        const visibleEvents = token === ana ? expectedEvents : expectedEvents.slice(-1);
         expect(
           await createReplaySuggestionReader(withActor, token).readSuggestions(documentId),
         ).toEqual({
           status: "found",
-          events: expectedEvents,
+          events: visibleEvents,
         });
         const page = await post(token, "/evidence/replay", { documentId, from: 0 });
         expect(page.status).toBe(200);
         expect(page.body.segments).toEqual(expectedSegments);
-        expect(page.body.suggestions).toEqual(marksOf(expectedEvents));
-        if (pageBeforeSigning !== null) {
+        expect(page.body.suggestions).toEqual(marksOf(visibleEvents));
+        if (pageBeforeSigning !== null && token === ana) {
           expect({ ...page.body, suggestions: {} }).toEqual({
             ...pageBeforeSigning,
             suggestions: {},
@@ -735,15 +793,18 @@ async function checkSuggestions(signing: "inline" | "deferred") {
           status: 200,
           body: {
             revision: 3,
-            ranges: [
-              {
-                suggestionId: second.suggestionId,
-                source: "teacher-suggestion",
-                nodeId: NODE,
-                start: PREFIX.length + 1,
-                end: PREFIX.length + 1 + "pet trgova".length,
-              },
-            ],
+            ranges:
+              token === vesna
+                ? []
+                : [
+                    {
+                      suggestionId: second.suggestionId,
+                      source: "teacher-suggestion",
+                      nodeId: NODE,
+                      start: PREFIX.length + 1,
+                      end: PREFIX.length + 1 + "pet trgova".length,
+                    },
+                  ],
           },
         });
       }

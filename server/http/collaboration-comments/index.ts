@@ -71,7 +71,19 @@ export function createCollaborationCommentsRouteFor(main: { withActor: WithActor
         return sendProblem(response, 422, "invalid_input");
       }
       const fields = request.headersDistinct["ductus-shown-state"];
-      const shown = shownState(fields);
+      const shared =
+        fields?.length === 1 ? /^shared:([0-9a-f]{64})$/.exec(fields[0]!)?.[1] : undefined;
+      const shown =
+        shared === undefined ? shownState(fields) : { shared: true as const, hash: shared };
+      if (
+        shared !== undefined &&
+        (typeof input.suggestion !== "string" ||
+          input.anchor === null ||
+          typeof input.revision !== "number" ||
+          input.revision < 1)
+      ) {
+        return sendProblem(response, 422, "invalid_input");
+      }
       // A malformed proof must never downgrade a guarded write to a legacy one.
       if (fields !== undefined && (!shown || action !== "create" || input.revision === undefined)) {
         return sendProblem(response, 422, "invalid_input");

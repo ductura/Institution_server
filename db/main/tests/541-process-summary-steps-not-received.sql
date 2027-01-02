@@ -76,6 +76,9 @@ SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-
   'fixture: the submission of revision 3 is requested');
 SELECT is(pg_temp.commit(4, 'f', 'e', '8', '7', true, 'offline'), 'reserved',
   'fixture: revision 4 with the statement and its cause (R-143)');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$),
+  'not_found', 'an unrecorded submission keeps the process summary private');
+SELECT is(pg_temp.stated('vesna'), '-', 'an unrecorded submission keeps statement rows private');
 -- From here on the log holds only what the reads below write.
 CREATE TEMP TABLE logged_before AS SELECT pg_temp.openings() AS rows;
 SELECT is((SELECT rows FROM logged_before), ARRAY['doc-a|ana|vesna|teacher|process_summary'],
@@ -90,17 +93,20 @@ SELECT is(pg_temp.stated('ana', 'doc-a', s.surface), 'c:client,8:client', 'the o
 FROM (VALUES ('process_summary'), ('fast_path')) AS s (surface);
 SELECT is(pg_temp.openings(), (SELECT rows FROM logged_before),
   'neither the refused reads nor the owner''s are logged');
-SELECT is(pg_temp.stated('vesna'), 'c:client,8:client', 'the teacher reads the same rows for the summary');
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
+    FROM app.read_process_summary_steps_not_received('doc-a', 'process_summary') $$), 'c:-,8:offline',
+  'Ana reads the cause where she stated one, NULL elsewhere (R-143)');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'),
+  pg_temp.sha(repeat('f', 64)))), 'recorded', 'fixture: the submission of revision 3 is recorded');
+SELECT is(pg_temp.stated('vesna'), 'c:client', 'the teacher reads statements up to P1 for the summary');
 SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$), 'found',
   'the teacher reads the summary itself');
 SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|process_summary'],
   'the summary and its statements are one opening, of the process summary and never of the replay');
-SELECT is(pg_temp.stated('vesna', 'doc-a', 'fast_path'), 'c:client,8:client', 'the teacher reads the same rows for the fast path');
+SELECT is(pg_temp.stated('vesna', 'doc-a', 'fast_path'), 'c:client', 'the teacher reads statements up to P1 for the fast path');
 SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|fast_path', 'doc-a|ana|vesna|teacher|process_summary'],
   'the read of the fast path is logged as fast_path');
-SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
-    FROM app.read_process_summary_steps_not_received('doc-a', 'process_summary') $$), 'c:-,8:offline', a.name || ' reads the cause where the client stated one, NULL elsewhere (R-143)')
-FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.stated('tomo', 'doc-b'), '-', 'Tomo''s own work without segments has no statement');
 SELECT is(pg_temp.stated('vesna', d.id), '-', 'Vesna reads nothing for ' || d.label)
 FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a', 'an id with a blank at its edge'),
@@ -119,14 +125,26 @@ CROSS JOIN (VALUES ('replay'), ('live_view'), (''), (NULL)) AS s (surface);
 SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|fast_path', 'doc-a|ana|vesna|teacher|process_summary'],
   'a refused surface logs nothing');
 
--- 5. The submission of revision 3 cuts the read on either surface.
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
-  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'),
-  pg_temp.sha(repeat('f', 64)))), 'recorded', 'fixture: the submission of revision 3 is recorded');
+-- 5. P1 is the cut on either surface. P2 discloses the newly published cause.
 SELECT is(pg_temp.stated(a.name, 'doc-a', s.surface), 'c:client',
   format('%s reads only the statements up to the submitted revision on %s', a.name, s.surface))
 FROM (VALUES ('ana'), ('vesna')) AS a (name)
 CROSS JOIN (VALUES ('process_summary'), ('fast_path')) AS s (surface);
+
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Doradi uvod.', NULL) $$),
+  'returned', 'fixture: P1 is returned for revision');
+SELECT is(pg_temp.stated('vesna'), 'c:client', 'returning P1 does not disclose the private revision 4');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 4) $$),
+  'requested', 'fixture: Ana requests P2 for revision 4');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 4),
+  pg_temp.sha(repeat('e', 64)))), 'recorded', 'fixture: P2 is recorded');
+SELECT is(pg_temp.stated('vesna', 'doc-a', s.surface), 'c:client,8:client',
+  'the teacher reads both statements once P2 is recorded on ' || s.surface)
+FROM (VALUES ('process_summary'), ('fast_path')) AS s (surface);
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
+    FROM app.read_process_summary_steps_not_received('doc-a', 'process_summary') $$), 'c:-,8:offline',
+  'Vesna reads the cause where Ana stated one, NULL elsewhere (R-143)');
 
 SELECT * FROM finish();
 ROLLBACK;

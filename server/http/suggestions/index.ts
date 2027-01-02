@@ -52,6 +52,7 @@ const find = (id: string) => {
 const LIST = find("collaboration.suggestions-list.post");
 const LIST_REASONS = find("collaboration.suggestions-list-reasons.post");
 const POST = find("collaboration.suggestions.post");
+const SHARED_POST = find("collaboration.shared-suggestions.post");
 const ACCEPT = find("collaboration.suggestion-accept.post");
 const REJECT = find("collaboration.suggestion-reject.post");
 const ORIGINS = find("collaboration.suggestion-origins.post");
@@ -155,16 +156,16 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
   const list = listing(LIST, false);
   const listReasons = listing(LIST_REASONS, true);
 
-  const post: Route = {
-    contract: POST,
+  const creation = (contract: Contract, shared = false): Route => ({
+    contract,
     async handle(request, response) {
-      const read = await readInput(POST, request, response);
+      const read = await readInput(contract, request, response);
       if (read === undefined) return;
       const { input } = read;
       if (Object.hasOwn(input, "documentId") && !isWorkId(input.documentId)) {
         return sendProblem(response, 404, "not_found");
       }
-      if (!Value.Check(POST.request.body!, input)) {
+      if (!Value.Check(contract.request.body!, input)) {
         return sendProblem(response, 422, "invalid_input");
       }
       const anchor = input.anchor as SuggestionAnchorInput;
@@ -176,20 +177,25 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
       ) {
         return sendProblem(response, 422, "invalid_input");
       }
-      const result = await store.create(
-        read.token,
-        input.documentId as string,
-        anchor,
-        input.text,
-        (input.requestKey as string | undefined)?.toLowerCase(),
-      );
-      if (result.status !== "ok") return answerRefusal(response, POST, result);
-      return answer(response, POST, {
+      const documentId = input.documentId as string;
+      const key = (input.requestKey as string | undefined)?.toLowerCase();
+      const result = shared
+        ? await store.createShared(
+            read.token,
+            documentId,
+            input.revision as number,
+            anchor,
+            input.text,
+            key,
+          )
+        : await store.create(read.token, documentId, anchor, input.text, key);
+      if (result.status !== "ok") return answerRefusal(response, contract, result);
+      return answer(response, contract, {
         suggestionId: result.suggestionId,
         baseHash: result.baseHash,
       });
     },
-  };
+  });
 
   const accept: Route = {
     contract: ACCEPT,
@@ -267,5 +273,5 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
     },
   };
 
-  return [list, listReasons, post, accept, reject, origins];
+  return [list, listReasons, creation(POST), creation(SHARED_POST, true), accept, reject, origins];
 }

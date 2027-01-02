@@ -52,6 +52,7 @@ let signedIn: boolean | "throws" = true;
 
 async function start() {
   const states: LiveStates = {
+    readTeacher: async () => ({ status: "not_found" }),
     publish: async (...args) => {
       calls.push(["publish", ...args]);
       return publishAnswer;

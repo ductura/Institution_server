@@ -135,6 +135,7 @@ import {
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createLiveRoutesFor,
+  createSuggestionRoutesFor,
   createCollaborationCommentsRouteFor,
   createRevisionRequestsRouteFor,
   createConsultationRecordRoutesFor,
@@ -246,6 +247,25 @@ const TEACHER_READ_FACTORY = [
   "teacher.submissions-third.get",
   "teacher.assignment-submissions.post",
   "teacher.assignment-submissions-second.post",
+] as const;
+
+const LIVE_ROUTES = [
+  "live.document.get",
+  "live.document.put",
+  "teacher.work.live.get",
+  "student.work.revision-shares.get",
+  "student.work.revision-shares.post",
+  "student.work.revision-share.delete",
+] as const;
+
+const SUGGESTION_ROUTES = [
+  "collaboration.suggestions-list.post",
+  "collaboration.suggestions-list-reasons.post",
+  "collaboration.suggestions.post",
+  "collaboration.shared-suggestions.post",
+  "collaboration.suggestion-accept.post",
+  "collaboration.suggestion-reject.post",
+  "collaboration.suggestion-origins.post",
 ] as const;
 
 const TEACHER_ROSTER_ROUTES = [
@@ -1472,7 +1492,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // Ductus#2028 (w1119o): the live view over the main database.
     call: "createLiveRoutesFor(databases.main)",
-    ids: ["live.document.get", "live.document.put"],
+    ids: [...LIVE_ROUTES],
     routes: () =>
       createLiveRoutesFor({ ...NO_ACTOR, actorReader: NO_READER }).map(
         (route) => route.contract.id,
@@ -1482,6 +1502,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createCollaborationCommentsRouteFor(databases.main)",
     ids: ["collaboration.comments.post"],
     routes: () => [createCollaborationCommentsRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "...createSuggestionRoutesFor(databases.main)",
+    ids: [...SUGGESTION_ROUTES],
+    routes: () => createSuggestionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "createRevisionRequestsRouteFor(databases.main)",
@@ -2405,9 +2430,9 @@ describe("routes the entry point mounts itself", () => {
       ...ED_NOV_02,
       ...SRV_V16_POVJERENSTVO,
       ...SRV_V16_POPIS,
-      "live.document.get",
-      "live.document.put",
+      ...LIVE_ROUTES,
       "collaboration.comments.post",
+      ...SUGGESTION_ROUTES,
       "collaboration.revision-requests.post",
       "work.consultation-records.get",
       "work.consultation-records.post",

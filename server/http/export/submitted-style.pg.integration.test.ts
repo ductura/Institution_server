@@ -7,7 +7,11 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
-import { createWorkExportFormatReader, type WithActor } from "../../database/index.ts";
+import {
+  createWorkExportFormatReader,
+  createWorkExportReader,
+  type WithActor,
+} from "../../database/index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 
@@ -39,6 +43,7 @@ const withActor: WithActor = async (token, run) => {
   }
 };
 const reader = createWorkExportFormatReader(withActor);
+const readExport = createWorkExportReader(withActor);
 const one = async (sql: string, args: unknown[]) =>
   (await db.query<{ value: string }>(sql, args)).rows[0]!.value;
 
@@ -57,9 +62,22 @@ const styles = async (names: string[], owner = "ana", revision: number | null = 
   for (const name of names) read.push(await styleFor(name, owner, revision));
   return read;
 };
+async function availableFor(name: string, revision: number | null) {
+  const token = await one("SELECT token AS value FROM tok WHERE name = $1", [name]);
+  const work = await one("SELECT val AS value FROM ref WHERE name = 'doc_ana'", []);
+  return (await readExport(token, work, revision)).status;
+}
 /** Submitted with a record of its rules, without a profile: only the style is under test. */
 const submit = (owner: string, attempt: number, ago: string, revision = 1) =>
-  db.exec(`SELECT pg_temp.submit('${owner}', ${attempt}, '${ago}', ${revision});
+  db.exec(`SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.document_checkpoint
+      (document_id, institution_id, revision, body, content_hash, created_at)
+    SELECT document_id, institution_id, revision, 'Prvi odlomak.', content_hash, now()
+      FROM evidence.document_revision
+     WHERE document_id = pg_temp.val('doc_${owner}') AND revision = ${revision}
+    ON CONFLICT DO NOTHING;
+    RESET ROLE;
+    SELECT pg_temp.submit('${owner}', ${attempt}, '${ago}', ${revision});
     ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
     UPDATE evidence.submission_request SET rules_source = 'click' WHERE rules_source IS NULL;
     ALTER TABLE evidence.submission_request ENABLE TRIGGER USER;`);
@@ -83,20 +101,22 @@ it("keeps the style of the submission for the student and the teacher, and follo
   expect(await styles(both, "ana", 1)).toEqual(["apa", "apa"]);
   expect(await styles(["dora", "vesna"], "dora")).toEqual(["ieee", "ieee"]);
 
-  // Returned: the version keeps its style, the work in progress takes the one of now.
+  // The teacher's export keeps the returned submission's style. The author can export the draft.
   await db.exec("SELECT pg_temp.return_work('ana', 'vesna')");
   expect(await styles(both, "ana", 1)).toEqual(["apa", "apa"]);
-  expect(await styles(both)).toEqual(["ieee", "ieee"]);
+  expect(await styles(both)).toEqual(["ieee", "apa"]);
 
-  // Submitted again and then withdrawn: each version by its own submission, whatever became of it.
+  // After P2 is withdrawn, the teacher can still export the earlier returned P1.
   await secondRevision();
   await submit("ana", 2, "30 minutes", 2);
   await change("ieee", "fusnote", "10 minutes");
   expect(await styles(both, "ana", 1)).toEqual(["apa", "apa"]);
   expect(await styles(both, "ana", 2)).toEqual(["ieee", "ieee"]);
   await db.exec("SELECT pg_temp.withdraw('ana')");
-  expect(await styles(both, "ana", 2)).toEqual(["ieee", "ieee"]);
-  expect(await styles(both)).toEqual(["fusnote", "fusnote"]);
+  expect(await styleFor("ana", "ana", 2)).toBe("ieee");
+  expect(await availableFor("vesna", 2)).toBe("not_found");
+  expect(await availableFor("vesna", null)).toBe("found");
+  expect(await styles(both)).toEqual(["fusnote", "apa"]);
 });
 
 it("gives both members of a team and the teacher one style, also after a member left", async () => {
@@ -116,13 +136,16 @@ it("gives both members of a team and the teacher one style, also after a member 
   const all = ["ana", "dora", "vesna"];
   expect(await styles(all)).toEqual(["chicago", "chicago", "chicago"]);
   await db.exec("SELECT pg_temp.withdraw('ana')");
-  expect(await styles(all, "ana", 1)).toEqual(["chicago", "chicago", "chicago"]);
-  expect(await styles(all)).toEqual(["ieee", "ieee", "ieee"]);
+  expect(await styles(["ana", "dora"], "ana", 1)).toEqual(["chicago", "chicago"]);
+  expect(await styles(["ana", "dora"])).toEqual(["ieee", "ieee"]);
+  expect(await availableFor("vesna", 1)).toBe("not_found");
+  expect(await availableFor("vesna", null)).toBe("not_found");
 
   await db.exec(`INSERT INTO institution.work_team_member_event
       (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
     VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('team'), pg_temp.id('dora'), 'leave', pg_temp.id('vesna'), 'teacher')`);
-  expect(await styles(["ana", "vesna"], "ana", 1)).toEqual(["chicago", "chicago"]);
+  expect(await styleFor("ana", "ana", 1)).toBe("chicago");
+  expect(await availableFor("vesna", 1)).toBe("not_found");
   expect(await styleFor("dora", "ana", 1)).toMatch(/^failed/u);
 });
 
@@ -150,11 +173,15 @@ it("gives the fields the title and the holder of the submission, for the student
     VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('iva'), now() - interval '9 hours', now() - interval '1 hour'),
            (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('iva'), now() - interval '1 hour', NULL)`);
   await submit("ana", 1, "2 hours");
-  await db.exec("SELECT pg_temp.withdraw('ana')");
   for (const name of ["ana", "vesna"]) {
     expect(await fieldsFor(name, 1)).toEqual({ title: "Z1", mentor: "Vesna Ogledna" });
-    expect(await fieldsFor(name)).toEqual({ title: "Z1", mentor: "Marko Ogledni" });
+    expect(await fieldsFor(name)).toEqual({ title: "Z1", mentor: "Vesna Ogledna" });
   }
+  await db.exec("SELECT pg_temp.withdraw('ana')");
+  expect(await fieldsFor("ana", 1)).toEqual({ title: "Z1", mentor: "Vesna Ogledna" });
+  expect(await fieldsFor("ana")).toEqual({ title: "Z1", mentor: "Marko Ogledni" });
+  expect(await availableFor("vesna", 1)).toBe("not_found");
+  expect(await availableFor("vesna", null)).toBe("not_found");
 });
 
 it("tells nobody else the style, one answer for all of them", async () => {

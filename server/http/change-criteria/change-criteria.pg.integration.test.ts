@@ -90,6 +90,21 @@ it("keeps the teacher's links between changes and criteria for her alone", async
     await commit(db, 1, "a", "d", "b");
     await commit(db, 2, "d", "e", "c");
     await commit(db, 3, "e", "f", "f");
+    expect(await criteria.list("vesna", "doc-a", 1, 2)).toEqual({ status: "not_found" });
+    expect(await criteria.set("vesna", "doc-a", link("blok-1", "sources"))).toEqual({
+      status: "not_found",
+    });
+    const requested = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$)
+         AS outcome`,
+    );
+    expect(requested.rows[0]?.outcome).toBe("requested");
+    const recorded = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+                id, content_hash)) AS outcome
+         FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 3`,
+    );
+    expect(recorded.rows[0]?.outcome).toBe("recorded");
     const seen = await versions("vesna", "doc-a", null);
 
     expect(await criteria.list("vesna", "doc-a", 1, 2)).toEqual(page());

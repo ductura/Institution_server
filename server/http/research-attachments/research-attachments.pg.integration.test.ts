@@ -161,6 +161,58 @@ it("stores a research attachment once, with its reference, and reads it for the 
   });
 
   const id = body.attachment.attachmentId;
+  expect((await api.read(id, "vesna")).status).toBe(404);
+  expect(await (await api.teacher("vesna")).json()).toMatchObject({
+    attachments: [],
+    submission: { state: "none", submittedAt: null, manifestSha256: null, attachments: [] },
+  });
+  const askAna = async (statement: string) =>
+    (
+      await api.base.query<{ answer: string }>("SELECT pg_temp.ask('ana', $1) AS answer", [
+        statement,
+      ])
+    ).rows[0]?.answer;
+  expect(
+    (
+      await api.base.query<{ outcome: string }>(
+        `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64),
+        '{"schemaVersion":5,"content":[]}', repeat('b',64)) AS outcome`,
+      )
+    ).rows[0]?.outcome,
+  ).toBe("reserved");
+  expect(await askAna("SELECT outcome FROM app.request_submission('doc-a', 1)")).toBe("requested");
+  const { rows } = await api.base.query<{ statement: string }>(
+    `SELECT format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', id, content_hash) AS statement
+       FROM evidence.submission_request WHERE document_id = 'doc-a'`,
+  );
+  expect(await askAna(rows[0]!.statement)).toBe("recorded");
+  expect((await api.read(id, "vesna")).status).toBe(404);
+  await api.base.exec(`
+    INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+    VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'Ana', 'Horvat');
+    SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.signing_key
+      (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+    VALUES ('key-a', '1', '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'receipt', 'Ed25519',
+      'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11', 32), 'hex'), 'base64'), '='), '+/', '-_'),
+      date_trunc('minute', now()) - interval '1 day');
+    RESET ROLE;
+  `);
+  const preparation = await api.base.query<{ statement: string }>(
+    `SELECT format('SELECT issuance_id::text FROM app.prepare_submission_receipt(%L::uuid, ''key-a'', ''1'')', s.id) AS statement
+       FROM evidence.submission s JOIN evidence.submission_request q ON q.id = s.submission_request_id
+      WHERE q.document_id = 'doc-a'`,
+  );
+  const issuance = await askAna(preparation.rows[0]!.statement);
+  const attachment = await api.base.query<{ statement: string }>(
+    `SELECT format('SELECT outcome FROM app.attach_submission_receipt(%L::uuid, %L, %L::jsonb)',
+       id, payload_digest_sha256, jsonb_build_object('algorithm', 'Ed25519', 'keyId', 'key-a',
+         'keyVersion', '1', 'signatureEncoding', 'raw', 'signatureBase64Url', repeat('A', 86))) AS statement
+       FROM evidence.submission_receipt_issuance WHERE id = $1`,
+    [issuance],
+  );
+  expect(await askAna(attachment.rows[0]!.statement)).toBe("attached");
+
   for (const who of ["ana", "vesna"] as const) {
     const read = await api.read(id, who);
     expect(read.status).toBe(200);
@@ -173,7 +225,12 @@ it("stores a research attachment once, with its reference, and reads it for the 
   expect(list.status).toBe(200);
   expect(await list.json()).toMatchObject({
     attachments: [{ attachmentId: id }],
-    submission: { state: "none", submittedAt: null, manifestSha256: null, attachments: [] },
+    submission: {
+      state: "confirmed",
+      submittedAt: expect.any(String),
+      manifestSha256: expect.stringMatching(/^[0-9a-f]{64}$/u),
+      attachments: [{ attachmentId: id }],
+    },
   });
 });
 
