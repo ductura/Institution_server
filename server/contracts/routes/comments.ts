@@ -615,6 +615,12 @@ const StructuredChangeBlock = Type.Union([
     ),
     /** v5 §2.33: absent means no column stands on the decimal separator. */
     decimalColumns: Type.Optional(Type.Array(Type.Integer({ minimum: 0 }), { minItems: 1 })),
+    columnFormats: Type.Optional(
+      Type.Array(literals(["", "integer", "decimal1", "decimal2", "percent0", "percent1", "eur"]), {
+        minItems: 1,
+      }),
+    ),
+    slantedHeaders: Type.Optional(Type.Literal(true)),
     /** v5 §2.14 and §2.15: absent means at the top, and every cell as its column and its table. */
     verticalAlign: Type.Optional(Type.Union([Type.Literal("center"), Type.Literal("bottom")])),
     cellAligns: Type.Optional(

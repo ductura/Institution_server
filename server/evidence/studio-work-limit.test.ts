@@ -146,6 +146,7 @@ function asTodaysEditorSigns(range: unknown, spelling: "as written" | "respelled
   const later = [
     "appendix",
     "cellFormulas",
+    "columnFormats",
     "decimalColumns",
     "form",
     "group",
@@ -154,6 +155,7 @@ function asTodaysEditorSigns(range: unknown, spelling: "as written" | "respelled
     "license",
     "origin",
     "role",
+    "slantedHeaders",
     "usageRight",
   ];
   const strip = (node: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {

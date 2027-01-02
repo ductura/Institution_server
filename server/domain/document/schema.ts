@@ -1168,6 +1168,20 @@ export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
 export type TableCellFormula = { row: number; column: number; formula: string };
 /** Columns whose numbers stand on their decimal separator (§2.33). */
 export const TABLE_DECIMAL_FIELDS = ["decimalColumns"] as const;
+
+/** How the numbers of a column are shown (§2.38); "" is as typed. The stored text never changes. */
+export const COLUMN_NUMBER_FORMATS = [
+  "",
+  "integer",
+  "decimal1",
+  "decimal2",
+  "percent0",
+  "percent1",
+  "eur",
+] as const;
+export type ColumnNumberFormat = (typeof COLUMN_NUMBER_FORMATS)[number];
+/** The number formats of the columns and the slanted headings of a table (§2.38). */
+export const TABLE_FORMAT_FIELDS = ["columnFormats", "slantedHeaders"] as const;
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1186,6 +1200,8 @@ export type TableLook = {
   note?: string;
   cellFormulas?: TableCellFormula[];
   decimalColumns?: number[];
+  columnFormats?: ColumnNumberFormat[];
+  slantedHeaders?: true;
 };
 
 /** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */

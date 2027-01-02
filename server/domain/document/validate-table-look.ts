@@ -9,6 +9,7 @@
 import {
   CELL_VERTICAL_ALIGNS,
   COLUMN_ALIGNS,
+  COLUMN_NUMBER_FORMATS,
   COLUMN_WIDTH_UNIT,
   MAX_TABLE_CELL_CODE_POINTS,
   MAX_ROW_HEIGHT_PT,
@@ -64,6 +65,14 @@ export function validateTableLook(
     listOf(own, columns, "left", (align) => oneOf(COLUMN_ALIGNS, align)),
   );
   read("decimalColumns", "TABLE_DECIMAL_COLUMNS_INVALID", (own) => columnSet(own, columns));
+  // All columns "as typed" is the absence of the field.
+  read("columnFormats", "TABLE_COLUMN_FORMATS_INVALID", (own) =>
+    listOf(own, columns, "", (format) => oneOf(COLUMN_NUMBER_FORMATS, format)),
+  );
+  // Only a heading row can be slanted.
+  read("slantedHeaders", "TABLE_SLANTED_HEADERS_INVALID", (own) =>
+    own === true && raw.header === true ? own : undefined,
+  );
   read("verticalAlign", "TABLE_VERTICAL_ALIGN_INVALID", (own) => oneOf(TABLE_VERTICAL_ALIGNS, own));
   if (Object.hasOwn(raw, "cellAligns")) {
     const own = cellAligns(raw.cellAligns, `${path}.cellAligns`, rows, covered, errors);

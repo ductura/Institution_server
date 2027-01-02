@@ -215,6 +215,9 @@ export const VALIDATION_ERROR_CODES = [
   "LAYOUT_TAB_STOPS_INVALID",
   // A chapter without a number (v5 §2.37), appended likewise.
   "HEADING_UNNUMBERED_INVALID",
+  // Number formats and slanted headings of a table (v5 §2.38), appended likewise.
+  "TABLE_COLUMN_FORMATS_INVALID",
+  "TABLE_SLANTED_HEADERS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

@@ -103,7 +103,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-64)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-66)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -168,6 +168,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "BOX_NUMBERING_INVALID",
       "LAYOUT_TAB_STOPS_INVALID",
       "HEADING_UNNUMBERED_INVALID",
+      "TABLE_COLUMN_FORMATS_INVALID",
+      "TABLE_SLANTED_HEADERS_INVALID",
     ]);
   });
 });
@@ -543,6 +545,25 @@ describe("the look of a table (§2.8 to §2.11)", () => {
       refuses(table(3, { decimalColumns }), "decimalColumns", "TABLE_DECIMAL_COLUMNS_INVALID");
     }
     accepts(doc(table(3, { columnAligns: ["left", "center", "right"] })));
+    accepts(doc(table(3, { columnFormats: ["", "eur", "percent1"] })));
+    for (const columnFormats of [
+      [],
+      ["eur"],
+      ["", "", ""],
+      ["", "", "x"],
+      ["", null, "eur"],
+      "eur",
+    ]) {
+      refuses(table(3, { columnFormats }), "columnFormats", "TABLE_COLUMN_FORMATS_INVALID");
+    }
+    accepts(doc(table(1, { header: true, slantedHeaders: true })));
+    for (const extra of [
+      { header: true, slantedHeaders: false },
+      { header: true, slantedHeaders: "true" },
+      { header: false, slantedHeaders: true },
+    ]) {
+      refuses(table(1, extra), "slantedHeaders", "TABLE_SLANTED_HEADERS_INVALID");
+    }
   });
 
   it("refuses every other value, the default written out among them", () => {

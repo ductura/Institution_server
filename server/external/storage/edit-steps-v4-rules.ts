@@ -46,6 +46,7 @@ import {
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
   TABLE_DECIMAL_FIELDS,
+  TABLE_FORMAT_FIELDS,
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
@@ -154,6 +155,7 @@ const ADDED_ATOM_FIELDS_V5: Readonly<
     ...TABLE_NOTE_FIELDS,
     ...TABLE_FORMULA_FIELDS,
     ...TABLE_DECIMAL_FIELDS,
+    ...TABLE_FORMAT_FIELDS,
   ],
 };
 
@@ -192,6 +194,11 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
 const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
 /** `unnumbered` of a heading (§2.37): no older schema has it, today's editor writes it only with a value. */
 const UNNUMBERED: FieldGroup = [["heading"], ["unnumbered"]];
+/** `columnFormats` and `slantedHeaders` of a table (§2.38), apart: each is written only with a value. */
+const TABLE_COLUMN_FORMATS: FieldGroup = [["table"], ["columnFormats"]];
+const TABLE_SLANTED: FieldGroup = [["table"], ["slantedHeaders"]];
+/** No schema of an older client has these, so every older form is without them. */
+const NEVER_BEFORE = [UNNUMBERED, TABLE_COLUMN_FORMATS, TABLE_SLANTED];
 /**
  * `form` of a cross reference and `id` of a footnote (§2.34): every client signs
  * each, apart from the other, only in a range that has a value of it. So they
@@ -232,7 +239,7 @@ const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "ro
  * `withoutUnusedKeptAttrs`), with its schema otherwise whole but for `content` of a footnote.
  */
 const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS, TABLE_DECIMAL];
-const OMITTED_WHILE_UNUSED = [APPENDIX, UNNUMBERED, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
+const OMITTED_WHILE_UNUSED = [APPENDIX, IMAGE_GROUP, ...NEVER_BEFORE, ...ADDED_WHILE_UNUSED];
 /**
  * What a schema may lack of `ADDED_WHILE_UNUSED`, in the order the passes over the older
  * schemas are tried: all of them or none, then a schema from between, which has `usageRight`,
@@ -639,7 +646,7 @@ export function* olderRemovedRangeForms(
     .filter((lacked) => !lacked.some((group) => valued.has(group)))
     .map(bitsOf);
   for (const added of version === 5 ? ADDED_LACKED : [[]]) {
-    const bits = bitsOf([...added, ...withValue, ...(version === 5 ? [UNNUMBERED] : [])]);
+    const bits = bitsOf([...added, ...withValue, ...(version === 5 ? NEVER_BEFORE : [])]);
     for (const form of older) forms.add(form | bits);
   }
   forms.delete(0);

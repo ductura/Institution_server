@@ -13,6 +13,7 @@ import {
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { refersTo, type ReferenceWords } from "./reference-forms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
+import { formattedRows } from "./table-number.ts";
 import {
   continuesImageGroup,
   hasCitations,
@@ -330,6 +331,8 @@ type BlockShape =
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
       /** Columns on the decimal separator; where there is no tab, their body cells stand right. */
       readonly decimalColumns?: readonly number[];
+      /** §2.38: the numbers in `rows` are already written in these forms. */
+      readonly slantedHeaders?: true;
       /** v5 §2.14, §2.15: read through table-align.ts. */
       readonly verticalAlign?: "center" | "bottom";
       readonly cellAligns?: readonly TableCellAlign[];
@@ -1120,7 +1123,10 @@ function modelOf(
         blocks.push({
           kind: "table",
           caption: captionOf(labels.table, table.text, node.title),
-          rows: node.rows,
+          rows:
+            "columnFormats" in node && node.columnFormats !== undefined
+              ? formattedRows(node.rows, node.columnFormats, node.header)
+              : node.rows,
           header: node.header,
           stripes: node.stripes,
           landscape: node.landscape,
@@ -1143,6 +1149,7 @@ function modelOf(
           ...("decimalColumns" in node && node.decimalColumns !== undefined
             ? { decimalColumns: node.decimalColumns }
             : {}),
+          ...("slantedHeaders" in node && node.slantedHeaders ? { slantedHeaders: true } : {}),
           ...("verticalAlign" in node && node.verticalAlign !== undefined
             ? { verticalAlign: node.verticalAlign }
             : {}),
