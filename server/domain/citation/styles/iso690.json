@@ -24,6 +24,7 @@
     "editorLabel": "ur.",
     "inLabel": "U:",
     "accessedLabel": "pristupljeno",
+    "availableLabel": "Dostupno na",
     "hangingIndentCm": 1.25,
     "periodAfterYear": true
   },

@@ -375,7 +375,7 @@ function isoBody(
           : formatAccessed(required(source.accessed, "accessed"), b.accessedLabel).slice(1, -1);
       return spaced([
         title ? `${title} [online].` : "[online].",
-        url && `Dostupno na: ${url}`,
+        url && [b.availableLabel, url].filter(Boolean).join(": "),
         accessed && `[${accessed}]`,
       ]);
     }
