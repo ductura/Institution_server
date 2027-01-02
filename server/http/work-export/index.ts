@@ -57,7 +57,8 @@ function contractOf(
     | "work.export-with-lists.get"
     | "work.export-with-all-lists.get"
     | "work.export-comments.get"
-    | "work.export-with-abbreviations.get",
+    | "work.export-with-abbreviations.get"
+    | "work.export-chapter.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
   if (found === undefined) throw new Error(`no contract ${id}`);
@@ -88,6 +89,7 @@ type Asked =
       readonly uncited?: UncitedSources;
       readonly highlights?: "none";
       readonly lists?: readonly CaptionListKind[];
+      readonly chapter?: string;
     }
   | "invalid";
 
@@ -162,6 +164,21 @@ function withAbbreviationsOf(url: string | undefined): Asked {
   return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
 }
 
+const HEADING_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** ED-POB-53-SRV: format and the id of the heading of the chapter are required. */
+function chapterOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  const known = ["format", "chapter", "versionId"];
+  if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
+  if (query.getAll("format").length !== 1 || query.get("format") !== "docx") return "invalid";
+  const chapter = query.get("chapter");
+  if (query.getAll("chapter").length !== 1 || chapter === null || !HEADING_ID.test(chapter))
+    return "invalid";
+  const asked = revisionOf(query);
+  return asked === "invalid" ? "invalid" : { ...asked, chapter };
+}
+
 function revisionOf(query: URLSearchParams): Asked {
   if (query.getAll("versionId").length > 1) return "invalid";
   const version = query.get("versionId");
@@ -179,6 +196,10 @@ type ExportDeps = readonly [
 
 export const createWorkExportRoute = (...deps: ExportDeps): Route =>
   exportRoute(contractOf("work.export.get"), askedOf, ...deps);
+
+/** ED-POB-53-SRV: the DOCX of one chapter of the work, without the cover and the literature. */
+export const createWorkExportChapterRoute = (...deps: ExportDeps): Route =>
+  exportRoute(contractOf("work.export-chapter.get"), chapterOf, ...deps);
 
 /** ED-POB-106: the same DOCX, whose literature also lists the uncited sources the student picked. */
 export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
@@ -294,6 +315,7 @@ function exportRoute(
             savedAt: source.savedAt,
             dateHidden,
             ...(asked.lists && { lists: asked.lists }),
+            ...(asked.chapter !== undefined && { chapter: asked.chapter }),
             ...(abbreviations.length > 0 && { abbreviations }),
             labels: merlinHr.exportLabels,
             pageSetup,
@@ -307,6 +329,7 @@ function exportRoute(
           images?.(token, documentId),
         );
         if (docx.status === "unreadable") {
+          if (docx.reason === "no_chapter") return sendProblem(response, 422, "invalid_input");
           unavailable(response, docx.reason);
           return sendProblem(response, 503, "unavailable");
         }
@@ -384,6 +407,13 @@ export function createWorkExportRouteFor(
   storage?: ImageStorage,
 ): Route {
   return createWorkExportRoute(...exportDepsFor(main, storage));
+}
+
+export function createWorkExportChapterRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportChapterRoute(...exportDepsFor(main, storage));
 }
 
 /** ED-POB-106: the DOCX with the uncited sources the student lists, over the same readers. */

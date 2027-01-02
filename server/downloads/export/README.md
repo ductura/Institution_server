@@ -99,3 +99,5 @@ Bajtovi privitaka slika još se ne čitaju iz pohrane (tablica privitaka je zase
 ## Što ne smije uvoziti
 
 Vrijede rubovi iz [karte servera](../../../docs/server-map.md): `domain` kroz `index.ts`.
+
+ED-POB-53-SRV: ruta `work.export-chapter.get` (`format=docx`, `chapter=<id naslova>`, po želji `versionId`) daje DOCX jednog poglavlja: naslov, sve do idućeg naslova iste ili više razine i bilješke tog teksta. Nema naslovnice, popisa ni literature. Brojevi su kao u cijelom radu; `X-Export-Snapshot-Sha256` je otisak cijele verzije.

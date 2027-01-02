@@ -134,6 +134,7 @@ import {
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
   createWorkExportWithAbbreviationsRouteFor,
+  createWorkExportChapterRouteFor,
   createWorkExportWithAllListsRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
@@ -975,6 +976,7 @@ async function main(): Promise<void> {
       createWorkExportWithListsRouteFor(databases.main, imageStore),
       createWorkExportWithAbbreviationsRouteFor(databases.main, imageStore),
       createWorkExportWithAllListsRouteFor(databases.main, imageStore),
+      createWorkExportChapterRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),

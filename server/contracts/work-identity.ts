@@ -462,6 +462,7 @@ export const WORK_IDENTITY = {
     "work.export-sheet-xlsx-verified.get",
     "work.export-slides.get",
     "work.export-text.get",
+    "work.export-chapter.get",
     "work.export-choice.get",
     "work.export-comments.get",
     "work.export-with-abbreviations.get",

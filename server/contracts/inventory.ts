@@ -294,6 +294,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-53-SRV: the DOCX of one chapter; Ductus has no such route.
+  "app/api/works/[documentId]/export/chapter/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // ED-POB-129-SRV: the DOCX or ODT with the lists of captions; Ductus has no such route.
   "app/api/works/[documentId]/export/with-all-lists/route.ts": {
     methods: ["GET"],

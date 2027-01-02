@@ -419,6 +419,7 @@ function sectionedBody(
   parts: ReturnType<typeof sectionParts>,
   render: (b: ExportBlock, width: number, sheet: Sheet) => string,
   front: string,
+  only?: ReadonlySet<ExportBlock>,
 ): string {
   const margins = sidesOf(page);
   const body = [front];
@@ -427,10 +428,17 @@ function sectionedBody(
   let section: Parameters<typeof sectionXml>[2] = { landscape: false, counter: null };
   for (const b of blocks) {
     const opened = plan.opened.get(b);
+    if (only && !only.has(b)) {
+      // A section the student opened before the chapter still holds in it.
+      if (opened) section = { ...section, state: opened };
+      continue;
+    }
     const state = opened ?? section.state ?? {};
     const landscape = isLandscape(b) || state.orientation === "landscape";
     if (opened || landscape !== section.landscape) {
-      body.push(closeSection(body.pop()!, close(section)));
+      // A chapter alone starts the file: there is no section before it to close.
+      if (!only || body.length > 1 || body[0] !== "")
+        body.push(closeSection(body.pop()!, close(section)));
       const counter = state.pageNumbering?.format ?? null;
       const start = b.kind === "heading" ? b.section?.pageNumbering?.start : undefined;
       section = { landscape, counter, start, state, opens: opened !== undefined };
@@ -456,6 +464,9 @@ export function renderDocx(
   abbreviations?: AbbreviationList,
 ): Uint8Array {
   const blocks = justifiedBlocks(model.blocks, page.justified);
+  // ED-POB-53-SRV: one chapter has no cover, and prints only its own blocks and their notes.
+  const only = model.scope && new Set(blocks.filter((_, i) => model.scope!.has(model.blocks[i]!)));
+  const shown = only ? blocks.filter((b) => only.has(b)) : blocks;
   const links: Links = [];
   const styled = model.nativeLists === true;
   // Only a v5 work (native lists) marks its heading numbers: older exports keep their bytes.
@@ -519,7 +530,9 @@ export function renderDocx(
   let mainBody: string;
   let hasFooter = false;
   if (page.layout) {
-    const cover0 = studentCoverXml({ ...cover, workType: cover.workType || model.title }, page);
+    const cover0 = only
+      ? ""
+      : studentCoverXml({ ...cover, workType: cover.workType || model.title }, page);
     const result = pagedBody(
       page,
       { ...page.layout, margins: sidesOf(page) },
@@ -528,14 +541,15 @@ export function renderDocx(
       render,
       { together, under, page: ownPage },
       sections,
+      only,
     );
     mainBody = result.xml;
     hasFooter = result.hasFooter;
   } else if (sections) {
-    const [first] = blocks;
+    const [first] = shown;
     const opens = !!first && (isLandscape(first) || sections.plan.opened.has(first));
     // The break of the section takes the place of the page break before the first block.
-    const cover0 = coverXml(cover, model.title, opens && !together);
+    const cover0 = only ? "" : coverXml(cover, model.title, opens && !together);
     const pageEnd = opens ? "" : PAGE_END;
     mainBody = sectionedBody(
       page,
@@ -544,20 +558,25 @@ export function renderDocx(
       sections.parts,
       (b, width, sheet) => render(b, width, sheet) + (under.get(b) ?? ""),
       cover0 + (together && together + pageEnd),
+      only,
     );
   } else {
     // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
     const body: string[] = [];
-    for (const b of blocks) {
+    for (const b of shown) {
       if (isLandscape(b) !== landscape) {
-        body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
+        // A chapter alone has no page before it to close.
+        if (body.length > 0 || !only)
+          body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
         landscape = !landscape;
       }
       body.push(render(b, textWidthOf(page, landscape)) + (under.get(b) ?? ""));
     }
     const first = blocks[0];
-    const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
+    const cover0 = only
+      ? ""
+      : coverXml(cover, model.title, first !== undefined && isLandscape(first));
     const lead = together + ownPage;
     const front = lead && lead + PAGE_END;
     mainBody = cover0 + front + body.join("") + sectionOf(page, landscape);
