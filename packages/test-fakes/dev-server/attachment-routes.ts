@@ -187,6 +187,28 @@ export const ATTACHMENT_HANDLERS: Handlers = {
       },
     };
   },
+  // TEH-88: the fake stores a picture as received, so nothing was taken out of it.
+  "work.attachments-origins.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (w) => w.assignmentId === params.assignmentId.toLowerCase() && w.studentId === account.id,
+    );
+    if (work === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      headers: { "cache-control": "private, no-store" },
+      body: {
+        origins: state.attachments
+          .filter((a) => a.documentId === work.documentId && a.mediaType !== SVG)
+          .map(({ id, sha256 }) => ({
+            attachmentId: id,
+            originalSha256: sha256,
+            takenAt: null,
+            removed: [],
+          })),
+      },
+    };
+  },
   "work.attachments.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const asked = readable(state, account.id, params.attachmentId);

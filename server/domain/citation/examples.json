@@ -3211,6 +3211,389 @@
           ]
         }
       }
+    },
+    {
+      "name": "prezimena s česticom i dva rada iste godine",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000001-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Redom ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000006-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Zorić",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "van Dijk",
+                "given": "Teun"
+              }
+            ],
+            "year": 2008,
+            "title": "Diskurs i moć",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "de Saussure",
+                "given": "Ferdinand"
+              }
+            ],
+            "year": 2000,
+            "title": "Tečaj lingvistike",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Di Stefano",
+                "given": "Marco"
+              }
+            ],
+            "year": 2015,
+            "title": "Mediji",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "de Saussure",
+                "given": "Ferdinand"
+              }
+            ],
+            "year": 2000,
+            "title": "Spisi o jeziku",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000006-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Dujić",
+                "given": "Vid"
+              }
+            ],
+            "year": 2012,
+            "title": "Javnost",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Zorić, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(van Dijk, 2008)",
+              "footnote": false
+            },
+            {
+              "text": "(de Saussure, 2000b)",
+              "footnote": false
+            },
+            {
+              "text": "(Di Stefano, 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(de Saussure, 2000a)",
+              "footnote": false
+            },
+            {
+              "text": "(Dujić, 2012)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "de Saussure, Ferdinand (2000a) Spisi o jeziku. Zagreb: Ogledna naklada.",
+            "de Saussure, Ferdinand (2000b) Tečaj lingvistike. Zagreb: Ogledna naklada.",
+            "Di Stefano, Marco (2015) Mediji. Zagreb: Ogledna naklada.",
+            "Dujić, Vid (2012) Javnost. Zagreb: Ogledna naklada.",
+            "van Dijk, Teun (2008) Diskurs i moć. Zagreb: Ogledna naklada.",
+            "Zorić, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Zorić, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(van Dijk, 2008)",
+              "footnote": false
+            },
+            {
+              "text": "(de Saussure, 2000b)",
+              "footnote": false
+            },
+            {
+              "text": "(Di Stefano, 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(de Saussure, 2000a)",
+              "footnote": false
+            },
+            {
+              "text": "(Dujić, 2012)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "de Saussure, Ferdinand (2000a). Spisi o jeziku. Zagreb: Ogledna naklada.",
+            "de Saussure, Ferdinand (2000b). Tečaj lingvistike. Zagreb: Ogledna naklada.",
+            "Di Stefano, Marco (2015). Mediji. Zagreb: Ogledna naklada.",
+            "Dujić, Vid (2012). Javnost. Zagreb: Ogledna naklada.",
+            "van Dijk, Teun (2008). Diskurs i moć. Zagreb: Ogledna naklada.",
+            "Zorić, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Zorić 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(van Dijk 2008)",
+              "footnote": false
+            },
+            {
+              "text": "(de Saussure 2000b)",
+              "footnote": false
+            },
+            {
+              "text": "(Di Stefano 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(de Saussure 2000a)",
+              "footnote": false
+            },
+            {
+              "text": "(Dujić 2012)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "de Saussure, Ferdinand (2000a). Spisi o jeziku. Zagreb: Ogledna naklada.",
+            "de Saussure, Ferdinand (2000b). Tečaj lingvistike. Zagreb: Ogledna naklada.",
+            "Di Stefano, Marco (2015). Mediji. Zagreb: Ogledna naklada.",
+            "Dujić, Vid (2012). Javnost. Zagreb: Ogledna naklada.",
+            "van Dijk, Teun (2008). Diskurs i moć. Zagreb: Ogledna naklada.",
+            "Zorić, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[4]",
+              "footnote": false
+            },
+            {
+              "text": "[5]",
+              "footnote": false
+            },
+            {
+              "text": "[6]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Zorić, Ogledna knjiga. Zagreb: Ogledna naklada, 2020.",
+            "[2] T. van Dijk, Diskurs i moć. Zagreb: Ogledna naklada, 2008.",
+            "[3] F. de Saussure, Tečaj lingvistike. Zagreb: Ogledna naklada, 2000.",
+            "[4] M. Di Stefano, Mediji. Zagreb: Ogledna naklada, 2015.",
+            "[5] F. de Saussure, Spisi o jeziku. Zagreb: Ogledna naklada, 2000.",
+            "[6] V. Dujić, Javnost. Zagreb: Ogledna naklada, 2012."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            },
+            {
+              "text": "(4)",
+              "footnote": false
+            },
+            {
+              "text": "(5)",
+              "footnote": false
+            },
+            {
+              "text": "(6)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Zorić, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "2. van Dijk, Teun (2008) Diskurs i moć. Zagreb: Ogledna naklada.",
+            "3. de Saussure, Ferdinand (2000) Tečaj lingvistike. Zagreb: Ogledna naklada.",
+            "4. Di Stefano, Marco (2015) Mediji. Zagreb: Ogledna naklada.",
+            "5. de Saussure, Ferdinand (2000) Spisi o jeziku. Zagreb: Ogledna naklada.",
+            "6. Dujić, Vid (2012) Javnost. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Zorić, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "van Dijk, Teun (2008) Diskurs i moć. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "de Saussure, Ferdinand (2000) Tečaj lingvistike. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Di Stefano, Marco (2015) Mediji. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "de Saussure, Ferdinand (2000) Spisi o jeziku. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Dujić, Vid (2012) Javnost. Zagreb: Ogledna naklada.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "de Saussure, Ferdinand (2000) Spisi o jeziku. Zagreb: Ogledna naklada.",
+            "de Saussure, Ferdinand (2000) Tečaj lingvistike. Zagreb: Ogledna naklada.",
+            "Di Stefano, Marco (2015) Mediji. Zagreb: Ogledna naklada.",
+            "Dujić, Vid (2012) Javnost. Zagreb: Ogledna naklada.",
+            "van Dijk, Teun (2008) Diskurs i moć. Zagreb: Ogledna naklada.",
+            "Zorić, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
     }
   ]
 }

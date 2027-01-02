@@ -8,6 +8,7 @@ import {
   elementsOf,
   openZip,
   readXml,
+  XML_MAX_ELEMENTS,
   walk,
   type XmlElement,
   type ZipArchive,
@@ -79,7 +80,11 @@ export function openOdt(
   const active = activePart(archive);
   if (active !== null) return refuse(active);
 
-  const xmlLimits = { maxDepth: limits.maxXmlDepth, maxAttributes: limits.maxXmlAttributes };
+  const xmlLimits = {
+    maxDepth: limits.maxXmlDepth,
+    maxAttributes: limits.maxXmlAttributes,
+    budget: { elements: XML_MAX_ELEMENTS },
+  };
   const xmlOf = (name: string): { ok: true; root: XmlElement } | Refused => {
     const part = archive.read(name);
     if (!part.ok) return part;

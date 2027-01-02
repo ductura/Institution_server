@@ -119999,7 +119999,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.666.0",
+        "apiVersion": "1.670.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -120015,7 +120015,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.666.0",
+        "apiVersion": "1.670.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -289244,6 +289244,142 @@
         "code": "invalid_input",
         "messageKey": "errors.invalidInput",
         "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000030"
+      }
+    }
+  },
+  {
+    "route": "work.attachments-origins.get",
+    "name": "own-pictures",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-000000000020"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "origins": [
+          {
+            "attachmentId": "00000000-0000-4000-8000-000000000010",
+            "originalSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "takenAt": "2026-11-14T16:32:05",
+            "removed": [
+              "location",
+              "device",
+              "time"
+            ]
+          },
+          {
+            "attachmentId": "00000000-0000-4000-8000-000000000011",
+            "originalSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "takenAt": null,
+            "removed": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.attachments-origins.get",
+    "name": "no-pictures",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-000000000020"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "origins": []
+      }
+    }
+  },
+  {
+    "route": "work.attachments-origins.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-000000000020"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000030"
+      }
+    }
+  },
+  {
+    "route": "work.attachments-origins.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-000000000020"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000030"
+      }
+    }
+  },
+  {
+    "route": "work.attachments-origins.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-000000000020"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
         "requestId": "00000000-0000-4000-8000-000000000030"
       }
     }

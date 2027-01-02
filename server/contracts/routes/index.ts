@@ -8,6 +8,7 @@ export {
   attachmentRoutes,
   workAttachmentBlurPost,
   workAttachmentBlursGet,
+  workAttachmentOriginsGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,

@@ -30,6 +30,7 @@ import {
   elementsOf,
   openZip,
   readXml,
+  XML_MAX_ELEMENTS,
   walk,
   type XmlElement,
   type ZipArchive,
@@ -163,6 +164,7 @@ function partXml(archive: ZipArchive, name: string, limits: ImportReadLimitsV1):
   const xml = readXml(part.bytes, {
     maxDepth: limits.maxXmlDepth,
     maxAttributes: limits.maxXmlAttributes,
+    budget: { elements: XML_MAX_ELEMENTS },
   });
   return xml.ok ? xml.root : null;
 }

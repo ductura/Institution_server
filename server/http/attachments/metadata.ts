@@ -1,8 +1,14 @@
 import type { RasterMediaType } from "./image.ts";
+import type { DroppedPart } from "./origin.ts";
 
 // Segments and chunks that can carry location, device, author or time data.
 // Everything else is copied byte for byte, so the pixels decode the same.
-const JPEG_DROPPED = new Set([0xe1, 0xed, 0xfe]); // APP1 (Exif, XMP), APP13 (IPTC), COM
+// APP1 holds Exif and XMP, APP13 IPTC, COM a comment.
+const JPEG_DROPPED = new Map([
+  [0xe1, "APP1"],
+  [0xed, "APP13"],
+  [0xfe, "COM"],
+]);
 const PNG_DROPPED = new Set(["eXIf", "tEXt", "zTXt", "iTXt", "tIME"]);
 const PNG_HEADER_BYTES = 8;
 const EXIF_HEADER = Buffer.from("Exif\0\0", "latin1");
@@ -77,7 +83,7 @@ function orientationSegment(value: number): Buffer {
   return Buffer.concat([header, EXIF_HEADER, tiff]);
 }
 
-function jpegWithoutMetadata(bytes: Buffer): Buffer | undefined {
+function jpegWithoutMetadata(bytes: Buffer, dropped: DroppedPart[]): Buffer | undefined {
   const kept = keptParts(bytes);
   kept.keep(0, 2);
   let exifSeen = false;
@@ -103,9 +109,13 @@ function jpegWithoutMetadata(bytes: Buffer): Buffer | undefined {
       scanSeen = true;
       offset = entropyEnd(bytes, offset);
     }
-    if (!JPEG_DROPPED.has(marker)) {
+    const kind = JPEG_DROPPED.get(marker);
+    if (kind === undefined) {
       kept.keep(start, offset);
-    } else if (marker === 0xe1 && !exifSeen && !scanSeen && isExif(payload)) {
+      continue;
+    }
+    dropped.push({ kind, payload });
+    if (marker === 0xe1 && !exifSeen && !scanSeen && isExif(payload)) {
       // Only the first Exif block before the scan counts, as viewers read it.
       exifSeen = true;
       const orientation = exifOrientation(payload.subarray(EXIF_HEADER.length));
@@ -130,14 +140,17 @@ function entropyEnd(bytes: Buffer, offset: number): number {
   return bytes.length;
 }
 
-function pngWithoutMetadata(bytes: Buffer): Buffer | undefined {
+function pngWithoutMetadata(bytes: Buffer, dropped: DroppedPart[]): Buffer | undefined {
   const kept = keptParts(bytes);
   kept.keep(0, PNG_HEADER_BYTES);
   for (let offset = PNG_HEADER_BYTES; offset < bytes.length;) {
     if (bytes.length - offset < 12) return;
     const end = offset + 12 + bytes.readUInt32BE(offset);
     if (end > bytes.length) return;
-    if (!PNG_DROPPED.has(bytes.toString("latin1", offset + 4, offset + 8))) {
+    const kind = bytes.toString("latin1", offset + 4, offset + 8);
+    if (PNG_DROPPED.has(kind)) {
+      dropped.push({ kind, payload: bytes.subarray(offset + 8, end - 4) });
+    } else {
       kept.keep(offset, end);
     }
     offset = end;
@@ -147,8 +160,15 @@ function pngWithoutMetadata(bytes: Buffer): Buffer | undefined {
 
 /**
  * Returns the image without metadata segments, or undefined when its structure is
- * broken. A JPEG keeps only its Exif Orientation 2-8, in a new minimal APP1.
+ * broken. A JPEG keeps only its Exif Orientation 2-8, in a new minimal APP1. The parts
+ * left out are added to `dropped`, for what they said (origin.ts).
  */
-export function withoutMetadata(bytes: Buffer, mediaType: RasterMediaType): Buffer | undefined {
-  return mediaType === "image/png" ? pngWithoutMetadata(bytes) : jpegWithoutMetadata(bytes);
+export function withoutMetadata(
+  bytes: Buffer,
+  mediaType: RasterMediaType,
+  dropped: DroppedPart[] = [],
+): Buffer | undefined {
+  return mediaType === "image/png"
+    ? pngWithoutMetadata(bytes, dropped)
+    : jpegWithoutMetadata(bytes, dropped);
 }

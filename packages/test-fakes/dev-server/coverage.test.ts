@@ -3332,6 +3332,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [ADD_ATTACHMENT, MARK_BLURRED],
     request: { path: `${STUDENT_ASSIGNMENT}/attachments/blurs`, as: "student" },
   },
+  "work.attachments-origins.get": {
+    before: [ADD_ATTACHMENT],
+    request: { path: `${STUDENT_ASSIGNMENT}/attachments/origins`, as: "student" },
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
   "student.research-attachments.get": {

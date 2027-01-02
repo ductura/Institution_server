@@ -95,6 +95,22 @@ export type WorkAttachmentBlurAdd =
 export type WorkAttachmentBlurList =
   { readonly status: "read"; readonly blurs: WorkAttachmentBlur[] } | Refusal;
 
+/** The kinds of metadata a stored picture no longer has. */
+export type WorkAttachmentRemoved = "location" | "device" | "time" | "other";
+/** What the file a picture was added from said about itself (TEH-88). */
+export type WorkAttachmentOrigin = {
+  readonly attachmentId: string;
+  /** SHA-256 of the file received; the stored picture has its own. */
+  readonly originalSha256: string;
+  /** The clock of the camera, without a zone; null when the file did not say. */
+  readonly takenAt: string | null;
+  readonly removed: readonly WorkAttachmentRemoved[];
+};
+export type WorkAttachmentOriginInput = WorkAttachmentOrigin;
+export type WorkAttachmentOriginAdd = WorkAttachmentBlurAdd;
+export type WorkAttachmentOriginList =
+  { readonly status: "read"; readonly origins: WorkAttachmentOrigin[] } | Refusal;
+
 const FIELDS =
   'id, media_type AS "mediaType", byte_size AS "byteSize", sha256, pixel_width AS "pixelWidth", ' +
   'pixel_height AS "pixelHeight", storage_ref AS "storageRef", created_at AS "createdAt"';
@@ -108,6 +124,10 @@ const ADD_BLUR_SQL = `SELECT copy_id AS "copyId", original_id AS "originalId", c
 const LIST_BLURS_SQL = `SELECT copy_id AS "copyId", original_id AS "originalId",
   original_in_submission AS "originalInSubmission", created_at AS "createdAt"
   FROM institution.my_attachment_blurs($1::uuid)`;
+const ADD_ORIGIN_SQL = `SELECT attachment_id AS "attachmentId", created
+  FROM institution.add_attachment_origin($1::uuid, $2::text, $3::timestamp, $4::text[])`;
+const LIST_ORIGINS_SQL = `SELECT attachment_id AS "attachmentId", original_sha256 AS "originalSha256",
+  taken_at AS "takenAt", removed FROM institution.my_attachment_origins($1::uuid)`;
 
 // The assignment a work (its document id) of the caller belongs to: attachments are keyed by the
 // assignment, a work by its document id. Only the caller's own works (app.student_workspace()).
@@ -141,6 +161,18 @@ type BlurRow = {
   createdAt?: unknown;
   created?: unknown;
 };
+
+type OriginRow = {
+  attachmentId: unknown;
+  originalSha256?: unknown;
+  takenAt?: unknown;
+  removed?: unknown;
+  created?: unknown;
+};
+
+const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/u;
+const REMOVED: readonly unknown[] = ["location", "device", "time", "other"];
+const isRemoved = (value: unknown): value is WorkAttachmentRemoved => REMOVED.includes(value);
 
 const isId = (value: unknown): value is string =>
   typeof value === "string" && LOWER_UUID.test(value);
@@ -232,6 +264,21 @@ function blurOf(row: BlurRow): WorkAttachmentBlur {
     throw new Error("invalid work attachment blur row");
   }
   return { copyId, originalId, originalInSubmission, createdAt: instantOf(row.createdAt) };
+}
+
+function originOf(row: OriginRow): WorkAttachmentOrigin {
+  const { attachmentId, originalSha256, takenAt, removed } = row;
+  if (
+    !isId(attachmentId) ||
+    typeof originalSha256 !== "string" ||
+    !SHA256.test(originalSha256) ||
+    (takenAt !== null && (typeof takenAt !== "string" || !LOCAL_TIME.test(takenAt))) ||
+    !Array.isArray(removed) ||
+    !removed.every(isRemoved)
+  ) {
+    throw new Error("invalid work attachment origin row");
+  }
+  return { attachmentId, originalSha256, takenAt, removed };
 }
 
 function codeOf(error: unknown): unknown {
@@ -392,6 +439,53 @@ export function createWorkAttachments(withActor: WithActor) {
         return await withActor(token, async (tx) => {
           const { rows } = await tx.query<BlurRow>(LIST_BLURS_SQL, [assignmentId]);
           return { status: "read", blurs: rows.map(blurOf) };
+        });
+      } catch (error) {
+        const refusal = refusalOf(codeOf(error));
+        if (refusal !== undefined) return refusal;
+        throw error;
+      }
+    },
+    /** Notes what the file of the caller's own picture said; the first file noted stays (`created` false). */
+    async addOrigin(
+      token: string,
+      input: WorkAttachmentOriginInput,
+    ): Promise<WorkAttachmentOriginAdd> {
+      const { attachmentId, originalSha256, takenAt, removed } = input;
+      if (!isId(attachmentId)) return { status: "not_found" };
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<OriginRow>(ADD_ORIGIN_SQL, [
+            attachmentId,
+            originalSha256,
+            takenAt,
+            removed,
+          ]);
+          const row = rows[0];
+          if (
+            rows.length !== 1 ||
+            row?.attachmentId !== attachmentId ||
+            typeof row.created !== "boolean"
+          ) {
+            throw new Error("unconfirmed work attachment origin");
+          }
+          return { status: "added", created: row.created };
+        });
+      } catch (error) {
+        const code = codeOf(error);
+        if (code === "ZD422") return { status: "invalid_input" };
+        const refusal = refusalOf(code);
+        if (refusal !== undefined) return refusal;
+        throw error;
+      }
+    },
+    /** What the files of the caller's own pictures in one work said, oldest picture first. */
+    async listOrigins(token: string, assignmentId: string): Promise<WorkAttachmentOriginList> {
+      if (!isId(assignmentId)) return { status: "not_found" };
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<OriginRow>(LIST_ORIGINS_SQL, [assignmentId]);
+          return { status: "read", origins: rows.map(originOf) };
         });
       } catch (error) {
         const refusal = refusalOf(codeOf(error));

@@ -2632,6 +2632,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "server/contracts/routes/attachments.ts",
   },
+  // TEH-88: what the files of a student's own pictures said about themselves; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/origins/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/attachments.ts",
+  },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {
     methods: ["GET", "POST"],
