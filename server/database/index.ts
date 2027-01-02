@@ -1492,6 +1492,10 @@ export {
   type SubmissionContentsResult,
 } from "./submission-contents/index.ts";
 export {
+  createSubmissionTitlesPort,
+  type SubmissionTitlesPort,
+} from "./submission-titles/index.ts";
+export {
   createSubmissionReflectionsPort,
   type SubmissionReflection,
   type SubmissionReflectionAdd,

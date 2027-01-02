@@ -987,7 +987,9 @@ export {
   type SubmissionConfirmationCode,
   type SubmissionConfirmationCodeRefusal,
   type SubmissionElements,
+  type SubmissionTitles,
   type SubmissionElementsReader,
+  type SubmissionTitlesReader,
 } from "./submission-confirmation-code.ts";
 export {
   createStudentConversationsRoute,
