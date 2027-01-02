@@ -26,6 +26,8 @@ export type CitationStyle = {
     editorLabel: string;
     inLabel: string;
     accessedLabel: string;
+    /** What leads the address of a web source, in the styles that name it. */
+    availableLabel?: string;
   };
   rangeDash: string;
 };
@@ -110,6 +112,9 @@ export function parseCitationStyle(input: unknown): CitationStyle {
       editorLabel: str(bib, "editorLabel", "style.bibliography"),
       inLabel: str(bib, "inLabel", "style.bibliography"),
       accessedLabel: str(bib, "accessedLabel", "style.bibliography"),
+      ...(bib.availableLabel === undefined
+        ? {}
+        : { availableLabel: str(bib, "availableLabel", "style.bibliography") }),
     },
     rangeDash: str(root, "rangeDash", "style"),
   };

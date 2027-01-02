@@ -1,7 +1,7 @@
 // SRV-V20-STIL-STUDENT, ARH-E5: the citation style in the text check
 // configuration. The reader runs on a fake withActor; which style holds is the
 // answer of app.my_submitted_citation_style (448-citation-style.sql: default, unknown
-// value, submitted work). The contract package and the migration import nothing
+// value, submitted work). The contract package and the migrations import nothing
 // from the server, so their lists of styles are read here and kept equal to the
 // settings catalogue.
 import { readFileSync } from "node:fs";
@@ -37,6 +37,28 @@ function catalogueStyles(): string[] {
   return [...definition.values];
 }
 
+function migrationUp(file: string): string {
+  const sql = readFileSync(new URL(`../../../db/main/migrations/${file}`, import.meta.url), "utf8");
+  return sql.split("-- migrate:down")[0] ?? "";
+}
+
+// ED-FAK-02 changes the two existing function bodies, not the migrations
+// that created them. Read the actual SQL literals, including doubled quotes.
+const extension = migrationUp("20270102320000_citation_styles_harvard_iso690.sql");
+function extendList(signature: string, original: string): string {
+  const targets = /FOREACH v_name IN ARRAY ARRAY\[([^\]]+)\]\s+LOOP/u.exec(extension)?.[1];
+  expect(targets).toContain(`'${signature}'`);
+  expect(extension).toContain("v_old := pg_catalog.pg_get_functiondef(v_name::regprocedure);");
+  const replacement =
+    /v_new := pg_catalog\.replace\(v_old, '((?:''|[^'])+)',\s*'((?:''|[^'])+)'\);/u.exec(extension);
+  if (!replacement?.[1] || !replacement[2]) throw new Error("Missing style list replacement");
+  const from = replacement[1].replaceAll("''", "'");
+  const to = replacement[2].replaceAll("''", "'");
+  expect(extension).toContain("EXECUTE v_new;");
+  expect(original).toContain(from);
+  return original.replaceAll(from, to);
+}
+
 describe("readTextCheckConfig citationStyle", () => {
   it("returns every style of the catalogue as the database answers it", async () => {
     for (const style of catalogueStyles()) expect((await read(style))?.citationStyle).toBe(style);
@@ -67,20 +89,49 @@ describe("readTextCheckConfig citationStyle", () => {
       "utf8",
     );
     const list = /const CITATION_STYLES = \[([^\]]*)\] as const/u.exec(source)?.[1] ?? "";
-    const styles = [...list.matchAll(/"([a-z]+)"/gu)].map((match) => match[1]);
-    expect(styles).toEqual(catalogueStyles());
+    const styles = list
+      .trim()
+      .replace(/,$/u, "")
+      .split(",")
+      .map((item) => item.trim());
+    expect(styles).toEqual(catalogueStyles().map((style) => JSON.stringify(style)));
   });
 
   it.each([
-    ["20261227380600_citation_style_resolution.sql", /v\.value #>> '\{\}' IN \(([^)]*)\)/u],
-    ["20261227380700_citation_style_at_submission.sql", /c\.style IN \(([^)]*)\)/u],
-  ])("keeps the styles of %s equal to the settings catalogue", (migration, listed) => {
-    const source = readFileSync(
-      new URL(`../../../db/main/migrations/${migration}`, import.meta.url),
-      "utf8",
+    [
+      "20261227380600_citation_style_resolution.sql",
+      "settings.institution_citation_style(uuid)",
+      /v\.value #>> '\{\}' IN \(([^)]*)\)/u,
+    ],
+    [
+      "20261227380700_citation_style_at_submission.sql",
+      "settings.institution_citation_style(uuid,timestamp with time zone)",
+      /c\.style IN \(([^)]*)\)/u,
+    ],
+  ])(
+    "keeps the styles of %s equal to the catalogue after migration",
+    (migration, signature, listed) => {
+      const body =
+        migrationUp(migration)
+          .split("CREATE FUNCTION settings.institution_citation_style(")[1]
+          ?.split("$$;")[0] ?? "";
+      const original = listed.exec(body)?.[1] ?? "";
+      const updated = extendList(signature, original);
+      expect(updated).not.toBe(original);
+      expect(updated.split(",").map((item) => item.trim())).toEqual(
+        catalogueStyles().map((style) => `'${style}'`),
+      );
+    },
+  );
+
+  it.each([
+    ["work_template_version", /chosen_citation_style IN \(([^)]*)\)/u],
+    ["work_citation_style_choice", /\bstyle IN \(([^)]*)\)/u],
+  ])("keeps the new %s constraint equal to the catalogue", (table, listed) => {
+    const constraint = extension.split(`ALTER TABLE institution.${table}`)[1] ?? "";
+    const list = listed.exec(constraint)?.[1] ?? "";
+    expect(list.split(",").map((item) => item.trim())).toEqual(
+      catalogueStyles().map((style) => `'${style}'`),
     );
-    const list = listed.exec(source)?.[1] ?? "";
-    const styles = [...list.matchAll(/'([a-z]+)'/gu)].map((match) => match[1]);
-    expect(styles).toEqual(catalogueStyles());
   });
 });

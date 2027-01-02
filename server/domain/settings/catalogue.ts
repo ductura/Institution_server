@@ -856,7 +856,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
     levels: ["institution"],
     kind: "enum",
     default: "fpzg",
-    values: ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"],
+    values: ["fpzg", "apa", "chicago", "ieee", "vancouver", "harvard", "iso690", "fusnote"],
   }),
   define({
     key: "lekta.profile",

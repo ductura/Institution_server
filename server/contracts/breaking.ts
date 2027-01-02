@@ -24,7 +24,9 @@
 //     (contracts:major of @ductura/contracts 6.0.0, Ductus#2074 c.7859574659);
 //   - a relaxation in APPROVED_RELAXATIONS: exactly one named bound removed
 //     from one named schema of one route's response, and nothing else there
-//     (ARH-B1b, owner's decision O5: GET /api/v1/me roles may be empty).
+//     (ARH-B1b, owner's decision O5: GET /api/v1/me roles may be empty);
+//   - an insertion in APPROVED_INSERTIONS: exactly the named consts added to the
+//     named anyOf lists of one route, and nothing else there (ED-FAK-02).
 // Nothing is inferred about anyOf, format or bounds: any change there is reported.
 type Obj = Record<string, unknown>;
 type Direction = "request" | "response";
@@ -408,6 +410,98 @@ function withApprovedWidening(at: string, a: unknown, b: unknown): unknown {
 }
 
 /**
+ * Values the owner let request and response unions gain: every listed union of `paths` must get
+ * exactly all of `added`, once each, and stay otherwise the same.
+ * ED-FAK-02: the citation styles Harvard and ISO 690 (owner's decision of
+ * 2 January 2027). Any other value, route or change is still reported.
+ */
+const CITATION_STYLES_ADDED: readonly unknown[] = [
+  { const: "harvard", type: "string" },
+  { const: "iso690", type: "string" },
+];
+const inResponse = (...fields: string[]) => [
+  "responses",
+  "200",
+  "content",
+  "application/json",
+  "schema",
+  "properties",
+  ...fields,
+];
+const inRequest = (field: string) => [
+  "requestBody",
+  "content",
+  "application/json",
+  "schema",
+  "properties",
+  field,
+];
+const STYLE = inResponse("citationStyle");
+const LISTED_STYLE = inResponse("submissions", "items", "properties", "citationStyle");
+const TEMPLATE_STYLES = [
+  inResponse("current", "anyOf", "0", "properties", "citationStyle"),
+  inResponse("versions", "items", "properties", "citationStyle"),
+];
+const ASSIGNMENT = "/api/v1/student/assignments/{assignmentId}";
+const TEACHER_WORK = "/api/v1/teacher/works/{documentId}";
+const WORK_TEMPLATES = "/api/v1/institution/work-templates/{workType}/v2";
+const WORK_STYLE = "/api/v1/works/{documentId}/citation-style";
+const APPROVED_INSERTIONS: readonly {
+  at: string;
+  paths: readonly (readonly string[])[];
+  added: readonly unknown[];
+}[] = (
+  [
+    [`GET ${WORK_TEMPLATES}`, TEMPLATE_STYLES],
+    [`PUT ${WORK_TEMPLATES}`, [inRequest("citationStyle"), STYLE]],
+    [`GET ${ASSIGNMENT}/format-rules/v2`, [STYLE]],
+    [`GET ${ASSIGNMENT}/format-rules/v3`, [STYLE]],
+    [`GET ${ASSIGNMENT}/submissions/citation-styles`, [LISTED_STYLE]],
+    [`GET ${ASSIGNMENT}/template/v2`, [STYLE]],
+    [`GET ${ASSIGNMENT}/text-check-config`, [STYLE]],
+    [`GET ${TEACHER_WORK}/citation-style`, [STYLE]],
+    [`GET ${TEACHER_WORK}/citation-style/v2`, [STYLE]],
+    [`GET ${TEACHER_WORK}/submissions/citation-styles`, [LISTED_STYLE]],
+    [`GET ${WORK_STYLE}`, [inResponse("family")]],
+    [`PUT ${WORK_STYLE}`, [inRequest("style"), inResponse("family")]],
+  ] as const
+).map(([at, paths]) => ({ at, paths, added: CITATION_STYLES_ADDED }));
+
+/** The value under one key of an object or one index of an array. */
+const child = (v: unknown, k: string): unknown =>
+  Array.isArray(v) ? v[Number(k)] : own(obj(v), k);
+
+/**
+ * An operation of `before` with each APPROVED_INSERTIONS union of route `at`
+ * widened: only where the union in `after` without the approved values is the
+ * union in `before`, which had none of them, and `after` has each exactly once.
+ */
+function withApprovedInsertion(at: string, a: unknown, b: unknown): unknown {
+  let result = a;
+  for (const entry of APPROVED_INSERTIONS) {
+    if (entry.at !== at) continue;
+    const added = entry.added.map(canonical).sort();
+    for (const path of entry.paths) {
+      const ua = path.reduce<unknown>(child, result);
+      const ub = path.reduce<unknown>(child, b);
+      const la = own(obj(ua), "anyOf");
+      const lb = own(obj(ub), "anyOf");
+      if (!Array.isArray(la) || !Array.isArray(lb)) continue;
+      const isAdded = (branch: unknown) => added.includes(canonical(branch));
+      if (la.some(isAdded)) continue;
+      if (canonical(lb.filter(isAdded).map(canonical).sort()) !== canonical(added)) continue;
+      const kept = { ...obj(ub), anyOf: lb.filter((branch) => !isAdded(branch)) };
+      if (canonical(kept) !== canonical(ua)) continue;
+      const copy = structuredClone(result);
+      const parent = path.slice(0, -1).reduce<unknown>(child, copy) as Obj;
+      parent[path.at(-1)!] = ub;
+      result = copy;
+    }
+  }
+  return result;
+}
+
+/**
  * Response bounds the owner let go: the route, the path of the schema in the
  * operation, and the one keyword with its old value that `after` drops.
  * ARH-B1b (plan ARHITEKTURA-ULOGA, ductura/.github#232; owner's decision O5 of
@@ -498,11 +592,10 @@ function paths(r: Report, a: Obj, b: Obj): void {
       const at = `${method.toUpperCase()} ${path}`;
       if (!has(ib, method)) r.add(at, [], "route removed");
       else {
-        const base = withApprovedRelaxation(
-          at,
-          withApprovedWidening(at, withSecondFactorRefusal(ia[method], ib[method]), ib[method]),
-          ib[method],
-        );
+        const refused = withSecondFactorRefusal(ia[method], ib[method]);
+        const widened = withApprovedWidening(at, refused, ib[method]);
+        const relaxed = withApprovedRelaxation(at, widened, ib[method]);
+        const base = withApprovedInsertion(at, relaxed, ib[method]);
         node(r, at, [], base, ib[method], "request");
       }
     }

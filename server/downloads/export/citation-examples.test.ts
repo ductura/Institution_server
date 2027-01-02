@@ -8,10 +8,8 @@ import {
   PRINTED_STYLE_IDS,
   printedReferences,
   validateVersionedDocument,
-  type CitingDocument,
-  type PrintedReferences,
-  type PrintedStyleId,
 } from "../../domain/index.ts";
+import { loadCitationExamples } from "./citation-examples.fixture.ts";
 
 // The sheet (ductura/Institution_front_web_chrome) and the server format citations with two copies
 // of the code. These files are the same bytes in both; whoever changes one changes the other.
@@ -23,6 +21,7 @@ const SHARED: Readonly<Record<string, string>> = {
   "./order.json": "af05b2304b0bef84080ac514eba7abcf27523a451332acb0be295741584a7b6a",
   "./styles/apa.json": "6ed2ebf52e8a46fea1a14501ffc5bbc4c87fe7ee134db04cfa736a7f06cf0428",
   "./styles/chicago.json": "fea6015abf3071d0871ccb928ca1ff7643844aa4cfa3bf036a1cfb979b2a16ac",
+  "./styles/harvard.json": "a81d35d11e63af612d26600ad676c713b44c6a303c43f177538e37f2247e34a6",
   "./styles/ieee.json": "f310ef55fecab8fe32aa49d54bce9544455c49d1fb1ee8744a401a3d05b53457",
   "./styles/vancouver.json": "67c6cebab4f053dbe077bc315ac9eab1570278392032d737590234470abe54be",
 };
@@ -32,25 +31,25 @@ const sha256 = (file: string) =>
     .update(readFileSync(new URL(file, CITATION)))
     .digest("hex");
 
-type Example = {
-  readonly name: string;
-  readonly document: CitingDocument;
-  readonly expected: Readonly<Record<PrintedStyleId, PrintedReferences>>;
-};
-const examples = JSON.parse(readFileSync(new URL("./examples.json", CITATION), "utf8")) as {
-  readonly cases: readonly Example[];
-};
+const { additional, cases } = loadCitationExamples(import.meta.url);
 const words = merlinHr.exportLabels.citations;
 
 const documentOf = (name: string) =>
-  structuredClone(examples.cases.find((item) => item.name === name)!.document);
+  structuredClone(cases.find((item) => item.name === name)!.document);
 
 describe("shared citation examples (DAN-1678)", () => {
   it.each(Object.entries(SHARED))("%s is the file of the web, byte for byte", (file, expected) => {
     expect(sha256(file)).toBe(expected);
   });
 
-  describe.each(examples.cases)("$name", ({ document, expected }) => {
+  it("has exactly one supplement per shared case and only the two new styles", () => {
+    expect(Object.keys(additional).sort()).toEqual(cases.map(({ name }) => name).sort());
+    for (const styles of Object.values(additional)) {
+      expect(Object.keys(styles).sort()).toEqual(["harvard", "iso690"]);
+    }
+  });
+
+  describe.each(cases)("$name", ({ document, expected }) => {
     it("is a valid document", () => {
       expect(validateVersionedDocument(document).ok).toBe(true);
     });

@@ -1127,3 +1127,72 @@ describe("the approved relaxation of profile.me.get roles", () => {
     expect(breakingChanges(a, b)).toEqual([`GET ${other} ${OK}/minItems: removed`]);
   });
 });
+
+// APPROVED_INSERTIONS (ED-FAK-02, owner's decision of 2 January 2027): the
+// citation style unions may gain Harvard and ISO 690, and nothing else.
+describe("the approved insertion of the Harvard and ISO 690 citation styles", () => {
+  const NEW = ["harvard", "iso690"];
+  const isNew = (b: unknown) => NEW.includes((b as Obj).const as string);
+  const style = (value: string) => ({ const: value, type: "string" });
+  /** Every union in the document that offers Harvard, that is, every style union. */
+  const unions = (value: unknown, found: Obj[] = []): Obj[] => {
+    if (typeof value !== "object" || value === null) return found;
+    const anyOf = (value as Obj).anyOf;
+    if (Array.isArray(anyOf) && anyOf.some((b) => (b as Obj).const === "harvard"))
+      found.push(value as Obj);
+    for (const v of Object.values(value)) unions(v, found);
+    return found;
+  };
+  // The document goes through JSON so a union shared by two routes becomes two.
+  const published = (): Obj => JSON.parse(JSON.stringify(openapiDocument())) as Obj;
+  const before = (): Obj => {
+    const doc = published();
+    for (const u of unions(doc)) u.anyOf = list(u, "anyOf").filter((b) => !isNew(b));
+    return doc;
+  };
+  const after = (edit: (u: Obj) => void = () => {}): Obj => {
+    const doc = published();
+    node(doc, "info").version = MINOR_UP;
+    unions(doc).forEach(edit);
+    return doc;
+  };
+  const count = unions(published()).length;
+
+  it("covers fifteen unions of twelve routes", () => {
+    expect(count).toBe(15);
+    expect(breakingChanges(before(), after())).toEqual([]);
+  });
+
+  it.each([
+    ["a third value", (u: Obj) => list(u, "anyOf").push(style("mla"))],
+    [
+      "one of the two alone",
+      (u: Obj) => (u.anyOf = list(u, "anyOf").filter((b) => (b as Obj).const !== "iso690")),
+    ],
+    ["a value twice", (u: Obj) => list(u, "anyOf").push(style("harvard"))],
+    ["an old value dropped", (u: Obj) => (u.anyOf = list(u, "anyOf").slice(1))],
+    ["another keyword with them", (u: Obj) => (u.default = "fpzg")],
+  ])("%s is still breaking on every union", (_name, edit) => {
+    const reported = breakingChanges(before(), after(edit));
+    expect(reported.filter((line) => line.endsWith("/anyOf: changed"))).toHaveLength(count);
+  });
+
+  it("the same two values on another union are still breaking", () => {
+    const route = "/api/v1/evidence/open";
+    const version = (d: Obj) =>
+      node(
+        responses(d, route, "post"),
+        "200",
+        "content",
+        JSON_TYPE,
+        "schema",
+        "properties",
+        "workSchemaVersion",
+      );
+    const other = after();
+    list(version(other), "anyOf").push(...NEW.map(style));
+    expect(breakingChanges(before(), other)).toEqual([
+      `POST ${route} ${OK}/properties/workSchemaVersion/anyOf: changed`,
+    ]);
+  });
+});

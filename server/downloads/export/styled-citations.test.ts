@@ -1,30 +1,19 @@
 // LEKTA-IZVOZ-STIL (DAN-1678; attack plan Ductus#2090): what the Word and ODT files say for the
 // shared examples of citations, in each style, read back from the files; the PDF is made from the
-// same model. The expected texts are the ones the web shows (examples.json). Every value is invented.
+// same model. The expected texts are the ones the web shows. Every value is invented.
 import { globSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
-import {
-  PRINTED_STYLE_IDS,
-  type PrintedReferences,
-  type PrintedStyleId,
-  type RichDocument,
-} from "../../domain/index.ts";
+import { PRINTED_STYLE_IDS, type PrintedStyleId, type RichDocument } from "../../domain/index.ts";
+import { loadCitationExamples } from "./citation-examples.fixture.ts";
 import { createSnapshotPdf, freezePdfSource } from "./pdf/index.ts";
 import { renderWorkDocx } from "./work-docx.ts";
 import { renderWorkOdt } from "./work-odt.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
-type Example = {
-  name: string;
-  document: RichDocument;
-  expected: Record<PrintedStyleId, PrintedReferences>;
-};
-const { cases } = JSON.parse(
-  readFileSync(new URL("server/domain/citation/examples.json", ROOT), "utf8"),
-) as { cases: Example[] };
+const { cases } = loadCitationExamples(import.meta.url);
 const exampleOf = (name: string) => structuredClone(cases.find((item) => item.name === name)!);
 const labels = merlinHr.exportLabels;
 

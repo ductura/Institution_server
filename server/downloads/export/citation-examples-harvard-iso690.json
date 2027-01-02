@@ -1,0 +1,366 @@
+{
+  "sve vrste izvora i ponovljen navod": {
+    "harvard": {
+      "citations": [
+        { "text": "(Łukasz i Žarić, 2019, str. 12–13)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(Çelik, 2020, str. 5)", "footnote": false },
+        { "text": "(Alfić i sur., 2018)", "footnote": false },
+        { "text": "(OU, 2021)", "footnote": false },
+        { "text": "(Łukasz i Žarić, 2019)", "footnote": false }
+      ],
+      "entries": [
+        "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+        "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+        "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Łukasz i Žarić, 2019, str. 12–13)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(Çelik, 2020, str. 5)", "footnote": false },
+        { "text": "(Alfić i sur., 2018)", "footnote": false },
+        { "text": "(OU, 2021)", "footnote": false },
+        { "text": "(Łukasz i Žarić, 2019)", "footnote": false }
+      ],
+      "entries": [
+        "ALFIĆ, Bo, BETIĆ, Vid i GAMIĆ, Ema, 2018. Ogledno poglavlje. U: Lea ŠAHIN (ur.). Ogledni zbornik. Split: Ogledna naklada, str. 5–9.",
+        "ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "ŁUKASZ, Jan i ŽARIĆ, Iva, 2019. Ogledni članak. Ogledni časopis. 7(2), str. 10–24.",
+        "OU (OGLEDNA USTANOVA), 2021. Ogledna stranica [online]. Dostupno na: https://example.org/ogled [pristupljeno 2. 1. 2026.]"
+      ]
+    }
+  },
+  "dva rada istog autora iz iste godine": {
+    "harvard": {
+      "citations": [
+        { "text": "(Horvat, 2020a)", "footnote": false },
+        { "text": "(Horvat, 2020b, str. 3)", "footnote": false }
+      ],
+      "entries": [
+        "Horvat, Ana (2020a) Druga iste godine. Zagreb: Ogledna naklada.",
+        "Horvat, Ana (2020b) Prva iste godine. Zagreb: Ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Horvat, 2020a)", "footnote": false },
+        { "text": "(Horvat, 2020b, str. 3)", "footnote": false }
+      ],
+      "entries": [
+        "HORVAT, Ana, 2020a. Druga iste godine. Zagreb: Ogledna naklada.",
+        "HORVAT, Ana, 2020b. Prva iste godine. Zagreb: Ogledna naklada."
+      ]
+    }
+  },
+  "dodirni navodi, tri zaredom": {
+    "harvard": {
+      "citations": [
+        { "text": "(Çelik, 2020", "footnote": false },
+        { "text": "; Łukasz i Žarić, 2019, str. 11", "footnote": false },
+        { "text": "; OU, 2021)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": [
+        "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+        "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Çelik, 2020", "footnote": false },
+        { "text": "; Łukasz i Žarić, 2019, str. 11", "footnote": false },
+        { "text": "; OU, 2021)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": [
+        "ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "ŁUKASZ, Jan i ŽARIĆ, Iva, 2019. Ogledni članak. Ogledni časopis. 7(2), str. 10–24.",
+        "OU (OGLEDNA USTANOVA), 2021. Ogledna stranica [online]. Dostupno na: https://example.org/ogled [pristupljeno 2. 1. 2026.]"
+      ]
+    }
+  },
+  "navod prema drugom izvoru": {
+    "harvard": {
+      "citations": [
+        { "text": "(Bell, 1973, cit. prema Çelik, 2020, str. 9)", "footnote": false },
+        { "text": "(Çelik, 2020, str. 10)", "footnote": false }
+      ],
+      "entries": ["Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Bell, 1973, cit. prema Çelik, 2020, str. 9)", "footnote": false },
+        { "text": "(Çelik, 2020, str. 10)", "footnote": false }
+      ],
+      "entries": ["ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada."]
+    }
+  },
+  "izvor nije u popisu": {
+    "harvard": {
+      "citations": [
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(izvor nije u popisu)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": ["Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(izvor nije u popisu)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": ["ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada."]
+    }
+  },
+  "navod unutar fusnote": {
+    "harvard": {
+      "citations": [
+        { "text": "(Łukasz i Žarić, 2019, str. 12)", "footnote": false },
+        { "text": "(Łukasz i Žarić, 2019)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": [
+        "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Łukasz i Žarić, 2019, str. 12)", "footnote": false },
+        { "text": "(Łukasz i Žarić, 2019)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": [
+        "ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "ŁUKASZ, Jan i ŽARIĆ, Iva, 2019. Ogledni članak. Ogledni časopis. 7(2), str. 10–24."
+      ]
+    }
+  },
+  "okvir i popis ispred odlomka": {
+    "harvard": {
+      "citations": [
+        { "text": "(OU, 2021)", "footnote": false },
+        { "text": "(Łukasz i Žarić, 2019)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(OU, 2021)", "footnote": false }
+      ],
+      "entries": [
+        "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+        "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(OU, 2021)", "footnote": false },
+        { "text": "(Łukasz i Žarić, 2019)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(OU, 2021)", "footnote": false }
+      ],
+      "entries": [
+        "ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "ŁUKASZ, Jan i ŽARIĆ, Iva, 2019. Ogledni članak. Ogledni časopis. 7(2), str. 10–24.",
+        "OU (OGLEDNA USTANOVA), 2021. Ogledna stranica [online]. Dostupno na: https://example.org/ogled [pristupljeno 2. 1. 2026.]"
+      ]
+    }
+  },
+  "rad bez navoda": {
+    "harvard": { "citations": [], "entries": [] },
+    "iso690": { "citations": [], "entries": [] }
+  },
+  "nav. dj.: dva djela istog autora, treće tuđe": {
+    "harvard": {
+      "citations": [
+        { "text": "(Horvat, 2015)", "footnote": false },
+        { "text": "(Horvat, 2018)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(Horvat, 2015, str. 46)", "footnote": false },
+        { "text": "(Horvat, 2015, str. 47)", "footnote": false },
+        { "text": "(Horvat, 2018, str. 3)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": [
+        "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "Horvat, Ana (2015) Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+        "Horvat, Ana (2018) Kamo ide ogled? Zagreb: Ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Horvat, 2015)", "footnote": false },
+        { "text": "(Horvat, 2018)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false },
+        { "text": "(Horvat, 2015, str. 46)", "footnote": false },
+        { "text": "(Horvat, 2015, str. 47)", "footnote": false },
+        { "text": "(Horvat, 2018, str. 3)", "footnote": false },
+        { "text": "(Çelik, 2020)", "footnote": false }
+      ],
+      "entries": [
+        "ÇELIK, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada.",
+        "HORVAT, Ana, 2015. Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+        "HORVAT, Ana, 2018. Kamo ide ogled? Zagreb: Ogledna naklada."
+      ]
+    }
+  },
+  "nav. dj.: dva autora istog prezimena": {
+    "harvard": {
+      "citations": [
+        { "text": "(Horvat, 2015)", "footnote": false },
+        { "text": "(Horvat, 2018)", "footnote": false },
+        { "text": "(Horvat, 2015, str. 5)", "footnote": false },
+        { "text": "(Horvat, 2018)", "footnote": false }
+      ],
+      "entries": [
+        "Horvat, Ana (2015) Ogledi. Zagreb: Ogledna naklada.",
+        "Horvat, Ivo (2018) Drugi ogledi. Zagreb: Ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Horvat, 2015)", "footnote": false },
+        { "text": "(Horvat, 2018)", "footnote": false },
+        { "text": "(Horvat, 2015, str. 5)", "footnote": false },
+        { "text": "(Horvat, 2018)", "footnote": false }
+      ],
+      "entries": [
+        "HORVAT, Ana, 2015. Ogledi. Zagreb: Ogledna naklada.",
+        "HORVAT, Ivo, 2018. Drugi ogledi. Zagreb: Ogledna naklada."
+      ]
+    }
+  },
+  "nav. dj.: dvije skupine autora koje se jednako ispisuju": {
+    "harvard": {
+      "citations": [
+        { "text": "(Alfić i sur., 2018)", "footnote": false },
+        { "text": "(Alfić i sur., 2019)", "footnote": false },
+        { "text": "(Alfić, 2017)", "footnote": false },
+        { "text": "(Alfić i sur., 2018)", "footnote": false },
+        { "text": "(Alfić i sur., 2019)", "footnote": false },
+        { "text": "(Alfić, 2017)", "footnote": false }
+      ],
+      "entries": [
+        "Alfić, Bo (2017) Ogled jednog autora. Zagreb: Ogledna naklada.",
+        "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledi prve skupine. Zagreb: Ogledna naklada.",
+        "Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019) Ogledi druge skupine. Zagreb: Ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Alfić i sur., 2018)", "footnote": false },
+        { "text": "(Alfić i sur., 2019)", "footnote": false },
+        { "text": "(Alfić, 2017)", "footnote": false },
+        { "text": "(Alfić i sur., 2018)", "footnote": false },
+        { "text": "(Alfić i sur., 2019)", "footnote": false },
+        { "text": "(Alfić, 2017)", "footnote": false }
+      ],
+      "entries": [
+        "ALFIĆ, Bo, 2017. Ogled jednog autora. Zagreb: Ogledna naklada.",
+        "ALFIĆ, Bo, BETIĆ, Vid i GAMIĆ, Ema, 2018. Ogledi prve skupine. Zagreb: Ogledna naklada.",
+        "ALFIĆ, Bo, ŽARIĆ, Iva i ŁUKASZ, Jan, 2019. Ogledi druge skupine. Zagreb: Ogledna naklada."
+      ]
+    }
+  },
+  "nav. dj.: jednak autor i naslov": {
+    "harvard": {
+      "citations": [
+        { "text": "(Horvat, 2010)", "footnote": false },
+        { "text": "(Horvat, 2016)", "footnote": false },
+        { "text": "(Horvat, 2019)", "footnote": false },
+        { "text": "(Horvat, 2010, str. 9)", "footnote": false },
+        { "text": "(Horvat, 2016)", "footnote": false },
+        { "text": "(Horvat, 2019)", "footnote": false }
+      ],
+      "entries": [
+        "Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+        "Horvat, Ana (2016) Ogledne osnove. Zagreb: Ogledna naklada.",
+        "Horvat, Ana (2019) Ogledni dodatak. Zagreb: Ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Horvat, 2010)", "footnote": false },
+        { "text": "(Horvat, 2016)", "footnote": false },
+        { "text": "(Horvat, 2019)", "footnote": false },
+        { "text": "(Horvat, 2010, str. 9)", "footnote": false },
+        { "text": "(Horvat, 2016)", "footnote": false },
+        { "text": "(Horvat, 2019)", "footnote": false }
+      ],
+      "entries": [
+        "HORVAT, Ana, 2010. Ogledne osnove. Zagreb: Ogledna naklada.",
+        "HORVAT, Ana, 2016. Ogledne osnove. Zagreb: Ogledna naklada.",
+        "HORVAT, Ana, 2019. Ogledni dodatak. Zagreb: Ogledna naklada."
+      ]
+    }
+  },
+  "nav. dj.: jednak autor, naslov i godina": {
+    "harvard": {
+      "citations": [
+        { "text": "(Horvat, 2010a)", "footnote": false },
+        { "text": "(Horvat, 2010b)", "footnote": false },
+        { "text": "(Horvat, 2010a)", "footnote": false },
+        { "text": "(Horvat, 2010b)", "footnote": false }
+      ],
+      "entries": [
+        "Horvat, Ana (2010a) Ogledne osnove. Zagreb: Ogledna naklada.",
+        "Horvat, Ana (2010b) Ogledne osnove. Zagreb: Druga ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Horvat, 2010a)", "footnote": false },
+        { "text": "(Horvat, 2010b)", "footnote": false },
+        { "text": "(Horvat, 2010a)", "footnote": false },
+        { "text": "(Horvat, 2010b)", "footnote": false }
+      ],
+      "entries": [
+        "HORVAT, Ana, 2010a. Ogledne osnove. Zagreb: Ogledna naklada.",
+        "HORVAT, Ana, 2010b. Ogledne osnove. Zagreb: Druga ogledna naklada."
+      ]
+    }
+  },
+  "prezimena s česticom i dva rada iste godine": {
+    "harvard": {
+      "citations": [
+        { "text": "(Zorić, 2020)", "footnote": false },
+        { "text": "(van Dijk, 2008)", "footnote": false },
+        { "text": "(de Saussure, 2000b)", "footnote": false },
+        { "text": "(Di Stefano, 2015)", "footnote": false },
+        { "text": "(de Saussure, 2000a)", "footnote": false },
+        { "text": "(Dujić, 2012)", "footnote": false }
+      ],
+      "entries": [
+        "de Saussure, Ferdinand (2000a) Spisi o jeziku. Zagreb: Ogledna naklada.",
+        "de Saussure, Ferdinand (2000b) Tečaj lingvistike. Zagreb: Ogledna naklada.",
+        "Di Stefano, Marco (2015) Mediji. Zagreb: Ogledna naklada.",
+        "Dujić, Vid (2012) Javnost. Zagreb: Ogledna naklada.",
+        "van Dijk, Teun (2008) Diskurs i moć. Zagreb: Ogledna naklada.",
+        "Zorić, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+      ]
+    },
+    "iso690": {
+      "citations": [
+        { "text": "(Zorić, 2020)", "footnote": false },
+        { "text": "(van Dijk, 2008)", "footnote": false },
+        { "text": "(de Saussure, 2000b)", "footnote": false },
+        { "text": "(Di Stefano, 2015)", "footnote": false },
+        { "text": "(de Saussure, 2000a)", "footnote": false },
+        { "text": "(Dujić, 2012)", "footnote": false }
+      ],
+      "entries": [
+        "DE SAUSSURE, Ferdinand, 2000a. Spisi o jeziku. Zagreb: Ogledna naklada.",
+        "DE SAUSSURE, Ferdinand, 2000b. Tečaj lingvistike. Zagreb: Ogledna naklada.",
+        "DI STEFANO, Marco, 2015. Mediji. Zagreb: Ogledna naklada.",
+        "DUJIĆ, Vid, 2012. Javnost. Zagreb: Ogledna naklada.",
+        "VAN DIJK, Teun, 2008. Diskurs i moć. Zagreb: Ogledna naklada.",
+        "ZORIĆ, Ana, 2020. Ogledna knjiga. Zagreb: Ogledna naklada."
+      ]
+    }
+  }
+}
