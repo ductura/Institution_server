@@ -7767,6 +7767,35 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.assignment-points-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/points-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { sumPoints: true, lateDeduction: { kind: "per_day", percent: 10 } },
+    },
+  },
+  "teacher.assignment-points-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/points-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-points-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/points-rule`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.work-points.get": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/points`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
   "teacher.late-submissions.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/late-submissions`,

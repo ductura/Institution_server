@@ -8,7 +8,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // and read by its students before they submit. A list of 1 to 12 criteria, each with a title and
 // three levels written in words from the lowest to the highest. Its teacher may add a scale (OC-4):
 // a weight of a criterion and points of its levels, stored and shown as written; no sum, share,
-// grade or rank is ever computed from them. It is versioned by adding only, so a
+// grade or rank is computed from them here. Its teacher may switch on a sum (OC-9, points-rule.ts). It is versioned by adding only, so a
 // later mark that names a version keeps its meaning (SRV-V17-RUBRIC-LEVEL). It is separate from
 // the six private working criteria of a mentor (teacher.working-criteria.*, SRV-1107), which no
 // student reads. Identity and institution are never in the request: the session decides.

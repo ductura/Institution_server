@@ -563,6 +563,8 @@ export { declarationQuestionRoutes } from "./declaration-question.ts";
 export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { lateRuleRoutes } from "./late-rule.ts";
+// OC-9 and OC-45: the sum of a teacher's points and the deduction of a late submission.
+export { pointsRuleRoutes } from "./points-rule.ts";
 export { ASSIGNMENT_SOURCE_TYPES, sourceRuleRoutes } from "./source-rule.ts";
 export {
   OWN_REUSE_AT_ONCE,

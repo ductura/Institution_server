@@ -1275,6 +1275,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
   },
+  // OC-9 and OC-45: the two settings about points and the account of one work.
+  "app/api/teacher/assignments/[assignmentId]/points-rule/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/points-rule.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/points-rule/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/points-rule.ts",
+  },
+  "app/api/teacher/works/[documentId]/points/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/points-rule.ts",
+  },
   // 5-M21-SRV: the rule about a late submission, with the teacher's text and since when it stands.
   "app/api/teacher/assignments/[assignmentId]/late-rule/route.ts": {
     methods: ["GET", "PUT"],

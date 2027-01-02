@@ -84,6 +84,7 @@ describe("server/domain imports nothing outside itself", () => {
       "ops",
       "own-reuse",
       "peer-review",
+      "points-rule",
       "pq",
       "practice-journal",
       "privacy",

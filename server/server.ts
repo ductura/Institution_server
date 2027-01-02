@@ -359,6 +359,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createPointsRuleRoutesFor,
   createSourceRuleRoutesFor,
   createSubmissionContentsRoutesFor,
   createSubmissionReflectionRoutesFor,
@@ -1089,6 +1090,7 @@ async function main(): Promise<void> {
       // SRV-NF4-KASNA-POLJE: whether a submission after the deadline is allowed.
       ...createLateSubmissionRoutesFor(databases.main, recordTeaching),
       ...createLateRuleRoutesFor(databases.main, recordTeaching),
+      ...createPointsRuleRoutesFor(databases.main, recordTeaching),
       ...createSourceRuleRoutesFor(databases.main, recordTeaching),
       // TEH-54: what each submission was made of, with versions and hashes.
       ...createSubmissionContentsRoutesFor(databases.main),

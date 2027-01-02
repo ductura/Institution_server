@@ -1486,6 +1486,18 @@ export {
   type TeacherLateSubmissions,
 } from "./late-rule/index.ts";
 export {
+  createPointsRulePort,
+  type LateDeductionView,
+  type PointsRule,
+  type PointsRulePort,
+  type PointsRuleResult,
+  type PointsRuleValue,
+  type StudentPointsRule,
+  type StudentPointsRuleResult,
+  type WorkPoints,
+  type WorkPointsResult,
+} from "./points-rule/index.ts";
+export {
   createSubmissionContentsPort,
   type SubmissionContentsEntry,
   type SubmissionContentsPort,

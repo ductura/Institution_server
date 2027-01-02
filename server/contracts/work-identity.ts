@@ -408,6 +408,7 @@ export const WORK_IDENTITY = {
     "teacher.work-conclusion.put",
     "teacher.work-grade.get",
     "teacher.work-grade.put",
+    "teacher.work-points.get",
     "teacher.work-rubric-aids.get",
     "teacher.work-rubric-examples-for-submission.put",
     "teacher.work-rubric-examples.put",
