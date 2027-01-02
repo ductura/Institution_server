@@ -1476,6 +1476,12 @@ export {
   type SourceRuleValue,
 } from "./source-rule/index.ts";
 export {
+  createDeadlineWindowPort,
+  type DeadlineWindow,
+  type DeadlineWindowPort,
+  type DeadlineWindowResult,
+} from "./deadline-window/index.ts";
+export {
   createLateRulePort,
   type LateRule,
   type LateRulePort,

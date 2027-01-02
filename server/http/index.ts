@@ -517,6 +517,10 @@ export {
   createWorkAccommodationRoutesFor,
   type WorkAccommodationPort,
 } from "./work-accommodation.ts";
+export {
+  createDeadlineWindowRoutes,
+  createDeadlineWindowRoutesFor,
+} from "./deadline-window/index.ts";
 export { createLateRuleRoutes, createLateRuleRoutesFor } from "./late-rule/index.ts";
 export { createSourceRuleRoutes, createSourceRuleRoutesFor } from "./source-rule/index.ts";
 export { createOwnReuseRoute, createOwnReuseRouteFor } from "./own-reuse/index.ts";

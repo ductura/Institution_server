@@ -2759,6 +2759,13 @@ export type Operations = {
     success: { status: 200; body: { "revisionNo": number; "language": "javascript"; "tests": ({ "id": string; "title": string; "input": unknown; "expected": unknown })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.assignment-deadline-window.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "windowHours": number | null; "dueAt": string; "closesAt": string | null; "setAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.assignment-format-rules-second.get": {
     params: { "assignmentId": string };
     query: { [key: string]: unknown };
@@ -4052,6 +4059,20 @@ export type Operations = {
     query: undefined;
     body: { "requestKey": string; "courseId": string; "opensAt"?: string; "dueAt"?: string };
     success: { status: 201; body: { "id": string; "versionNo": 1 }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-deadline-window.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "windowHours": number | null; "dueAt": string; "closesAt": string | null; "setAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-deadline-window.put": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "windowHours": number | null };
+    success: { status: 200; body: { "windowHours": number | null; "dueAt": string; "closesAt": string | null; "setAt": string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };
   "teacher.assignment-follow-up-second.get": {

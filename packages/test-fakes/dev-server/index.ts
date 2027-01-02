@@ -125,6 +125,7 @@ import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
 import { DEADLINE_REQUEST_HANDLERS } from "./deadline-request-routes.ts";
 import { TEACHER_BULK_HANDLERS } from "./teacher-bulk-routes.ts";
+import { DEADLINE_WINDOW_HANDLERS } from "./deadline-window-routes.ts";
 import { LATE_RULE_HANDLERS } from "./late-rule-routes.ts";
 import { OWN_REUSE_HANDLERS } from "./own-reuse-routes.ts";
 import { SOURCE_RULE_HANDLERS } from "./source-rule-routes.ts";
@@ -379,6 +380,7 @@ export const DEV_HANDLERS: Handlers = {
   ...DECLARATION_QUESTION_HANDLERS,
   ...LATE_SUBMISSION_HANDLERS,
   ...LATE_RULE_HANDLERS,
+  ...DEADLINE_WINDOW_HANDLERS,
   ...SOURCE_RULE_HANDLERS,
   ...OWN_REUSE_HANDLERS,
   ...SUBMISSION_CONTENTS_HANDLERS,

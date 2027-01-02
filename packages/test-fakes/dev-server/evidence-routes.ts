@@ -8,6 +8,7 @@ import {
   isEvidenceSegment,
   isReceiptClientTransactionId,
 } from "../../../server/domain/index.ts";
+import { windowEndOf } from "./deadline-window-routes.ts";
 import { FAKE_DOMAIN, minute, type SignedReceipt } from "./receipt-signer.ts";
 import type { Context, Handlers } from "./server.ts";
 import { recordVersionSaved } from "./versions-routes.ts";
@@ -380,6 +381,8 @@ export const EVIDENCE_HANDLERS: Handlers = {
     if (work.segments.length === 0)
       return { error: "blocked", body: { status: "blocked", reason: "no_evidence" } };
     const requestedAt = now.toISOString();
+    // OC-308: the end of the window of everyone, which is the deadline without one.
+    const dueAt = windowEndOf(state, assignment.id, assignment.content.dueAt);
     // A new submission closes the open return of the work, as a newer attempt does.
     for (const entry of state.workReturns)
       if (entry.documentId === work.documentId) entry.closed = true;
@@ -406,8 +409,8 @@ export const EVIDENCE_HANDLERS: Handlers = {
       evidenceHeadSegmentHash: sha256(work.segments.at(-1) ?? ""),
       evidenceRecord: "continuous",
       requestedAt: microsecond(requestedAt),
-      dueAt: microsecond(assignment.content.dueAt),
-      afterDeadline: requestedAt > assignment.content.dueAt,
+      dueAt: microsecond(dueAt),
+      afterDeadline: requestedAt > dueAt,
       signedAt: microsecond(requestedAt),
     } as const;
     const receipt = {

@@ -1275,6 +1275,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
   },
+  // OC-308: the same window after the deadline for everyone.
+  "app/api/teacher/assignments/[assignmentId]/deadline-window/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/RED.jsonl",
+  },
+  "app/api/student/assignments/[assignmentId]/deadline-window/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/RED.jsonl",
+  },
   // 5-M21-SRV: the rule about a late submission, with the teacher's text and since when it stands.
   "app/api/teacher/assignments/[assignmentId]/late-rule/route.ts": {
     methods: ["GET", "PUT"],

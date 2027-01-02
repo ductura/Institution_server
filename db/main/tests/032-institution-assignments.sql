@@ -504,6 +504,7 @@ ALTER TABLE collaboration.comment_thread_state_change DISABLE TRIGGER comment_th
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 ALTER TABLE institution.source_check DISABLE TRIGGER source_check_no_truncate;
 ALTER TABLE institution.assignment_late_rule_change DISABLE TRIGGER assignment_late_rule_change_no_truncate;
+ALTER TABLE institution.assignment_deadline_window DISABLE TRIGGER assignment_deadline_window_no_truncate;
 ALTER TABLE institution.assignment_source_rule_change DISABLE TRIGGER assignment_source_rule_change_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),

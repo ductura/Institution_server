@@ -7745,6 +7745,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.assignment-deadline-window.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-window`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { windowHours: 24 },
+    },
+  },
+  "teacher.assignment-deadline-window.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-window`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-deadline-window.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/deadline-window`,
+      as: "student",
+      method: "GET",
+    },
+  },
   "teacher.assignment-late-rule.put": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/late-rule`,

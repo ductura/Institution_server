@@ -563,6 +563,7 @@ export { declarationQuestionRoutes } from "./declaration-question.ts";
 export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { lateRuleRoutes } from "./late-rule.ts";
+export { deadlineWindowRoutes } from "./deadline-window.ts";
 export { ASSIGNMENT_SOURCE_TYPES, sourceRuleRoutes } from "./source-rule.ts";
 export {
   OWN_REUSE_AT_ONCE,

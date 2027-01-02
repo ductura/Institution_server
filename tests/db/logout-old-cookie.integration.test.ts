@@ -325,6 +325,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createDeadlineWindowRoutesFor,
   createSourceRuleRoutesFor,
   createSubmissionContentsRoutesFor,
   createSubmissionReflectionRoutesFor,
@@ -3971,6 +3972,24 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.assignment-deadline-window.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-window`,
+    body: () => ({ windowHours: 24 }),
+    live: 404,
+  },
+  "teacher.assignment-deadline-window.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-window`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-deadline-window.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/deadline-window`,
+    body: () => undefined,
+    live: 404,
+  },
   // TEH-54: what a submission was made of, the same.
   "teacher.submission-contents.get": {
     method: "GET",
@@ -7316,6 +7335,7 @@ const FACTORIES = [
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
   "createLateRuleRoutesFor",
+  "createDeadlineWindowRoutesFor",
   "createSourceRuleRoutesFor",
   "createSubmissionContentsRoutesFor",
   "createSubmissionReflectionRoutesFor",
@@ -7718,6 +7738,7 @@ const MOUNTED = [
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
   ...createLateRuleRoutesFor(databases.main),
+  ...createDeadlineWindowRoutesFor(databases.main),
   ...createSourceRuleRoutesFor(databases.main),
   ...createSubmissionContentsRoutesFor(databases.main),
   ...createSubmissionReflectionRoutesFor(databases.main),
