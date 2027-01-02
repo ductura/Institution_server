@@ -6,7 +6,7 @@ import {
   type LocatorWords,
 } from "../citation/index.ts";
 
-import { textBlockNodesV4 } from "./consumers-v4.ts";
+import { citingBlocksOf, textBlockNodesV4 } from "./consumers-v4.ts";
 import {
   citedSourcesOf,
   type CanonicalDocument,
@@ -103,11 +103,11 @@ export function textBlocksOf(
     const { style, orphanMark } = rendering;
     const { incompleteMark: incomplete, locatorWords } =
       "incompleteMark" in rendering ? rendering : { incompleteMark: undefined };
-    // Citations stand only in text blocks, so in v4 the bibliography is read
-    // over those, with the paragraphs of a box in place (contract v4 §11).
+    // In v4 the bibliography is read over the text blocks, with the paragraphs
+    // of a box in place (contract v4 §11), and in v5 over the cells of tables too.
     const bibliography = deriveBibliography(
       rich
-        ? ({ ...document, schemaVersion: 3, nodes: textBlockNodesV4(document) } as never)
+        ? ({ ...document, schemaVersion: 3, nodes: citingBlocksOf(document) } as never)
         : document,
       style,
       incomplete,

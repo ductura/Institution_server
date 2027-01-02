@@ -376,6 +376,17 @@ describe("the forms of a removed range signed by an older schema", () => {
       expect(form).toContain('"decimalColumns":[1]');
   });
 
+  it("write `cellCitations` of a table as the client signed it, and add no form for it", () => {
+    const range = (attrs: Attrs) =>
+      canonical({ type: "table", attrs: { nodeId: "t", cellFormulas: null, ...attrs } });
+    const own = [{ column: 0, row: 0, sourceId: "s" }];
+    const forms = [...olderRemovedRangeForms(5, range({ cellCitations: own }))];
+    for (const form of forms) expect(form).toContain('"cellCitations":');
+    const unused = [...olderRemovedRangeForms(5, range({ cellCitations: null }))];
+    for (const form of unused) expect(form).not.toContain("cellCitations");
+    expect(forms).toHaveLength([...olderRemovedRangeForms(5, range({}))].length);
+  });
+
   it("write the range once, however many forms it has", () => {
     const range = canonical(
       ...Array.from({ length: 50 }, () => [

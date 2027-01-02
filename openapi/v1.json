@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.669.0",
+    "version": "1.677.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -252010,6 +252010,46 @@
                                     "column": { "minimum": 0, "maximum": 2999, "type": "integer" },
                                     "formula": { "type": "string" },
                                     "row": { "minimum": 0, "maximum": 2999, "type": "integer" }
+                                  }
+                                }
+                              },
+                              "cellCitations": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["column", "row", "sourceId"],
+                                  "properties": {
+                                    "column": { "minimum": 0, "maximum": 2999, "type": "integer" },
+                                    "row": { "minimum": 0, "maximum": 2999, "type": "integer" },
+                                    "sourceId": { "type": "string" },
+                                    "locator": { "type": "string" },
+                                    "locatorKind": { "type": "string" },
+                                    "prefix": { "type": "string" },
+                                    "purpose": { "type": "string" },
+                                    "suffix": { "type": "string" },
+                                    "suppressAuthor": { "const": true, "type": "boolean" },
+                                    "via": { "type": "string" },
+                                    "also": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["sourceId"],
+                                        "properties": {
+                                          "sourceId": { "type": "string" },
+                                          "locator": { "type": "string" },
+                                          "locatorKind": { "type": "string" },
+                                          "prefix": { "type": "string" },
+                                          "purpose": { "type": "string" },
+                                          "suffix": { "type": "string" },
+                                          "suppressAuthor": { "const": true, "type": "boolean" },
+                                          "via": { "type": "string" }
+                                        }
+                                      }
+                                    }
                                   }
                                 }
                               },

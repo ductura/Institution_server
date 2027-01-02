@@ -14,6 +14,7 @@ import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { refersTo, type ReferenceWords } from "./reference-forms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
+  cellCitationsOf,
   continuesImageGroup,
   hasCitations,
   LIST_LEVELS,
@@ -590,6 +591,22 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   return runs;
 }
 
+/** The cells of a table, each with its citation after its text (v5 §2.38). */
+function rowsOf(
+  table: { readonly rows: readonly (readonly string[])[] },
+  notes: Notes,
+): readonly (readonly string[])[] {
+  const cited = new Map<string, string>();
+  for (const own of cellCitationsOf(table)) {
+    const text = notes.printed ? nextCitation(notes.printed).text : notes.references?.citation(own);
+    if (text !== undefined) cited.set(`${own.row},${own.column}`, text);
+  }
+  if (cited.size === 0) return table.rows;
+  return table.rows.map((row, r) =>
+    row.map((cell, c) => [cell, cited.get(`${r},${c}`)].filter(Boolean).join(" ")),
+  );
+}
+
 /** What each bullet style shows (v5 §2.16). */
 export const BULLET_MARKERS: Readonly<Record<BulletListStyle, string>> = {
   disc: "•",
@@ -1101,7 +1118,7 @@ function modelOf(
         blocks.push({
           kind: "table",
           caption: captionOf(labels.table, table.text, node.title),
-          rows: node.rows,
+          rows: rowsOf(node, notes),
           header: node.header,
           stripes: node.stripes,
           landscape: node.landscape,

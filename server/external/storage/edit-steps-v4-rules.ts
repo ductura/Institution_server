@@ -42,6 +42,7 @@ import {
   type MarkV5,
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_CITATION_FIELDS,
   TABLE_FORMULA_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
@@ -154,6 +155,7 @@ const ADDED_ATOM_FIELDS_V5: Readonly<
     ...TABLE_NOTE_FIELDS,
     ...TABLE_FORMULA_FIELDS,
     ...TABLE_DECIMAL_FIELDS,
+    ...TABLE_CITATION_FIELDS,
   ],
 };
 
@@ -194,7 +196,8 @@ const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
 const UNNUMBERED: FieldGroup = [["heading"], ["unnumbered"]];
 /**
  * `form` of a cross reference and `id` of a footnote (§2.34): every client signs
- * each, apart from the other, only in a range that has a value of it. So they
+ * each, apart from the other, only in a range that has a value of it, and so are the
+ * fields of a box (§2.35) and the citations of the cells of a table (§2.38). So they
  * add no choice to the schemas below: without a value they are in none of the forms.
  */
 const SIGNED_WITH_A_VALUE: Readonly<Record<RichSchemaVersion, readonly FieldGroup[]>> = {
@@ -203,6 +206,7 @@ const SIGNED_WITH_A_VALUE: Readonly<Record<RichSchemaVersion, readonly FieldGrou
     [["crossReference"], ["form"]],
     [["footnote"], ["id"]],
     [["box"], ["numbering", "title"]],
+    [["table"], TABLE_CITATION_FIELDS],
   ],
 };
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  textBlocksOf,
   validateVersionedDocument,
   type CanonicalDocumentV3,
   type DocumentSource,
@@ -87,6 +88,35 @@ describe("numeric citation styles", () => {
       "[1]",
     ]);
     expect(bibliography.entries[0]!.text.startsWith("[1] Prezime2, Ime (2020) ")).toBe(true);
+  });
+
+  it("counts a citation in a cell of a table in its place in the work (v5 §2.38)", () => {
+    const paragraph = (n: number, source: number) => ({
+      type: "paragraph",
+      id: `0000000${n}-1111-4111-8111-111111111111`,
+      children: [{ type: "citation", sourceId: id(source) }],
+    });
+    const table = {
+      type: "table",
+      id: nodeId,
+      rows: [["Grad"]],
+      header: false,
+      stripes: false,
+      landscape: false,
+      cellCitations: [{ column: 0, row: 0, sourceId: id(3) }],
+    };
+    const read = validateVersionedDocument({
+      schemaVersion: 5,
+      sources: [book(1), book(2), book(3)],
+      nodes: [paragraph(2, 2), table, paragraph(3, 1)],
+    });
+    if (!read.ok) throw new Error(JSON.stringify(read.errors));
+    const style = parseCitationStyle(numericConfig("bracket"));
+    const rendering = { style, orphanMark: "[izvor nedostaje]", viaJoiner: "prema" };
+    expect(textBlocksOf(read.doc as never, rendering).map((block) => block.text)).toEqual([
+      "[1]",
+      "[3]",
+    ]);
   });
 
   it("uses the dot list marker when the style says so", () => {

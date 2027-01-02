@@ -8,6 +8,7 @@
  */
 
 import {
+  cellCitationsOf,
   MARK_V5_ORDER,
   markV5Type,
   type CanonicalDocumentV4,
@@ -34,6 +35,16 @@ export function textBlockNodesV4(doc: RichDocument): TextBlockNodeV4[] {
     if (node.type === "box") return node.children;
     return BLOCK_ATOMS.has(node.type) ? [] : [node as TextBlockNodeV4];
   });
+}
+
+/** The blocks citations stand in, in order: the text blocks, and a table as its cell citations (v5 §2.38). */
+export function citingBlocksOf(doc: RichDocument): { children: readonly InlineNodeV5[] }[] {
+  type Citing = { children: readonly InlineNodeV5[] };
+  return (doc.nodes as readonly DocumentNodeV5[]).flatMap((node): readonly Citing[] =>
+    node.type === "table"
+      ? [{ children: cellCitationsOf(node) }]
+      : textBlockNodesV4({ ...doc, nodes: [node] } as RichDocument),
+  );
 }
 
 /**

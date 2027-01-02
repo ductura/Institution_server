@@ -145,6 +145,7 @@ describe.each([
 function asTodaysEditorSigns(range: unknown, spelling: "as written" | "respelled"): string {
   const later = [
     "appendix",
+    "cellCitations",
     "cellFormulas",
     "decimalColumns",
     "form",

@@ -11,6 +11,7 @@ import {
   LAYOUT_FLAGS,
   MARK_V5_ORDER,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_CITATION_FIELDS,
   TABLE_DECIMAL_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
@@ -120,6 +121,7 @@ describe("golden vectors of document v5", () => {
       ...TABLE_CELL_ALIGN_FIELDS,
       ...TABLE_NOTE_FIELDS,
       ...TABLE_DECIMAL_FIELDS,
+      ...TABLE_CITATION_FIELDS,
     ]) {
       expect(text).toContain(`"${field}":`);
     }

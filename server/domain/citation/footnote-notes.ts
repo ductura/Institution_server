@@ -64,14 +64,20 @@ export function footnoteNotes(
     const shown = shownLocator(locator, style, word);
     return word === undefined ? `${text}, ${words.pages} ${shown}` : `${text}, ${shown}`;
   };
-  /** The source in full the first time, then short; with `via` after the work it is cited from. */
+  const fully = (source: IncompleteSource): string =>
+    formatBibliographyEntry(source, style, words.incomplete).replace(/\.$/, "");
+  /** `text` names the work; with `via` after the work it is cited from. */
+  const around = (text: string, cited: Cited): string =>
+    affixed(
+      withPage(cited.via ? `${cited.via}, ${words.citedAfter}: ${text}` : text, cited),
+      cited,
+    );
+  /** The source in full the first time, then short. */
   const named = (cited: Cited, source: IncompleteSource): string => {
-    const { sourceId, via } = cited;
-    const text = seen.has(sourceId)
-      ? join(names.get(sourceId)!, words.workCited)
-      : formatBibliographyEntry(source, style, words.incomplete).replace(/\.$/, "");
+    const { sourceId } = cited;
+    const text = seen.has(sourceId) ? join(names.get(sourceId)!, words.workCited) : fully(source);
     seen.add(sourceId);
-    return affixed(withPage(via ? `${via}, ${words.citedAfter}: ${text}` : text, cited), cited);
+    return around(text, cited);
   };
   /** Several sources in one note; a missing one keeps its place among them. */
   const together = (sources: readonly Cited[]): string =>
@@ -103,6 +109,18 @@ export function footnoteNotes(
     inNote(cited: Cited, ...also: readonly Cited[]): string {
       if (also.length > 0) return together([cited, ...also]);
       return cited.source === null ? words.missingSourceNote : named(cited, cited.source);
+    },
+    /**
+     * A citation in a cell of a table: every source in full, in brackets, since a table is read
+     * apart from the notes. It is no note, so the notes before and after it read as without it.
+     */
+    inCell(...sources: readonly Cited[]): string {
+      const texts = sources.map((cited) =>
+        cited.source === null
+          ? words.missingSourceNote.replace(/\.$/, "")
+          : around(fully(cited.source), cited),
+      );
+      return `(${texts.join("; ")})`;
     },
     /** A note of the student stands between two citations. */
     plain(): void {

@@ -80,13 +80,13 @@ import {
   validateImage,
 } from "./validate-image-v4.ts";
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
+import { validateCitation } from "./validate-citation.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
 import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
 import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
-  validateCitation,
   validateCrossReference,
   validateFootnote,
   type ValidationError,

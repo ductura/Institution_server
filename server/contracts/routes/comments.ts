@@ -586,6 +586,17 @@ const StructuredTextBlock = Type.Union([
     blockId: BlockId,
   }),
 ]);
+/** One source of a v5 citation (§2.13), as the document writes it. */
+const CitedSource = {
+  sourceId: Type.String(),
+  locator: Type.Optional(Type.String()),
+  locatorKind: Type.Optional(Type.String()),
+  prefix: Type.Optional(Type.String()),
+  purpose: Type.Optional(Type.String()),
+  suffix: Type.Optional(Type.String()),
+  suppressAuthor: Type.Optional(Type.Literal(true)),
+  via: Type.Optional(Type.String()),
+};
 const StructuredChangeBlock = Type.Union([
   StructuredTextBlock,
   closed({
@@ -638,6 +649,18 @@ const StructuredChangeBlock = Type.Union([
       Type.Array(closed({ column: TableCellIndex, formula: Type.String(), row: TableCellIndex }), {
         minItems: 1,
       }),
+    ),
+    /** v5 §2.38: the citations after the text of the cells. */
+    cellCitations: Type.Optional(
+      Type.Array(
+        closed({
+          column: TableCellIndex,
+          row: TableCellIndex,
+          ...CitedSource,
+          also: Type.Optional(Type.Array(closed(CitedSource), { minItems: 1 })),
+        }),
+        { minItems: 1 },
+      ),
     ),
     cellFills: Type.Optional(
       Type.Array(

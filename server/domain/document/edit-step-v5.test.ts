@@ -210,6 +210,12 @@ const table = (attrs: object, nodeId: string | null = null) => ({
     ...attrs,
   },
 });
+/** One citation in a cell (v5 §2.38). */
+const CELL_CITATION = {
+  column: 0,
+  row: 0,
+  sourceId: "33333333-3333-4333-8333-000000000001",
+};
 const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
@@ -226,6 +232,7 @@ const FIELDS: [string, object][] = [
   ["lineStyle", table({ lineStyle: "noVertical" })],
   ["note", table({ note: "Podaci su izmišljeni." })],
   ["decimalColumns", table({ decimalColumns: [1] })],
+  ["cellCitations", table({ cellCitations: [CELL_CITATION] })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -293,6 +300,8 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["cellAligns", table({ cellAligns: null })],
       ["decimalColumns", table({ decimalColumns: [] })],
       ["decimalColumns", table({ decimalColumns: [9] })],
+      ["cellCitations", table({ cellCitations: [] })],
+      ["cellCitations[0]", table({ cellCitations: [{ ...CELL_CITATION, row: 9 }] })],
     ];
     for (const [field, atom] of wrong) {
       expect(v5(insert([atom]))).toEqual({

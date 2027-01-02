@@ -15,6 +15,7 @@ import {
   TABLE_LOOK_FIELDS,
   TABLE_FORMULA_FIELDS,
   TABLE_NOTE_FIELDS,
+  TABLE_CITATION_FIELDS,
   TABLE_DECIMAL_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
@@ -584,6 +585,12 @@ const TABLE = {
 };
 const CHART = { kind: "bar", tableId: A2, tableSha256: "0123456789abcdef".repeat(4) };
 type Atom = Record<string, unknown> & { type: string };
+/** One citation in a cell (v5 §2.38). */
+const CELL_CITATION = {
+  column: 0,
+  row: 0,
+  sourceId: "33333333-3333-4333-8333-000000000001",
+};
 /** Field, the atom without it, its value, another value. */
 const FIELDS: [string, Atom, unknown, unknown][] = [
   ["usageRight", IMAGE, "own", "licence"],
@@ -603,6 +610,7 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ["lineStyle", TABLE, "noVertical", undefined],
   ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
   ["decimalColumns", TABLE, [1], [0, 1]],
+  ["cellCitations", TABLE, [CELL_CITATION], [CELL_CITATION, { ...CELL_CITATION, column: 1 }]],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
   ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
@@ -638,10 +646,10 @@ const signedRange = (known: { image: string[]; table: string[] }, ...atoms: Atom
             ? ["align", "landscape", "widthPercent", "attachmentId", "attachmentSha256", "crop"]
             : ["header", "landscape", "rows", "stripes", "cellFills", "headerFill", "merges"]
           ).map((name) => [name, fields[name] ?? null]),
-          ...["source", "title", ...known[type as "image" | "table"]].map((name) => [
-            name,
-            fields[name] ?? null,
-          ]),
+          ...["source", "title", ...known[type as "image" | "table"]]
+            // Every client signs the citations of cells only where the table has them (§2.38).
+            .filter((name) => name !== "cellCitations" || fields[name] !== undefined)
+            .map((name) => [name, fields[name] ?? null]),
         ]) as object,
       })),
     } as unknown as JcsJsonValue),
@@ -679,6 +687,7 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
       ...TABLE_NOTE_FIELDS,
       ...TABLE_FORMULA_FIELDS,
       ...TABLE_DECIMAL_FIELDS,
+      ...TABLE_CITATION_FIELDS,
     ],
   },
 };

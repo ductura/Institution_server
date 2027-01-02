@@ -3,6 +3,7 @@
 // the exports print this text and never format a citation themselves. A citation whose source is
 // missing, or lacks a field the style needs, keeps its place with a mark; nothing is invented.
 import {
+  cellCitationsOf,
   citedSourcesOf,
   type CanonicalDocumentV2,
   type CanonicalDocumentV3,
@@ -52,10 +53,12 @@ type Place =
       readonly inNote: boolean;
       /** Another citation stands directly before it, with nothing between them. */
       readonly touches: boolean;
+      /** In a cell of a table, where no style puts a footnote. */
+      readonly inCell?: true;
     }
   | { readonly kind: "footnote" };
 
-/** Every citation and footnote in document order; the paragraphs of a box come in place. */
+/** Every citation and footnote in document order; the paragraphs of a box and the cells of a table come in place. */
 function placesOf(document: CitingDocument): Place[] {
   const places: Place[] = [];
   const read = (inline: readonly Inline[], inNote: boolean): void => {
@@ -70,6 +73,11 @@ function placesOf(document: CitingDocument): Place[] {
     });
   };
   for (const node of document.nodes as readonly Block[]) {
+    if (node.type === "table") {
+      for (const cited of cellCitationsOf(node))
+        places.push({ kind: "citation", node: cited, inNote: false, touches: false, inCell: true });
+      continue;
+    }
     const blocks = node.type === "box" ? (node.children as readonly Block[]) : [node];
     for (const block of blocks) read(block.children ?? [], false);
   }
@@ -244,6 +252,7 @@ function inFootnotes(
       ...cited,
       source: known.get(cited.sourceId) ?? null,
     }));
+    if (place.inCell) return [{ text: notes.inCell(first!, ...also), footnote: false }];
     return [
       place.inNote
         ? { text: notes.inNote(first!, ...also), footnote: false }

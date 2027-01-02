@@ -370,6 +370,24 @@ describe("structuredBlocksOf", () => {
     });
   });
 
+  it("keeps the citations of the cells, and tells a table with another one apart (v5 §2.38)", () => {
+    const sourceId = "bbbbbbbb-0000-4000-8000-000000000001";
+    const cited = (fields: object) =>
+      structuredBlocksOf(
+        JSON.stringify({
+          schemaVersion: 5,
+          sources: [],
+          nodes: [{ ...table, cellCitations: [{ column: 1, row: 0, sourceId, ...fields }] }],
+        }),
+      )!.blocks;
+    expect(cited({ locator: "12" })[0]).toMatchObject({
+      kind: "table",
+      cellCitations: [{ column: 1, row: 0, sourceId, locator: "12" }],
+    });
+    const changes = diffStructuredBlocks(cited({}), cited({ locator: "12" }));
+    expect(changes.map(({ change }) => change)).toEqual(["removed", "added"]);
+  });
+
   it("shows a block with no kind of its own as text beside a table", () => {
     const item = { id: otherId, type: "orderedItem", children: [text("Korak")] };
     expect(structuredBlocksOf(asV4([table, item]))).toStrictEqual({

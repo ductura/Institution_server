@@ -1168,6 +1168,12 @@ export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
 export type TableCellFormula = { row: number; column: number; formula: string };
 /** Columns whose numbers stand on their decimal separator (§2.33). */
 export const TABLE_DECIMAL_FIELDS = ["decimalColumns"] as const;
+/** Citations at the end of the text of a cell (§2.38). */
+export const TABLE_CITATION_FIELDS = ["cellCitations"] as const;
+/** The citation itself has the fields of an inline one (§2.13), but for `type` and `rq`. */
+export type TableCellCitation = { row: number; column: number } & CitedSourceV5 & {
+    also?: CitedSourceV5[];
+  };
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1186,7 +1192,16 @@ export type TableLook = {
   note?: string;
   cellFormulas?: TableCellFormula[];
   decimalColumns?: number[];
+  cellCitations?: TableCellCitation[];
 };
+
+/** The citations of a table's cells as inline ones, in the order of the cells; none in v4. */
+export function cellCitationsOf(
+  table: object,
+): (CitationNodeV5 & { row: number; column: number })[] {
+  const { cellCitations = [] } = table as Pick<TableLook, "cellCitations">;
+  return cellCitations.map((own) => ({ type: "citation", ...own }));
+}
 
 /** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */
 export const MAX_FORMULA_MACROS = 100;
