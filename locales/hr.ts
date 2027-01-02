@@ -2221,6 +2221,21 @@ export const hr = {
       differing:
         "Otisak zapisa uz barem jednu objavljenu ocjenu (datoteka otisci-uz-ocjenu.json) ne slaže se s ovim zapisom. Neslaganje ne govori zašto je do njega došlo. Obratite se nastavniku ili ustanovi.",
     },
+    // TEH-245: the words of ro-crate-metadata.json.
+    crate: {
+      name: "Podrijetlo rada",
+      description:
+        "Stanja rada, izmjene iz kojih su nastala i potvrde poslužitelja, za programe koji čitaju RO-Crate i W3C PROV. Opis je izveden iz odsječaka i potvrda u istoj mapi i nije zasebno potpisan. Ne pokazuje tko je tekst napisao.",
+      license: "Licenca nije navedena.",
+      account: "Račun na koji se rad vodi",
+      accountNote: "Oznaka računa ne pokazuje tko je tekst napisao.",
+      server: "Ductura, poslužitelj",
+      state: "Stanje rada nakon izmjene",
+      start: "Početno stanje prije izmjene",
+      change: "Zabilježena izmjena",
+      receipt: "Primitak na poslužitelju",
+      importSource: "Uvezena datoteka",
+    },
     notSubmission:
       "Ovo nije predaja. Datoteka sadrži zapis Vašeg rada do zadnje revizije koju je poslužitelj potvrdio. Rad se predaje samo u aplikaciji.",
     integrity:
@@ -2228,7 +2243,7 @@ export const hr = {
     times:
       "Vrijeme svakog odsječka zapisano je na minutu. Vrijeme na uređaju i vrijeme primitka na poslužitelju zapisani su odvojeno, pa ono što je napisano bez mreže ostaje tako označeno.",
     contents:
-      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda, Vaša objašnjenja događaja i Vaše bilješke uz dijelove dodane odjednom. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
+      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda, Vaša objašnjenja događaja i Vaše bilješke uz dijelove dodane odjednom. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu. Datoteka ro-crate-metadata.json isti zapis opisuje u obliku RO-Crate s odnosima W3C PROV, za druge programe.",
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
     // OC-83: the words of the record of a published grade

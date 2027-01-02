@@ -24,6 +24,7 @@ import {
   type EvidenceDomainKey,
   type JcsJsonValue,
   type SignedEvidenceReceiptV2,
+  type VerifiedEvidencePayloadV2,
 } from "../../domain/index.ts";
 
 import {
@@ -50,6 +51,7 @@ import {
   MAX_GRADE_MARKS,
   type EvidenceGradeMark,
 } from "./grade-marks.ts";
+import { provenanceCrate } from "./provenance-crate.ts";
 import { verifyEvidenceExport, type EvidenceExportProblem } from "./verify.ts";
 
 /** One explanation as the database gives it; `createdAt` is any canonical instant. */
@@ -339,29 +341,50 @@ export async function buildEvidenceExport(
   body.set(FILES.notice, notice);
 
   // Code point order, as the manifest lists them.
-  const names = [...body.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const list = (names: readonly string[]) =>
+    Promise.all(
+      names.map(async (name) => {
+        const bytes = body.get(name)!;
+        return { name, sha256: await hexSha256(bytes), bytes: bytes.byteLength };
+      }),
+    );
+  const files = await list([...body.keys()].sort(byName));
+  const verified: VerifiedEvidencePayloadV2[] = [];
+  for (const bytes of input.segments) {
+    const one = await verifyCanonicalEvidencePayloadV2(bytes);
+    if (!one.ok) return { status: "refused", reason: "chain_invalid" };
+    verified.push(one);
+  }
+  const crate = provenanceCrate(
+    { segments: verified, receipts: input.receipts.map((receipt) => receipt.payload), files },
+    input.notice.crate,
+  );
+  if (crate !== null) {
+    if (crate.byteLength > MAX.crate) return { status: "refused", reason: "file_too_large" };
+    total += notice.byteLength + crate.byteLength;
+    if (total > MAX_EVIDENCE_EXPORT_BYTES) return { status: "refused", reason: "too_large" };
+    body.set(FILES.crate, crate);
+    files.push(...(await list([FILES.crate])));
+    files.sort((a, b) => byName(a.name, b.name));
+  }
   const manifest: EvidenceExportManifest = {
     format: EVIDENCE_EXPORT_FORMAT,
     submission: false,
     documentId: input.documentId,
     evidencePackageId: input.evidencePackageId,
     head,
-    files: await Promise.all(
-      names.map(async (name) => {
-        const bytes = body.get(name)!;
-        return { name, sha256: await hexSha256(bytes), bytes: bytes.byteLength };
-      }),
-    ),
+    files,
   };
-  const files: EvidenceExportFile[] = [
+  const answer: EvidenceExportFile[] = [
     { name: FILES.manifest, data: jcs(manifest) },
-    ...names.map((name) => ({ name, data: body.get(name)! })),
+    ...files.map(({ name }) => ({ name, data: body.get(name)! })),
   ];
 
   const check = await verifyEvidenceExport(
-    new Map(files.map((file) => [file.name, file.data])),
+    new Map(answer.map((file) => [file.name, file.data])),
     createReceiptRunVerifier(),
   );
   if (!check.ok) return { status: "refused", reason: check.problem };
-  return { status: "built", files, head };
+  return { status: "built", files: answer, head };
 }

@@ -2233,6 +2233,21 @@ const en = {
       differing:
         "The mark of the record beside at least one published grade (the file otisci-uz-ocjenu.json) does not match this record. The difference does not say why it came about. Contact the teacher or the institution.",
     },
+    // TEH-245: the words of ro-crate-metadata.json.
+    crate: {
+      name: "Provenance of the work",
+      description:
+        "The states of the work, the changes they come from and the server's receipts, for programs that read RO-Crate and W3C PROV. The description is derived from the segments and receipts in the same folder and is not signed on its own. It does not show who wrote the text.",
+      license: "No licence is given.",
+      account: "Account the work is held on",
+      accountNote: "The account does not show who wrote the text.",
+      server: "Ductura, server",
+      state: "State of the work after change",
+      start: "Starting state before change",
+      change: "Recorded change",
+      receipt: "Receipt by the server",
+      importSource: "Imported file",
+    },
     notSubmission:
       "This is not a submission. The file holds the record of your work up to the last revision the server confirmed. A work is submitted only in the application.",
     integrity:
@@ -2240,7 +2255,7 @@ const en = {
     times:
       "The time of each segment is recorded to the minute. The time on the device and the time the server received it are recorded separately, so what was written without a network stays marked as such.",
     contents:
-      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys, your explanations of events and your notes beside parts added at once. The time of a single change and your own history of the work are not in the record.",
+      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys, your explanations of events and your notes beside parts added at once. The time of a single change and your own history of the work are not in the record. The file ro-crate-metadata.json describes the same record as an RO-Crate with W3C PROV relations, for other programs.",
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
     gradeRecord: {

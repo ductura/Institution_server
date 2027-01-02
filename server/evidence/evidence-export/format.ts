@@ -34,6 +34,8 @@ export const EVIDENCE_EXPORT_FILES = {
   disputes: "prigovori.json",
   /** OC-241: the mark of the package each published grade carries, only when there is one. */
   gradeMarks: "otisci-uz-ocjenu.json",
+  /** TEH-245: the provenance as an RO-Crate 1.1 with PROV relations; the name is the standard's. */
+  crate: "ro-crate-metadata.json",
   /** The canonical starting document, only when the record does not start at a revision 0. */
   initialDocument: "dokument-0.json",
 } as const;
@@ -47,6 +49,7 @@ export const MAX_EVIDENCE_EXPORT_BYTES = 256 * 1024 * 1024;
 /** Upper bounds of one file, asked before it is read or parsed. */
 export const MAX_EVIDENCE_EXPORT_FILE_BYTES = {
   manifest: 4 * 1024 * 1024,
+  crate: 64 * 1024 * 1024,
   notice: 16 * 1024,
   chain: 4 * 1024 * 1024,
   keys: 1024 * 1024,
@@ -109,6 +112,22 @@ export type EvidenceExportNote = {
   readonly createdAt: string;
 };
 
+/** The words of the crate, from the catalogue (locales, `evidenceExport.crate`). */
+export type ProvenanceCrateTexts = {
+  readonly name: string;
+  readonly description: string;
+  /** What the crate says of a licence: none is given, and none is concluded. */
+  readonly license: string;
+  readonly account: string;
+  readonly accountNote: string;
+  readonly server: string;
+  readonly state: string;
+  readonly start: string;
+  readonly change: string;
+  readonly receipt: string;
+  readonly importSource: string;
+};
+
 /** The texts of the notice file, from the catalogue (locales, `evidenceExport`). */
 export type EvidenceExportNotice = {
   readonly serverVersion: string;
@@ -160,6 +179,8 @@ export type EvidenceExportNotice = {
   };
   /** OC-241: one line, only when a published grade carries a mark of the package. */
   readonly gradeMarks: { readonly matching: string; readonly differing: string };
+  /** TEH-245: the words of the RO-Crate. */
+  readonly crate: ProvenanceCrateTexts;
   readonly notSubmission: string;
   readonly integrity: string;
   readonly times: string;

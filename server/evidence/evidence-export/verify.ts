@@ -41,6 +41,8 @@ import {
   type EvidenceGradeMarkCheck,
 } from "./grade-marks.ts";
 
+import { isProvenanceCrateOf } from "./provenance-crate.ts";
+
 export type EvidenceExportProblem =
   | "manifest_malformed"
   | "not_marked_as_not_submission"
@@ -57,6 +59,7 @@ export type EvidenceExportProblem =
   | "notes_malformed"
   | "disputes_malformed"
   | "grade_marks_malformed"
+  | "crate_malformed"
   | "notice_malformed"
   | "verification_unavailable";
 
@@ -397,6 +400,7 @@ export async function verifyEvidenceExport(
 
     // One receipt v2 per segment, signed by a key the export carries, bound to it.
     const keyIds: string[] = [];
+    const receipts: SignedEvidenceReceiptV2["payload"][] = [];
     let previous: { hash: string; receiptId: string; domainId: string } | null = null;
     for (const [index, name] of chain.receipts.entries()) {
       const segment = index + 1;
@@ -424,12 +428,22 @@ export async function verifyEvidenceExport(
       if (receiptSegmentMismatch(receipt, bound, previous, manifest.evidencePackageId)) {
         return fail("receipt_segment_mismatch", segment);
       }
+      receipts.push(receipt.payload);
       if (!keyIds.includes(receipt.signature.keyId)) keyIds.push(receipt.signature.keyId);
       previous = {
         hash: bound.sha256,
         receiptId: receipt.payload.receiptId,
         domainId: receipt.payload.evidenceDomainId,
       };
+    }
+
+    // TEH-245: an export from before the crate has none; one that is there states this record.
+    const crate = read(FILES.crate, MAX.crate);
+    if (crate === "too_large") return fail("file_too_large");
+    if (crate !== "missing") {
+      const files = manifest.files.filter((file) => file.name !== FILES.crate);
+      if (!isProvenanceCrateOf(parseJcs(crate), { segments, receipts, files }))
+        return fail("crate_malformed");
     }
 
     return {

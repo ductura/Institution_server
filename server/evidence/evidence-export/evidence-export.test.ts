@@ -345,8 +345,12 @@ describe("buildEvidenceExport", () => {
     first.files.forEach((file, i) => {
       if (file.name.startsWith("potvrda-") || file.name === FILES.keys) return;
       if (file.name === FILES.manifest || file.name === FILES.chain) return;
+      // The crate lists the hash of each receipt file, so it follows the fixture's fresh keys.
+      if (file.name === FILES.crate) return;
       expect(Buffer.from(file.data).equals(Buffer.from(second.files[i]!.data))).toBe(true);
     });
+    const one = await input();
+    expect(await buildEvidenceExport(one)).toEqual(await buildEvidenceExport(one));
   });
 
   it("holds no time finer than a minute outside the key validity, and no time per change", async () => {
@@ -603,6 +607,9 @@ describe("verifyEvidenceExport", () => {
     const manifest = json(files.get(FILES.manifest)) as {
       files: { name: string; sha256: string; bytes: number }[];
     };
+    // An original export has no crate either.
+    files.delete(FILES.crate);
+    manifest.files = manifest.files.filter((file) => file.name !== FILES.crate);
     const line = manifest.files.find((file) => file.name === FILES.notice)!;
     line.sha256 = createHash("sha256").update(legacy).digest("hex");
     line.bytes = legacy.byteLength;
