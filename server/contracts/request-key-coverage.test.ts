@@ -80,7 +80,7 @@ describe("ARH-S9b: every POST route has a decision about the request key", () =>
 
   it("keeps the key optional on the routes that got it later", () => {
     const later = [...REQUEST_KEY_ROUTES].filter(([, answer]) => answer === "422");
-    expect(later).toHaveLength(35);
+    expect(later).toHaveLength(36);
     for (const [id] of later)
       for (const form of formsOf(bodyOf(id)!)) {
         expect(form.properties, id).toHaveProperty("requestKey");

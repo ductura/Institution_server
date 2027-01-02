@@ -18,6 +18,8 @@ Komentari iz DOCX-a (ED-POB-36-SRV): `work.imports.post`, `work.imports.review.p
 
 `POST /api/v1/works/{documentId}/imports/review-odt` (`work.imports.review-odt.post`, ED-POB-114-SRV, 116, 117): kao `review-file`, ali za ODT; ne sprema ništa, a svaka druga datoteka je 422 `invalid_document` ([pregled uvoza](../../../docs/contracts/import-preview-v4.md), „Pregled ODT-a”).
 
+`POST /api/v1/works/{documentId}/imports/file` (`work.imports.file.post`, ED-POB-62-SRV): čita kao `preview-file` i sprema pripremljen uvoz s manifestom v2, pa ga potvrđuje `work.imports.confirm.post` ([pregled uvoza](../../../docs/contracts/import-preview-v4.md), „Uvoz cijelog sadržaja”).
+
 Granica veličine po fakultetu i vrsti rada (`size-limits.ts`, UVOZ-VECI-PROJEKTNI-SRV): nakon vrata (pa je tuđi rad i dalje 404 bez ikakvog čitanja granice) `work.imports.post` i `work.imports.preview.post` čitaju slug ustanove i vrstu rada (`server/database/import`) i datoteku fakulteta `config/faculties/<slug>/import-limits.json`. Datoteka veća od granice je 413 `body_too_large`, točno granica prolazi; neuspjelo čitanje je 503. Isto vrijedi za slike na `work.attachments.post` (`forImage`). Bez datoteke fakulteta vrijedi gornja granica ugovora i baze (2 MiB dokument, 5 MiB slika), pa se ponašanje ne mijenja. Granica nikad nije iznad gornje; viša vrijednost (npr. za projektni rad) ostaje zapisana i vrijedi kad se gornja granica podigne ugovorom i migracijom.
 
 ## Studio
