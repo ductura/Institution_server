@@ -35,7 +35,7 @@ import {
   type SuggestionChange,
   type TextAnchor,
 } from "../../domain/index.ts";
-import type { ActorTransaction, WithActor } from "../index.ts";
+import { readTeacherLiveState, type ActorTransaction, type WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
 export { isSuggestionAnchorAt } from "../../domain/index.ts";
@@ -107,6 +107,14 @@ export type Suggestions = {
     | { readonly status: "ok"; readonly suggestionId: string; readonly baseHash: string }
     | SuggestionRefusal
   >;
+  createShared(
+    token: string,
+    documentId: string,
+    revision: number,
+    anchor: SuggestionAnchorInput,
+    text: string,
+    requestKey?: string,
+  ): Promise<{ status: "ok"; suggestionId: string; baseHash: string } | SuggestionRefusal>;
   /**
    * `apply` answers undefined when the suggestion no longer applies; the
    * decision is then rolled back. What it answers is recorded as the
@@ -285,6 +293,21 @@ async function liveDocument(hash: unknown, body: unknown): Promise<VersionedDocu
   return snapshot.ok && snapshot.sha256 === hash ? snapshot.document : undefined;
 }
 
+export async function readSharedSuggestionSnapshot(
+  tx: ActorTransaction,
+  documentId: string,
+  revision: number,
+) {
+  const live = await readTeacherLiveState(tx, documentId, null);
+  if (live.status === "unavailable") throw new Error("shared revision unavailable");
+  if (live.status !== "state" || live.visibility !== "shared" || live.revision !== revision)
+    return undefined;
+  const snapshot = await verifyVersionedDocumentSnapshot(live.bytes);
+  return snapshot.ok && snapshot.sha256 === live.hash
+    ? { document: snapshot.document, hash: live.hash }
+    : undefined;
+}
+
 export function createSuggestions(withActor: WithActor): Suggestions {
   async function run<T>(
     token: string,
@@ -361,6 +384,37 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         if (requestKey !== undefined) {
           await rowsOf(tx, SQL.recordKey, [workId, requestKey, id]);
         }
+        return { status: "ok" as const, suggestionId: id, baseHash: hash };
+      }),
+
+    createShared: (token, documentId, revision, anchor, text, requestKey) =>
+      runOfWork(token, documentId, async (tx, workId) => {
+        const snapshot = await readSharedSuggestionSnapshot(tx, workId, revision);
+        if (snapshot === undefined || !isSuggestionAnchorAt(snapshot.document, anchor))
+          throw new Refused("conflict");
+        const hash = snapshot.hash;
+        if (requestKey !== undefined) {
+          const rows = await rowsOf(tx, SQL.takeKey, [
+            workId,
+            requestKey,
+            JSON.stringify({ anchor, text, revision, sharedHash: hash }),
+          ]);
+          const first = rows.length === 1 ? rows[0] : undefined;
+          if (first === undefined) throw new Refused("unavailable");
+          if (first.id !== null) {
+            if (typeof first.id !== "string" || !UUID.test(first.id) || first.baseHash !== hash)
+              throw new Refused("unavailable");
+            return { status: "ok" as const, suggestionId: first.id, baseHash: hash };
+          }
+        }
+        const rows = await rowsOf(
+          tx,
+          "SELECT collaboration.create_shared_suggestion($1,$2,$3::jsonb,$4,$5)::text AS id",
+          [workId, revision, JSON.stringify(anchor), text, hash],
+        );
+        const id = rows.length === 1 ? rows[0]?.id : undefined;
+        if (typeof id !== "string" || !UUID.test(id)) throw new Refused("unavailable");
+        if (requestKey !== undefined) await rowsOf(tx, SQL.recordKey, [workId, requestKey, id]);
         return { status: "ok" as const, suggestionId: id, baseHash: hash };
       }),
 

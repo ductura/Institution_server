@@ -29,6 +29,7 @@ let answer: TeacherEditOutcome = { status: "accepted", token: NEW_TOKEN };
 
 async function start(withTeacherPath = true) {
   const states: LiveStates = {
+    readTeacher: async () => ({ status: "not_found" }),
     publish: async (...args) => {
       calls.push(["student", ...args]);
       return { status: "accepted", token: NEW_TOKEN };

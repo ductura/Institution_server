@@ -3,6 +3,7 @@ export {
   applySuggestionToLive,
   createSuggestions,
   isSuggestionAnchorAt,
+  readSharedSuggestionSnapshot,
   type SuggestionAnchorInput,
   type SuggestionOriginRange,
   type SuggestionRefusal,

@@ -88,6 +88,7 @@ export type SuccessSpec = {
   readonly contentType?: BinaryContentType | readonly BinaryContentType[];
   /** Response headers the caller relies on. */
   readonly headers?: readonly string[];
+  readonly optionalHeaders?: readonly string[];
 };
 
 export type RequestSpec = {

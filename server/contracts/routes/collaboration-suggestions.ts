@@ -279,10 +279,40 @@ export const suggestionsOrigins = defineRoute({
   errors: COMMON_ERRORS,
 });
 
+const sharedSuggestionsPost = defineRoute({
+  id: "collaboration.shared-suggestions.post",
+  method: "POST",
+  path: "/api/v1/collaboration/suggestions/shared",
+  inventory: "app/api/collaboration/suggestions/shared/route.ts",
+  access: "course_teacher",
+  summary:
+    "Makes a suggestion for an exact saved revision expressly shared with this authorized teacher.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: closed({
+      anchor: TextAnchor,
+      documentId: WorkId,
+      revision: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+      text: SuggestionText,
+      requestKey: RequestKeyWithConflict,
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the suggestion and its shared snapshot",
+      body: closed({ suggestionId: SuggestionId, baseHash: ContentHash }),
+    },
+  ],
+  errors: [...COMMON_ERRORS, error(403, "forbidden"), error(409, "conflict")],
+});
+
 export const collaborationSuggestionsRoutes = [
   suggestionsList,
   suggestionsListReasons,
   suggestionsPost,
+  sharedSuggestionsPost,
   suggestionsAccept,
   suggestionsReject,
   suggestionsOrigins,

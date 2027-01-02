@@ -1,4 +1,8 @@
-import { isSuggestionAnchorAt, type ActorTransaction } from "../../database/index.ts";
+import {
+  isSuggestionAnchorAt,
+  readSharedSuggestionSnapshot,
+  type ActorTransaction,
+} from "../../database/index.ts";
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 
 import type { ShownState } from "../shown-state/index.ts";
@@ -301,13 +305,63 @@ async function resolveThread(tx: ActorTransaction, threadId: unknown): Promise<A
   return { status: 204 };
 }
 
+async function createSharedThread(
+  tx: ActorTransaction,
+  input: Record<string, unknown>,
+  hash: string,
+): Promise<Answer> {
+  const { documentId, revision, anchor, suggestion } = input;
+  if (
+    typeof documentId !== "string" ||
+    typeof revision !== "number" ||
+    typeof suggestion !== "string" ||
+    !anchor
+  )
+    return { status: 422 };
+  const snapshot = await readSharedSuggestionSnapshot(tx, documentId, revision);
+  if (
+    snapshot === undefined ||
+    snapshot.hash !== hash ||
+    !isSuggestionAnchorAt(snapshot.document, anchor as Anchor)
+  )
+    return { status: 409 };
+  const write = async () => {
+    const { rows } = await tx.query<{ id: string }>(
+      "SELECT collaboration.create_shared_suggestion_comment($1,$2,$3::jsonb,$4,$5,$6,$7) AS id",
+      [
+        documentId,
+        input.body,
+        JSON.stringify(anchor),
+        revision,
+        suggestion,
+        hash,
+        input.kind ?? null,
+      ],
+    );
+    const id = rows.length === 1 ? rows[0]?.id : undefined;
+    if (typeof id !== "string" || !UUID.test(id))
+      throw new Error("malformed shared suggestion comment");
+    return { id };
+  };
+  const key = input.requestKey;
+  const keyed = { ...input, documentId, requestKey: key as string, sharedHash: hash };
+  return {
+    status: 200,
+    body:
+      typeof key === "string"
+        ? await writeOnce(tx, "collaboration.comments.create", keyed, write)
+        : await write(),
+  };
+}
+
 export async function execute(
   tx: ActorTransaction,
   action: Action,
   input: Record<string, unknown>,
-  shown?: ShownState,
+  shown?: ShownState | { shared: true; hash: string },
 ): Promise<Answer> {
   if (action === "create") {
+    if (shown !== undefined && "shared" in shown) return createSharedThread(tx, input, shown.hash);
     return input.requestKey === undefined
       ? createThread(tx, input, shown)
       : createKeyedThread(tx, input, shown);

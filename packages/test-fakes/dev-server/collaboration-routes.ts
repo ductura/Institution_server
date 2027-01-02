@@ -167,6 +167,35 @@ const TRANSITIONS = {
   withdraw: { from: ["open", "responded", "reopened"], by: "teacher" },
 } as const;
 
+function latestSubmitted(state: State, work: Work) {
+  const snapshots = work.submittedSnapshots ?? [];
+  const index = snapshots.findLastIndex(
+    (snapshot) =>
+      !state.submissionWithdrawals.some(
+        (entry) => entry.submission.payload.submissionId === snapshot.id,
+      ),
+  );
+  const current = snapshots[index];
+  return current === undefined ? undefined : { ...current, attempt: index + 1 };
+}
+function namedSnapshot(state: State, work: Work, account: Account) {
+  const shared = work.revisionShares?.find((entry) => entry.teacherId === account.id);
+  if (shared === undefined || shared.revision <= (latestSubmitted(state, work)?.revision ?? 0))
+    return undefined;
+  const bytes = work.versionSnapshots.get(shared.revision);
+  return bytes === undefined
+    ? undefined
+    : { ...shared, json: Buffer.from(bytes, "base64").toString("utf8") };
+}
+function canReadSharedDiscussion(work: Work, actor: Account, shareId: string | undefined): boolean {
+  return (
+    shareId === undefined ||
+    work.studentId === actor.id ||
+    (work.revisionShares ?? []).some(
+      (share) => share.shareId === shareId && share.teacherId === actor.id,
+    )
+  );
+}
 export const COLLABORATION_HANDLERS: Handlers = {
   "live.document.get": ({ state, account, params, header, now }) => {
     const work = state.works.find((w) => w.documentId === params.documentId);
@@ -179,6 +208,82 @@ export const COLLABORATION_HANDLERS: Handlers = {
     const headers: Record<string, string> = { etag };
     if (work.state === "submitted") headers["ductus-live-state"] = "submitted";
     return { status: 200, headers, body: JSON.parse(work.live.json) as Record<string, unknown> };
+  },
+  "teacher.work.live.get": ({ state, account, params, header, now }) => {
+    const site = header("sec-fetch-site");
+    if (header("ductus-protocol") !== "1" || (site !== undefined && site !== "same-origin"))
+      return { error: "forbidden" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || account === null || readerOf(state, work, account) !== "teacher")
+      return { error: "not_found" };
+    const named = namedSnapshot(state, work, account);
+    const submitted = latestSubmitted(state, work);
+    const shown = named ?? submitted;
+    if (shown === undefined) return { status: 204 };
+    const etag = '"' + createHash("sha256").update(shown.json).digest("hex") + '"';
+    const headers = {
+      etag,
+      "ductus-live-state": named === undefined ? "submitted" : "shared",
+      "ductus-live-revision": String(shown.revision),
+      ...(named === undefined && submitted !== undefined
+        ? { "ductus-live-attempt": String(submitted.attempt) }
+        : {}),
+    };
+    logRead(
+      state,
+      work.documentId,
+      account.id,
+      now,
+      named === undefined ? "submitted_text" : "live_view",
+    );
+    if (header("if-none-match") === etag) return { status: 304, headers };
+    return { status: 200, headers, body: JSON.parse(shown.json) as Record<string, unknown> };
+  },
+  "student.work.revision-shares.get": ({ state, account, params }) => {
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner")
+      return { error: "not_found" };
+    const teachers = state.accounts
+      .filter((candidate) => readerOf(state, work, candidate) === "teacher")
+      .map(({ id, givenName, familyName }) => ({
+        teacherId: id,
+        name: `${givenName} ${familyName}`,
+      }));
+    return { status: 200, body: { teachers, shares: work.revisionShares ?? [] } };
+  },
+  "student.work.revision-shares.post": ({ state, account, params, body }) => {
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const teacher = state.accounts.find((candidate) => candidate.id === body.teacherId) ?? null;
+    if (
+      work === undefined ||
+      readerOf(state, work, account) !== "owner" ||
+      readerOf(state, work, teacher) !== "teacher"
+    )
+      return { error: "not_found" };
+    if (
+      !work.versionSnapshots.has(body.revision) ||
+      body.revision <= (latestSubmitted(state, work)?.revision ?? 0)
+    )
+      return { error: "conflict" };
+    const prior = (work.revisionShares ?? []).find((share) => share.teacherId === body.teacherId);
+    if (prior?.revision === body.revision) return { status: 201, body: prior };
+    const share = { ...body, shareId: randomUUID() };
+    work.revisionShares = [
+      ...(work.revisionShares ?? []).filter((old) => old.teacherId !== body.teacherId),
+      share,
+    ];
+    return { status: 201, body: share };
+  },
+  "student.work.revision-share.delete": ({ state, account, params }) => {
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (
+      work === undefined ||
+      readerOf(state, work, account) !== "owner" ||
+      !work.revisionShares?.some((share) => share.shareId === params.shareId)
+    )
+      return { error: "not_found" };
+    work.revisionShares = work.revisionShares.filter((share) => share.shareId !== params.shareId);
+    return { status: 204 };
   },
   "live.document.put": ({ state, account, params, body, header }) => {
     const work = state.works.find((w) => w.documentId === params.documentId);
@@ -225,7 +330,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
       },
     };
   },
-  "collaboration.comments.post": ({ state, account, params, body, now }) => {
+  "collaboration.comments.post": ({ state, account, params, body, now, header }) => {
     if (account === null) return { error: "unauthorized" };
     // create also takes an optional revision (INT-15-SRV) and, with an
     // anchor, an optional suggestion (ED-D-PRIJEDLOG-SRV). create and reply take
@@ -251,13 +356,29 @@ export const COLLABORATION_HANDLERS: Handlers = {
     if (work === undefined) return { error: "not_found" };
     const reader = readerOf(state, work, account);
     if (reader === null) return { error: "forbidden" };
+    const headerProof = header("ductus-shown-state");
+    const proof = headerProof?.startsWith("shared:") ? headerProof : undefined;
+    const named =
+      proof !== undefined && reader === "teacher" ? namedSnapshot(state, work, account) : undefined;
+    if (
+      proof !== undefined &&
+      (params.action !== "create" ||
+        typeof input.suggestion !== "string" ||
+        named === undefined ||
+        named.revision !== input.revision ||
+        proof !== "shared:" + createHash("sha256").update(named.json).digest("hex"))
+    )
+      return { error: "conflict" };
+    const thread = threadOf(input.threadId) ?? state.comments.find((c) => c.id === input.commentId);
+    if (!canReadSharedDiscussion(work, account, thread?.revisionShareId))
+      return { error: "forbidden" };
     const at = now.toISOString();
     const key = requestKeyOf(
       state,
       account.id,
       `collaboration.comments.${params.action}`,
       typeof input.requestKey === "string" ? input.requestKey : undefined,
-      contentOf(body),
+      contentOf(named === undefined ? body : { ...body, shareId: named.shareId }),
     );
     switch (params.action) {
       case "create": {
@@ -280,13 +401,23 @@ export const COLLABORATION_HANDLERS: Handlers = {
         let suggestion: DevSuggestion | undefined;
         if (typeof input.suggestion === "string") {
           if (anchor === null) return { error: "invalid_input" };
-          const made = makeSuggestion(state, work, account, reader, {
-            anchor: anchor as DevSuggestion["anchor"],
-            text: input.suggestion,
-            now,
-          });
+          const made = makeSuggestion(
+            state,
+            named === undefined ? work : { ...work, live: { json: named.json, token: "" } },
+            account,
+            reader,
+            {
+              anchor: anchor as DevSuggestion["anchor"],
+              text: input.suggestion,
+              now,
+            },
+          );
           if ("error" in made) return made;
-          suggestion = { ...made.suggestion, threadId };
+          suggestion = {
+            ...made.suggestion,
+            threadId,
+            ...(named === undefined ? {} : { revisionShareId: named.shareId }),
+          };
         }
         if (suggestion !== undefined) state.suggestions.push(suggestion);
         state.comments.push({
@@ -298,6 +429,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
           anchor,
           kind,
           revision,
+          ...(named === undefined ? {} : { revisionShareId: named.shareId }),
           at,
           deletedAt: null,
         });
@@ -321,6 +453,9 @@ export const COLLABORATION_HANDLERS: Handlers = {
           body: String(input.body),
           anchor: null,
           revision: first.revision,
+          ...(first.revisionShareId === undefined
+            ? {}
+            : { revisionShareId: first.revisionShareId }),
           at,
           deletedAt: null,
         });
@@ -351,7 +486,11 @@ export const COLLABORATION_HANDLERS: Handlers = {
         return { status: 204 };
       }
       case "list": {
-        const own = state.comments.filter((c) => c.documentId === work.documentId);
+        const own = state.comments.filter(
+          (c) =>
+            c.documentId === work.documentId &&
+            canReadSharedDiscussion(work, account, c.revisionShareId),
+        );
         const comments = own.map((c) => {
           const base = {
             threadId: c.threadId,
@@ -732,6 +871,38 @@ export const COLLABORATION_HANDLERS: Handlers = {
     const { suggestionId, baseHash } = made.suggestion;
     return { status: 200, body: { suggestionId, baseHash } };
   },
+  "collaboration.shared-suggestions.post": ({ state, account, body, now }) => {
+    const work = state.works.find((w) => w.documentId === body.documentId);
+    if (account === null) return { error: "unauthorized" };
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (readerOf(state, work, account) !== "teacher") return { error: "forbidden" };
+    const named = namedSnapshot(state, work, account);
+    if (named === undefined || named.revision !== body.revision) return { error: "conflict" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "collaboration.suggestions",
+      body.requestKey,
+      contentOf({ ...body, shareId: named.shareId }),
+    );
+    if (key.use === "other") return { error: "conflict" };
+    const first = state.suggestions.find((s) => s.suggestionId === key.outcomeId);
+    if (first !== undefined)
+      return { status: 200, body: { suggestionId: first.suggestionId, baseHash: first.baseHash } };
+    const result = makeSuggestion(
+      state,
+      { ...work, live: { json: named.json, token: "" } },
+      account,
+      "teacher",
+      { ...body, now },
+    );
+    if ("error" in result) return result;
+    state.suggestions.push({ ...result.suggestion, revisionShareId: named.shareId });
+    const { suggestionId, baseHash } = result.suggestion;
+    key.remember(suggestionId);
+    return { status: 200, body: { suggestionId, baseHash } };
+  },
   "collaboration.suggestion-accept.post": ({ state, account, body, now }) => {
     const decided = decide(state, account, body.suggestionId);
     if (!decided.ok) return { error: decided.error };
@@ -784,10 +955,14 @@ export const COLLABORATION_HANDLERS: Handlers = {
 function suggestionsOf(state: State, account: Account | null, documentId: string) {
   if (account === null) return { error: "unauthorized" } as const;
   const work = state.works.find((w) => w.documentId === documentId);
-  if (readerOf(state, work, account) === null) return { error: "not_found" } as const;
+  if (work === undefined || readerOf(state, work, account) === null)
+    return { error: "not_found" } as const;
   const suggestions = state.suggestions
-    .filter((g) => g.documentId === documentId)
-    .map(({ authorId, documentId: _d, threadId: _t, ...view }) => ({
+    .filter(
+      (g) =>
+        g.documentId === documentId && canReadSharedDiscussion(work, account, g.revisionShareId),
+    )
+    .map(({ authorId, documentId: _d, threadId: _t, revisionShareId: _s, ...view }) => ({
       ...view,
       isOwn: authorId === account.id,
     }));

@@ -279,6 +279,53 @@ it("writes no suggestion when the anchor no longer matches", async () => {
   expect(query).toHaveBeenCalledTimes(1);
 });
 
+it("creates a typed suggestion and comment atomically for the exact shared revision", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [
+        { outcome: "shared", content_hash: HASH, body: SNAPSHOT, revision: "3", attempt: null },
+      ],
+      rowCount: 1,
+    })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  const result = await post(
+    "create",
+    { ...INPUT, revision: 3, suggestion: "drugi", kind: "sugg" },
+    TEACHER,
+    ORIGIN,
+    `shared:${HASH}`,
+  );
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_teacher_live_state("), [INPUT.documentId, null]],
+    [
+      expect.stringContaining("collaboration.create_shared_suggestion_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3, "drugi", HASH, "sugg"],
+    ],
+  ]);
+});
+
+it.each([
+  { outcome: "submitted", content_hash: HASH, body: SNAPSHOT, revision: "3", attempt: 2 },
+  { outcome: "shared", content_hash: HASH, body: SNAPSHOT, revision: "4", attempt: null },
+  { outcome: "empty", content_hash: null, body: null, revision: null, attempt: null },
+])("conflicts without a legacy write for a stale shared proof %#", async (row) => {
+  query.mockResolvedValueOnce({ rows: [row], rowCount: 1 });
+  const result = await post(
+    "create",
+    { ...INPUT, revision: 3, suggestion: "drugi" },
+    TEACHER,
+    ORIGIN,
+    `shared:${HASH}`,
+  );
+  expect(result.status).toBe(409);
+  expect(query).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining("collaboration.read_teacher_live_state("),
+    [INPUT.documentId, null],
+  );
+});
+
 it("creates a v4 suggestion in a box, preserving the inline atom before its quote", async () => {
   query
     .mockResolvedValueOnce({

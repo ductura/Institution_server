@@ -18,7 +18,13 @@
 
 /** The surfaces audit.access_log allows (20261208100000). */
 export type LoggedSurface =
-  "live_view" | "process_summary" | "fast_path" | "replay" | "submitted_text" | "declaration";
+  | "live_view"
+  | "process_summary"
+  | "fast_path"
+  | "replay"
+  | "submitted_text"
+  | "shared_text"
+  | "declaration";
 
 export type WorkReadPath = {
   /** schema.name of the function the web role executes. */
@@ -47,9 +53,31 @@ export type NotAPersonRead = {
 
 export const WORK_READ_PATHS: readonly WorkReadPath[] = [
   {
+    fn: "collaboration.read_teacher_live_state",
+    returns: "content",
+    surfaces: ["submitted_text", "shared_text"],
+    proof: "db/main/tests/604-named-review.sql",
+    callers: ["server/database/live-state.ts"],
+  },
+  {
+    fn: "collaboration.create_shared_suggestion",
+    returns: "content",
+    surfaces: ["submitted_text", "shared_text"],
+    proof: "db/main/tests/604-named-review.sql",
+    callers: ["server/database/suggestions/suggestions.ts"],
+  },
+  {
+    fn: "collaboration.create_shared_suggestion_comment",
+    returns: "content",
+    surfaces: ["submitted_text", "shared_text"],
+    proof: "db/main/tests/604-named-review.sql",
+    callers: ["server/http/collaboration-comments/store.ts"],
+  },
+
+  {
     fn: "collaboration.read_live_state",
     returns: "content",
-    surfaces: ["live_view", "submitted_text"],
+    surfaces: ["submitted_text"],
     proof: "db/main/tests/122-access-log-reader-roles.sql",
     callers: [
       "server/collaboration/live-route.ts",
@@ -275,6 +303,12 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 ];
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
+  {
+    fn: "collaboration.share_work_revision",
+    why: "no_content",
+    note: "Checks the checkpoint and returns only the share id, teacher id and revision.",
+    callers: ["server/http/live-revision-shares.ts"],
+  },
   {
     fn: "app.record_requested_submission",
     why: "write",

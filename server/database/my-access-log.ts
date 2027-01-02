@@ -155,9 +155,11 @@ function entryOf(row: Row): AccessLogEntry | null {
     at,
     role: typeof role === "string" && ROLES.has(role) ? (role as AccessLogRole) : "unknown",
     surface:
-      typeof surface === "string" && SURFACES.has(surface)
-        ? (surface as AccessLogSurface)
-        : "unknown",
+      surface === "shared_text"
+        ? "live_view"
+        : typeof surface === "string" && SURFACES.has(surface)
+          ? (surface as AccessLogSurface)
+          : "unknown",
     reader,
   };
 }

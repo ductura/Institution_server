@@ -40,7 +40,8 @@ const SCHEMAS = [
   "identity",
   "assistant",
 ];
-const SURFACES = "live_view|process_summary|fast_path|replay|submitted_text|declaration";
+const SURFACES =
+  "live_view|process_summary|fast_path|replay|submitted_text|shared_text|declaration";
 
 // One row per function the web role may execute: whether it reaches a content
 // table and the writer, and the surfaces named by the functions on the way

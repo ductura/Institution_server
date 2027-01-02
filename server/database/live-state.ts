@@ -42,6 +42,12 @@ export type LiveReadOutcome =
   | Refusal
   | Unavailable;
 
+type Snapshot = Extract<LiveReadOutcome, { status: "state" | "not_modified" }>;
+export type TeacherLiveReadOutcome =
+  | Exclude<LiveReadOutcome, Snapshot>
+  | (Snapshot & { visibility: "shared"; revision: number })
+  | (Snapshot & { visibility: "submitted"; revision: number; attempt: number });
+
 export type LiveStates = {
   /**
    * `expected` is the last write token, or null for the first write
@@ -57,6 +63,11 @@ export type LiveStates = {
     schemaVersion: DocumentSchemaVersion,
   ): Promise<LivePublishOutcome>;
   /** `known` is the hash of the ETag sent, or null. */
+  readTeacher(
+    token: string,
+    documentId: string,
+    known: string | null,
+  ): Promise<TeacherLiveReadOutcome>;
   read(token: string, documentId: string, known: string | null): Promise<LiveReadOutcome>;
 };
 
@@ -109,6 +120,10 @@ export async function readLiveState(
   known: string | null,
 ): Promise<LiveReadOutcome> {
   const { rows } = await tx.query<Row>(READ_SQL, [documentId, known]);
+  return liveStateOf(rows, known);
+}
+
+function liveStateOf(rows: readonly Row[], known: string | null): LiveReadOutcome {
   const row = rows.length === 1 ? rows[0] : undefined;
   const hash =
     typeof row?.content_hash === "string" && HASH.test(row.content_hash)
@@ -138,6 +153,34 @@ export async function readLiveState(
   if (row?.outcome === "unavailable")
     return { status: "unavailable", reason: "submitted_unavailable" };
   return MALFORMED;
+}
+
+export async function readTeacherLiveState(
+  tx: ActorTransaction,
+  documentId: string,
+  known: string | null,
+): Promise<TeacherLiveReadOutcome> {
+  const { rows } = await tx.query<Row>(
+    "SELECT outcome, content_hash, body, revision::text, attempt FROM collaboration.read_teacher_live_state($1, $2)",
+    [documentId, known],
+  );
+  const row = rows.length === 1 ? rows[0] : undefined;
+  const shared = row?.outcome === "shared";
+  const result = liveStateOf(shared ? [{ ...row, outcome: "submitted" }] : rows, known);
+  if (result.status !== "state" && result.status !== "not_modified") return result;
+  const revision =
+    typeof row?.revision === "string" && /^[1-9][0-9]*$/u.test(row.revision)
+      ? Number(row.revision)
+      : NaN;
+  if (!result.submitted || !Number.isSafeInteger(revision)) return MALFORMED;
+  if (shared)
+    return row?.attempt === null
+      ? { ...result, submitted: false, visibility: "shared", revision }
+      : MALFORMED;
+  const attempt = row?.attempt;
+  return typeof attempt === "number" && Number.isSafeInteger(attempt) && attempt > 0
+    ? { ...result, visibility: "submitted", revision, attempt }
+    : MALFORMED;
 }
 
 export function createLiveStates(withActor: WithActor): LiveStates {
@@ -170,6 +213,15 @@ export function createLiveStates(withActor: WithActor): LiveStates {
       return MALFORMED;
     },
 
+    async readTeacher(token, documentId, known) {
+      try {
+        return await withWork(withActor, token, documentId, (tx, { id }) =>
+          readTeacherLiveState(tx, id, known),
+        );
+      } catch (thrown) {
+        return refusalFor(thrown);
+      }
+    },
     async read(token, documentId, known) {
       try {
         return await withWork(withActor, token, documentId, (tx, { id }) =>

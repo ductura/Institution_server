@@ -96,6 +96,13 @@ SELECT bag_eq(
             ('collaboration.create_marked_revision_plan_with_key(text,uuid,bigint,jsonb)'),
             ('collaboration.publish_live_state(text,uuid,text)'),
             ('collaboration.read_live_state(text,text)'),
+            ('collaboration.read_teacher_live_state(text,text)'),
+            ('collaboration.work_revision_share_recipients(text)'),
+            ('collaboration.work_revision_shares(text)'),
+            ('collaboration.share_work_revision(text,bigint,uuid)'),
+            ('collaboration.revoke_work_revision_share(text,uuid)'),
+            ('collaboration.create_shared_suggestion(text,bigint,jsonb,text,text)'),
+            ('collaboration.create_shared_suggestion_comment(text,text,jsonb,bigint,text,text,text)'),
             ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
             ('collaboration.list_revision_requests(text)'),
             -- SRV-8D (304): the due date of a revision request.

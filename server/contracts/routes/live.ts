@@ -1,6 +1,7 @@
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
+import { MUTATION_GUARD } from "./shared.ts";
 
 // Literal port of Ductus 078c780 app/api/live/[documentId]/route.ts and
 // src/server/collaboration/live-route.ts (B-LIVE, BACKEND 4.12 point 6): the
@@ -109,4 +110,108 @@ export const liveDocumentPut = defineRoute({
   ],
 });
 
-export const liveRoutes = [liveDocumentGet, liveDocumentPut] as const;
+const teacherWorkLiveGet = defineRoute({
+  id: "teacher.work.live.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/live",
+  inventory: "app/api/teacher/works/[documentId]/live/route.ts",
+  access: "teacher",
+  summary:
+    "Reads the submitted snapshot or a newer saved revision expressly shared with this authorized teacher. Requires ductus-protocol: 1 and Sec-Fetch-Site same-origin when sent. 204 when neither snapshot is available. Both 200 and 304 include ductus-live-state and ductus-live-revision. Submitted snapshots include ductus-live-attempt. An identical ETag returns 304 with the current visibility and revision.",
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "the submitted or shared snapshot",
+      body: Snapshot,
+      headers: ["etag", "ductus-live-state", "ductus-live-revision"],
+      optionalHeaders: ["ductus-live-attempt"],
+    },
+    { status: 204, description: "no readable snapshot" },
+    {
+      status: 304,
+      description: "same bytes with current visibility",
+      headers: ["etag", "ductus-live-state", "ductus-live-revision"],
+      optionalHeaders: ["ductus-live-attempt"],
+    },
+  ],
+  errors: [
+    error(403, "forbidden"),
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_document"),
+    error(503, "unavailable"),
+  ],
+});
+const sharePath = "/api/v1/student/works/{documentId}/revision-shares";
+const shareInventory = "app/api/student/works/[documentId]/revision-shares/route.ts";
+const Revision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+const Share = closed({ shareId: Token, teacherId: Token, revision: Revision });
+const shareErrors = [
+  error(401, "unauthorized"),
+  error(404, "not_found"),
+  error(503, "unavailable"),
+];
+const sharesGet = defineRoute({
+  id: "student.work.revision-shares.get",
+  method: "GET",
+  path: sharePath,
+  inventory: shareInventory,
+  access: "student_owner",
+  summary: "Lists eligible teachers and the work owner's active revision shares.",
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "eligible teachers and active shares",
+      body: closed({
+        teachers: Type.Array(closed({ teacherId: Token, name: Type.String({ minLength: 1 }) })),
+        shares: Type.Array(Share),
+      }),
+    },
+  ],
+  errors: shareErrors,
+});
+const sharesPost = defineRoute({
+  id: "student.work.revision-shares.post",
+  method: "POST",
+  path: sharePath,
+  inventory: shareInventory,
+  access: "student_owner",
+  summary:
+    "Expressly shares one saved revision with one eligible teacher for review and suggestions.",
+  request: {
+    params,
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ teacherId: Token, revision: Revision }),
+  },
+  responses: [{ status: 201, description: "the active share", body: Share }],
+  errors: [
+    ...shareErrors,
+    ...MUTATION_GUARD,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(409, "conflict"),
+  ],
+});
+const sharesDelete = defineRoute({
+  id: "student.work.revision-share.delete",
+  method: "DELETE",
+  path: `${sharePath}/{shareId}`,
+  inventory: "app/api/student/works/[documentId]/revision-shares/[shareId]/route.ts",
+  access: "student_owner",
+  summary: "Revokes the owner's share of one revision immediately.",
+  request: { params: closed({ documentId: WorkId, shareId: Token }) },
+  responses: [{ status: 204, description: "the share is revoked" }],
+  errors: [...shareErrors, ...MUTATION_GUARD],
+});
+export const liveRoutes = [
+  liveDocumentGet,
+  liveDocumentPut,
+  teacherWorkLiveGet,
+  sharesGet,
+  sharesPost,
+  sharesDelete,
+] as const;

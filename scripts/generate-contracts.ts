@@ -96,10 +96,16 @@ function openapi(routes: RouteContract[]): unknown {
     for (const s of r.responses) {
       responses[String(s.status)] = {
         description: s.description,
-        ...(s.headers
+        ...(s.headers || s.optionalHeaders
           ? {
               headers: Object.fromEntries(
-                s.headers.map((h) => [h, { schema: { type: "string" } }]),
+                [...(s.headers ?? []), ...(s.optionalHeaders ?? [])].map((h) => [
+                  h,
+                  {
+                    schema: { type: "string" },
+                    ...(s.optionalHeaders?.includes(h) ? { required: false } : {}),
+                  },
+                ]),
               ),
             }
           : {}),
@@ -229,7 +235,7 @@ function types(routes: RouteContract[]): string {
     const ok = r.responses
       .map(
         (s) =>
-          `{ status: ${s.status}; body: ${s.contentType ? "Blob" : part(s.body)}; headers: ${head(s.headers)} }`,
+          `{ status: ${s.status}; body: ${s.contentType ? "Blob" : part(s.body)}; headers: ${head([...(s.headers ?? []), ...(s.optionalHeaders ?? [])])} }`,
       )
       .join(" | ");
     const codes = r.errors.map((e) => JSON.stringify(e.code)).join(" | ") || "never";
@@ -247,7 +253,7 @@ function routeTable(routes: RouteContract[]): string {
         r.errors.filter((e) => e.status === s).map((e) => e.code),
       ]),
     );
-    return `  ${JSON.stringify(r.id)}: { method: ${JSON.stringify(r.method)}, path: ${JSON.stringify(r.path)}, body: ${JSON.stringify(r.request.contentType ?? null)}, headers: ${JSON.stringify([...new Set(r.responses.flatMap((s) => s.headers ?? []))])}, errors: ${JSON.stringify(codes)} },`;
+    return `  ${JSON.stringify(r.id)}: { method: ${JSON.stringify(r.method)}, path: ${JSON.stringify(r.path)}, body: ${JSON.stringify(r.request.contentType ?? null)}, headers: ${JSON.stringify([...new Set(r.responses.flatMap((s) => [...(s.headers ?? []), ...(s.optionalHeaders ?? [])]))])}, errors: ${JSON.stringify(codes)} },`;
   });
   // Statuses a route answers with a body the caller reads as an answer, also at
   // 400 or above (live.document.put 409). Only routes with such a status are

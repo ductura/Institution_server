@@ -253,6 +253,13 @@ export type Operations = {
     success: { status: 200; body: { "round": number }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "forbidden" | "not_allowed" | "unavailable";
   };
+  "collaboration.shared-suggestions.post": {
+    params: undefined;
+    query: undefined;
+    body: { "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "documentId": string; "revision": number; "text": string; "requestKey"?: string };
+    success: { status: 200; body: { "suggestionId": string; "baseHash": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden" | "conflict";
+  };
   "collaboration.suggestion-accept.post": {
     params: undefined;
     query: undefined;
@@ -3872,6 +3879,27 @@ export type Operations = {
     success: { status: 200; body: { "outcome": "trashed" | "already_trashed"; "purgeAfter": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "student.work.revision-share.delete": {
+    params: { "documentId": string; "shareId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error";
+  };
+  "student.work.revision-shares.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "teachers": ({ "teacherId": string; "name": string })[]; "shares": ({ "shareId": string; "teacherId": string; "revision": number })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.work.revision-shares.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "teacherId": string; "revision": number };
+    success: { status: 201; body: { "shareId": string; "teacherId": string; "revision": number }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict";
+  };
   "student.working-criteria.get": {
     params: { "documentId": string };
     query: undefined;
@@ -5530,6 +5558,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "documentId": string; "studentId": string; "studentName": string | null; "assignmentId": string; "state": "predano" | "nije_predano" | "nakon_roka" | "ceka"; "prevDocumentId": string | null; "nextDocumentId": string | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.work.live.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { [key: string]: unknown }; headers: { "etag"?: string; "ductus-live-state"?: string; "ductus-live-revision"?: string; "ductus-live-attempt"?: string } } | { status: 204; body: undefined; headers: {  } } | { status: 304; body: undefined; headers: { "etag"?: string; "ductus-live-state"?: string; "ductus-live-revision"?: string; "ductus-live-attempt"?: string } };
+    errorCode: "forbidden" | "unauthorized" | "not_found" | "invalid_document" | "unavailable";
   };
   "teacher.work.submission-version.get": {
     params: { "documentId": string; "revision": string };

@@ -409,6 +409,13 @@ const livePut: Step = {
 };
 // SRV-ED42-PRIJEDLOZI: the live state and the pending suggestion of the suggestion scenarios.
 const SUGGESTION_ID = randomUUID();
+const SHARE_ID = randomUUID();
+const SHARE_PATH = `/api/v1/student/works/${IDS.document}/revision-shares`;
+function prepareShare(state: State) {
+  const work = state.works.find((w) => w.documentId === IDS.document)!;
+  work.revisionShares = [{ shareId: SHARE_ID, teacherId: IDS.teacher, revision: 1 }];
+}
+
 function prepareSuggestion(state: State) {
   const work = state.works.find((w) => w.documentId === IDS.document)!;
   work.live = {
@@ -2174,6 +2181,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { anchor: ANCHOR, documentId: IDS.document, text: "Primjer" },
     },
   },
+  "collaboration.shared-suggestions.post": {
+    prepare(state) {
+      prepareSuggestion(state);
+      prepareShare(state);
+      const w = state.works.find((work) => work.documentId === IDS.document)!;
+      w.versionSnapshots.set(1, Buffer.from(w.live!.json).toString("base64"));
+    },
+    request: {
+      path: "/api/v1/collaboration/suggestions/shared",
+      as: "nastavnik",
+      body: { anchor: ANCHOR, documentId: IDS.document, revision: 1, text: "Primjer" },
+    },
+  },
   "collaboration.suggestion-accept.post": {
     prepare: prepareSuggestion,
     request: {
@@ -2624,6 +2644,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/live/${IDS.document}`,
       as: "nastavnik",
       headers: { "ductus-protocol": "1" },
+    },
+  },
+  "teacher.work.live.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/live`,
+      as: "nastavnik",
+      headers: EVIDENCE,
+    },
+  },
+  "student.work.revision-shares.get": { request: { path: SHARE_PATH, as: "student" } },
+  "student.work.revision-shares.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: SHARE_PATH,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { teacherId: IDS.teacher, revision: 1 },
+    },
+  },
+  "student.work.revision-share.delete": {
+    prepare: prepareShare,
+    request: {
+      path: `${SHARE_PATH}/${SHARE_ID}`,
+      method: "DELETE",
+      as: "student",
+      headers: ORIGIN,
     },
   },
   "live.document.put": { request: livePut },
