@@ -109,7 +109,7 @@ Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, co
 | `indent`         | uvlaka zadana na samom odlomku                                                                                                                                            | odlomke         |
 | `italic`         | kurziv u fusnoti ili iz stila                                                                                                                                             | dijelove teksta |
 | `lineBreak`      | prijelom retka, i kraj odlomka u fusnoti (postaje razmak)                                                                                                                 | prijelome       |
-| `link`           | odredište poveznice (tekst poveznice ostaje)                                                                                                                              | poveznice       |
+| `link`           | odredište poveznice koje nije preneseno (tekst ostaje)                                                                                                                    | poveznice       |
 | `listMarker`     | broj stavke popisa u ćeliji tablice, broj ili znak stavke u fusnoti te citata u popisu                                                                                    | stavke          |
 | `pageBreak`      | prijelom stranice, stupca ili odjeljka zadan u samom tekstu                                                                                                               | prijelome       |
 | `strikethrough`  | precrtano, jednostruko i dvostruko                                                                                                                                        | dijelove teksta |
@@ -158,6 +158,8 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 - **Prijelom retka** (`w:br`, `w:cr`) u odlomku, naslovu, stavci popisa i citatu je `hardBreak` (§2.23). Prijelom stranice i stupca i dalje je razmak i broji se kao `pageBreak`, a prijelom retka u ćeliji i fusnoti kao `lineBreak`.
 - **Tabulator** je `\t` u tekstu, a njegova mjesta `layout.tabStops` (§2.18), iz odlomka i iz stila. Mjesto izvan granica ugovora, okomita crta (`bar`) i sve iza dvadesetog mjesta se izostavlja.
 - **Vodoravna crta** je `horizontalRule` (§2.36): prazan odlomak sa stilom „Horizontal Line” ili crta koju Word nacrta nakon tri crtice (`o:hr`).
+- **Poveznica** na web ili adresu e-pošte (`http`, `https`, `mailto`, do 2048 znakova) je oznaka `link` na svojem tekstu. Poslužitelj adresu ne otvara. Svaki drugi cilj (skripta, datoteka, mjesto u istom dokumentu), poveznica zapisana kao polje te poveznica u ćeliji i fusnoti ostaju tekst i broje se kao `link` (ED-POB-35-SRV).
+- **Natpis slike i tablice**: odlomak u Wordovu stilu natpisa (`caption`) tik uz sliku ili tablicu, čiji je broj jednak njezinu rednom broju u radu, postaje `title` bez oznake i broja („Slika 1. Hrast” → „Hrast”), a odlomka više nema. Natpis s drugim brojem, oblikovanjem, komentarom ili bez teksta ostaje odlomak. Kad je u datoteci izostavljena slika (ili tablica), svi natpisi te vrste ostaju odlomci, jer broj više ne kaže kojoj pripadaju. Poravnanje samog natpisa se ne prenosi (ED-POB-35-SRV).
 - **Redoslijed za WEB**: rute zvati tek kad editor ta tri oblika prima i čuva; do tada ostati na `review-cited` i `preview-cited`.
 
 ## Pregled ODT-a: `work.imports.review-odt.post` (ED-POB-114-SRV, ED-POB-116-SRV, ED-POB-117-SRV)

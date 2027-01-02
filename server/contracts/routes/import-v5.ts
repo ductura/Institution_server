@@ -170,13 +170,20 @@ type Form = {
   readonly heading: TSchema;
   readonly layout: TSchema;
   readonly blocks: readonly TSchema[];
+  /** What a picture and a table have beside their own fields. */
+  readonly figure: Readonly<Record<string, TSchema>>;
 };
 
 /** The content with what stands in a line of the body and its sources. */
 function contentOf<I extends TSchema, S extends TSchema>(
   inline: I,
   sources: S,
-  { heading, layout, blocks }: Form = { heading: Text, layout: layoutV5, blocks: [] },
+  { heading, layout, blocks, figure }: Form = {
+    heading: Text,
+    layout: layoutV5,
+    blocks: [],
+    figure: {},
+  },
 ) {
   const paragraph = closed({
     type: Type.Literal("paragraph"),
@@ -228,8 +235,8 @@ function contentOf<I extends TSchema, S extends TSchema>(
         }),
         closed({ type: Type.Literal("quote"), id: NodeId, layout, children: inline }),
         closed({ type: Type.Literal("formula"), id: NodeId, tex: Type.String({ minLength: 1 }) }),
-        TableV4,
-        ImageV4,
+        closed({ ...TableV4.properties, ...figure }),
+        closed({ ...ImageV4.properties, ...figure }),
         ...blocks,
       ]),
       { minItems: 1 },
@@ -385,6 +392,8 @@ export const ImportContentFileV5 = contentOf(
     heading: Type.Union([Text, HardBreak]),
     layout: layoutOf({ ...layoutFields, tabStops }),
     blocks: [closed({ type: Type.Literal("horizontalRule"), id: NodeId })],
+    // ED-POB-35-SRV: the caption of the file, without its label and number.
+    figure: { title: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })) },
   },
 );
 const fileAnswer = answerOf(ImportContentFileV5, literalsOf(["docx", "odt"]));
