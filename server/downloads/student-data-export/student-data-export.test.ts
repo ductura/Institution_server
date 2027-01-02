@@ -72,6 +72,7 @@ async function contentsOfA(): Promise<PackageContents> {
         },
         confirmationCode: CODE,
         elements: ELEMENTS,
+        titles: null,
       },
       {
         submissionId: "0b8a6f3e-2d1c-4e5f-9a7b-6c5d4e3f2a1b",
@@ -82,6 +83,7 @@ async function contentsOfA(): Promise<PackageContents> {
         receipt: null,
         confirmationCode: null,
         elements: null,
+        titles: null,
       },
     ],
     notes: [
@@ -110,6 +112,7 @@ const CONTENTS_B: PackageContents = {
       receipt: null,
       confirmationCode: null,
       elements: null,
+      titles: null,
     },
   ],
   notes: [

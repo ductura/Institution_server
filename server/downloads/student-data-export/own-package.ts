@@ -26,6 +26,7 @@ import {
   isKnownPrintVersion,
   type PrintedStyleId,
   type SubmissionElement,
+  type SubmissionTitles,
   type WorkFields,
 } from "../../domain/index.ts";
 import { renderWorkDocx, writeZip, type ExportLabels, type ZipEntry } from "../export/index.ts";
@@ -87,6 +88,8 @@ export type OwnWorksSubmission = {
   confirmationCode: string | null;
   /** What it was made of; null when no list is stored. */
   elements: readonly SubmissionElement[] | null;
+  /** The titles it went in under, printed on its receipt; null for a submission from before them. */
+  titles: SubmissionTitles | null;
 };
 export type OwnWorksDeclaration = {
   documentId: string;
@@ -391,6 +394,7 @@ export async function buildOwnWorksPackage(
             labels: options.receiptLabels,
             confirmationCode: submission.confirmationCode,
             elements: submission.elements,
+            titles: submission.titles,
           });
           if (built.status === "built") add(files, `${sub}/prenosivi-zapis.zip`, built.bytes);
           else files.gaps.push(`portable_record_unavailable:${built.reason}`);

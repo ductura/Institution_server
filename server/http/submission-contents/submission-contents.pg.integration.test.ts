@@ -10,7 +10,11 @@ import { getDocumentProxy } from "unpdf";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
-import { createSubmissionContentsPort, type WithActor } from "../../database/index.ts";
+import {
+  createSubmissionContentsPort,
+  createSubmissionTitlesPort,
+  type WithActor,
+} from "../../database/index.ts";
 
 import {
   createDatabases,
@@ -143,6 +147,23 @@ async function signReceipt(): Promise<void> {
   ).toBe("attached");
 }
 
+/** Ana's work under this title. */
+const retitle = (title: string) =>
+  db.query(
+    `INSERT INTO institution.work_profile (institution_id, assignment_id, student_id, title)
+     VALUES (pg_temp.id('fak_a'), $1, pg_temp.id('ana'), $2)
+     ON CONFLICT (assignment_id, student_id) DO UPDATE SET title = EXCLUDED.title`,
+    [Z1, title],
+  );
+const assignmentTitle = async () =>
+  (
+    await db.query<{ title: string }>(
+      `SELECT title FROM institution.assignment_version WHERE assignment_id = $1
+       ORDER BY version_no DESC LIMIT 1`,
+      [Z1],
+    )
+  ).rows[0]!.title;
+
 const idOf = async (person: string) =>
   (await db.query<{ id: string }>("SELECT pg_temp.id($1)::text AS id", [person])).rows[0]!.id;
 
@@ -217,6 +238,57 @@ describe("what a submission was made of, over the real database", () => {
         `SHA-256 ${FORM}`,
       ]);
     }
+  });
+
+  it("the receipt names the work and the assignment as they were at the click, to both", async () => {
+    await retitle("Ustavni sud u tranziciji");
+    await submitWithTwoAttachments();
+    await signReceipt();
+    await retitle("Preimenovan rad");
+    for (const [person, path] of [
+      ["ana", `/student/assignments/${Z1}/submission/pdf`],
+      ["vesna", `/teacher/assignments/${Z1}/submissions/${await idOf("ana")}/pdf`],
+    ] as const) {
+      const { body } = await get(person, path);
+      const pdf = await getDocumentProxy(
+        Uint8Array.from(Buffer.from(body.pdfBase64 as string, "base64")),
+      );
+      const content = await (await pdf.getPage(1)).getTextContent();
+      const lines = content.items.flatMap((item) => ("str" in item ? [item.str] : []));
+      expect(lines).toContain("Ustavni sud u tranziciji");
+      expect(lines).toContain(await assignmentTitle());
+      expect(lines.join("\n")).not.toMatch(/Preimenovan|Horvat/u);
+    }
+  });
+
+  it("gives the titles of exactly the asked submission, without the work's while names are hidden", async () => {
+    await ask("vesna", "SELECT collaboration.set_anonymous_grading({z1}, true)::text");
+    await retitle("Rad Ane Horvat");
+    await submitWithTwoAttachments();
+    const port = createSubmissionTitlesPort(withActor);
+    const id = (await db.query<{ id: string }>(SUBMISSION)).rows[0]!.id;
+    const token = async (person: string) =>
+      (await db.query<{ token: string }>("SELECT token FROM tok WHERE name = $1", [person]))
+        .rows[0]!.token;
+    const ana = await idOf("ana");
+    const ref = await ask(
+      "vesna",
+      `SELECT shown_id::text FROM collaboration.shown_student_refs({z1}, ARRAY['${ana}']::uuid[])`,
+    );
+    const title = await assignmentTitle();
+    expect(await port.titlesOf(await token("ana"), Z1, id)).toEqual({
+      assignmentTitle: title,
+      workTitle: "Rad Ane Horvat",
+    });
+    expect(await port.titlesOf(await token("vesna"), Z1, id, ref!)).toEqual({
+      assignmentTitle: title,
+      workTitle: null,
+    });
+    expect(await port.titlesOf(await token("vesna"), Z1, id, ana)).toBeNull();
+    expect(await port.titlesOf(await token("ana"), Z1, Z1)).toBeNull();
+    expect(await port.titlesOf(await token("dora"), Z1, id)).toBeNull();
+    expect(await port.titlesOf(await token("dora"), Z1, id, ana)).toBeNull();
+    await expect(port.titlesOf("x".repeat(43), Z1, id)).rejects.toThrow("unauthorized");
   });
 
   it("gives the receipt the list of exactly the asked submission, and never of a refused read", async () => {

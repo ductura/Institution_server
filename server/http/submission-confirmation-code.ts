@@ -19,9 +19,11 @@ import {
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
   createSubmissionContentsPort,
+  createSubmissionTitlesPort,
   type MySubmissionConfirmationCodeReader,
   type MySubmissionStateReader,
   type SubmissionContentsPort,
+  type SubmissionTitlesPort,
   type WithActor,
 } from "../database/index.ts";
 import {
@@ -102,18 +104,22 @@ export function createSubmissionConfirmationCode(
 /** TEH-54: the elements of one submission of the caller; null without a stored list, throws on a failed read. */
 export type SubmissionElementsReader = SubmissionContentsPort["elementsOf"];
 export type SubmissionElements = Awaited<ReturnType<SubmissionElementsReader>>;
+/** The titles one submission went in under; null for one from before them, throws on a failed read. */
+export type SubmissionTitlesReader = SubmissionTitlesPort["titlesOf"];
+export type SubmissionTitles = Awaited<ReturnType<SubmissionTitlesReader>>;
 
 /** What the receipt PDF of a record prints besides the receipt itself. */
 export type ReceiptAdditionsDeps = {
   readonly code: SubmissionConfirmationCode;
   readonly elements: SubmissionElementsReader;
+  readonly titles: SubmissionTitlesReader;
 };
 
 /**
- * The code (or null, no code) and the elements (or null, no stored list) for the
- * PDF of a record the portable-record reader found, or null after the 503 is
- * sent: a failed read is reported, as in receipt-pdf.ts. The list is fixed per
- * submission and read by its id, so it needs no second look at the state.
+ * The code (or null, no code), the elements (or null, no stored list) and the
+ * titles (or null, none stored) for the PDF of a record the portable-record reader found, or null after the 503 is
+ * sent: a failed read is reported, as in receipt-pdf.ts. The list and the titles are
+ * fixed per submission and read by its id, so they need no second look at the state.
  */
 export async function additionsForRecord(
   deps: ReceiptAdditionsDeps,
@@ -125,6 +131,7 @@ export async function additionsForRecord(
 ): Promise<{
   readonly code: string | null;
   readonly elements: SubmissionElements;
+  readonly titles: SubmissionTitles;
 } | null> {
   // The reader checked the payload as a v2 receipt of this very submission.
   const { assignmentId } = JSON.parse(receiptPayload) as { assignmentId: unknown };
@@ -134,7 +141,8 @@ export async function additionsForRecord(
       : ({ ok: false, reason: "code_unreadable" } as const);
   if (read.ok) {
     const elements = await deps.elements(token, assignmentId as string, submissionId);
-    return { code: read.code, elements };
+    const titles = await deps.titles(token, assignmentId as string, submissionId);
+    return { code: read.code, elements, titles };
   }
   reportServerError("route", new Error(read.reason), requestIdOf(response), routeId);
   sendProblem(response, 503, "unavailable");
@@ -149,10 +157,11 @@ export function createSubmissionConfirmationCodeFor(withActor: WithActor) {
   );
 }
 
-/** Both reads over main's application withActor, for the routes of a record. */
+/** The reads over main's application withActor, for the routes of a record. */
 export function createReceiptAdditionsFor(withActor: WithActor): ReceiptAdditionsDeps {
   return {
     code: createSubmissionConfirmationCodeFor(withActor),
     elements: createSubmissionContentsPort(withActor).elementsOf,
+    titles: createSubmissionTitlesPort(withActor).titlesOf,
   };
 }

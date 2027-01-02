@@ -22,6 +22,16 @@ export type SubmissionElement = {
 };
 
 /**
+ * The titles a submission went in under, fixed at the student's click
+ * (evidence.submission_request, migration 20270102240000), for its receipt PDF.
+ */
+export type SubmissionTitles = {
+  readonly assignmentTitle: string;
+  /** Null while the student gave the work no title, and while names are hidden. */
+  readonly workTitle: string | null;
+};
+
+/**
  * SHA-256 (lower-case hex) of the list: one line per element, in the order of the
  * list, each `kind TAB version TAB sha256 LF`. Names are left out, so the digest
  * is the same for a reader who does not see them.

@@ -341,6 +341,7 @@ it("exports and submits the work without the student's notes and their links", a
         labels: receiptPdfHr,
         confirmationCode: null,
         elements: null,
+        titles: null,
       });
       if (built.status !== "built") throw new Error(`package ${built.reason}`);
       const read = await createTeacherSubmittedVersion(withActor).get(teacher, DOC, 1);

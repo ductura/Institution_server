@@ -215,16 +215,24 @@ async function fakePorts(
         ? { ok: true, value: studentId === STUDENT_A.id ? CODE : null }
         : { ok: false, error: { code: "MY_SUBMISSION_STATE_NOT_FOUND" } as never },
     // TEH-54: only A's submission has a stored list, read by its id.
+    titles: async (_token, _assignmentId, submissionId, studentId) =>
+      studentId === STUDENT_A.id &&
+      submissionId === JSON.parse(receiptA.receiptPayload).submissionId
+        ? TITLES
+        : null,
     elements: async (_token, _assignmentId, submissionId, studentId) =>
       studentId === STUDENT_A.id &&
       submissionId === JSON.parse(receiptA.receiptPayload).submissionId
         ? ELEMENTS
         : null,
-    renderReceipt: (receipt, code, elements) =>
-      renderReceiptPdf(receipt, ORIGIN, LABELS, code, elements),
+    renderReceipt: (receipt, code, elements, titles) =>
+      renderReceiptPdf(receipt, ORIGIN, LABELS, code, elements, titles),
   };
   return { deps, log, receiptA };
 }
+
+/** The titles A's submission went in under. */
+const TITLES = { assignmentTitle: "Esej", workTitle: "Ustavni sud" };
 
 let running: Running | undefined;
 const START = Date.parse("2026-11-21T10:00:00.000Z");
@@ -316,7 +324,7 @@ describe("teacher.submissions-bulk-link.post and teacher.submissions-bulk.get", 
     };
     expect(signed.payload.principalId).toBe(STUDENT_A.id);
     expect(Buffer.from(receipt)).toEqual(
-      Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS, CODE, ELEMENTS)),
+      Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS, CODE, ELEMENTS, TITLES)),
     );
     expect(Buffer.from(receipt)).not.toEqual(
       Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS, CODE)),

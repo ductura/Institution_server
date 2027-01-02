@@ -44,6 +44,7 @@ import {
   type Route,
   type SubmissionConfirmationCode,
   type SubmissionElementsReader,
+  type SubmissionTitlesReader,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -83,6 +84,8 @@ export type SubmissionPackageRouteDeps = {
   readonly code: SubmissionConfirmationCode;
   /** TEH-54: what the submission was made of, for the pages after the receipt. */
   readonly elements: SubmissionElementsReader;
+  /** The titles the submission went in under, printed on its receipt. */
+  readonly titles: SubmissionTitlesReader;
   readonly now?: () => number;
 };
 
@@ -182,6 +185,7 @@ function downloadRoute(deps: SubmissionPackageRouteDeps): Route {
           labels: receiptPdfHr,
           confirmationCode: confirmation.code,
           elements: confirmation.elements,
+          titles: confirmation.titles,
         });
         if (built.status === "refused") {
           unavailable(response, built.reason);

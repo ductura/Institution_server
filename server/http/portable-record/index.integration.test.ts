@@ -132,6 +132,7 @@ async function start(over: Partial<PortableRecordRouteDeps> = {}): Promise<strin
         dailyRoot: async () => ({ status: "pending" }),
         origin: ORIGIN,
         code: await fakeCode(),
+        titles: async () => null,
         elements: async () => null,
         ...over,
       }),

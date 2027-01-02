@@ -38,6 +38,7 @@ import {
   type Route,
   type SubmissionConfirmationCode,
   type SubmissionElementsReader,
+  type SubmissionTitlesReader,
 } from "../index.ts";
 
 const CONTRACT = (() => {
@@ -72,6 +73,8 @@ export type ProcessPortfolioRouteDeps = {
   readonly code: SubmissionConfirmationCode;
   /** TEH-54: what the submission was made of, for the pages after the receipt. */
   readonly elements: SubmissionElementsReader;
+  /** The titles the submission went in under, printed on its receipt. */
+  readonly titles: SubmissionTitlesReader;
   /** The words of the receipt PDF and of the portfolio, from the catalogue (index.ts gives them). */
   readonly labels: {
     readonly receiptPdf: Parameters<typeof buildPortableRecord>[0]["labels"];
@@ -140,6 +143,7 @@ export function createProcessPortfolioRoute(deps: ProcessPortfolioRouteDeps): Ro
             labels: deps.labels.receiptPdf,
             confirmationCode: confirmation.code,
             elements: confirmation.elements,
+            titles: confirmation.titles,
           });
           if (built.status === "refused") {
             unavailable(response, built.reason);

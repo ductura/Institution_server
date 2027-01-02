@@ -94,6 +94,7 @@ SELECT is(
   || 'app.worker_student_data_export_confirmation_codes(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_export_notes(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_export_submission_contents(uuid) ductus_evidence true true, '
+  || 'app.worker_student_data_export_submission_titles(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_export_submissions(uuid) ductus_evidence true true, '
   || 'app.worker_student_data_exports_to_prepare() ductus_identity true true',
   'owners, SECURITY DEFINER only for the RPCs, and an empty search_path');
@@ -125,6 +126,8 @@ SELECT bag_eq(
         -- TEH-54: the contents of the submissions of the package.
         'ductus_worker app.worker_student_data_export_submission_contents(uuid)',
         'ductus_evidence app.worker_student_data_export_submission_contents(uuid)',
+        'ductus_worker app.worker_student_data_export_submission_titles(uuid)',
+        'ductus_evidence app.worker_student_data_export_submission_titles(uuid)',
         -- NF-S-IZVOZ-SVE-SRV (355-student-data-export-self.sql): the own export.
         'ductus_app app.request_own_student_data_export(bytea)',
         'ductus_worker app.worker_own_student_data_exports_to_prepare()',

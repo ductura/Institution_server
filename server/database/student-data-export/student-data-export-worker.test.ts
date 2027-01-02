@@ -32,6 +32,8 @@ function row(
     signature: receipt ? { algorithm: "Ed25519" } : null,
     confirmationCode,
     elements,
+    assignmentTitle: null,
+    workTitle: null,
   };
 }
 
@@ -85,6 +87,24 @@ describe("createStudentDataExportWorker contents", () => {
     ]) {
       // `undefined` would take the default of row(): the column is then missing.
       const stored = { ...row(SIGNED, true, CODE), elements: bad };
+      expect(await worker([stored]).port.contents(EXPORT_ID)).toEqual({ status: "unavailable" });
+    }
+  });
+
+  it("carries the titles of a submission that has them and refuses a malformed one", async () => {
+    const titled = { ...row(SIGNED, true, CODE), assignmentTitle: "Esej", workTitle: null };
+    const { port, asked } = worker([titled, row(WAITING, false, null, null)]);
+    const read = await port.contents(EXPORT_ID);
+    if (read.status !== "ok") throw new Error("unavailable");
+    expect(read.contents.submissions.map((s) => s.titles)).toEqual([
+      { assignmentTitle: "Esej", workTitle: null },
+      null,
+    ]);
+    const sql = asked.find((text) => text.includes("worker_student_data_export_submissions"))!;
+    expect(sql).toContain("LEFT JOIN app.worker_student_data_export_submission_titles($1::uuid) t");
+    expect(sql).toContain("t.submission_id = s.submission_id");
+    for (const bad of [undefined, "", 7]) {
+      const stored = { ...titled, assignmentTitle: bad };
       expect(await worker([stored]).port.contents(EXPORT_ID)).toEqual({ status: "unavailable" });
     }
   });

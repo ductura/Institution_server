@@ -296,6 +296,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
               receipt: null,
               confirmationCode: null,
               elements: null,
+              titles: null,
             },
           ],
           notes: [],

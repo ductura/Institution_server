@@ -29,6 +29,7 @@ import {
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
   createSubmissionContentsPort,
+  createSubmissionTitlesPort,
   createSubmittedWorksReader,
   type MySubmissionConfirmationCodeReader,
   type WithActor,
@@ -53,7 +54,9 @@ import {
   showsReceiptOf,
   type Route,
   type SubmissionElements,
+  type SubmissionTitles,
   type SubmissionElementsReader,
+  type SubmissionTitlesReader,
 } from "../index.ts";
 
 import { BULK_ZIP_FILENAME, buildSubmissionsZip, submittedStudents } from "./build.ts";
@@ -72,6 +75,7 @@ type RenderReceipt = (
   receipt: BulkReceipt,
   code: string | null,
   elements: SubmissionElements,
+  titles: SubmissionTitles,
 ) => Promise<Uint8Array>;
 
 export type TeacherSubmissionsBulkDeps = {
@@ -93,7 +97,9 @@ export type TeacherSubmissionsBulkDeps = {
   readonly code: MySubmissionConfirmationCodeReader["teacherRead"];
   /** TEH-54: what one student's submission was made of; null without a stored list. */
   readonly elements: SubmissionElementsReader;
-  /** The receipt PDF with its code and elements; null without APP_ORIGIN for its QR, which answers 503. */
+  /** The titles a submission went in under, printed on its receipt. */
+  readonly titles: SubmissionTitlesReader;
+  /** The receipt PDF with its code, elements and titles; null without APP_ORIGIN for its QR, which answers 503. */
   readonly renderReceipt: RenderReceipt | null;
   readonly now?: () => number;
 };
@@ -208,7 +214,8 @@ async function receiptsOf(
       receipt.payload.submissionId,
       studentId,
     );
-    receipts.set(studentId, await render(receipt, code.value, elements));
+    const titles = await deps.titles(token, assignmentId, receipt.payload.submissionId, studentId);
+    receipts.set(studentId, await render(receipt, code.value, elements, titles));
   }
   return receipts;
 }
@@ -303,10 +310,11 @@ export function createTeacherSubmissionsBulkRoutesFor(
       readTeacherSubmission(states, token, assignmentId, studentId),
     code: createMySubmissionConfirmationCodeReader(main.withActor).teacherRead,
     elements: createSubmissionContentsPort(main.withActor).elementsOf,
+    titles: createSubmissionTitlesPort(main.withActor).titlesOf,
     renderReceipt:
       origin === null
         ? null
-        : (receipt, code, elements) =>
-            renderReceiptPdf(receipt, origin, receiptPdfHr, code, elements),
+        : (receipt, code, elements, titles) =>
+            renderReceiptPdf(receipt, origin, receiptPdfHr, code, elements, titles),
   });
 }

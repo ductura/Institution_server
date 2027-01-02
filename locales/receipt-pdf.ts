@@ -1,5 +1,7 @@
 export const receiptPdfHr = {
   title: "Potvrda o predaji",
+  workTitle: "Naslov rada",
+  assignmentTitle: "Zadatak",
   submissionId: "Broj potvrde",
   assignmentId: "Oznaka zadatka",
   assignmentVersion: "Verzija zadatka",
@@ -7,6 +9,24 @@ export const receiptPdfHr = {
   requestedAt: "Vrijeme predaje",
   signedAt: "Vrijeme potpisa",
   dueAt: "Rok predaje",
+  /** Between the date and the time: 20. studenoga 2026. u 11:00:00 (CET). */
+  at: "u",
+  /** In the genitive, as a date has them. */
+  months: [
+    "siječnja",
+    "veljače",
+    "ožujka",
+    "travnja",
+    "svibnja",
+    "lipnja",
+    "srpnja",
+    "kolovoza",
+    "rujna",
+    "listopada",
+    "studenoga",
+    "prosinca",
+  ],
+  technical: "Tehnički podaci za provjeru",
   onTime: "Predano u roku",
   afterDeadline: "Predano nakon roka",
   artifactSha256: "Otisak predanog rada (SHA-256)",

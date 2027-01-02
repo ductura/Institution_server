@@ -8,9 +8,10 @@
 // driver's text.
 import type { Pool } from "pg";
 
-import type { SubmissionElement } from "../../domain/index.ts";
+import type { SubmissionElement, SubmissionTitles } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import { submissionElementOf } from "../submission-contents/index.ts";
+import { submissionTitlesOf } from "../submission-titles/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** The shape evidence.submission_confirmation_code checks (e.g. DK7M-4Q9P-X2HT-R8VN). */
@@ -233,6 +234,8 @@ export type StudentDataExportSubmission = {
   confirmationCode: string | null;
   /** TEH-54: what it was made of; null when no list is stored. */
   elements: readonly SubmissionElement[] | null;
+  /** The titles it went in under, printed on its receipt; null for a submission from before them. */
+  titles: SubmissionTitles | null;
 };
 
 export type StudentDataExportNote = {
@@ -326,6 +329,12 @@ function submissionOf(row: Record<string, unknown>): StudentDataExportSubmission
       return undefined;
     }
   }
+  let titles: StudentDataExportSubmission["titles"];
+  try {
+    titles = submissionTitlesOf(row);
+  } catch {
+    return undefined;
+  }
   return {
     submissionId: row.submissionId,
     assignmentId: row.assignmentId,
@@ -335,6 +344,7 @@ function submissionOf(row: Record<string, unknown>): StudentDataExportSubmission
     receipt,
     confirmationCode,
     elements,
+    titles,
   };
 }
 
@@ -397,12 +407,15 @@ export function createStudentDataExportWorker(
           `SELECT s.submission_id::text AS "submissionId", s.assignment_id::text AS "assignmentId",
                   s.revision::text AS revision, s.requested_at AS "requestedAt", s.body,
                   s.receipt_payload AS payload, s.payload_digest_sha256 AS digest, s.signature,
-                  c.code AS "confirmationCode", e.elements
+                  c.code AS "confirmationCode", e.elements, t.assignment_title AS "assignmentTitle",
+                  t.work_title AS "workTitle"
              FROM app.worker_student_data_export_submissions($1::uuid) s
              LEFT JOIN app.worker_student_data_export_confirmation_codes($1::uuid) c
                ON c.submission_id = s.submission_id
              LEFT JOIN app.worker_student_data_export_submission_contents($1::uuid) e
-               ON e.submission_id = s.submission_id`,
+               ON e.submission_id = s.submission_id
+             LEFT JOIN app.worker_student_data_export_submission_titles($1::uuid) t
+               ON t.submission_id = s.submission_id`,
           [exportId],
         ),
         rowsOf(

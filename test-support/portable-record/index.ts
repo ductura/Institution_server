@@ -147,6 +147,11 @@ export const ELEMENTS = [
 
 export const LABELS: ReceiptPdfLabels = {
   title: "Potvrda predaje",
+  workTitle: "Naslov rada",
+  assignmentTitle: "Naslov zadatka",
+  at: "u",
+  months: Array.from({ length: 12 }, (_, month) => `mjesec-${String(month + 1)}`),
+  technical: "Za provjeru",
   submissionId: "Predaja",
   assignmentId: "Zadatak",
   assignmentVersion: "Inacica zadatka",

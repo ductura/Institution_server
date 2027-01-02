@@ -6,6 +6,7 @@ import {
   isQuietAt,
   quietHoursOf,
   SETTINGS_CATALOGUE,
+  summerTimeAt,
   type QuietHours,
 } from "./index.ts";
 
@@ -17,6 +18,16 @@ const base: QuietHours = {
   timeZone: "Europe/Zagreb",
 };
 const at = (iso: string): number => Date.parse(iso);
+
+it("tells summer time from standard time by the zone and the instant", () => {
+  const zagreb = (iso: string) => summerTimeAt(at(iso), "Europe/Zagreb");
+  expect(zagreb("2026-03-29T00:59:59Z")).toBe(false);
+  expect(zagreb("2026-03-29T01:00:00Z")).toBe(true);
+  expect(zagreb("2026-10-25T00:59:59Z")).toBe(true);
+  expect(zagreb("2026-10-25T01:00:00Z")).toBe(false);
+  expect(summerTimeAt(Number.NaN, "Europe/Zagreb")).toBeNull();
+  expect(summerTimeAt(0, "Mars/Base")).toBeNull();
+});
 
 describe("quiet hours catalogue keys", () => {
   it("has the four personal keys with bounds 0..1439", () => {
