@@ -23,6 +23,7 @@ const SHARED: Readonly<Record<string, string>> = {
   "./order.json": "af05b2304b0bef84080ac514eba7abcf27523a451332acb0be295741584a7b6a",
   "./styles/apa.json": "6ed2ebf52e8a46fea1a14501ffc5bbc4c87fe7ee134db04cfa736a7f06cf0428",
   "./styles/chicago.json": "fea6015abf3071d0871ccb928ca1ff7643844aa4cfa3bf036a1cfb979b2a16ac",
+  "./styles/harvard.json": "a81d35d11e63af612d26600ad676c713b44c6a303c43f177538e37f2247e34a6",
   "./styles/ieee.json": "f310ef55fecab8fe32aa49d54bce9544455c49d1fb1ee8744a401a3d05b53457",
   "./styles/vancouver.json": "67c6cebab4f053dbe077bc315ac9eab1570278392032d737590234470abe54be",
 };
@@ -32,14 +33,20 @@ const sha256 = (file: string) =>
     .update(readFileSync(new URL(file, CITATION)))
     .digest("hex");
 
+type AdditionalStyle = "harvard" | "iso690";
 type Example = {
   readonly name: string;
   readonly document: CitingDocument;
-  readonly expected: Readonly<Record<PrintedStyleId, PrintedReferences>>;
+  readonly expected: Readonly<Record<Exclude<PrintedStyleId, AdditionalStyle>, PrintedReferences>>;
 };
 const examples = JSON.parse(readFileSync(new URL("./examples.json", CITATION), "utf8")) as {
   readonly cases: readonly Example[];
 };
+// ED-FAK-02: the sheet's referencesOf output in document order, keyed by shared case name.
+// Keep the shared file intact until both repositories ship the extended examples.
+const additional = JSON.parse(
+  readFileSync(new URL("./citation-examples-harvard-iso690.json", import.meta.url), "utf8"),
+) as Readonly<Record<string, Readonly<Record<AdditionalStyle, PrintedReferences>>>>;
 const words = merlinHr.exportLabels.citations;
 
 const documentOf = (name: string) =>
@@ -50,13 +57,21 @@ describe("shared citation examples (DAN-1678)", () => {
     expect(sha256(file)).toBe(expected);
   });
 
-  describe.each(examples.cases)("$name", ({ document, expected }) => {
+  it("has exactly one supplement per shared case and only the two new styles", () => {
+    expect(Object.keys(additional).sort()).toEqual(examples.cases.map(({ name }) => name).sort());
+    for (const styles of Object.values(additional)) {
+      expect(Object.keys(styles).sort()).toEqual(["harvard", "iso690"]);
+    }
+  });
+
+  describe.each(examples.cases)("$name", ({ name, document, expected }) => {
+    const allStyles = { ...expected, ...additional[name]! };
     it("is a valid document", () => {
       expect(validateVersionedDocument(document).ok).toBe(true);
     });
     it.each(PRINTED_STYLE_IDS)("%s", (style) => {
       const before = JSON.stringify(document);
-      expect(printedReferences(document, style, words)).toEqual(expected[style]);
+      expect(printedReferences(document, style, words)).toEqual(allStyles[style]);
       expect(JSON.stringify(document)).toBe(before);
     });
   });

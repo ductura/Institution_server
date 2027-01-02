@@ -729,7 +729,16 @@
               "levels": ["institution"],
               "kind": "enum",
               "default": "fpzg",
-              "values": ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"]
+              "values": [
+                "fpzg",
+                "apa",
+                "chicago",
+                "ieee",
+                "vancouver",
+                "harvard",
+                "iso690",
+                "fusnote"
+              ]
             },
             {
               "key": "lekta.profile",
