@@ -2662,7 +2662,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "POST",
       as: "student",
       headers: ORIGIN,
-      body: { teacherId: IDS.teacher, revision: 1 },
+      body: { teacherId: IDS.teacher, revision: 1, requestKey: randomUUID() },
     },
   },
   "student.work.revision-share.delete": {
@@ -8289,6 +8289,27 @@ describe("dev fake server covers the whole contract", () => {
     expect(Object.keys(DEV_HANDLERS).sort()).toEqual([...ROUTES].sort());
     expect(ROUTES.filter((route) => typeof DEV_HANDLERS[route] !== "function")).toEqual([]);
     expect(Object.keys(SCENARIOS).sort()).toEqual([...ROUTES].sort());
+  });
+
+  it("does not restore a revoked review grant on a delayed retry", async () => {
+    const state = createState();
+    const scenario = SCENARIOS["student.work.revision-shares.post"];
+    for (const step of scenario.before ?? [])
+      expect((await run(state, step)).status).toBeLessThan(300);
+    const first = await run(state, scenario.request);
+    expect(first.status).toBe(201);
+    expect(first.json).not.toHaveProperty("requestKey");
+    expect((await run(state, scenario.request)).json).toEqual(first.json);
+    const { shareId } = first.json as { shareId: string };
+    const revoked = await run(state, {
+      ...SCENARIOS["student.work.revision-share.delete"].request,
+      path: SHARE_PATH + "/" + shareId,
+    });
+    expect(revoked.status).toBe(204);
+    expect((await run(state, scenario.request)).status).toBe(409);
+    expect(
+      (await run(state, SCENARIOS["student.work.revision-shares.get"].request)).json,
+    ).toMatchObject({ shares: [] });
   });
 
   it.each(ROUTES)("%s answers (not 501) and the answer fits the contract", async (route) => {

@@ -2,8 +2,8 @@
 // and the real HTTP app, one story with no step replaced by a database insert:
 // the teacher makes an assignment and an enrolment code, the student enrols,
 // reads the notice and acknowledges it, writes and commits (evidence open and
-// commit, a signed receipt), the teacher comments on that revision, the
-// student submits it, and the student and the teacher open the same process
+// commit, a signed receipt), the student submits it, the teacher comments
+// on that revision, and the student and the teacher open the same process
 // summary. The two summaries are byte for byte one answer, and the document,
 // the revision and the artifact hash are compared across the commit, the
 // submission receipt and the rows. Not in this file: the offline writing
@@ -289,42 +289,20 @@ it("A04: puni K-4 od stvaranja zadatka i upisa do istog sažetka za studenta i n
       expect(committed.status).toBe(200);
       expect(committed.body).toMatchObject({ revision: 1, receipt: { status: "signed" } });
 
-      // 5. The teacher comments on that revision; a student of the course who
-      // does not own the work cannot comment on it, nor read its summary.
-      const comment = await call(VESNA, "POST", "/api/v1/comments/create", {
-        anchor: null,
-        body: "Izmišljeni opći komentar nastavnice.",
-        documentId,
-        revision: 1,
-      });
-      expect(comment.status).toBe(200);
-      const stranger = await call(DORA, "POST", "/api/v1/comments/create", {
-        anchor: null,
-        body: "Izmišljeni komentar tuđeg studenta.",
-        documentId,
-        revision: 1,
-      });
-      // Whatever the route answers a stranger, it answers the same for a work that does not exist.
-      const unknownComment = await call(DORA, "POST", "/api/v1/comments/create", {
-        anchor: null,
-        body: "Izmišljeni komentar tuđeg studenta.",
-        documentId: "doc-nepostojeci",
-        revision: 1,
-      });
-      expect(stranger.status).not.toBe(200);
-      expect({ ...stranger.body, requestId: 0 }).toStrictEqual({
-        ...unknownComment.body,
-        requestId: 0,
-      });
-      const strangerSummary = await call(DORA, "POST", "/api/v1/process-summary", { documentId });
-      const unknownSummary = await call(DORA, "POST", "/api/v1/process-summary", {
-        documentId: "doc-nepostojeci",
-      });
-      expect(strangerSummary.status).toBe(404);
-      expect(strangerSummary.body).toStrictEqual({
-        ...unknownSummary.body,
-        requestId: strangerSummary.body["requestId"],
-      });
+      // 5. A signed save does not open the draft to the teacher.
+      const commentAsTeacher = () =>
+        call(VESNA, "POST", "/api/v1/comments/create", {
+          anchor: null,
+          body: "Izmišljeni opći komentar nastavnice.",
+          documentId,
+          revision: 1,
+        });
+      const privateComment = await commentAsTeacher();
+      expect(privateComment.status).toBe(422);
+      expect(privateComment.body).toMatchObject({ code: "invalid_input" });
+      const privateSummary = await call(VESNA, "POST", "/api/v1/process-summary", { documentId });
+      expect(privateSummary.status).toBe(404);
+      expect(privateSummary.body).toMatchObject({ code: "not_found" });
 
       // 6. The student submits revision 1; the receipt names the same work.
       const submitted = await call(BORIS, "POST", "/api/v1/submission", {
@@ -355,7 +333,39 @@ it("A04: puni K-4 od stvaranja zadatka i upisa do istog sažetka za studenta i n
       );
       expect(rows[0]!.n).toBe(1);
 
-      // 7. Both roles open the same summary: one answer, the same bytes.
+      // 7. The teacher comments on the submitted revision. A student who does
+      // not own the work cannot comment on it or read its summary.
+      const comment = await commentAsTeacher();
+      expect(comment.status).toBe(200);
+      const stranger = await call(DORA, "POST", "/api/v1/comments/create", {
+        anchor: null,
+        body: "Izmišljeni komentar tuđeg studenta.",
+        documentId,
+        revision: 1,
+      });
+      // Whatever the route answers a stranger, it answers the same for a work that does not exist.
+      const unknownComment = await call(DORA, "POST", "/api/v1/comments/create", {
+        anchor: null,
+        body: "Izmišljeni komentar tuđeg studenta.",
+        documentId: "doc-nepostojeci",
+        revision: 1,
+      });
+      expect(stranger.status).not.toBe(200);
+      expect({ ...stranger.body, requestId: 0 }).toStrictEqual({
+        ...unknownComment.body,
+        requestId: 0,
+      });
+      const strangerSummary = await call(DORA, "POST", "/api/v1/process-summary", { documentId });
+      const unknownSummary = await call(DORA, "POST", "/api/v1/process-summary", {
+        documentId: "doc-nepostojeci",
+      });
+      expect(strangerSummary.status).toBe(404);
+      expect(strangerSummary.body).toStrictEqual({
+        ...unknownSummary.body,
+        requestId: strangerSummary.body["requestId"],
+      });
+
+      // 8. Both roles open the same summary: one answer, the same bytes.
       const own = await call(BORIS, "POST", "/api/v1/process-summary", { documentId });
       const teachers = await call(VESNA, "POST", "/api/v1/process-summary", { documentId });
       expect(own.status).toBe(200);

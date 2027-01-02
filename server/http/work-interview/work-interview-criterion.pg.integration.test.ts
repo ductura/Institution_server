@@ -34,8 +34,12 @@ it("links a question for its teacher only and hides a criterion the student no l
       INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
         VALUES ('doc-a', pg_temp.id('fak_a'), 0, pg_temp.id('ana'), repeat('a', 64));
       INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-        VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), repeat('b', 64));
-      UPDATE evidence.document SET current_revision = 1, current_content_hash = repeat('b', 64) WHERE id = 'doc-a';
+        VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'),
+                encode(sha256(convert_to('Prvi odlomak.', 'UTF8')), 'hex'));
+      INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body)
+        VALUES ('doc-a', pg_temp.id('fak_a'), 1, 'Prvi odlomak.');
+      UPDATE evidence.document SET current_revision = 1,
+        current_content_hash = encode(sha256(convert_to('Prvi odlomak.', 'UTF8')), 'hex') WHERE id = 'doc-a';
       SET CONSTRAINTS ALL IMMEDIATE;
       RESET ROLE;`);
 
@@ -121,6 +125,24 @@ it("links a question for its teacher only and hides a criterion the student no l
           questionText: "Što se ovdje dogodilo?",
           atRevision,
         });
+      const privateQuestion = await at(VESNA, 1);
+      expect(privateQuestion.status).toBe(422);
+      expect(await privateQuestion.json()).toMatchObject({ code: "invalid_input" });
+      expect((await questions(VESNA)).map((q) => q["atRevision"])).toEqual([undefined]);
+
+      const request = await db.query<{ outcome: string }>(
+        `SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$)
+                  AS outcome`,
+      );
+      expect(request.rows[0]?.outcome).toBe("requested");
+      expect((await at(VESNA, 1)).status).toBe(422);
+      const submission = await db.query<{ outcome: string }>(
+        `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+                   id, content_hash)) AS outcome
+            FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 1`,
+      );
+      expect(submission.rows[0]?.outcome).toBe("recorded");
+
       const asked = await at(VESNA, 1);
       expect(asked.status).toBe(201);
       expect(await asked.json()).toMatchObject({ atRevision: 1 });

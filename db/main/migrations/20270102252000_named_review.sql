@@ -847,6 +847,28 @@ AS $$
                  ELSE false END))
 $$;
 
+-- Preserve the existing class-18 export without exposing internal grant identifiers.
+SET LOCAL ROLE ductus_identity;
+DO $patch$
+DECLARE
+  target constant regprocedure := 'app.institution_exit_sources()'::regprocedure;
+  definition text := pg_catalog.pg_get_functiondef(target);
+  source text;
+  original text;
+  replacement text;
+BEGIN
+  FOREACH source IN ARRAY ARRAY['collaboration.comment_thread', 'collaboration.suggestion']
+  LOOP
+    original := pg_catalog.format('(%L, 18, %L::text[])', source, '{}');
+    replacement := pg_catalog.format('(%L, 18, %L::text[])', source, '{named_review_share_id}');
+    IF pg_catalog.cardinality(pg_catalog.string_to_array(definition, original)) IS DISTINCT FROM 2 THEN
+      RAISE EXCEPTION 'unexpected export definition for %', source;
+    END IF;
+    definition := pg_catalog.replace(definition, original, replacement);
+  END LOOP;
+  EXECUTE definition;
+END
+$patch$;
 SET LOCAL ROLE ductus_evidence;
 REVOKE REFERENCES ON evidence.document_revision FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
@@ -881,6 +903,26 @@ $$;
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration,app,institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DO $patch$
+DECLARE
+  target constant regprocedure := 'app.institution_exit_sources()'::regprocedure;
+  definition text := pg_catalog.pg_get_functiondef(target);
+  source text;
+  original text;
+  replacement text;
+BEGIN
+  FOREACH source IN ARRAY ARRAY['collaboration.comment_thread', 'collaboration.suggestion']
+  LOOP
+    original := pg_catalog.format('(%L, 18, %L::text[])', source, '{named_review_share_id}');
+    replacement := pg_catalog.format('(%L, 18, %L::text[])', source, '{}');
+    IF pg_catalog.cardinality(pg_catalog.string_to_array(definition, original)) IS DISTINCT FROM 2 THEN
+      RAISE EXCEPTION 'unexpected export definition for %', source;
+    END IF;
+    definition := pg_catalog.replace(definition, original, replacement);
+  END LOOP;
+  EXECUTE definition;
+END
+$patch$;
 CREATE OR REPLACE FUNCTION collaboration.list_suggestions(p_document_id text)
 RETURNS TABLE (
   suggestion_id uuid, anchor jsonb, text text, state text, is_own boolean, base_hash text,

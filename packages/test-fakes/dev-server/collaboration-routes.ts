@@ -265,9 +265,20 @@ export const COLLABORATION_HANDLERS: Handlers = {
       body.revision <= (latestSubmitted(state, work)?.revision ?? 0)
     )
       return { error: "conflict" };
-    const prior = (work.revisionShares ?? []).find((share) => share.teacherId === body.teacherId);
-    if (prior?.revision === body.revision) return { status: 201, body: prior };
-    const share = { ...body, shareId: randomUUID() };
+    if (!account) return { error: "not_found" };
+    const intent = requestKeyOf(
+      state,
+      account.id,
+      "student.work.revision-shares.post",
+      body.requestKey,
+      [work.documentId, ...contentOf(body)],
+    );
+    const prior = work.revisionShares?.find((grant) => grant.teacherId === body.teacherId);
+    if (intent.use === "repeat" && prior?.shareId === intent.outcomeId && prior)
+      return { status: 201, body: prior };
+    if (intent.use !== "new" || prior?.revision === body.revision) return { error: "conflict" };
+    const share = { teacherId: body.teacherId, revision: body.revision, shareId: randomUUID() };
+    intent.remember(share.shareId);
     work.revisionShares = [
       ...(work.revisionShares ?? []).filter((old) => old.teacherId !== body.teacherId),
       share,

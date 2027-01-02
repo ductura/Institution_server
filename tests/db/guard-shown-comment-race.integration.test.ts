@@ -10,9 +10,9 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // ARH-C1: a teacher's comment holds only for the text the teacher was shown. pgTAP
 // (db/main/tests/427) runs in one transaction and cannot race two calls, so here two real
 // connections do, with the two calls the comments route makes in one transaction. A submitted
-// text is guarded by the lock on the document, a draft by the lock on its live state; both must
-// last until the comment is committed. Every person, course, text and hash is invented; random
-// ids of one random institution, removed afterwards. Loopback only.
+// text is guarded by the lock on the document until the comment is committed. A private draft
+// cannot be commented on, and rejecting a comment must not block editing. All people, courses,
+// text and hashes are synthetic and removed with their test institution. Loopback only.
 const SAFE_ADMIN_URL: string =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
@@ -52,6 +52,7 @@ const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type
 const HASH = createHash("sha256").update(TEXT, "utf8").digest("hex");
 
 const NEW_TEXT = TEXT.replace("Izmisljeni", "Promijenjeni");
+const NEW_HASH = createHash("sha256").update(NEW_TEXT, "utf8").digest("hex");
 
 const submit = (document: string) => async (tx: ActorTransaction) => {
   const requested = (
@@ -85,25 +86,29 @@ const publish =
       )
     ).rows[0]!;
 /** The comment as the route writes it: the check of the shown text, then the thread. */
-const comment = (document: string, submitted: boolean) => async (tx: ActorTransaction) => {
-  const { rows } = await tx.query<{ matched: boolean }>(
-    "SELECT collaboration.guard_shown_comment($1, 1, $2, $3) AS matched",
-    [document, submitted, HASH],
-  );
-  await tx.query(
-    "SELECT collaboration.create_revision_comment($1, 'Izmišljeni komentar.', NULL, 1)",
-    [document],
-  );
-  return rows[0]!.matched;
-};
+const comment =
+  (document: string, submitted: boolean, hash = HASH) =>
+  async (tx: ActorTransaction) => {
+    const { rows } = await tx.query<{ matched: boolean }>(
+      "SELECT collaboration.guard_shown_comment($1, 1, $2, $3) AS matched",
+      [document, submitted, hash],
+    );
+    await tx.query(
+      "SELECT collaboration.create_revision_comment($1, 'Izmišljeni komentar.', NULL, 1)",
+      [document],
+    );
+    return rows[0]!.matched;
+  };
 
-const threads = async (document: string) =>
+const discussion = async (document: string) =>
   (
-    await admin.query<{ count: number }>(
-      "SELECT count(*)::int AS count FROM collaboration.comment_thread WHERE document_id = $1",
+    await admin.query<{ threads: number; comments: number }>(
+      `SELECT count(DISTINCT t.id)::int AS threads, count(c.id)::int AS comments
+         FROM collaboration.comment_thread t LEFT JOIN collaboration.comment c ON c.thread_id = t.id
+        WHERE t.document_id = $1`,
       [document],
     )
-  ).rows[0]!.count;
+  ).rows[0]!;
 /** Hands the work in for the first time and answers the submission the teacher is shown. */
 async function firstSubmission(student: Student) {
   expect(await withActor(people[student].token, submit(documents[student]))).toEqual([
@@ -123,6 +128,19 @@ async function firstLiveState(student: Student) {
   const live = await withActor(people[student].token, publish(documents[student], null, TEXT));
   expect(live.outcome).toBe("accepted");
   return live.token;
+}
+
+async function draftState(student: Student) {
+  return withActor(
+    people[student].token,
+    async (tx) =>
+      (
+        await tx.query(
+          "SELECT outcome, body, content_hash AS hash FROM collaboration.read_live_state($1, NULL)",
+          [documents[student]],
+        )
+      ).rows[0],
+  );
 }
 
 /** Waits until a call matching `pattern` is in PostgreSQL and blocked by another transaction. */
@@ -281,6 +299,7 @@ async function cleanUp() {
       "audit.access_log",
       "evidence.submission_return",
       "evidence.submission",
+      "evidence.submission_request_contents",
       "evidence.submission_request",
       "evidence.document_checkpoint",
       "evidence.document_revision",
@@ -330,24 +349,35 @@ describe("a comment against a change of the shown text, over two real connection
     await change.done;
     // The comparison must see the commit it waited for, not its older snapshot.
     expect(await commenting).toEqual({ value: null, code: "ZD409" });
-    expect(await threads(document)).toBe(0);
+    expect(await discussion(document)).toEqual({ threads: 0, comments: 0 });
   });
 
-  it("new draft text first: the comment waits on the live state, then conflicts and writes nothing", async () => {
+  it("private draft edit first: the comment is refused while the edit is still in flight", async () => {
     const document = documents.dora;
     const token = await firstLiveState("dora");
     const change = hold(people.dora.token, publish(document, token, NEW_TEXT));
-    let commenting: ReturnType<typeof settle<boolean>>;
     try {
       expect(await change.answered).toMatchObject({ outcome: "accepted" });
-      commenting = settle(withActor(people.vesna.token, comment(document, false)));
-      await waitForBlocked("guard_shown_comment");
+      const commenting = await settle(
+        withActor(people.vesna.token, async (tx) => {
+          await tx.query("SELECT pg_catalog.set_config('statement_timeout', '4s', true)");
+          return comment(document, false)(tx);
+        }),
+      );
+      expect(commenting).toEqual({ value: null, code: "ZD409" });
+      expect(await discussion(document)).toEqual({ threads: 0, comments: 0 });
     } finally {
       change.release();
     }
     await change.done;
-    expect(await commenting).toEqual({ value: null, code: "ZD409" });
-    expect(await threads(document)).toBe(0);
+    expect(await draftState("dora")).toEqual({ outcome: "state", body: NEW_TEXT, hash: NEW_HASH });
+    expect(await settle(withActor(people.vesna.token, comment(document, false, NEW_HASH)))).toEqual(
+      {
+        value: null,
+        code: "ZD409",
+      },
+    );
+    expect(await discussion(document)).toEqual({ threads: 0, comments: 0 });
   });
 
   it("comment first: the return waits on the document, and the comment stays", async () => {
@@ -364,24 +394,46 @@ describe("a comment against a change of the shown text, over two real connection
     }
     await commenting.done;
     expect(await returning).toEqual({ value: "returned", code: null });
-    expect(await threads(document)).toBe(1);
+    expect(await discussion(document)).toEqual({ threads: 1, comments: 1 });
+    // A later review of the already returned submission has no concurrent transition.
+    expect(await withActor(people.vesna.token, comment(document, true))).toBe(true);
+    expect(await discussion(document)).toEqual({ threads: 2, comments: 2 });
   });
 
-  it("comment first: new draft text waits on the live state, and the comment stays", async () => {
+  it("private draft comment first: the rejection does not block the student's edit", async () => {
     const document = documents.luka;
     const token = await firstLiveState("luka");
-    const commenting = hold(people.vesna.token, comment(document, false));
-    let publishing: ReturnType<typeof settle<{ outcome: string }>>;
+    const commenter = await app.connect();
     try {
-      expect(await commenting.answered).toBe(true);
-      publishing = settle(withActor(people.luka.token, publish(document, token, NEW_TEXT)));
-      await waitForBlocked("publish_live_state");
+      await commenter.query("BEGIN");
+      await commenter.query("SELECT pg_catalog.set_config('app.session_token_hash', $1, true)", [
+        createHash("sha256").update(people.vesna.token, "utf8").digest("hex"),
+      ]);
+      // Like the route, stop at the guard on rejection. Retain the application transaction
+      // until the concurrent owner edit completes, using a savepoint for the failed statement.
+      await commenter.query("SAVEPOINT rejected_comment");
+      await expect(
+        commenter.query("SELECT collaboration.guard_shown_comment($1, 1, false, $2)", [
+          document,
+          HASH,
+        ]),
+      ).rejects.toMatchObject({ code: "ZD409" });
+      await commenter.query("ROLLBACK TO SAVEPOINT rejected_comment");
+      const publishing = await withActor(people.luka.token, async (tx) => {
+        await tx.query("SELECT pg_catalog.set_config('statement_timeout', '4s', true)");
+        return publish(document, token, NEW_TEXT)(tx);
+      });
+      expect(publishing.outcome).toBe("accepted");
+      expect(await discussion(document)).toEqual({ threads: 0, comments: 0 });
     } finally {
-      commenting.release();
+      try {
+        await commenter.query("ROLLBACK");
+      } finally {
+        commenter.release();
+      }
     }
-    await commenting.done;
-    expect(await publishing).toMatchObject({ value: { outcome: "accepted" }, code: null });
-    expect(await threads(document)).toBe(1);
+    expect(await draftState("luka")).toEqual({ outcome: "state", body: NEW_TEXT, hash: NEW_HASH });
+    expect(await discussion(document)).toEqual({ threads: 0, comments: 0 });
   });
 
   it("a teacher whose relation ends while the comment waits writes nothing", async () => {
@@ -407,6 +459,6 @@ describe("a comment against a change of the shown text, over two real connection
       client.release();
     }
     expect(await commenting).toEqual({ value: null, code: "ZD403" });
-    expect(await threads(document)).toBe(0);
+    expect(await discussion(document)).toEqual({ threads: 0, comments: 0 });
   });
 });
