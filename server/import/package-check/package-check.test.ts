@@ -89,11 +89,52 @@ it("refuses a package just above each limit and keeps one exactly at it", () => 
   expect(checkStoredPackage(zip([{ name: "a", unpacked: 0xffffffff }]), "zip")).toBe("too_large");
 });
 
+/** One small entry with its size in the ZIP64 extra field, and the ZIP64 end records. */
+function zip64(size: number | undefined, count = 1): Buffer {
+  const name = "mjerenja.csv";
+  const plain = zip([{ name, data: "a,b", unpacked: 0xffffffff }]);
+  const start = plain.readUInt32LE(plain.length - 22 + 16);
+  const extra = Buffer.alloc(size === undefined ? 0 : 12);
+  if (size !== undefined) {
+    extra.writeUInt16LE(0x0001, 0);
+    extra.writeUInt16LE(8, 2);
+    extra.writeBigUInt64LE(BigInt(size), 4);
+  }
+  const central = Buffer.concat([plain.subarray(start, plain.length - 22), extra]);
+  central.writeUInt16LE(extra.length, 30);
+  const record = Buffer.alloc(56);
+  record.writeUInt32LE(0x06064b50, 0);
+  record.writeBigUInt64LE(44n, 4);
+  record.writeBigUInt64LE(BigInt(count), 24);
+  record.writeBigUInt64LE(BigInt(count), 32);
+  record.writeBigUInt64LE(BigInt(central.length), 40);
+  record.writeBigUInt64LE(BigInt(start), 48);
+  const locator = Buffer.alloc(20);
+  locator.writeUInt32LE(0x07064b50, 0);
+  locator.writeBigUInt64LE(BigInt(start + central.length), 8);
+  locator.writeUInt32LE(1, 16);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.fill(0xff, 8, 20);
+  return Buffer.concat([plain.subarray(0, start), central, record, locator, end]);
+}
+
+it("keeps a small ZIP64 file and holds it to the same limits", () => {
+  expect(checkStoredPackage(zip64(3), "zip")).toBe("ok");
+  expect(checkStoredPackage(zip64(600 * 1024 * 1024), "zip")).toBe("too_large");
+  expect(checkStoredPackage(zip64(2 ** 60), "zip")).toBe("too_large");
+  // Without the field the size is unknown.
+  expect(checkStoredPackage(zip64(undefined), "zip")).toBe("too_large");
+  expect(checkStoredPackage(zip64(3, 0), "zip")).toBe("not_this_kind");
+  expect(checkStoredPackage(zip64(3, 2), "zip")).toBe("not_this_kind");
+  expect(checkStoredPackage(zip64(3, 20_000), "zip")).toBe("too_large");
+});
+
 it("answers any damaged package without throwing", () => {
   let seed = 53;
   const next = (below: number) => (seed = (seed * 48271) % 0x7fffffff) % below;
   for (let round = 0; round < 3000; round += 1) {
-    const bytes = Buffer.from(PACKAGES[OFFICE[next(4)]!]);
+    const bytes = Buffer.from(round % 5 === 0 ? zip64(3) : PACKAGES[OFFICE[next(4)]!]);
     for (let flips = 1 + next(6); flips > 0; flips -= 1) bytes[next(bytes.length)] = next(256);
     const cut = next(3) === 0 ? bytes.subarray(0, next(bytes.length)) : bytes;
     for (const kind of OFFICE)

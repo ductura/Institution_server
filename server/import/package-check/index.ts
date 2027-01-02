@@ -28,6 +28,11 @@ const END = 0x06054b50;
 const LOCAL_SIZE = 30;
 const CENTRAL_SIZE = 46;
 const END_SIZE = 22;
+const ZIP64_END = 0x06064b50;
+const ZIP64_END_SIZE = 56;
+const ZIP64_LOCATOR = 0x07064b50;
+const ZIP64_LOCATOR_SIZE = 20;
+const ZIP64_EXTRA = 0x0001;
 const ALL_ONES = 0xffffffff;
 const ODS_MIMETYPE = "application/vnd.oasis.opendocument.spreadsheet";
 const PART_OF = { docx: "word/", xlsx: "xl/", pptx: "ppt/" } as const;
@@ -57,6 +62,30 @@ function startsWithMimetype(bytes: Buffer, mimetype: string): boolean {
   );
 }
 
+const u64 = (bytes: Buffer, at: number) => Number(bytes.readBigUInt64LE(at));
+
+/**
+ * Where the ZIP64 end record starts, when the file has one. A writer that does not know the sizes
+ * in advance (Java spreadsheets, `zip` from a pipe) writes ZIP64 into small files too.
+ */
+function zip64End(bytes: Buffer, end: number): number | undefined {
+  const at = end - ZIP64_END_SIZE - ZIP64_LOCATOR_SIZE;
+  return at >= 0 &&
+    bytes.readUInt32LE(at) === ZIP64_END &&
+    bytes.readUInt32LE(at + ZIP64_END_SIZE) === ZIP64_LOCATOR
+    ? at
+    : undefined;
+}
+
+/** The unpacked size in the ZIP64 extra field, where it stands first; without the field unknown. */
+function zip64Size(bytes: Buffer, from: number, to: number): number {
+  for (let at = from; at + 4 <= to; at += 4 + bytes.readUInt16LE(at + 2)) {
+    if (bytes.readUInt16LE(at) !== ZIP64_EXTRA) continue;
+    return bytes.readUInt16LE(at + 2) >= 8 && at + 12 <= to ? u64(bytes, at + 4) : Infinity;
+  }
+  return Infinity;
+}
+
 /** Whether the bytes are a package of this kind within the limits. */
 export function checkStoredPackage(
   input: Uint8Array,
@@ -68,26 +97,28 @@ export function checkStoredPackage(
     return "not_this_kind";
   const end = endRecord(bytes);
   if (end < 0) return "not_this_kind";
-  const count = bytes.readUInt16LE(end + 10);
+  const zip64 = zip64End(bytes, end);
+  const directoryEnd = zip64 ?? end;
+  const count = zip64 === undefined ? bytes.readUInt16LE(end + 10) : u64(bytes, zip64 + 32);
   if (count > limits.maxEntries) return "too_large";
-  let at = bytes.readUInt32LE(end + 16);
+  let at = zip64 === undefined ? bytes.readUInt32LE(end + 16) : u64(bytes, zip64 + 48);
   let total = 0;
   const names: string[] = [];
   for (let index = 0; index < count; index += 1) {
-    if (at + CENTRAL_SIZE > end || bytes.readUInt32LE(at) !== CENTRAL) return "not_this_kind";
-    const unpacked = bytes.readUInt32LE(at + 24);
-    // ZIP64 keeps the real size elsewhere; no file this small needs it, so the size is unknown.
-    if (unpacked === ALL_ONES) return "too_large";
-    total += unpacked;
-    if (total > limits.maxTotalBytes || total > bytes.length * limits.maxRatio) return "too_large";
+    if (at + CENTRAL_SIZE > directoryEnd || bytes.readUInt32LE(at) !== CENTRAL)
+      return "not_this_kind";
     const nameEnd = at + CENTRAL_SIZE + bytes.readUInt16LE(at + 28);
-    const next = nameEnd + bytes.readUInt16LE(at + 30) + bytes.readUInt16LE(at + 32);
-    if (next > end) return "not_this_kind";
+    const extraEnd = nameEnd + bytes.readUInt16LE(at + 30);
+    const next = extraEnd + bytes.readUInt16LE(at + 32);
+    if (next > directoryEnd) return "not_this_kind";
+    const unpacked = bytes.readUInt32LE(at + 24);
+    total += unpacked === ALL_ONES ? zip64Size(bytes, nameEnd, extraEnd) : unpacked;
+    if (total > limits.maxTotalBytes || total > bytes.length * limits.maxRatio) return "too_large";
     names.push(bytes.toString("latin1", at + CENTRAL_SIZE, nameEnd).toLowerCase());
     at = next;
   }
-  // The directory ends at the end record: a count smaller than what is there hides entries.
-  if (names.length === 0 || at !== end) return "not_this_kind";
+  // The directory ends where the end records start: a count smaller than what is there hides entries.
+  if (names.length === 0 || at !== directoryEnd) return "not_this_kind";
   if (kind === "zip") return "ok";
   if (kind === "ods") return startsWithMimetype(bytes, ODS_MIMETYPE) ? "ok" : "not_this_kind";
   const part = PART_OF[kind];
