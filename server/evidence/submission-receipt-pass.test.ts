@@ -52,6 +52,18 @@ const receiptText = (submissionId: string, over: Record<string, unknown> = {}) =
     ...over,
   } as JcsJsonValue);
 
+/** R-203: the text of a submission whose record is not confirmed. */
+const unconfirmedText = (submissionId: string, over: Record<string, unknown> = {}) => {
+  const shared = JSON.parse(receiptText(submissionId));
+  delete shared.evidenceHeadSegmentHash;
+  return canonicalizeJcs({
+    ...shared,
+    evidenceRecord: "continuity_not_confirmed",
+    receiptSchema: "ductus-submission-receipt-v4",
+    ...over,
+  } as JcsJsonValue);
+};
+
 /** A row under the database's own column names, which the lint keeps out of code written as properties. */
 const columns = (...entries: [string, unknown][]) => Object.fromEntries(entries);
 
@@ -144,9 +156,9 @@ describe("the receipts that waited for the record (R-203)", () => {
   it("signs the frozen text, binds it and asks for its time stamps", async () => {
     const { run, calls, schedule } = setup();
     expect(await run()).toEqual({ pass: { listed: 1, signed: 1, unavailable: 0 }, next: null });
-    expect(kinds(calls)).toEqual(["list", "record", "prepare", "attach"]);
+    expect(kinds(calls)).toEqual(["list", "prepare", "record", "attach"]);
     expect(calls[0]!.values).toEqual([DOMAIN, 100, null]);
-    expect(calls[2]!.values).toEqual([DOMAIN, SUB1, "submission-test-key", "v1"]);
+    expect(calls[1]!.values).toEqual([DOMAIN, SUB1, "submission-test-key", "v1"]);
     const digest = sha(receiptText(SUB1));
     expect(calls[3]!.values.slice(0, 3)).toEqual([DOMAIN, ISSUANCE, digest]);
     const signature = JSON.parse(String(calls[3]!.values[3]));
@@ -239,8 +251,8 @@ describe("the receipts that waited for the record (R-203)", () => {
   );
 
   it.each<["sign" | "verify" | "publicVerificationKey", unknown, Kind[]]>([
-    ["sign", { ok: false, error: {} }, ["list", "record", "prepare"]],
-    ["verify", { ok: true, value: false }, ["list", "record", "prepare"]],
+    ["sign", { ok: false, error: {} }, ["list", "prepare", "record"]],
+    ["verify", { ok: true, value: false }, ["list", "prepare", "record"]],
     ["publicVerificationKey", { ok: false, error: {} }, ["list"]],
   ])(
     "a signer that fails at %s ends the pass and keeps the place",
@@ -262,6 +274,59 @@ describe("the receipts that waited for the record (R-203)", () => {
       expect((await run()).pass).toEqual({ listed: 1, signed: 0, unavailable: 1 });
     },
   );
+
+  it("signs the receipt of an unconfirmed record without reading the record", async () => {
+    const { run, calls, schedule } = setup({ text: unconfirmedText });
+    expect((await run()).pass).toEqual({ listed: 1, signed: 1, unavailable: 0 });
+    expect(kinds(calls)).toEqual(["list", "prepare", "attach"]);
+    const digest = sha(unconfirmedText(SUB1));
+    expect(calls[2]!.values.slice(0, 3)).toEqual([DOMAIN, ISSUANCE, digest]);
+    const signed = Buffer.concat([
+      Buffer.from("ductus-submission-receipt-v4\n"),
+      Buffer.from(digest, "hex"),
+    ]);
+    const { signatureBase64Url } = JSON.parse(String(calls[2]!.values[3]));
+    expect(verify(null, signed, pair.publicKey, Buffer.from(signatureBase64Url, "base64url"))).toBe(
+      true,
+    );
+    expect(schedule).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, string]>([
+    ["another submission", unconfirmedText(SUB2)],
+    ["another domain", unconfirmedText(SUB1, { evidenceDomainId: INSTITUTION })],
+    ["a gap nobody established", unconfirmedText(SUB1, { evidenceRecord: "with_gaps" })],
+    ["a head of the record", unconfirmedText(SUB1, { evidenceHeadSegmentHash: "c".repeat(64) })],
+    ["the same fields in another order", ` ${unconfirmedText(SUB1)}`],
+    ["no JSON", "{"],
+  ])("never signs an unconfirmed receipt with %s", async (_name, text) => {
+    const { run, calls, signer } = setup({ text: () => text });
+    const sign = vi.spyOn(signer, "sign");
+    expect((await run()).pass).toEqual({ listed: 1, signed: 0, unavailable: 1 });
+    expect(sign).not.toHaveBeenCalled();
+    expect(kinds(calls)).not.toContain("attach");
+  });
+
+  it.each<[string, string, unknown]>([
+    ["a receipt of another kind", receiptText(SUB1), undefined],
+    ["the receipt of another submission", unconfirmedText(SUB2), undefined],
+    ["no signature", unconfirmedText(SUB1), {}],
+  ])("does not count %s found bound in the meantime", async (_name, text, signature) => {
+    const { run } = setup({
+      text: unconfirmedText,
+      answer: {
+        attach: (values) => [
+          columns(
+            ["outcome", "existing"],
+            ["receipt_payload", text],
+            ["payload_digest_sha256", sha(text)],
+            ["signature", signature ?? JSON.parse(String(values[3]))],
+          ),
+        ],
+      },
+    });
+    expect((await run()).pass).toEqual({ listed: 1, signed: 0, unavailable: 1 });
+  });
 
   it("a full page goes on after its last submission", async () => {
     const { run } = setup({ ids: [SUB1, SUB2] });

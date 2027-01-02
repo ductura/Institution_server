@@ -5115,6 +5115,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // R-203: the own receipt of an assignment the account has no relation to is 404.
+  "student.submission-unconfirmed-receipt.get": {
+    method: "GET",
+    path: "/api/v1/student/assignments/00000000-0000-4000-8000-0000000000a1/submission/unconfirmed-receipt",
+    body: () => undefined,
+    live: 404,
+  },
   // Dizajn 27. 11., 1.1: the code of a student the account may not read is 404.
   "teacher.submission-confirmation-code.get": {
     method: "GET",

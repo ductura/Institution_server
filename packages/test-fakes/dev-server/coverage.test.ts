@@ -3177,6 +3177,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.submission-confirmation-code.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/submission/confirmation-code`, as: "student" },
   },
+  "student.submission-unconfirmed-receipt.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/submission/unconfirmed-receipt`, as: "student" },
+  },
   // SRV-1312: the fake draws the submission id at random; the scenario pins it.
   "student.portable-record.get": {
     before: SUBMIT_STEPS,
