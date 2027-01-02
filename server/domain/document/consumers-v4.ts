@@ -118,6 +118,7 @@ export function normalizeDocumentV4(doc: RichDocument): RichDocument {
     ...(doc.cover ? { cover: { ...doc.cover } } : {}),
     ...("paragraphStyles" in doc ? { paragraphStyles: structuredClone(doc.paragraphStyles) } : {}),
     ...("formulaMacros" in doc ? { formulaMacros: structuredClone(doc.formulaMacros) } : {}),
+    ...("bibliographyGroups" in doc ? { bibliographyGroups: doc.bibliographyGroups } : {}),
   } as RichDocument;
 }
 

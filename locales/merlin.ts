@@ -89,6 +89,8 @@ export const merlinHr = {
     literature: {
       heading: "Literatura",
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
+      // ED-POB-108: the groups of a list split by the type of the source.
+      groups: { books: "Knjige", articles: "Članci", web: "Mrežni izvori", other: "Ostalo" },
     },
   },
   // ED-POB-58: the comments of a work in its Word file.

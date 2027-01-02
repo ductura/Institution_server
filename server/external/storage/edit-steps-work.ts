@@ -33,6 +33,7 @@ type State = {
   readonly cover: object | null;
   readonly paragraphStyles: object | null;
   readonly formulaMacros: object | null;
+  readonly bibliographyGroups: string | null;
 };
 
 // A node, a list of sources, paragraph styles or macros and a cover never change, so each is measured once.
@@ -115,7 +116,8 @@ export function eventWork(before: State, after: State): number {
       after.sources !== before.sources ||
       after.cover !== before.cover ||
       after.paragraphStyles !== before.paragraphStyles ||
-      after.formulaMacros !== before.formulaMacros)
+      after.formulaMacros !== before.formulaMacros ||
+      after.bibliographyGroups !== before.bibliographyGroups)
   ) {
     write(blockSize(first));
     for (const beside of [after.sources, after.cover, after.paragraphStyles, after.formulaMacros]) {

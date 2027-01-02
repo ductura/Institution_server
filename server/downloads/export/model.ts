@@ -39,6 +39,8 @@ import type {
   CodeRole,
   ParagraphNodeV5,
   HeadingLevel,
+  LiteratureGroup,
+  PrintedReferences,
   ImageCrop,
   FootnoteNodeV4,
   FormulaMacro,
@@ -94,6 +96,8 @@ export type ExportLabels = {
     readonly heading: string;
     /** The titles a student may already have given the list; the case and the spaces do not matter. */
     readonly ownHeadings: readonly string[];
+    /** The titles of the groups of a list split by the type of the source (v5 §2.38). */
+    readonly groups: Readonly<Record<LiteratureGroup, string>>;
   };
 };
 
@@ -801,26 +805,34 @@ function markerOf(
 const plainHeading = (text: string): string =>
   text.trim().replace(/\s+/gu, " ").toLocaleLowerCase("hr");
 
-/** The list of literature: its title, unless the work ends with that chapter, and its entries. */
+/**
+ * The list of literature: its title, unless the work ends with that chapter, and its entries. A
+ * list split into groups has the title of each group one level under the title of the list.
+ */
 function literatureBlocks(
-  entries: readonly string[],
+  { entries, groups }: PrintedReferences,
   blocks: readonly ExportBlock[],
-  { heading, ownHeadings }: ExportLabels["literature"],
+  { heading, ownHeadings, groups: titles }: ExportLabels["literature"],
 ): ExportBlock[] {
   if (entries.length === 0) return [];
   const last = blocks.findLast((block) => block.kind === "heading");
   const text = plainHeading(last?.runs.map((run) => run.text).join("") ?? "");
   const titled = ownHeadings.some((own) => plainHeading(own) === text);
-  const title: ExportBlock = {
+  const titleOf = (words: string, level: HeadingLevel): ExportBlock => ({
     kind: "heading",
-    level: 1,
+    level,
     number: "",
     unnumbered: true,
-    runs: [runOf(heading, [])],
-  };
+    runs: [runOf(words, [])],
+  });
+  const listOf = (some: readonly string[]) =>
+    some.map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] }));
+  const below: HeadingLevel = titled && last && last.level > 1 ? 3 : 2;
   return [
-    ...(titled ? [] : [title]),
-    ...entries.map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] })),
+    ...(titled ? [] : [titleOf(heading, 1)]),
+    ...(groups
+      ? groups.flatMap(({ group, entries: own }) => [titleOf(titles[group], below), ...listOf(own)])
+      : listOf(entries)),
   ];
 }
 
@@ -1198,7 +1210,7 @@ function modelOf(
   const first = blocks.findIndex((block) => block.kind === "heading" && block.appendix);
   const end = first < 0 ? blocks.length : first;
   if (literature) {
-    const list = literatureBlocks(literature.entries, blocks.slice(0, end), labels.literature);
+    const list = literatureBlocks(literature, blocks.slice(0, end), labels.literature);
     blocks.splice(end, 0, ...list);
   } else if (notes.references) {
     const list = notes.references

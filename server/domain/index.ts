@@ -129,6 +129,7 @@ export {
   type CitationWords,
   type CitingDocument,
   type PrintedCitation,
+  type LiteratureGroup,
   type PrintedReferences,
   type PrintedStyleId,
 } from "./citation/index.ts";

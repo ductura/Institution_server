@@ -112,7 +112,7 @@ const DOCUMENT_FIELDS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new
   [DOCUMENT_SCHEMA_VERSION_V4, DOCUMENT_FIELDS_V4],
   [
     DOCUMENT_SCHEMA_VERSION_V5,
-    new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles", "formulaMacros"]),
+    new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles", "formulaMacros", "bibliographyGroups"]),
   ],
 ]);
 const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
@@ -233,6 +233,14 @@ export function validateRichDocument(
     fields.has("formulaMacros") && Object.hasOwn(doc, "formulaMacros")
       ? validateFormulaMacros(doc.formulaMacros, errors)
       : null;
+  // v5 §2.38: in v4 the field is UNKNOWN_FIELD above.
+  const groups =
+    fields.has("bibliographyGroups") && Object.hasOwn(doc, "bibliographyGroups")
+      ? { bibliographyGroups: doc.bibliographyGroups }
+      : {};
+  if ("bibliographyGroups" in groups && groups.bibliographyGroups !== "sourceType") {
+    errors.push({ path: "$.bibliographyGroups", code: "BIBLIOGRAPHY_GROUPS_INVALID" });
+  }
   if (!Array.isArray(doc.nodes)) {
     errors.push({ path: "$.nodes", code: "NODES_NOT_ARRAY" });
     return { ok: false, errors };
@@ -259,6 +267,7 @@ export function validateRichDocument(
       ...(cover ? { cover } : {}),
       ...(paragraphStyles ? { paragraphStyles } : {}),
       ...(formulaMacros ? { formulaMacros } : {}),
+      ...groups,
     } as RichDocument,
   };
 }

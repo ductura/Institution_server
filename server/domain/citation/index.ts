@@ -30,6 +30,7 @@ export {
   printedReferences,
   type CitingDocument,
   type PrintedCitation,
+  type LiteratureGroup,
   type PrintedReferences,
 } from "./printed.ts";
 export {

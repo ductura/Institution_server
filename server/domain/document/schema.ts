@@ -1474,6 +1474,9 @@ export type DocumentNodeV5 =
   | MusicNode
   | HorizontalRuleNode;
 
+/** The list of literature split by the type of the source (§2.38); one list without the field. */
+export type BibliographyGroups = "sourceType";
+
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;
   nodes: DocumentNodeV5[];
@@ -1481,4 +1484,5 @@ export type CanonicalDocumentV5 = {
   cover?: DocumentCover;
   paragraphStyles?: ParagraphStyle[];
   formulaMacros?: FormulaMacro[];
+  bibliographyGroups?: BibliographyGroups;
 };

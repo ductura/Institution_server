@@ -35,6 +35,7 @@ import {
   type EditStepSliceV5,
   type EditStepV5,
   type EvidenceEventV5,
+  type BibliographyGroups,
   type FormulaMacro,
   type ParagraphStyle,
   type InlineNodeV5,
@@ -95,19 +96,21 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  *
  * The cover changes only by `coverSet` (§9 t. 7), whose old cover is a claim
  * like a removed range, and the paragraph styles and the macros of v5 only by
- * `paragraphStylesSet` and `formulaMacrosSet` alike; sources change by `sourceSet`
+ * `paragraphStylesSet` and `formulaMacrosSet` alike, and the groups of the
+ * literature by `bibliographyGroupsSet`, without a claim; sources change by `sourceSet`
  * and `sourceRemove` as in v2. Marks never stay on an atom (v2 and v3 §3.1),
  * and a code block takes only `paste` and `imported` (§4.2), which ProseMirror
  * itself enforces.
  */
 
-/** The state a v4 replay carries: the ProseMirror document, the sources, the cover, and the paragraph styles and macros of v5. */
+/** The state a v4 replay carries: the ProseMirror document, the sources, the cover, and the paragraph styles, macros and groups of the literature of v5. */
 export type EditStepsV4Document = {
   readonly doc: PmNode;
   readonly sources: readonly DocumentSourceV5[];
   readonly cover: DocumentCover | null;
   readonly paragraphStyles: readonly ParagraphStyle[] | null;
   readonly formulaMacros: readonly FormulaMacro[] | null;
+  readonly bibliographyGroups: BibliographyGroups | null;
 };
 
 /**
@@ -514,7 +517,13 @@ function sliceToPm(schema: Schema, slice: EditStepSliceV5): Record<string, unkno
 type ContentStep = Exclude<
   EditStepV5,
   {
-    stepType: "sourceSet" | "sourceRemove" | "coverSet" | "paragraphStylesSet" | "formulaMacrosSet";
+    stepType:
+      | "sourceSet"
+      | "sourceRemove"
+      | "coverSet"
+      | "paragraphStylesSet"
+      | "formulaMacrosSet"
+      | "bibliographyGroupsSet";
   }
 >;
 
@@ -1131,7 +1140,7 @@ function* runRichEditSteps(
   if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
     refuse("lekta_range");
   }
-  let { doc, sources, cover, paragraphStyles, formulaMacros } = state;
+  let { doc, sources, cover, paragraphStyles, formulaMacros, bibliographyGroups } = state;
   for (const step of parsed.steps) {
     yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
@@ -1146,13 +1155,17 @@ function* runRichEditSteps(
       );
     } else if (step.stepType === "formulaMacrosSet") {
       formulaMacros = yield* applyWholeValueStep(formulaMacros, step.formulaMacros ?? null, step);
+    } else if (step.stepType === "bibliographyGroupsSet") {
+      const next = step.bibliographyGroups ?? null;
+      if (next === bibliographyGroups) refuse("not_canonical");
+      bibliographyGroups = next;
     } else {
       const before = doc;
       doc = yield* applyContentStep(schema, before, step);
       yield stepWork(before, doc, step.stepType);
     }
   }
-  return { doc, sources, cover, paragraphStyles, formulaMacros };
+  return { doc, sources, cover, paragraphStyles, formulaMacros, bibliographyGroups };
 }
 
 // --- the document and ProseMirror's document --------------------------------
@@ -1215,13 +1228,15 @@ function loadRichDocument(version: RichSchemaVersion, canonical: JcsJsonValue) {
     content: (valid.doc.nodes as DocumentNodeV5[]).map((node) => documentBlockToPm(schema, node)),
   });
   doc.check();
-  const { sources, cover, paragraphStyles, formulaMacros } = valid.doc as CanonicalDocumentV5;
+  const { sources, cover, paragraphStyles, formulaMacros, bibliographyGroups } =
+    valid.doc as CanonicalDocumentV5;
   return {
     doc,
     sources,
     cover: cover ?? null,
     paragraphStyles: paragraphStyles ?? null,
     formulaMacros: formulaMacros ?? null,
+    bibliographyGroups: bibliographyGroups ?? null,
   };
 }
 
@@ -1293,6 +1308,7 @@ function richCanonical(version: RichSchemaVersion, state: EditStepsV4Document): 
     ...(state.cover === null ? {} : { cover: state.cover }),
     ...(state.paragraphStyles === null ? {} : { paragraphStyles: state.paragraphStyles }),
     ...(state.formulaMacros === null ? {} : { formulaMacros: state.formulaMacros }),
+    ...(state.bibliographyGroups === null ? {} : { bibliographyGroups: state.bibliographyGroups }),
   });
   if (!valid.ok || valid.doc.schemaVersion !== version) {
     refuse("invalid_document");

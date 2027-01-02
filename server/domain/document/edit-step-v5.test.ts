@@ -645,6 +645,42 @@ describe("paragraphStylesSet and the style of a paragraph (§9, point 10)", () =
   });
 });
 
+describe("bibliographyGroupsSet (§9, point 15)", () => {
+  const set = (bibliographyGroups: unknown) => ({
+    stepType: "bibliographyGroupsSet",
+    bibliographyGroups,
+  });
+
+  it("reads the groups, and their removal", () => {
+    const result = v5(set("sourceType"));
+    expect(result.ok && JSON.stringify(result.steps)).toBe(
+      '[{"bibliographyGroups":"sourceType","stepType":"bibliographyGroupsSet"}]',
+    );
+    expect(v5({ stepType: "bibliographyGroupsSet" }).ok).toBe(true);
+  });
+
+  it("refuses another value, and a hash of the old one", () => {
+    for (const bad of ["", "author", null, true, ["sourceType"]]) {
+      expect(v5(set(bad))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: "$[0].bibliographyGroups",
+      });
+    }
+    expect(refused(v5({ ...set("sourceType"), removedSha256: "a".repeat(64) }))).toBe(
+      "unknown_field",
+    );
+  });
+
+  it("is no step of v4", () => {
+    expect(v4(set("sourceType"))).toEqual({
+      ok: false,
+      code: "unknown_step_type",
+      path: "$[0].stepType",
+    });
+  });
+});
+
 describe("formulaMacrosSet (§9, point 11)", () => {
   const HASH = "a".repeat(64);
   const set = (formulaMacros: unknown, extra: object = {}) => ({
