@@ -103,6 +103,7 @@ async function unpacked(
     labels: LABELS,
     confirmationCode: null,
     elements: null,
+    titles: null,
     ...(signList === undefined ? {} : { signList }),
   });
   if (built.status !== "built") throw new Error(built.reason);

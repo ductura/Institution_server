@@ -244,6 +244,104 @@ describe("receipt PDF", () => {
     expect(names).toEqual(many.map(({ name }) => `Podaci: ${name}`));
   });
 
+  const TITLES = {
+    assignmentTitle: "Završni esej",
+    workTitle: "Ustavni sud u tranziciji: čćžšđ",
+  } as const;
+  const readable = async (
+    titles: Parameters<typeof renderReceiptPdf>[5],
+    times: Partial<Record<"requestedAt" | "signedAt" | "dueAt", string>> = {},
+  ) => {
+    const signed = await receipt();
+    const timed = { ...signed, payload: { ...signed.payload, ...times } };
+    return renderReceiptPdf(timed, ORIGIN, receiptPdfHr, CODE, null, titles);
+  };
+
+  it("names the work and the assignment and tells the times on the Zagreb clock", async () => {
+    const pdf = await readable(TITLES);
+    const shown = (await shownText(pdf)).filter(({ str }) => str.trim() !== "");
+    const body = shown.filter(({ y }) => y > 310).map(({ str }) => str);
+    expect(body).toEqual([
+      "Potvrda o predaji",
+      "Predano u roku",
+      "Naslov rada",
+      "Ustavni sud u tranziciji: čćžšđ",
+      "Zadatak",
+      "Završni esej",
+      "Vrijeme predaje",
+      "20. studenoga 2026. u 11:00:00 (CET)",
+      "Rok predaje",
+      "20. studenoga 2026. u 12:00:00 (CET)",
+      "Vrijeme potpisa",
+      "20. studenoga 2026. u 11:00:01 (CET)",
+    ]);
+    // The ids, the exact times and the hash are only at the foot, under the code.
+    const foot = shown.filter(({ y }) => y < 90).map(({ str }) => str);
+    expect(foot[0]).toBe("Tehnički podaci za provjeru");
+    for (const value of [
+      PAYLOAD.submissionId,
+      PAYLOAD.assignmentId,
+      PAYLOAD.requestedAt,
+      PAYLOAD.signedAt,
+      PAYLOAD.dueAt,
+      PAYLOAD.artifactSha256,
+    ]) {
+      expect(foot.join("\n")).toContain(value);
+      expect(body.join("\n")).not.toContain(value);
+    }
+    expect(shown.map(({ str }) => str).join("\n")).not.toContain(PAYLOAD.principalId);
+    // The check of the receipt is the same one, and the same input gives the same bytes.
+    expect(drawnSquares(pdf)).toEqual(qrSquares(`${ORIGIN}/provjera#k=${CODE}`));
+    expect(shown.filter(({ str }) => str === CODE)).toHaveLength(1);
+    expect(await pagesOf(pdf)).toBe(1);
+    expect(await readable(TITLES)).toEqual(pdf);
+  });
+
+  it("names the zone of summer and of winter, also in the hour the clocks repeat", async () => {
+    const pdf = await readable(TITLES, {
+      requestedAt: "2026-10-25T00:30:00.000000Z",
+      signedAt: "2026-10-25T01:30:00.000000Z",
+      dueAt: "2026-06-30T22:00:00.000000Z",
+    });
+    const lines = await linesOf(pdf, 1);
+    expect(lines).toContain("25. listopada 2026. u 02:30:00 (CEST)");
+    expect(lines).toContain("25. listopada 2026. u 02:30:00 (CET)");
+    expect(lines).toContain("1. srpnja 2026. u 00:00:00 (CEST)");
+  });
+
+  it("leaves out the title of a work that has none or is hidden", async () => {
+    const lines = await linesOf(await readable({ ...TITLES, workTitle: null }), 1);
+    expect(lines).not.toContain("Naslov rada");
+    expect(lines).toContain("Završni esej");
+  });
+
+  it("keeps the longest titles on the page, above the check of the receipt", async () => {
+    const pdf = await readable({
+      assignmentTitle: "W".repeat(500),
+      workTitle: `${"Vrlo dugačak naslov ".repeat(60)}\n漢`,
+    });
+    const shown = (await shownText(pdf)).filter(({ str }) => str.trim() !== "");
+    const above = shown.slice(
+      0,
+      shown.findIndex(({ str }) => str === receiptPdfHr.technical),
+    );
+    expect(Math.min(...above.map(({ y }) => y))).toBeGreaterThan(325);
+    expect(above.filter(({ str }) => str.endsWith("…"))).toHaveLength(2);
+    expect(Math.min(...shown.map(({ y }) => y))).toBeGreaterThan(30);
+    const page = await (await getDocumentProxy(Uint8Array.from(pdf))).getPage(1);
+    for (const item of (await page.getTextContent()).items) {
+      if ("str" in item) {
+        expect((item.transform[4] as number) + item.width).toBeLessThanOrEqual(542);
+      }
+    }
+  });
+
+  it("is the page it always was for a submission from before the titles", async () => {
+    const signed = await receipt();
+    const before = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr, CODE);
+    expect(await readable(null)).toEqual(before);
+  });
+
   it("renders the same single-page PDF every time and changes it for a different work hash", async () => {
     const signed = await receipt();
     const bytes = await renderReceiptPdf(signed, ORIGIN, receiptPdfHr);

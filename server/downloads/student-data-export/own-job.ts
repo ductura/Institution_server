@@ -116,6 +116,7 @@ async function prepare(
       receipt: submission.receipt,
       confirmationCode: submission.confirmationCode,
       elements: submission.elements,
+      titles: submission.titles,
     });
   }
   if (submissions.length !== documents.size) return "own_submission_unmatched";
