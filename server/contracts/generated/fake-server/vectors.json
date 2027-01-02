@@ -119999,7 +119999,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.664.0",
+        "apiVersion": "1.665.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -120015,7 +120015,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.664.0",
+        "apiVersion": "1.665.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -179492,6 +179492,142 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000568125"
+      }
+    }
+  },
+  {
+    "route": "student.submission-unconfirmed-receipt.get",
+    "name": "issued",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "receipt": {
+          "payload": {
+            "receiptSchema": "ductus-submission-receipt-v4",
+            "submissionId": "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69",
+            "evidenceDomainId": "d21fe0a3-103c-42e5-a29e-c102f9030af5",
+            "principalId": "72cd1705-85fc-4754-a382-c2500d038368",
+            "assignmentId": "3b7e2f4a-9c1d-4e8b-a5f6-0d2c4b6a8e91",
+            "assignmentVersion": 1,
+            "documentId": "doc-1",
+            "evidencePackageId": "evidence-1",
+            "revision": 7,
+            "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "evidenceRecord": "continuity_not_confirmed",
+            "requestedAt": "2026-11-02T10:58:00.123456Z",
+            "dueAt": "2026-11-02T11:00:00.000000Z",
+            "afterDeadline": false,
+            "signedAt": "2026-11-02T10:59:00.654321Z"
+          },
+          "payloadDigestSha256": "d983a71f903ac84b5ddd9568e2b76dcf5013bd5f53e673d74a5d48e64a1e2d1f",
+          "signature": {
+            "algorithm": "Ed25519",
+            "keyId": "synthetic-test-key",
+            "keyVersion": "1",
+            "signatureEncoding": "raw",
+            "signatureBase64Url": "3-GWPCM1EH4KkgxEP9v7KdfG3Brq7jf6v_Bwu6Sqn8KAJ7_kdP_uU7WOyucxjlEJHlOWnzK8kPh4cGOpE_XqDg"
+          }
+        }
+      }
+    }
+  },
+  {
+    "route": "student.submission-unconfirmed-receipt.get",
+    "name": "not-issued",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "receipt": null
+      }
+    }
+  },
+  {
+    "route": "student.submission-unconfirmed-receipt.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000001903"
+      }
+    }
+  },
+  {
+    "route": "student.submission-unconfirmed-receipt.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000001904"
+      }
+    }
+  },
+  {
+    "route": "student.submission-unconfirmed-receipt.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000001905"
       }
     }
   },

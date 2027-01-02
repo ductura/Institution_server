@@ -1854,6 +1854,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       // SRV-NF1-PREDANO: the same states for every own assignment at once.
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
+      "student.submission-unconfirmed-receipt.get",
       "teacher.submission-confirmation-code.get",
     ],
     routes: () => createStudentSubmissionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -2570,6 +2571,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.submission-receipt-second.get",
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
+      "student.submission-unconfirmed-receipt.get",
       "teacher.submission-confirmation-code.get",
       "student.receipt-pdf.get",
       "teacher.receipt-pdf.get",

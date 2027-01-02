@@ -19,9 +19,11 @@ import {
   createMyAssignmentSubmissionsReader,
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
+  createMyUnconfirmedSubmissionReceiptReader,
   type MyAssignmentSubmissionsReader,
   type MySubmissionConfirmationCodeReader,
   type MySubmissionStateReader,
+  type MyUnconfirmedSubmissionReceiptReader,
 } from "../database/index.ts";
 import {
   readStudentAssignmentSubmissions,
@@ -119,11 +121,13 @@ export function createStudentAssignmentSubmissionsRoute(
   };
 }
 
-/** SRV-KOD-POTVRDE: the confirmation code of the own submission, over its own reader. */
-export function createStudentSubmissionConfirmationCodeRoute(
-  reader: MySubmissionConfirmationCodeReader,
+/** One value of the own submission, answered as `{ [member]: value }`. */
+function ownValueRoute(
+  id: string,
+  member: string,
+  readValue:
+    MySubmissionConfirmationCodeReader["read"] | MyUnconfirmedSubmissionReceiptReader["read"],
 ): Route {
-  const id = "student.submission-confirmation-code.get";
   const { contract, body } = contractOf(id);
   return {
     contract,
@@ -137,7 +141,7 @@ export function createStudentSubmissionConfirmationCodeRoute(
       const sent = params?.assignmentId ?? "";
       if (!UUID.test(sent)) return sendProblem(response, 404, "not_found");
       try {
-        const read = await reader.read(token, sent.toLowerCase());
+        const read = await readValue(token, sent.toLowerCase());
         if (!read.ok) {
           const code = read.error.code;
           if (code === "MY_SUBMISSION_STATE_UNAUTHENTICATED")
@@ -147,7 +151,7 @@ export function createStudentSubmissionConfirmationCodeRoute(
           reportServerError("route", new Error(code), requestIdOf(response), id);
           return sendProblem(response, 503, "unavailable");
         }
-        const answer = { code: read.value };
+        const answer = { [member]: read.value };
         if (Value.Check(body, answer)) return sendJson(response, 200, answer);
         reportServerError(
           "route",
@@ -161,6 +165,20 @@ export function createStudentSubmissionConfirmationCodeRoute(
       return sendProblem(response, 503, "unavailable");
     },
   };
+}
+
+/** SRV-KOD-POTVRDE: the confirmation code of the own submission, over its own reader. */
+export function createStudentSubmissionConfirmationCodeRoute(
+  reader: MySubmissionConfirmationCodeReader,
+): Route {
+  return ownValueRoute("student.submission-confirmation-code.get", "code", reader.read);
+}
+
+/** R-203: the receipt of the own submission whose record was not confirmed, over its own reader. */
+export function createStudentUnconfirmedReceiptRoute(
+  reader: MyUnconfirmedSubmissionReceiptReader,
+): Route {
+  return ownValueRoute("student.submission-unconfirmed-receipt.get", "receipt", reader.read);
 }
 
 /** The two routes over one reader: the submission state, then the requirements. */
@@ -185,6 +203,9 @@ export function createStudentSubmissionRoutesFor(
     createTeacherSubmissionReceiptRoute(reader, "teacher.submission-receipt-second.get"),
     createStudentAssignmentSubmissionsRoute(createMyAssignmentSubmissionsReader(main.withActor)),
     createStudentSubmissionConfirmationCodeRoute(codes),
+    createStudentUnconfirmedReceiptRoute(
+      createMyUnconfirmedSubmissionReceiptReader(main.withActor),
+    ),
     // Dizajn 27. 11., 1.1: the reader's code shares the code reader.
     createTeacherSubmissionConfirmationCodeRoute(codes),
   ];

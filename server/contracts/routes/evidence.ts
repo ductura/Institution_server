@@ -475,6 +475,34 @@ export const SignedSubmissionReceipt = closed({
   hybridSignature: Type.Optional(HybridSignature),
 });
 
+const ReceiptV2 = SignedSubmissionReceipt.properties.payload.properties;
+
+/**
+ * SignedSubmissionReceiptV4 (server/domain/forensics/submission-receipt-v4.ts): v2 without the
+ * head of the record, for a submission whose record was checked and not confirmed (R-203).
+ */
+export const SignedSubmissionReceiptV4 = closed({
+  payload: closed({
+    receiptSchema: Type.Literal("ductus-submission-receipt-v4"),
+    submissionId: ReceiptV2.submissionId,
+    evidenceDomainId: ReceiptV2.evidenceDomainId,
+    principalId: ReceiptV2.principalId,
+    assignmentId: ReceiptV2.assignmentId,
+    assignmentVersion: ReceiptV2.assignmentVersion,
+    documentId: ReceiptV2.documentId,
+    evidencePackageId: ReceiptV2.evidencePackageId,
+    revision: ReceiptV2.revision,
+    artifactSha256: ReceiptV2.artifactSha256,
+    evidenceRecord: Type.Literal("continuity_not_confirmed"),
+    requestedAt: ReceiptV2.requestedAt,
+    dueAt: ReceiptV2.dueAt,
+    afterDeadline: ReceiptV2.afterDeadline,
+    signedAt: ReceiptV2.signedAt,
+  }),
+  payloadDigestSha256: SignedSubmissionReceipt.properties.payloadDigestSha256,
+  signature: SignedSubmissionReceipt.properties.signature,
+});
+
 /** The request and the answers of a submission, the same in every major of the route. */
 const SUBMIT_SHAPE = {
   request: {

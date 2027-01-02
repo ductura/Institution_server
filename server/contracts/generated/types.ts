@@ -3606,6 +3606,13 @@ export type Operations = {
     success: { status: 200; body: { "reflections": ({ "attempt": number; "revision": number; "text": string; "threadIds": (string)[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.submission-unconfirmed-receipt.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "receipt": { "payload": { "receiptSchema": "ductus-submission-receipt-v4"; "submissionId": string; "evidenceDomainId": string; "principalId": string; "assignmentId": string; "assignmentVersion": number; "documentId": string; "evidencePackageId": string; "revision": number; "artifactSha256": string; "evidenceRecord": "continuity_not_confirmed"; "requestedAt": string; "dueAt": string; "afterDeadline": boolean; "signedAt": string }; "payloadDigestSha256": string; "signature": { "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string } } | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.submission-withdrawal.get": {
     params: { "assignmentId": string };
     query: undefined;

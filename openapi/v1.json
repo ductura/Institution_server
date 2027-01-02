@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.664.0",
+    "version": "1.665.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -146350,6 +146350,189 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
+    "/api/v1/student/assignments/{assignmentId}/submission/unconfirmed-receipt": {
+      "get": {
+        "operationId": "student.submission-unconfirmed-receipt.get",
+        "summary": "The signed receipt (v4) of the caller's own submission whose record of origin was checked and could not be confirmed as unbroken. It confirms the submitted text, its time and its deadline; about the record it says only that its continuity is not confirmed. receipt is null when there is no submission, it was withdrawn, the check or the signature is still pending, or the submission has the receipt of student.submission.get. An inaccessible, unknown or malformed assignment id returns 404.",
+        "x-access": "student_enrolled",
+        "x-inventory": "app/api/student/assignments/[assignmentId]/submission/unconfirmed-receipt/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": { "minLength": 1, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the receipt, or null when there is none of this kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["receipt"],
+                  "properties": {
+                    "receipt": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["payload", "payloadDigestSha256", "signature"],
+                          "properties": {
+                            "payload": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["receiptSchema", "submissionId", "evidenceDomainId", "principalId", "assignmentId", "assignmentVersion", "documentId", "evidencePackageId", "revision", "artifactSha256", "evidenceRecord", "requestedAt", "dueAt", "afterDeadline", "signedAt"],
+                              "properties": {
+                                "receiptSchema": { "const": "ductus-submission-receipt-v4", "type": "string" },
+                                "submissionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "evidenceDomainId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "principalId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "assignmentId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "assignmentVersion": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                                "documentId": { "minLength": 1, "maxLength": 256, "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF])+(?<!\\s)$", "type": "string" },
+                                "evidencePackageId": {
+                                  "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$",
+                                  "type": "string"
+                                },
+                                "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                                "artifactSha256": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                },
+                                "evidenceRecord": { "const": "continuity_not_confirmed", "type": "string" },
+                                "requestedAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                                  "type": "string"
+                                },
+                                "dueAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                                  "type": "string"
+                                },
+                                "afterDeadline": { "type": "boolean" },
+                                "signedAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "payloadDigestSha256": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "signature": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["algorithm", "keyId", "keyVersion", "signatureEncoding", "signatureBase64Url"],
+                              "properties": {
+                                "algorithm": { "const": "Ed25519", "type": "string" },
+                                "keyId": { "minLength": 1, "maxLength": 2048, "pattern": "\\S", "type": "string" },
+                                "keyVersion": { "minLength": 1, "maxLength": 256, "pattern": "\\S", "type": "string" },
+                                "signatureEncoding": { "const": "raw", "type": "string" },
+                                "signatureBase64Url": {
+                                  "pattern": "^[A-Za-z0-9_-]{86}$",
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        { "type": "null" }
+                      ]
                     }
                   }
                 }
