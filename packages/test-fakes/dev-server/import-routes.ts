@@ -139,6 +139,7 @@ function previewOf(
   cited = false,
   lines = false,
   format: "docx" | "odt" = "docx",
+  importNumber = importsOf(state).size + 1,
 ): ReviewReply {
   if (account === null) return { error: "unauthorized" };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -150,7 +151,7 @@ function previewOf(
   if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
   const input = new Uint8Array(bytes);
   if (importFormatOf(input) !== format) return { error: "invalid_document" };
-  const ids = fakeImportIds(importsOf(state).size + 1);
+  const ids = fakeImportIds(importNumber);
   const prepared = (format === "odt" ? prepareOdtImportV5 : prepareDocxImportV4)({
     bytes: input,
     documentId: work.documentId,
@@ -376,6 +377,52 @@ export const IMPORT_HANDLERS: Handlers = {
       true,
       "odt",
     ) as Reply<"work.imports.review-odt.post">,
+  // ED-POB-62-SRV: what preview-file reads, prepared for the confirmation as by work.imports.post.
+  "work.imports.file.post": (context) => {
+    const { state, account, params, body, now } = context;
+    const key = requestKeyOf(state, account?.id ?? "", "work.imports.file.post", body.requestKey, [
+      params.documentId,
+      body.fileBase64,
+      body.fileName,
+      body.citations !== false,
+    ]);
+    const kept = key.outcomeId === null ? undefined : importsOf(state).get(key.outcomeId);
+    const number = kept === undefined ? undefined : Number.parseInt(key.outcomeId!.slice(-12), 16);
+    const read = previewOf(
+      context,
+      true,
+      true,
+      true,
+      body.citations !== false,
+      true,
+      "docx",
+      number,
+    );
+    if ("error" in read) return read;
+    if (key.use === "other") return { error: "invalid_input" };
+    const { importId, manifestSha256, rawByteLength, fileName } = read.body;
+    const row: Prepared = kept ?? {
+      documentId: params.documentId,
+      importKind: "file-upload",
+      manifestSha256,
+      preparedAt: now.getTime(),
+      baseRevision: state.works.find((w) => w.documentId === params.documentId)!.revision,
+      rawByteLength,
+      fileName,
+      confirmedAt: null,
+      eventId: null,
+    };
+    importsOf(state).set(importId, row);
+    key.remember(importId);
+    return {
+      status: 201,
+      body: {
+        ...read.body,
+        baseRevision: row.baseRevision,
+        expiresAt: new Date(row.preparedAt + IMPORT_PENDING_LIFETIME_MS).toISOString(),
+      },
+    } as Reply<"work.imports.file.post">;
+  },
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

@@ -17,6 +17,7 @@ import {
   importComments,
   ImportId,
   InlineFormulaV5,
+  Instant,
   literalsOf,
   MAX_FORMATTING_OMITTED,
   NodeId,
@@ -25,6 +26,7 @@ import {
   TableV4,
   workImportsPreviewPost,
 } from "./import.ts";
+import { RequestKeyKeptWithRecord } from "./request-key.ts";
 import { SourceId, Text as SourceText, WorkSourceRecordV5 } from "./student-sources.ts";
 
 // ED-POB-120-SRV: the import review with the whole form of the text in document v5
@@ -241,21 +243,25 @@ function contentOf<I extends TSchema, S extends TSchema>(
 
 export const ImportContentV5 = contentOf(inline, Type.Array(closed({}), { maxItems: 0 }));
 
-const answerOf = <C extends TSchema>(content: C, fileFormat: TSchema = Type.Literal("docx")) =>
-  closed({
-    importId: ImportId,
-    manifestSha256: Sha256,
-    source: Type.Literal("import"),
-    evidenceKind: Type.Literal("imported"),
-    fileFormat,
-    content,
-    traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
-    omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
-    formattingOmitted: Type.Array(FormattingOmitted, { maxItems: MAX_FORMATTING_OMITTED }),
-    ...importComments,
-    rawByteLength: integer(1, MAX_IMPORT_RAW_BYTES),
-    fileName: ImportFileNameV1,
-  });
+const answerFields = <C extends TSchema>(
+  content: C,
+  fileFormat: TSchema = Type.Literal("docx"),
+) => ({
+  importId: ImportId,
+  manifestSha256: Sha256,
+  source: Type.Literal("import"),
+  evidenceKind: Type.Literal("imported"),
+  fileFormat,
+  content,
+  traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+  omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
+  formattingOmitted: Type.Array(FormattingOmitted, { maxItems: MAX_FORMATTING_OMITTED }),
+  ...importComments,
+  rawByteLength: integer(1, MAX_IMPORT_RAW_BYTES),
+  fileName: ImportFileNameV1,
+});
+const answerOf = <C extends TSchema>(content: C, fileFormat?: TSchema) =>
+  closed(answerFields(content, fileFormat));
 const answer = answerOf(ImportContentV5);
 
 export const workImportsReviewFullPost = defineRoute({
@@ -442,6 +448,37 @@ export const workImportsReviewOdtPost = defineRoute({
   errors: workImportsPreviewPost.errors,
 });
 
+// ED-POB-62-SRV: the same file prepared for confirmation, with everything preview-file reads.
+export const workImportsFilePost = defineRoute({
+  id: "work.imports.file.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/file",
+  inventory: "app/api/works/[documentId]/imports/file/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.preview-file.post (the same body, gate, limits, refusals and content, the pictures stored as attachments), but the import waits for the student's confirmation, as the one of work.imports.post does: the answer is 201 with baseRevision and expiresAt (60 minutes) too, and work.imports.confirm.post confirms it with its importId and manifestSha256. A repeat with the same requestKey gives the same import and the same content. citations: false leaves every citation as the text Word shows, without sources. Only a DOCX; any other file is 422 invalid_document.",
+  request: {
+    ...previewRequest,
+    body: closed({
+      ...previewRequest.body.properties,
+      requestKey: RequestKeyKeptWithRecord,
+      citations: flag,
+    }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the import of a DOCX as document v5, waiting for the student's confirmation",
+      body: closed({
+        ...answerFields(ImportContentFileV5),
+        baseRevision: integer(0, Number.MAX_SAFE_INTEGER),
+        expiresAt: Instant,
+      }),
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
 export const importV5Routes = [
   workImportsReviewFullPost,
   workImportsPreviewFullPost,
@@ -450,4 +487,5 @@ export const importV5Routes = [
   workImportsReviewFilePost,
   workImportsPreviewFilePost,
   workImportsReviewOdtPost,
+  workImportsFilePost,
 ] as const;

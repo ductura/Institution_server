@@ -86,6 +86,7 @@ const PREVIEW_CITED_CONTRACT = find("work.imports.preview-cited.post");
 const REVIEW_FILE_CONTRACT = find("work.imports.review-file.post");
 const PREVIEW_FILE_CONTRACT = find("work.imports.preview-file.post");
 const REVIEW_ODT_CONTRACT = find("work.imports.review-odt.post");
+const FILE_CONTRACT = find("work.imports.file.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -111,6 +112,8 @@ type ReceivedFile = {
   readonly bytes: Buffer;
   readonly fileName: string | null;
   readonly requestKey: string | undefined;
+  /** False when the student keeps the citations of the file as text (work.imports.file.post). */
+  readonly citations: boolean;
 };
 
 /**
@@ -137,16 +140,22 @@ async function receiveFile(
   if (!json.ok) return sendProblem(response, 400, "invalid_json");
   if (!Value.Check(contract.request.body!, json.value))
     return sendProblem(response, 422, "invalid_input");
-  const { fileBase64, fileName, requestKey } = json.value as {
+  const {
+    fileBase64,
+    fileName,
+    requestKey,
+    citations = true,
+  } = json.value as {
     fileBase64: string;
     fileName: string | null;
     requestKey?: string;
+    citations?: boolean;
   };
   const bytes = Buffer.from(fileBase64, "base64");
   // Standard Base64 only: the bytes must give back exactly the text sent.
   if (bytes.toString("base64") !== fileBase64) return sendProblem(response, 422, "invalid_input");
   if (bytes.length > MAX_IMPORT_RAW_BYTES) return sendProblem(response, 413, "body_too_large");
-  return { token, documentId, bytes, fileName, requestKey: requestKey?.toLowerCase() };
+  return { token, documentId, bytes, fileName, requestKey: requestKey?.toLowerCase(), citations };
 }
 
 /**
@@ -175,6 +184,12 @@ async function refusedBySize(
 const commentFields = ({ comments, unread }: ImportComments) => ({
   comments,
   commentsUnread: unread,
+});
+
+/** Until when the student may confirm a prepared import, and over which revision. */
+const pendingFields = (stored: { baseRevision: number; preparedAt: string }) => ({
+  baseRevision: stored.baseRevision,
+  expiresAt: new Date(Date.parse(stored.preparedAt) + IMPORT_PENDING_LIFETIME_MS).toISOString(),
 });
 
 export function createImportPostRoute(
@@ -257,10 +272,7 @@ export function createImportPostRoute(
           ...("comments" in preview ? commentFields(preview.comments) : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
-          baseRevision: stored.baseRevision,
-          expiresAt: new Date(
-            Date.parse(stored.preparedAt) + IMPORT_PENDING_LIFETIME_MS,
-          ).toISOString(),
+          ...pendingFields(stored),
         });
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), POST_CONTRACT.id);
@@ -387,6 +399,18 @@ export function createImportReviewOdtRoute(
   return previewRoute(REVIEW_ODT_CONTRACT, imports, sizes, undefined, true, true, true, true);
 }
 
+/**
+ * POST /api/v1/works/{documentId}/imports/file (work.imports.file.post, ED-POB-62-SRV): as
+ * preview-file, then the import is prepared for work.imports.confirm.post as by work.imports.post.
+ */
+export function createImportFileRoute(
+  imports: Imports,
+  images?: ImportImageStore,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(FILE_CONTRACT, imports, sizes, images, true, true, true, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
@@ -402,7 +426,7 @@ function previewRoute(
     async handle(request, response, params) {
       const received = await receiveFile(contract, request, response, params);
       if (!received) return;
-      const { token, documentId, bytes, fileName } = received;
+      const { token, documentId, bytes, fileName, requestKey, citations } = received;
       try {
         const gate = await imports.gate(token, documentId);
         if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
@@ -419,6 +443,11 @@ function previewRoute(
           if (code === "MANIFEST_INVALID") return sendProblem(response, 422, "invalid_input");
           return sendProblem(response, 422, "invalid_document");
         };
+        // ARH-S9b: as in createImportPostRoute; each reading of the file draws the same ids again.
+        const ids =
+          requestKey === undefined ? undefined : requestIds([contract.id, documentId], requestKey);
+        const keyed = () =>
+          ids === undefined ? {} : { importId: ids.id, uuid: seededUuid(ids.idSeed) };
         const input4 = {
           bytes: input,
           documentId,
@@ -427,10 +456,13 @@ function previewRoute(
           withImages: images !== undefined,
           withLists,
           full,
-          cited,
+          cited: cited && citations,
           lines,
         };
-        let prepared = format === "odt" ? prepareOdtImportV5(input4) : prepareDocxImportV4(input4);
+        let prepared =
+          format === "odt"
+            ? prepareOdtImportV5(input4)
+            : prepareDocxImportV4({ ...input4, ...keyed() });
         if (!prepared.ok) return fail(prepared.code);
         // UVOZ-SLIKA: the pictures of the file become attachments of the work (the same path,
         // checks and bounds as an upload), then the file is read again with their ids. A picture
@@ -442,12 +474,30 @@ function previewRoute(
             if (stored !== null) attached.set(image.sha256, stored);
           }
           if (attached.size > 0) {
-            prepared = prepareDocxImportV4({ ...input4, attached });
+            prepared = prepareDocxImportV4({ ...input4, ...keyed(), attached });
             if (!prepared.ok) return fail(prepared.code);
           }
         }
         const { preview } = prepared;
-        return sendJson(response, 200, {
+        const stored =
+          contract === FILE_CONTRACT
+            ? await imports.prepare(token, {
+                documentId,
+                importId: preview.importId,
+                manifest: preview.manifestText,
+                manifestSha256: preview.manifestSha256,
+                fileName: preview.fileName,
+                once: ids !== undefined,
+                ...(ids === undefined
+                  ? {}
+                  : { previewNodeIds: preview.content.nodes.map((node) => node.id) }),
+              })
+            : undefined;
+        if (stored?.status === "not_allowed")
+          return sendProblem(response, 403, "import_not_allowed");
+        if (stored !== undefined && stored.status !== "prepared")
+          return refusalOf(response, stored.status, "not_found");
+        return sendJson(response, stored === undefined ? 200 : 201, {
           importId: preview.importId,
           manifestSha256: preview.manifestSha256,
           source: "import",
@@ -464,6 +514,7 @@ function previewRoute(
           ...(withLists ? commentFields(preview.comments) : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
+          ...(stored === undefined ? {} : pendingFields(stored)),
         });
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), contract.id);
@@ -658,6 +709,7 @@ export function createImportRoutesFor(
     createImportReviewFileRoute(imports, sizes),
     createImportPreviewFileRoute(imports, images, sizes),
     createImportReviewOdtRoute(imports, sizes),
+    createImportFileRoute(imports, images, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

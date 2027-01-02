@@ -5595,6 +5595,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: example("work.imports.review-odt.post", "review-odt-style").body,
     },
   },
+  "work.imports.file.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/file` } },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],
