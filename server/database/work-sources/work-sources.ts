@@ -18,7 +18,7 @@ import {
   isSourceType,
   isWrittenSourceType,
   judgeCandidate,
-  missingSourceFields,
+  listedMissing,
   SOURCE_TYPES_WITHOUT_STYLE_RULE,
   validateSources,
   type Duplicate,
@@ -219,14 +219,6 @@ function sourceOf(row: WorkSourceRow): WorkSource {
     updatedAt: instantOf(row.updatedAt),
   };
 }
-
-/**
- * The missing fields a source entry response lists. The designation of a standard (TEH-18) is not
- * one of the values the published contract has, and adding it breaks existing clients, so it is
- * left out here; the client sees it in `record` and export still marks the source incomplete.
- */
-const listedMissing = (record: Parameters<typeof missingSourceFields>[0]): string[] =>
-  missingSourceFields(record).filter((field) => field !== "standardNumber");
 
 /**
  * What a stored source is as a v5 source. The year of an undated v2 record only fills a place that

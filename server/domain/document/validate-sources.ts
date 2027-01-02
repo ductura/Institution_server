@@ -606,3 +606,11 @@ function validateAuthor(
     ? { kind: "organization", name: raw.name as string, acronym: raw.acronym as string }
     : { kind: "organization", name: raw.name as string };
 }
+
+/**
+ * The missing fields a source entry response lists. The designation of a standard (TEH-18) is not
+ * one of the values the published contract has, and adding it breaks existing clients, so it is
+ * left out here; the client sees it in `record` and export still marks the source incomplete.
+ */
+export const listedMissing = (record: Parameters<typeof missingSourceFields>[0]): string[] =>
+  missingSourceFields(record).filter((field) => field !== "standardNumber");
