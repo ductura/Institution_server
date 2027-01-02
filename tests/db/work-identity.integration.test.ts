@@ -355,7 +355,6 @@ const ANSWER_THE_LABEL = [
   "work.record-state.get",
   "work.replay-drawing-versions.get",
   "work.replay-moments.get",
-  "work.paragraph-restores.get",
   "work.report-exclusions.get",
   "work.retention.get",
   "work.review-flags.get",
