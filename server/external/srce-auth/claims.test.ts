@@ -455,6 +455,37 @@ describe("teacherEligible from hrEduPersonAffiliation", () => {
 // DAN-474, plan of attack #1620 E1 and E5: the provider's session id is kept
 // for back-channel logout only when it is a plain value, and a bad one never
 // costs the login. Synthetic values only.
+// FAK-14-SRV: the identifier of the person, where a user name can be reused.
+describe("hrEduPersonPersistentID", () => {
+  const login = (persistent: unknown) =>
+    identityFromClaims({
+      sub: "sub-1",
+      hrEduPersonUniqueID: "ana.test@fpzg.hr",
+      hrEduPersonHomeOrg: "fpzg.hr",
+      hrEduPersonPersistentID: persistent,
+    });
+
+  it("is kept as a string or a one-member array", () => {
+    expect(login("pid-1")).toMatchObject({ ok: true, identity: { persistentId: "pid-1" } });
+    expect(login(["pid-1"])).toMatchObject({ ok: true, identity: { persistentId: "pid-1" } });
+  });
+
+  it("is absent when the provider did not release it, and the login stands", () => {
+    for (const missing of [undefined, null]) {
+      const result = login(missing);
+      expect(result.ok).toBe(true);
+      expect(result.ok && "persistentId" in result.identity).toBe(false);
+    }
+  });
+
+  it.each([[""], [[]], [["pid-1", "pid-2"]], [[null]], [7], ["pid\u0000"], ["p".repeat(256)]])(
+    "refuses the login when it is there but invalid: %j",
+    (value) => {
+      expect(login(value)).toStrictEqual({ ok: false, reason: "invalid_claim" });
+    },
+  );
+});
+
 describe("sid from the ID token", () => {
   it("keeps a plain sid from the ID token", () => {
     expect(identityFromClaims({ ...ANA, sid: "sid-ana-001" })).toStrictEqual({

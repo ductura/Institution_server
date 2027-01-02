@@ -101,7 +101,9 @@ export const DISCOVERY_TIMEOUT_ATTEMPTS = 4;
  * The three study attributes (SRV-MENTOR-PRAVO, study-status.ts) are asked for
  * by the same rule, under the same names, so studyStatusFromClaims can read
  * them; a provider that does not know a scope ignores it (RFC 6749 3.3) and
- * the login goes on without a study status. The local fake provider keeps
+ * the login goes on without a study status. hrEduPersonPersistentID
+ * (FAK-14-SRV, claims.ts) is read when released but not asked for yet: whether
+ * AAI@EduHr gives it over OIDC is not confirmed. The local fake provider keeps
  * `openid profile`.
  */
 export const SCOPES: Readonly<Record<AuthConfig["provider"], string>> = {

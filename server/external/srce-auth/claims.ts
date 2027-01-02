@@ -20,6 +20,13 @@ export type LoginIdentity = {
   uniqueId: string;
   homeOrg: string;
   /**
+   * hrEduPersonPersistentID (FAK-14-SRV): names the person where a user name
+   * can be given out again. Present only when the provider released it; one
+   * that is there but invalid refuses the login, since dropping it would skip
+   * the check against the account.
+   */
+  persistentId?: string;
+  /**
    * Two separate attributes (#757, O1), never split from a display name. Present only when both are valid: a missing or invalid name
    * costs the name, never the login.
    */
@@ -136,6 +143,10 @@ export function identityFromClaims(idToken: Claims, userinfo?: Claims): ClaimsRe
   if (!("value" in subject) || !("value" in uniqueId) || !("value" in homeOrg)) {
     return { ok: false, reason: "invalid_claim" };
   }
+  const persistentId = checkSingleValued(merged.hrEduPersonPersistentID);
+  if ("error" in persistentId && persistentId.error === "invalid_claim") {
+    return { ok: false, reason: "invalid_claim" };
+  }
   const identity: LoginIdentity = {
     subject: subject.value,
     uniqueId: uniqueId.value,
@@ -143,6 +154,7 @@ export function identityFromClaims(idToken: Claims, userinfo?: Claims): ClaimsRe
     teacherEligible: false,
     studentEligible: studentAffiliationFromClaims(merged),
   };
+  if ("value" in persistentId) identity.persistentId = persistentId.value;
   const affiliation = staffAffiliationFromClaims(merged, homeOrg.value);
   if (affiliation !== undefined) {
     identity.teacherEligible = true;

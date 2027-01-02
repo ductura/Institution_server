@@ -62,7 +62,7 @@ describe("openSession", () => {
     await createOpenSession(pool as never)(input);
     const [sql, values] = calls[0] as [string, unknown[]];
     expect(sql).toContain(
-      "identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
+      "identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
     );
     return values;
   };
@@ -155,14 +155,19 @@ describe("openSession home scope", () => {
     return calls[0]!;
   };
 
-  it("sends the scope as the fourteenth and last argument", async () => {
+  it("sends the scope as the fourteenth argument", async () => {
     const values = await valuesOf({ ...BASE, homeScope: "demo-fakultet.invalid" });
-    expect(values).toHaveLength(14);
+    expect(values).toHaveLength(15);
     expect(values[13]).toBe("demo-fakultet.invalid");
   });
 
   it("sends null without a scope", async () => {
     expect((await valuesOf(BASE))[13]).toBeNull();
     expect((await valuesOf({ ...BASE, homeScope: null }))[13]).toBeNull();
+  });
+
+  it("sends the persistent identifier as the fifteenth and last argument, null without one (FAK-14-SRV)", async () => {
+    expect((await valuesOf({ ...BASE, persistentId: "pid-demo" }))[14]).toBe("pid-demo");
+    expect((await valuesOf(BASE))[14]).toBeNull();
   });
 });

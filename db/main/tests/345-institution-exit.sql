@@ -165,6 +165,7 @@ SELECT v.tbl || '.' || c.col, v.reason
     ('evidence.segment', '{segment_hash}', 'fingerprint of the evidence chain'),
     ('evidence.submission', '{artifact_hash}', 'fingerprint of the submitted file, printed on the receipt'),
     ('evidence.submission_request', '{content_hash}', 'fingerprint of the submitted text'),
+    ('identity.user_account', '{persistent_id_hash}', 'fingerprint of the identifier the home institution itself assigned; it opens nothing'),
     ('institution.work_team_document_change', '{content_hash}', 'fingerprint of the text of a team document')
   ) AS v (tbl, cols, reason) CROSS JOIN LATERAL unnest(v.cols) AS c (col);
 SELECT set_eq(

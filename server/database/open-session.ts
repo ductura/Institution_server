@@ -63,6 +63,12 @@ export type OpenSessionInput = {
    * is not a lower-case DNS name too, and never refuses the login for it.
    */
   homeScope?: string | null;
+  /**
+   * FAK-14-SRV: hrEduPersonPersistentID of the verified claims. The database
+   * binds its hash to the account at the first login that carries it; from
+   * then on a login with another one, or without one, is refused.
+   */
+  persistentId?: string;
 };
 
 /**
@@ -88,7 +94,7 @@ SELECT CASE WHEN (SELECT NOT r.rolsuper AND NOT r.rolbypassrls
                          AND NOT pg_catalog.pg_has_role(r.oid, 'ductus_app', 'MEMBER')
                     FROM pg_catalog.pg_roles r
                    WHERE r.rolname = session_user AND session_user = current_user)
-            THEN pg_catalog.to_jsonb(identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14))
+            THEN pg_catalog.to_jsonb(identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15))
        END AS opened`;
 
 /** The source and scope open_session takes (its 9th and 10th arguments); both null for no affiliation. */
@@ -119,6 +125,7 @@ export function createOpenSession(pool: Pick<Pool, "query">): OpenSession {
         input.presentedDeviceHash ?? null,
         input.newDeviceHash ?? randomBytes(32),
         input.homeScope ?? null,
+        input.persistentId ?? null,
       ]);
       // The row of the two OUT parameters as JSON; its keys are the database's.
       const opened = (rows[0]?.opened ?? {}) as Record<string, unknown>;

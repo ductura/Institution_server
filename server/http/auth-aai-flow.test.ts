@@ -331,6 +331,19 @@ describe("login against an AAI@EduHr-shaped provider", () => {
     await expectRefused(await complete(await begin()));
   });
 
+  it("FAK-14-SRV hands the released persistent identifier to the database, and refuses like any other mismatch", async () => {
+    idp.state.next = { userinfo: (u) => ({ ...u, hrEduPersonPersistentID: ["pid-synthetic"] }) };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[0]![0]).toMatchObject({ persistentId: "pid-synthetic" });
+
+    deps.openSession.mockClear();
+    deps.openSession.mockResolvedValueOnce({ ok: false, reason: "refused" });
+    const refused = await complete(await begin());
+    expect(refused.headers.get("location")).toContain("greska=login_failed");
+    expect(cookieOf(refused, SESSION_COOKIE_NAME)).toBeUndefined();
+    expect(JSON.stringify(errors.mock.calls)).not.toContain("pid-synthetic");
+  });
+
   // M5-15 (FAK-14-SRV): an unsolicited identifier must never reach storage,
   // the browser or the login log, and cannot replace hrEduPersonUniqueID.
   describe.each(["ID token", "UserInfo"])("unsolicited OIB in %s", (source) => {
