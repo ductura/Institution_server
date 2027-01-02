@@ -5629,6 +5629,13 @@ export type Operations = {
     success: { status: 200; body: { "copyAttachmentId": string; "originalAttachmentId": string | null; "created": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input";
   };
+  "work.attachments-origins.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "origins": ({ "attachmentId": string; "originalSha256": string; "takenAt": string | null; "removed": ("location" | "device" | "time" | "other")[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "work.attachments-svg.get": {
     params: { "attachmentId": string };
     query: undefined;

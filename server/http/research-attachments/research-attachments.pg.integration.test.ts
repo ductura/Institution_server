@@ -12,6 +12,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { strToU8, zipSync } from "fflate";
 import { afterEach, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
@@ -205,6 +206,16 @@ it("refuses bytes that are not the type of the name, an unknown type and a bad d
   expect((await api.upload("podaci.json", Buffer.from("nije JSON, izmisljeno"))).status).toBe(422);
   expect((await api.upload("stranica.html", Buffer.from("<p>izmišljeno</p>"))).status).toBe(422);
   expect((await api.upload("bez-nastavka", CSV)).status).toBe(422);
+  // TEH-151: a package is the kind its name says, and one that unpacks past the limits is too large.
+  const zip = (files: Record<string, Uint8Array>) => Buffer.from(zipSync(files));
+  const types = { "[Content_Types].xml": strToU8("<Types/>") };
+  const word = zip({ ...types, "word/document.xml": strToU8("<w/>") });
+  expect((await api.upload("tablica.xlsx", word)).status).toBe(422);
+  expect((await api.upload("arhiva.zip", word.subarray(0, 40))).status).toBe(422);
+  const swollen = zip({ ...types, "xl/workbook.xml": new Uint8Array(1_000_000) });
+  const refused = await api.upload("tablica.xlsx", swollen);
+  expect(refused.status).toBe(413);
+  expect(await refused.json()).toMatchObject({ error: "body_too_large" });
   expect((await api.upload("anketa.csv", Buffer.from([0x61, 0x00, 0x62]))).status).toBe(422);
   expect((await api.upload("anketa.csv", CSV, "ana", { title: "   " })).status).toBe(422);
   expect((await api.upload("anketa.csv", CSV, "ana", { authors: [] })).status).toBe(422);
@@ -212,6 +223,8 @@ it("refuses bytes that are not the type of the name, an unknown type and a bad d
   expect((await api.upload("../anketa.csv", CSV)).status).toBe(422);
   const listed = (await (await api.mine()).json()) as { attachments: unknown[] };
   expect(listed.attachments).toEqual([]);
+  const sheet = zip({ ...types, "xl/workbook.xml": strToU8("<workbook/>") });
+  expect((await api.upload("tablica.xlsx", sheet)).status).toBe(200);
 });
 
 it("records the next description only from the newest version", async () => {
