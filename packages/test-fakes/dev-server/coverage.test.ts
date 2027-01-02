@@ -5064,6 +5064,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { fromRevision: 1 },
     },
   },
+  "work.paragraph-restores.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/paragraph-restores`,
+      as: "student",
+      headers: ORIGIN,
+      body: { fromRevision: 1, revision: 2, blockId: "00000000-0000-4000-8000-000000205001" },
+    },
+  },
+  "work.paragraph-restores.get": {
+    request: { path: `/api/v1/works/${IDS.document}/paragraph-restores`, as: "nastavnik" },
+  },
   "work.checkpoints.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {
