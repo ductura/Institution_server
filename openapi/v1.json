@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.667.0",
+    "version": "1.669.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -250246,6 +250246,157 @@
           { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
           { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
           { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" }
+        ]
+      }
+    },
+    "/api/v1/student/assignments/{assignmentId}/attachments/origins": {
+      "get": {
+        "operationId": "work.attachments-origins.get",
+        "summary": "What the files of the caller's own pictures in this work (PNG and JPEG) said about themselves before their metadata was taken out, oldest picture first. originalSha256 is the SHA-256 of the file received, which the server does not keep; takenAt is the clock of the camera as the file states it, without a time zone and not checked, or null. removed names the kinds of data the stored picture no longer has: location, device, time, other; it is empty when the file was stored as received. The location and the device themselves are never stored. When two files gave the same stored picture, the first one counts. A picture added before this was recorded, and an SVG, are not listed. In a shared document each member sees only their own pictures; no other reader of the work has a way to this. Anyone but the student of the work, and an unknown assignment, get the same 404.",
+        "x-access": "student_owner",
+        "x-inventory": "app/api/student/assignments/[assignmentId]/attachments/origins/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the files of the caller's own pictures said",
+            "headers": {
+              "cache-control": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["origins"],
+                  "properties": {
+                    "origins": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["attachmentId", "originalSha256", "takenAt", "removed"],
+                        "properties": {
+                          "attachmentId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "originalSha256": {
+                            "pattern": "^[0-9a-f]{64}$",
+                            "type": "string"
+                          },
+                          "takenAt": {
+                            "anyOf": [
+                              {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+                                "type": "string"
+                              },
+                              { "type": "null" }
+                            ]
+                          },
+                          "removed": {
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                { "const": "location", "type": "string" },
+                                { "const": "device", "type": "string" },
+                                { "const": "time", "type": "string" },
+                                { "const": "other", "type": "string" }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
         ]
       }
     },

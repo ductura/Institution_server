@@ -1226,6 +1226,7 @@ export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts
 export {
   workAttachmentBlurPost,
   workAttachmentBlursGet,
+  workAttachmentOriginsGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,

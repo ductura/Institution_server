@@ -2760,6 +2760,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.attachments-origins.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/origins`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work; a live session that is no party to the work gets 404.
   "student.research-attachments.post": {
     method: "POST",

@@ -243,6 +243,48 @@ export const workAttachmentBlursGet = defineRoute({
   errors: ERRORS,
 });
 
+// TEH-88: the stored picture holds no metadata; its author may still see what the file said.
+export const workAttachmentOriginsGet = defineRoute({
+  id: "work.attachments-origins.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/attachments/origins",
+  inventory: "app/api/student/assignments/[assignmentId]/attachments/origins/route.ts",
+  access: "student_owner",
+  summary:
+    "What the files of the caller's own pictures in this work (PNG and JPEG) said about themselves before their metadata was taken out, oldest picture first. originalSha256 is the SHA-256 of the file received, which the server does not keep; takenAt is the clock of the camera as the file states it, without a time zone and not checked, or null. removed names the kinds of data the stored picture no longer has: location, device, time, other; it is empty when the file was stored as received. The location and the device themselves are never stored. When two files gave the same stored picture, the first one counts. A picture added before this was recorded, and an SVG, are not listed. In a shared document each member sees only their own pictures; no other reader of the work has a way to this. Anyone but the student of the work, and an unknown assignment, get the same 404.",
+  request: { params: workAttachmentPost.request.params },
+  responses: [
+    {
+      status: 200,
+      description: "What the files of the caller's own pictures said",
+      headers: ["cache-control"],
+      body: closed({
+        origins: Type.Array(
+          closed({
+            attachmentId: AttachmentFields.attachmentId,
+            originalSha256: AttachmentFields.attachmentSha256,
+            takenAt: Type.Union([
+              Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$" }),
+              Type.Null(),
+            ]),
+            removed: Type.Array(
+              Type.Union([
+                Type.Literal("location"),
+                Type.Literal("device"),
+                Type.Literal("time"),
+                Type.Literal("other"),
+              ]),
+              { maxItems: 4 },
+            ),
+          }),
+          { maxItems: 200 },
+        ),
+      }),
+    },
+  ],
+  errors: ERRORS,
+});
+
 export const attachmentRoutes = [
   workAttachmentPost,
   workAttachmentGet,
@@ -251,4 +293,5 @@ export const attachmentRoutes = [
   workAttachmentsUsageGet,
   workAttachmentBlurPost,
   workAttachmentBlursGet,
+  workAttachmentOriginsGet,
 ] as const;
