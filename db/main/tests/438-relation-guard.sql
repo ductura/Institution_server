@@ -218,7 +218,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.assignment_similarity_settings app.set_assignment_similarity_settings app.course_analytics_switch
     app.set_assignment_team_setting*2 app.get_assignment_code_tests app.set_assignment_code_tests app.list_assignment_rubric_changes
     app.read_assignment_rubric_teacher app.publish_assignment_rubric app.publish_scaled_assignment_rubric
-    app.read_assignment_rubric_scale app.read_assignment_milestones app.replace_assignment_milestones
+    app.set_assignment_rubric_language app.save_assignment_rubric_variant app.confirm_assignment_rubric_variant
+    app.read_assignment_rubric_variants app.read_assignment_rubric_scale app.read_assignment_milestones app.replace_assignment_milestones
     app.input_rhythm_switch app.input_rhythm_switch_clear app.input_rhythm_switch_read app.lti_deep_link_target app.lti_link_resource
     app.peer_review_round app.peer_review_round_v2 app.set_peer_review_round app.set_peer_review_round_v2 app.allocate_peer_review
     app.add_peer_review_calibration_sample app.add_peer_review_calibration_sample_with_key app.require_declaration_for_form app.teacher_assignment_late_submission

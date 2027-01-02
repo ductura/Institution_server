@@ -119999,7 +119999,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.670.0",
+        "apiVersion": "1.678.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -120015,7 +120015,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.670.0",
+        "apiVersion": "1.678.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -144504,6 +144504,163 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000007b2903"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-variants.get",
+    "name": "confirmed-only",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": "hr",
+        "variants": [
+          {
+            "language": "en",
+            "plain": false,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "Topic and aim",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Sources and citations",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-variants.get",
+    "name": "none",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": null,
+        "variants": []
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-variants.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002250004"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-variants.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002250005"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-variants.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002250006"
       }
     }
   },
@@ -209744,6 +209901,470 @@
     }
   },
   {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "said",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": "hr",
+        "variants": []
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250007"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250008"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250009"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "1025"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000002250010"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000002250011"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250012"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "1"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250013"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250014"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002250015"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "text/plain",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000002250016"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250017"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "Hrvatski"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002250018"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002250019"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002250020"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-language.put",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "hr"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3040",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
     "route": "teacher.assignment-rubric-scale.get",
     "name": "points-and-weights",
     "request": {
@@ -210012,6 +210633,2010 @@
       },
       "headers": {
         "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000007b3004",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "confirmed",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": "hr",
+        "variants": [
+          {
+            "language": "en",
+            "plain": false,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "Topic and aim",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Sources and citations",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              }
+            ],
+            "revision": 2,
+            "rubricVersion": 2,
+            "confirmedAt": "2026-12-20T10:00:00.000Z"
+          },
+          {
+            "language": "hr",
+            "plain": true,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "O čemu je rad",
+                "levels": [
+                  {
+                    "label": "Popravi",
+                    "descriptor": "Ovo još treba popraviti."
+                  },
+                  {
+                    "label": "Dobro",
+                    "descriptor": "Ovo je dobro."
+                  },
+                  {
+                    "label": "Jako dobro",
+                    "descriptor": "Ovo je jako dobro."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Odakle su podaci",
+                "levels": [
+                  {
+                    "label": "Popravi",
+                    "descriptor": "Ovo još treba popraviti."
+                  },
+                  {
+                    "label": "Dobro",
+                    "descriptor": "Ovo je dobro."
+                  },
+                  {
+                    "label": "Jako dobro",
+                    "descriptor": "Ovo je jako dobro."
+                  }
+                ]
+              }
+            ],
+            "revision": 1,
+            "rubricVersion": 1,
+            "confirmedAt": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250036"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250037"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250038"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "1025"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000002250039"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000002250040"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250041"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "1"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250042"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250043"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002250044"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "text/plain",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000002250045"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250046"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002250047"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000002250048"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002250049"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002250050"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant-confirmation.post",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "revision": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3040",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "saved-unconfirmed",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": "hr",
+        "variants": [
+          {
+            "language": "en",
+            "plain": false,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "Topic and aim",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Sources and citations",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              }
+            ],
+            "revision": 2,
+            "rubricVersion": 2,
+            "confirmedAt": null
+          },
+          {
+            "language": "hr",
+            "plain": true,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "O čemu je rad",
+                "levels": [
+                  {
+                    "label": "Popravi",
+                    "descriptor": "Ovo još treba popraviti."
+                  },
+                  {
+                    "label": "Dobro",
+                    "descriptor": "Ovo je dobro."
+                  },
+                  {
+                    "label": "Jako dobro",
+                    "descriptor": "Ovo je jako dobro."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Odakle su podaci",
+                "levels": [
+                  {
+                    "label": "Popravi",
+                    "descriptor": "Ovo još treba popraviti."
+                  },
+                  {
+                    "label": "Dobro",
+                    "descriptor": "Ovo je dobro."
+                  },
+                  {
+                    "label": "Jako dobro",
+                    "descriptor": "Ovo je jako dobro."
+                  }
+                ]
+              }
+            ],
+            "revision": 1,
+            "rubricVersion": 1,
+            "confirmedAt": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250021"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250022"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002250023"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "32769"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000002250024"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000002250025"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250026"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "1"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250027"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250028"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002250029"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "text/plain",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000002250030"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "rawBody": "{\"title\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002250031"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ],
+            "points": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002250032"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000002250033"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002250034"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002250035"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variant.put",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "language": "en",
+        "plain": false,
+        "rubricVersion": 2,
+        "expectedRevision": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Topic and aim",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Sources and citations",
+            "levels": [
+              {
+                "label": "Needs work",
+                "descriptor": "Description of the lower level."
+              },
+              {
+                "label": "Good",
+                "descriptor": "Description of the middle level."
+              },
+              {
+                "label": "Very good",
+                "descriptor": "Description of the higher level."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3040",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variants.get",
+    "name": "variants",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": "hr",
+        "variants": [
+          {
+            "language": "en",
+            "plain": false,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "Topic and aim",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Sources and citations",
+                "levels": [
+                  {
+                    "label": "Needs work",
+                    "descriptor": "Description of the lower level."
+                  },
+                  {
+                    "label": "Good",
+                    "descriptor": "Description of the middle level."
+                  },
+                  {
+                    "label": "Very good",
+                    "descriptor": "Description of the higher level."
+                  }
+                ]
+              }
+            ],
+            "revision": 2,
+            "rubricVersion": 2,
+            "confirmedAt": "2026-12-20T10:00:00.000Z"
+          },
+          {
+            "language": "hr",
+            "plain": true,
+            "criteria": [
+              {
+                "id": "tema",
+                "title": "O čemu je rad",
+                "levels": [
+                  {
+                    "label": "Popravi",
+                    "descriptor": "Ovo još treba popraviti."
+                  },
+                  {
+                    "label": "Dobro",
+                    "descriptor": "Ovo je dobro."
+                  },
+                  {
+                    "label": "Jako dobro",
+                    "descriptor": "Ovo je jako dobro."
+                  }
+                ]
+              },
+              {
+                "id": "izvori",
+                "title": "Odakle su podaci",
+                "levels": [
+                  {
+                    "label": "Popravi",
+                    "descriptor": "Ovo još treba popraviti."
+                  },
+                  {
+                    "label": "Dobro",
+                    "descriptor": "Ovo je dobro."
+                  },
+                  {
+                    "label": "Jako dobro",
+                    "descriptor": "Ovo je jako dobro."
+                  }
+                ]
+              }
+            ],
+            "revision": 1,
+            "rubricVersion": 1,
+            "confirmedAt": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variants.get",
+    "name": "none",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "authoritativeLanguage": null,
+        "variants": []
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variants.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002250001"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variants.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002250002"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variants.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002250003"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-variants.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
       }
     },
     "response": {

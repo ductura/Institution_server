@@ -335,6 +335,7 @@ import {
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
+  createRubricVariantRoutesFor,
   createAssignmentMilestonesRoutesFor,
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
@@ -924,6 +925,7 @@ async function main(): Promise<void> {
       ...createMilestoneTemplateRoutesFor(databases.main),
       // SRV-V17-RUBRIC-DEF: the rubric of an assignment (teacher defines, student reads).
       ...createAssignmentRubricRoutesFor(databases.main, recordTeaching),
+      ...createRubricVariantRoutesFor(databases.main, recordTeaching),
       ...createAssignmentMilestonesRoutesFor(databases.main, recordTeaching),
       // SRV-V21-KOD-TESTOVI-RUTA: the code tests of an assignment (teacher writes, both read).
       ...createAssignmentCodeTestsRoutesFor(databases.main),

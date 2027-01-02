@@ -248,7 +248,7 @@ SELECT bag_eq(
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_check', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_citation_style_choice', 'work_attachment_blur', 'work_attachment_origin', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
-        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_late_rule_change', 'assignment_source_rule_change', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
+        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_variant', 'assignment_late_rule_change', 'assignment_source_rule_change', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold', 'course_origin_kinds',
         'course_required_source', 'source_proof_request', 'work_literature_seen',
         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
@@ -494,6 +494,7 @@ SELECT bag_eq(
     'work_milestone_event: work_milestone_event_owner ALL to ductus_identity',
     'milestone_template_version: milestone_template_version_owner ALL to ductus_identity',
     'assignment_rubric_version: assignment_rubric_version_owner ALL to ductus_identity',
+    'assignment_rubric_variant: assignment_rubric_variant_owner ALL to ductus_identity',
     'assignment_similarity_setting: assignment_similarity_setting_owner ALL to ductus_identity',
     'assignment_rubric_change: assignment_rubric_change_owner ALL to ductus_identity',
     'assignment_late_rule_change: assignment_late_rule_change_owner ALL to ductus_identity',
@@ -637,6 +638,7 @@ SELECT bag_eq(
         'work_mentor_consent_event: work_mentor_consent_event_append_only 27 O', 'work_mentor_consent_event: work_mentor_consent_event_no_truncate 34 O',
         'work_thesis_stage_event: work_thesis_stage_event_append_only 27 O', 'work_thesis_stage_event: work_thesis_stage_event_no_truncate 34 O',
         'assignment_rubric_version: assignment_rubric_version_immutable 27 O', 'assignment_rubric_version: assignment_rubric_version_no_truncate 34 O',
+        'assignment_rubric_variant: assignment_rubric_variant_immutable 27 O', 'assignment_rubric_variant: assignment_rubric_variant_no_truncate 34 O',
         'assignment_rubric_change: assignment_rubric_change_immutable 27 O', 'assignment_rubric_change: assignment_rubric_change_no_truncate 34 O',
         'assignment: assignment_late_rule_recorded 21 O',
         'source_check: source_check_immutable 27 O', 'source_check: source_check_no_truncate 34 O',
@@ -1329,6 +1331,7 @@ SELECT bag_eq(
     'is_rubric_criteria(p_list jsonb)',
     'assignment_rubric_role(p_assignment_id uuid) definer',
     'is_rubric_scale(p_scale jsonb, p_criteria jsonb)',
+    'guard_assignment_rubric_variant()', 'same_rubric_shape(p_one jsonb, p_other jsonb)', 'lock_rubric_variants(p_assignment_id uuid)',
     'reject_work_template_change()',
     'reject_assignment_template_pin_update()',
     'reject_assignment_template_pin_change()',
@@ -6923,6 +6926,10 @@ INSERT INTO rpc_elsewhere VALUES
   -- 5-M21-SRV: every actor and case is in 556-assignment-late-rule.sql.
   ('institution.set_assignment_late_rule(uuid,boolean,text)'),
   ('app.my_assignment_late_rule(uuid)'), ('app.teacher_assignment_late_rule(uuid)'),
+  -- OC-225, OC-226, OC-309: every actor and case is in 603-assignment-rubric-variants.sql.
+  ('app.set_assignment_rubric_language(uuid,text)'), ('app.read_assignment_rubric_variants(uuid,text)'),
+  ('app.save_assignment_rubric_variant(uuid,text,boolean,integer,integer,jsonb)'),
+  ('app.confirm_assignment_rubric_variant(uuid,text,boolean,integer)'),
   -- ED-NOV-16-SRV: every actor and case is in 558-assignment-source-rule.sql.
   ('institution.set_assignment_source_rule(uuid,text[],text)'),
   ('app.my_assignment_source_rule(uuid)'), ('app.teacher_assignment_source_rule(uuid)'),

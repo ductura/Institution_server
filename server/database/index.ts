@@ -1020,6 +1020,14 @@ export {
   type RubricScaleEntry,
 } from "./assignment-rubric/index.ts";
 export {
+  createRubricVariants,
+  type RubricVariants,
+  type RubricVariantsStore,
+  type RubricVariantText,
+  type StudentRubricVariant,
+  type TeacherRubricVariant,
+} from "./rubric-variants/index.ts";
+export {
   createStudentTaskPlanPort,
   type StudentTaskPlanPort,
   type TaskPlan,

@@ -8,7 +8,7 @@ import { teachesCourse, type Account, type Assignment, type State } from "./stat
 // reads it, the six default criteria while none is set. Anyone else, an unknown and a foreign
 // assignment read the same 404. The real rules are 20261219240000_assignment_rubric.sql.
 type Level = { label: string; descriptor: string };
-type Criterion = { id: string; title: string; levels: Level[] };
+export type Criterion = { id: string; title: string; levels: Level[] };
 type ScaleEntry = { id: string; weight: number | null; points: number[] | null };
 type Rubric = { version: number; criteria: Criterion[] };
 
@@ -60,7 +60,7 @@ const defaultCriteria = (): Criterion[] =>
     })),
   }));
 
-function assignmentOf(
+export function assignmentOf(
   state: State,
   account: Account,
   id: string,

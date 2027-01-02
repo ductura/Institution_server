@@ -763,6 +763,8 @@ export {
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+// OC-225, OC-226 and OC-309: the rubric in other languages and in plain language.
+export { rubricVariantRoutes } from "./rubric-variants.ts";
 export {
   studentAssignmentPlanGet,
   studentAssignmentPlanPut,

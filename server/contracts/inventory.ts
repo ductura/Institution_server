@@ -2733,6 +2733,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "server/contracts/routes/assignment-rubric.ts",
   },
+  // OC-225, OC-226 and OC-309: the rubric in other languages and in plain language; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/rubric/variants/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/rubric-variants.ts",
+  },
+  "app/api/teacher/assignments/[assignmentId]/rubric/variants/confirmation/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/rubric-variants.ts",
+  },
+  "app/api/teacher/assignments/[assignmentId]/rubric/language/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/rubric-variants.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/rubric/variants/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/rubric-variants.ts",
+  },
   // RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion and the record of rubric changes; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts": {
     methods: ["GET"],

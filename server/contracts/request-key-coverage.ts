@@ -230,6 +230,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
   [
     "sets a state that can be set once: a repeat finds it set and adds no second record",
     [
+      "teacher.assignment-rubric-variant-confirmation.post",
       "cloud-imports.disconnect.post",
       "collaboration.comment-confirmation.post",
       "collaboration.comment-criterion.post",
