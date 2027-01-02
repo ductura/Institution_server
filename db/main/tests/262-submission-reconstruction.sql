@@ -104,21 +104,8 @@ SELECT is(pg_temp.mine('ana', format('%L::uuid', pg_temp.id('z3'))), 'not_found 
 SELECT is(pg_temp.mine('ana', 'NULL'), 'not_found -', 'NULL assignment reads not_found');
 SELECT matches(pg_temp.mine('anon', format('%L::uuid', pg_temp.id('z1'))), '^ZD401', 'no session is ZD401');
 
--- The verdict is the database's: a hash that is not the recorded one is a mismatch.
-SELECT is(pg_temp.record_verdict(:'d2', pg_temp.sid(), pg_temp.h('d')), 'not_found', 'another domain keeps nothing');
-SELECT is(pg_temp.record_verdict(:'d1', '00000000-0000-4000-8000-0000000000ff', pg_temp.h('d')), 'not_found', 'an unknown submission keeps nothing');
-SELECT matches(pg_temp.record_verdict(:'d1', pg_temp.sid(), 'XYZ'), '^22023', 'a malformed hash is invalid');
-SELECT is((SELECT count(*)::text FROM evidence.submission_reconstruction), '0', 'refusals write nothing');
-SELECT is(pg_temp.record_verdict(:'d1', pg_temp.sid(), repeat('f', 64)), 'mismatch', 'another hash is a mismatch');
-SELECT is(pg_temp.record_verdict(:'d1', pg_temp.sid(), pg_temp.h('d')), 'exists', 'the first verdict stays');
-SELECT is(pg_temp.mine('ana', format('%L::uuid', pg_temp.id('z1'))), 'found mismatch', 'the owner reads the verdict');
-SELECT is(pg_temp.listed(:'d1'), '0', 'a submission with a verdict is not listed again');
-SELECT matches(pg_temp.ask('ana', format($$ SELECT app.worker_record_submission_reconstruction(%L::uuid, %L::uuid, NULL) $$, :'d1', pg_temp.sid())),
-  'permission denied', 'the web role cannot keep a verdict');
-
--- F4S-V4-POTVRDA (stanje provjere predaje): the state and the confirmation of a
--- submission follow its latest live attempt. A withdrawn or returned submission
--- reads not_found to the student and no_match to the public, by pair and by code.
+-- The receipt of S1 is bound before its verdict: a submission whose record did not
+-- rebuild its text gets no such receipt (R-203).
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.signing_key
   (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
@@ -142,6 +129,23 @@ BEGIN
     pg_temp.sig()::text));
 END
 $$;
+SELECT is(pg_temp.bind(pg_temp.id('s1')::text), 'attached', 'fixture: the receipt of S1 is bound');
+
+-- The verdict is the database's: a hash that is not the recorded one is a mismatch.
+SELECT is(pg_temp.record_verdict(:'d2', pg_temp.sid(), pg_temp.h('d')), 'not_found', 'another domain keeps nothing');
+SELECT is(pg_temp.record_verdict(:'d1', '00000000-0000-4000-8000-0000000000ff', pg_temp.h('d')), 'not_found', 'an unknown submission keeps nothing');
+SELECT matches(pg_temp.record_verdict(:'d1', pg_temp.sid(), 'XYZ'), '^22023', 'a malformed hash is invalid');
+SELECT is((SELECT count(*)::text FROM evidence.submission_reconstruction), '0', 'refusals write nothing');
+SELECT is(pg_temp.record_verdict(:'d1', pg_temp.sid(), repeat('f', 64)), 'mismatch', 'another hash is a mismatch');
+SELECT is(pg_temp.record_verdict(:'d1', pg_temp.sid(), pg_temp.h('d')), 'exists', 'the first verdict stays');
+SELECT is(pg_temp.mine('ana', format('%L::uuid', pg_temp.id('z1'))), 'found mismatch', 'the owner reads the verdict');
+SELECT is(pg_temp.listed(:'d1'), '0', 'a submission with a verdict is not listed again');
+SELECT matches(pg_temp.ask('ana', format($$ SELECT app.worker_record_submission_reconstruction(%L::uuid, %L::uuid, NULL) $$, :'d1', pg_temp.sid())),
+  'permission denied', 'the web role cannot keep a verdict');
+
+-- F4S-V4-POTVRDA (stanje provjere predaje): the state and the confirmation of a
+-- submission follow its latest live attempt. A withdrawn or returned submission
+-- reads not_found to the student and no_match to the public, by pair and by code.
 CREATE FUNCTION pg_temp.code(p_submission text) RETURNS text LANGUAGE sql AS $$
   SELECT code FROM evidence.submission_confirmation_code WHERE submission_id = p_submission::uuid
 $$;
@@ -166,7 +170,6 @@ SELECT is_empty(
              OR NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')) $$,
   'the three confirming reads stay SECURITY DEFINER of the evidence role, for the web role only');
 
-SELECT is(pg_temp.bind(pg_temp.id('s1')::text), 'attached', 'fixture: the receipt of S1 is bound');
 SELECT is(pg_temp.confirmed(pg_temp.id('s1')::text), 'match match found', 'the live S1 is confirmed by pair, by code and to Ana');
 CREATE TEMP TABLE first_receipt AS
   SELECT * FROM evidence.submission_receipt WHERE submission_id = pg_temp.id('s1');

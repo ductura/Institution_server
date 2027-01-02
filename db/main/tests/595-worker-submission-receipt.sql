@@ -1,6 +1,6 @@
--- R-203: the worker signs the receipt of a submission once its record is
--- confirmed. Listed and signed is only such a submission of the worker's own
--- domain; an incomplete or unreadable record never is. Synthetic rows only.
+-- R-203: the worker signs the receipt of a submission of its own domain once its
+-- record has been checked. The receipt v2 speaks of a confirmed record; an
+-- incomplete or unreadable one gets the receipt v4 (597). Synthetic rows only.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
@@ -57,6 +57,10 @@ CREATE FUNCTION pg_temp.attach(
     p_domain, i.id, coalesce(p_digest, i.payload_digest_sha256), p_signature::text))
   FROM evidence.submission_receipt_issuance i ORDER BY i.signed_at DESC LIMIT 1
 $$;
+CREATE FUNCTION pg_temp.said() RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(concat_ws(' ', receipt_payload::jsonb ->> 'receiptSchema', receipt_payload::jsonb ->> 'evidenceRecord'), ', ')
+    FROM evidence.submission_receipt_issuance
+$$;
 
 -- Catalogue.
 CREATE TEMP TABLE rpc AS SELECT unnest(ARRAY[
@@ -77,7 +81,7 @@ SELECT is_empty(
                                'ductus_retention','ductus_test_stranger']) AS r
       WHERE p.pronamespace = 'evidence'::regnamespace
         AND p.proname IN ('freeze_submission_receipt','bind_submission_receipt','submission_receipt_signature_valid',
-                          'submission_record_confirmed')
+                          'submission_record_confirmed','submission_record_unconfirmed')
         AND has_function_privilege(r, p.oid, 'EXECUTE') $$,
   'nobody reaches the shared internal functions directly');
 
@@ -90,7 +94,7 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_requested_su
 SELECT is(pg_temp.listed(), 'none', 'a record that was not checked has no receipt to sign');
 SELECT is(pg_temp.prepare(), 'unavailable', 'nor is one prepared on request');
 
--- States that the receipt v2 cannot tell.
+-- States in which no receipt v2 is made.
 SAVEPOINT unchecked;
 SELECT is(pg_temp.keep('unavailable'), 'unavailable', 'a check that could not be made');
 SELECT is(pg_temp.listed() || ' ' || pg_temp.prepare(), 'none unavailable', 'signs nothing');
@@ -99,10 +103,12 @@ SELECT is(pg_temp.listed(), pg_temp.sid(), 'and then the submission is listed');
 ROLLBACK TO SAVEPOINT unchecked;
 SELECT is(pg_temp.keep('incomplete', pg_temp.h('d'), repeat('b',64)), 'incomplete', 'an incomplete record that still gives the text');
 SELECT is((SELECT status FROM evidence.submission_reconstruction), 'verified', 'has a verdict about the text');
-SELECT is(pg_temp.listed() || ' ' || pg_temp.prepare(), 'none unavailable', 'but no receipt calls it unbroken');
+SELECT is(pg_temp.listed() || ' ' || pg_temp.prepare(), pg_temp.sid() || ' prepared', 'and is listed and prepared');
+SELECT is(pg_temp.said(), 'ductus-submission-receipt-v4 continuity_not_confirmed', 'but no receipt calls it unbroken');
 ROLLBACK TO SAVEPOINT unchecked;
 SELECT is(pg_temp.keep('unreadable'), 'unreadable', 'an unreadable record');
-SELECT is(pg_temp.listed() || ' ' || pg_temp.prepare(), 'none unavailable', 'signs nothing either');
+SELECT is(pg_temp.listed() || ' ' || pg_temp.prepare(), pg_temp.sid() || ' prepared', 'is listed and prepared too');
+SELECT is(pg_temp.said(), 'ductus-submission-receipt-v4 continuity_not_confirmed', 'with the same statement');
 ROLLBACK TO SAVEPOINT unchecked;
 
 -- A confirmed record.

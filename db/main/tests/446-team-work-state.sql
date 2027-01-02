@@ -115,6 +115,7 @@ SELECT is((SELECT concat_ws(' ', pg_get_userbyid(p.proowner), p.prosecdef, p.pro
 FROM (VALUES ('app.my_team_work_state(uuid)', 'ductus_evidence'), ('app.work_team_now(uuid,uuid)', 'ductus_identity'),
              ('app.my_submission_principal(uuid)', 'ductus_identity'), ('app.my_submission_state(uuid)', 'ductus_identity'),
              ('app.my_submission_confirmation_code(uuid)', 'ductus_identity'),
+             ('app.my_unconfirmed_submission_receipt(uuid)', 'ductus_identity'),
              ('app.my_submission_history(uuid)', 'ductus_identity'),
              ('app.my_withdrawal_terms(uuid)', 'ductus_identity')) AS f (sig, owner);
 

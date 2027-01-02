@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12594);
+SELECT plan(12605);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1611,6 +1611,15 @@ SELECT is_empty(
 SELECT is(
   pg_temp.ask(c.actor, format('SELECT outcome FROM app.my_submission_confirmation_code(%s)', c.assignment)), c.outcome,
   format('SRV-KOD-POTVRDE: %s reads the own confirmation code on %s: %s', c.actor, c.assignment, c.outcome)
+)
+FROM (VALUES
+  ('ana', '{z1}', 'found'), ('dora', '{z1}', 'found'), ('vesna', '{z1}', 'not_found'), ('marko', '{z1}', 'not_found'),
+  ('boris', '{z1}', 'not_found'), ('iva', '{z1}', 'not_found'), ('nina', '{z1}', 'not_found'),
+  ('tomo', '{z1}', 'not_found'), ('tomo', '{z3}', 'found'), ('ana', '{z3}', 'not_found'), ('petra', '{z3}', 'not_found')
+) AS c (actor, assignment, outcome);
+SELECT is(
+  pg_temp.ask(c.actor, format('SELECT outcome FROM app.my_unconfirmed_submission_receipt(%s)', c.assignment)), c.outcome,
+  format('R-203: %s reads the own receipt of an unconfirmed record on %s: %s', c.actor, c.assignment, c.outcome)
 )
 FROM (VALUES
   ('ana', '{z1}', 'found'), ('dora', '{z1}', 'found'), ('vesna', '{z1}', 'not_found'), ('marko', '{z1}', 'not_found'),

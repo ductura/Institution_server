@@ -3,7 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { ProfileTools } from "./assignments.ts";
-import { SignedSubmissionReceipt } from "./evidence.ts";
+import { SignedSubmissionReceipt, SignedSubmissionReceiptV4 } from "./evidence.ts";
 import { RequestKeyWithConflict, RequestKeyWithoutConflict } from "./request-key.ts";
 import { ConfirmationCode, DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name, StudentSubmissionState } from "./teacher.ts";
@@ -561,6 +561,27 @@ export const studentSubmissionConfirmationCodeGet = defineRoute({
   errors: assignmentReadErrors,
 });
 
+// R-203: a route of its own. A new kind of receipt in the closed state of
+// student.submission.get would be an answer that its clients refuse.
+export const studentSubmissionUnconfirmedReceiptGet = defineRoute({
+  id: "student.submission-unconfirmed-receipt.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/submission/unconfirmed-receipt",
+  inventory: "app/api/student/assignments/[assignmentId]/submission/unconfirmed-receipt/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The signed receipt (v4) of the caller's own submission whose record of origin was checked and could not be confirmed as unbroken. It confirms the submitted text, its time and its deadline; about the record it says only that its continuity is not confirmed. receipt is null when there is no submission, it was withdrawn, the check or the signature is still pending, or the submission has the receipt of student.submission.get. An inaccessible, unknown or malformed assignment id returns 404.",
+  request: { params: assignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the receipt, or null when there is none of this kind",
+      body: closed({ receipt: Type.Union([SignedSubmissionReceiptV4, Type.Null()]) }),
+    },
+  ],
+  errors: assignmentReadErrors,
+});
+
 const WordRange = Type.Union([
   closed({ min: WordCount, max: WordBound }),
   closed({ min: Type.Null(), max: WordCount }),
@@ -810,6 +831,7 @@ export const studentRoutes = [
   studentAssignmentProfileToolsGet,
   studentAssignmentSubmissionsGet,
   studentSubmissionConfirmationCodeGet,
+  studentSubmissionUnconfirmedReceiptGet,
   studentSubmissionNotesGet,
   studentSubmissionNotesPost,
   studentSourceSelfReportsPost,

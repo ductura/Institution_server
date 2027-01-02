@@ -511,6 +511,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7214951129",
   },
+  // R-203: the receipt of a submission whose record was not confirmed; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/submission/unconfirmed-receipt/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/submission-receipt-v4.md",
+  },
   // Dizajn 27. 11., 1.1 (Ductus#2059 c.7217617528): the confirmation code of a student's
   // submission for its reader; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/confirmation-code/route.ts":
