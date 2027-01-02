@@ -18,6 +18,8 @@ import {
   createWorkCommentsReader,
   createWorkExportFormatReader,
   createWorkExportReader,
+  createWorkFileNameReader,
+  type WorkFileNameReader,
   type WorkCommentsReader,
   createWorkPlanStore,
   type WorkPlanStore,
@@ -37,6 +39,7 @@ import {
   highlightsOf,
   type UncitedSources,
 } from "../../downloads/index.ts";
+import { dispositionOf } from "./disposition.ts";
 import { createWorkExportOdtRoute } from "./odt.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -192,36 +195,30 @@ type ExportDeps = readonly [
   read: WorkExportReader,
   format: WorkExportFormatReader,
   images?: ScopedImageLoader | undefined,
+  /** ED-NOV-21-SRV: names the student's own file; without it the file is "rad". */
+  fileName?: WorkFileNameReader,
 ];
 
 export const createWorkExportRoute = (...deps: ExportDeps): Route =>
-  exportRoute(contractOf("work.export.get"), askedOf, ...deps);
+  exportRoute(contractOf("work.export.get"), askedOf, deps);
 
 /** ED-POB-53-SRV: the DOCX of one chapter of the work, without the cover and the literature. */
 export const createWorkExportChapterRoute = (...deps: ExportDeps): Route =>
-  exportRoute(contractOf("work.export-chapter.get"), chapterOf, ...deps);
+  exportRoute(contractOf("work.export-chapter.get"), chapterOf, deps);
 
 /** ED-POB-106: the same DOCX, whose literature also lists the uncited sources the student picked. */
 export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
-  exportRoute(contractOf("work.export-with-uncited.get"), withUncitedOf, ...deps);
+  exportRoute(contractOf("work.export-with-uncited.get"), withUncitedOf, deps);
 
 /** ED-POB-115: the DOCX with the choices of the student. */
 export const createWorkExportChoiceRoute = (...deps: ExportDeps): Route =>
-  exportRoute(contractOf("work.export-choice.get"), choiceOf, ...deps);
+  exportRoute(contractOf("work.export-choice.get"), choiceOf, deps);
 
 /** ED-POB-58: the same DOCX with the comments the reader of the work sees in the editor. */
 export const createWorkExportCommentsRoute = (
   comments: WorkCommentsReader,
-  [read, format, images]: ExportDeps,
-): Route =>
-  exportRoute(
-    contractOf("work.export-comments.get"),
-    choiceOf,
-    read,
-    format,
-    images ?? undefined,
-    comments,
-  );
+  deps: ExportDeps,
+): Route => exportRoute(contractOf("work.export-comments.get"), choiceOf, deps, comments);
 
 /** ED-POB-129-SRV: the DOCX or the ODT, by format, with the lists of captions. */
 export const createWorkExportWithListsRoute = (...deps: ExportDeps): Route =>
@@ -236,8 +233,8 @@ function listsRoute(
   askedOf: (url: string | undefined) => Asked,
   ...deps: ExportDeps
 ): Route {
-  const docx = exportRoute(contract, askedOf, ...deps);
-  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, askedOf);
+  const docx = exportRoute(contract, askedOf, deps);
+  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, askedOf, deps[3]);
   return {
     contract,
     handle: (request, response, params) =>
@@ -251,15 +248,13 @@ export function createWorkExportWithAbbreviationsRoute(
   ...deps: ExportDeps
 ): Route {
   const contract = contractOf("work.export-with-abbreviations.get");
-  return exportRoute(contract, withAbbreviationsOf, deps[0], deps[1], deps[2], undefined, plan);
+  return exportRoute(contract, withAbbreviationsOf, deps, undefined, plan);
 }
 
 function exportRoute(
   contract: Route["contract"],
   askedOf: (url: string | undefined) => Asked,
-  read: WorkExportReader,
-  format: WorkExportFormatReader,
-  images?: ScopedImageLoader,
+  [read, format, images, fileName]: ExportDeps,
   commentsOf?: WorkCommentsReader,
   plan?: Pick<WorkPlanStore, "read">,
 ): Route {
@@ -337,7 +332,18 @@ function exportRoute(
         response.writeHead(200, {
           "content-type": DOCX_TYPE,
           "content-length": String(bytes.byteLength),
-          "content-disposition": 'attachment; filename="rad.docx"',
+          "content-disposition": await dispositionOf(
+            fileName,
+            {
+              token,
+              documentId,
+              fields,
+              words: merlinHr.fileWorkTypes,
+              requestId: requestIdOf(response),
+              route: contract.id,
+            },
+            "docx",
+          ),
           "cache-control": "private, no-store",
           "x-content-type-options": "nosniff",
           "x-export-snapshot-sha256": docx.snapshotSha256,
@@ -373,6 +379,7 @@ const exportDepsFor = (
   createWorkExportReader(main.withActor),
   createWorkExportFormatReader(main.withActor),
   storage && createWorkImageLoaderFor(main, storage),
+  createWorkFileNameReader(main.withActor),
 ];
 
 /** ED-POB-129-SRV: the route with the lists of captions, over the same readers. */

@@ -27,6 +27,8 @@ it("exports the saved version as a DOCX for its owner and its teacher, and for n
         "",
       ),
     );
+    await db.exec(`INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+      SELECT id, institution_id, 'Ana', 'Anić' FROM person WHERE name = 'ana'`);
     const tokenOf = async (name: string) =>
       (await db.query<{ token: string }>("SELECT token FROM tok WHERE name = $1", [name])).rows[0]!
         .token;
@@ -74,7 +76,10 @@ it("exports the saved version as a DOCX for its owner and its teacher, and for n
       const first = await get(docxPath, owner);
       expect(first.status).toBe(200);
       expect(first.headers.get("content-type")).toBe(DOCX_TYPE);
-      expect(first.headers.get("content-disposition")).toBe('attachment; filename="rad.docx"');
+      // ED-NOV-21-SRV: the owner's file is named by the work, diacritics encoded.
+      expect(first.headers.get("content-disposition")).toBe(
+        "attachment; filename=\"Ana-Anic_2027_esej_Z1.docx\"; filename*=UTF-8''Ana-Ani%C4%87_2027_esej_Z1.docx",
+      );
       const fingerprint = first.headers.get("x-export-snapshot-sha256");
       expect(fingerprint).toMatch(/^[0-9a-f]{64}$/u);
       const bytes = Buffer.from(await first.arrayBuffer());
@@ -89,6 +94,10 @@ it("exports the saved version as a DOCX for its owner and its teacher, and for n
         expect(again.status).toBe(200);
         expect(again.headers.get("x-export-snapshot-sha256")).toBe(fingerprint);
         expect(Buffer.from(await again.arrayBuffer()).equals(bytes)).toBe(true);
+        // The teacher's file never names the student.
+        if (token === teacher) {
+          expect(again.headers.get("content-disposition")).toBe('attachment; filename="rad.docx"');
+        }
       }
 
       expect((await get(docxPath, otherStudent)).status).toBe(404);

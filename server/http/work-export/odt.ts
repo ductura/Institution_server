@@ -15,6 +15,8 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createWorkExportFormatReader,
   createWorkExportReader,
+  createWorkFileNameReader,
+  type WorkFileNameReader,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -27,6 +29,7 @@ import {
 } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
+import { dispositionOf } from "./disposition.ts";
 
 import {
   reportServerError,
@@ -79,6 +82,7 @@ export function createWorkExportOdtRoute(
   format: WorkExportFormatReader,
   contract: Route["contract"] = CONTRACT,
   asks: (url: string | undefined) => Asked = askedOf,
+  fileName?: WorkFileNameReader,
 ): Route {
   return {
     contract,
@@ -125,7 +129,18 @@ export function createWorkExportOdtRoute(
         response.writeHead(200, {
           "content-type": ODT_TYPE,
           "content-length": String(odt.bytes.byteLength),
-          "content-disposition": 'attachment; filename="rad.odt"',
+          "content-disposition": await dispositionOf(
+            fileName,
+            {
+              token,
+              documentId,
+              fields,
+              words: merlinHr.fileWorkTypes,
+              requestId: requestIdOf(response),
+              route: contract.id,
+            },
+            "odt",
+          ),
           "cache-control": "private, no-store",
           "x-content-type-options": "nosniff",
           "x-export-snapshot-sha256": odt.snapshotSha256,
@@ -144,5 +159,8 @@ export function createWorkExportOdtRouteFor(main: Pick<Databases["main"], "withA
   return createWorkExportOdtRoute(
     createWorkExportReader(main.withActor),
     createWorkExportFormatReader(main.withActor),
+    undefined,
+    undefined,
+    createWorkFileNameReader(main.withActor),
   );
 }
