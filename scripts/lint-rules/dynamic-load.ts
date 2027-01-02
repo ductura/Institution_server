@@ -66,6 +66,7 @@ export const LOADER_GLOBALS: readonly string[] = [
 export const IMPORT_META = "import.meta";
 const PDF_WORKER = "server/import/pdf/worker.ts";
 const OPS_NETWORK = "server/http/ops-certificates/network.ts";
+const BACKUP_STREAMS = "server/backup/process-streams.ts";
 const PDF_WORKER_URLS: readonly string[] = ["./worker.ts", "./pdf-import-worker.js"];
 
 /**
@@ -171,6 +172,8 @@ export const NODE_IMPORTS_ALLOWED: Readonly<
   // The operator's read of TLS expiry and mail records: one handshake a host and
   // DNS lookups (OPR-CER-1-SRV, orchestrator decision Ductus#2077 c.7929457547).
   [OPS_NETWORK]: { "node:dns/promises": ["Resolver"], "node:tls": ["connect"] },
+  // Capture a tool's output before it exits, with backpressure until encryption starts.
+  [BACKUP_STREAMS]: { "node:stream": ["PassThrough"], "node:stream/promises": ["pipeline"] },
 };
 
 // An own property only, so a key of Object.prototype is never an entry.
@@ -237,6 +240,7 @@ export const noDynamicLoad: Rule.RuleModule = {
         "'{{spec}}' is not on the allow-list: a relative file in server/, an allowed node: module or a package from dependencies (DAN-770).",
       nodeExport:
         "A file that imports under NODE_IMPORTS_ALLOWED cannot export unlisted declarations (DAN-822-4).",
+      backupStreamUse: "Use {{name}} only at its call site in encryptOutput.",
       key: "'{{key}}' reaches a loader (the Function constructor or a native engine) (DAN-770).",
     },
   },
@@ -287,6 +291,7 @@ export const noDynamicLoad: Rule.RuleModule = {
 
     // Local names of the imports NODE_IMPORTS_ALLOWED let through.
     const listedImports = new Set<string>();
+    const backupImports: Node[] = [];
 
     // `import { name } from "<spec>"`, every name on this file's list for spec.
     function listedImport(node: Node, spec: string): boolean {
@@ -305,7 +310,10 @@ export const noDynamicLoad: Rule.RuleModule = {
             s.local?.name === s.imported.name &&
             names.includes(s.imported.name ?? ""),
         );
-      if (ok) for (const s of specifiers) listedImports.add(s.local?.name ?? "");
+      if (ok) {
+        for (const s of specifiers) listedImports.add(s.local?.name ?? "");
+        if (file === BACKUP_STREAMS) backupImports.push(node);
+      }
       return ok;
     }
 
@@ -344,6 +352,43 @@ export const noDynamicLoad: Rule.RuleModule = {
         declaration.id?.name === "createNetwork" &&
         declaration.async !== true &&
         declaration.generator !== true
+      );
+    }
+
+    function isBackupStreamsExport(node: Node): boolean {
+      const named = node as unknown as Loose;
+      const declaration = named.declaration;
+      const name = declaration?.id?.name;
+      return (
+        file === BACKUP_STREAMS &&
+        named.type === "ExportNamedDeclaration" &&
+        declaration?.type === "FunctionDeclaration" &&
+        declaration.async === true &&
+        declaration.generator !== true &&
+        (name === "fileDigest" ||
+          name === "checkDigest" ||
+          name === "encryptOutput" ||
+          name === "decryptInto")
+      );
+    }
+
+    function isBackupStreamUse(reference: Loose): boolean {
+      const construction = reference.name === "PassThrough";
+      const expression = reference.parent;
+      const binding = expression?.parent;
+      const declaration = binding?.parent;
+      const fn = declaration?.parent?.parent;
+      return (
+        expression?.callee === reference &&
+        expression.type === (construction ? "NewExpression" : "CallExpression") &&
+        binding?.type === "VariableDeclarator" &&
+        binding.init === expression &&
+        binding.id?.name === (construction ? "output" : "captured") &&
+        declaration?.kind === "const" &&
+        fn?.type === "FunctionDeclaration" &&
+        fn.id?.name === "encryptOutput" &&
+        fn.parent?.type === "ExportNamedDeclaration" &&
+        fn.parent.declaration === fn
       );
     }
 
@@ -412,8 +457,25 @@ export const noDynamicLoad: Rule.RuleModule = {
       "Program:exit"() {
         if (listedImports.size > 0 || file === PDF_WORKER || file === OPS_NETWORK)
           for (const node of exportNodes)
-            if (!isPdfWorkerExport(node) && !isOpsNetworkExport(node))
+            if (
+              !isPdfWorkerExport(node) &&
+              !isOpsNetworkExport(node) &&
+              !isBackupStreamsExport(node)
+            )
               context.report({ node, messageId: "nodeExport" });
+        for (const declaration of backupImports) {
+          for (const variable of context.sourceCode.getDeclaredVariables(declaration)) {
+            for (const reference of variable.references) {
+              if (!isBackupStreamUse(reference.identifier as Loose)) {
+                context.report({
+                  node: reference.identifier as Node,
+                  messageId: "backupStreamUse",
+                  data: { name: variable.name },
+                });
+              }
+            }
+          }
+        }
         const globalScope = context.sourceCode.scopeManager?.globalScope;
         if (!globalScope) return;
         for (const reference of globalScope.through) {
