@@ -133,6 +133,7 @@ import {
   createWorkExportWithListsRouteFor,
   createWorkExportWithAbbreviationsRouteFor,
   createWorkExportWithAllListsRouteFor,
+  createWorkExportChapterRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createVerifiedSheetXlsxRouteFor,
@@ -1650,6 +1651,12 @@ const SESSION_ROUTES = {
   },
   // ED-POB-106: the DOCX with uncited sources of a work it may not read is 404, as a missing work.
   // ED-POB-129-SRV: the export with lists of a work it may not read is 404, as a missing work.
+  "work.export-chapter.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/chapter?format=docx&chapter=${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.export-with-all-lists.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/with-all-lists?format=odt&lists=appendices`,
@@ -7306,6 +7313,7 @@ const FACTORIES = [
   "createWorkExportWithListsRouteFor",
   "createWorkExportWithAbbreviationsRouteFor",
   "createWorkExportWithAllListsRouteFor",
+  "createWorkExportChapterRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -7710,6 +7718,7 @@ const MOUNTED = [
   createWorkExportWithListsRouteFor(databases.main),
   createWorkExportWithAbbreviationsRouteFor(databases.main),
   createWorkExportWithAllListsRouteFor(databases.main),
+  createWorkExportChapterRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),

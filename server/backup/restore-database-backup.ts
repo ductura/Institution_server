@@ -12,25 +12,18 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import {
-  BackupError,
-  closed,
-  drain,
-  exitOf,
-  keepTail,
-  type Encryptor,
-  type Launch,
-} from "./age-encryptor.ts";
+import { BackupError, type Encryptor, type Launch } from "./age-encryptor.ts";
 import {
   BACKUP_MANIFEST_FILE,
   BACKUP_MANIFEST_FORMAT,
   BACKUP_NAME_PATTERN,
   connection,
-  fileDigest,
   tool,
   type BackupManifest,
   type ManifestEntry,
 } from "./create-database-backup.ts";
+import { checkDigest, decryptInto } from "./process-streams.ts";
+import { FILES_NAME_PATTERN, type FilesEntry, type FilesPart } from "./stored-files.ts";
 
 /** The confirmation of a remote restore: must equal the target database's name. */
 export const RESTORE_CONFIRM_ENV = "DUCTURA_RESTORE_CONFIRM";
@@ -91,6 +84,7 @@ function readEntry(value: unknown): ManifestEntry | null {
   if (
     typeof name !== "string" ||
     !BACKUP_NAME_PATTERN.test(name) ||
+    FILES_NAME_PATTERN.test(name) ||
     file !== `${name}.dump.age` ||
     typeof sha256 !== "string" ||
     !SHA256_HEX.test(sha256) ||
@@ -105,6 +99,34 @@ function readEntry(value: unknown): ManifestEntry | null {
     return null;
   }
   return { name, file, sha256, bytes, dbmateVersion, durationMs };
+}
+
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+/** The `files` of a manifest: parts in order, none missing, their counts adding up. */
+function readFiles(value: unknown): FilesEntry | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const { count, parts, durationMs } = value as Record<string, unknown>;
+  if (!isCount(count) || !Array.isArray(parts) || !isCount(durationMs)) return null;
+  const read: FilesPart[] = [];
+  for (const [index, part] of (parts as unknown[]).entries()) {
+    if (typeof part !== "object" || part === null) return null;
+    const { file, sha256, bytes, count: held } = part as Record<string, unknown>;
+    if (
+      file !== `files_${String(index + 1).padStart(3, "0")}.dump.age` ||
+      typeof sha256 !== "string" ||
+      !SHA256_HEX.test(sha256) ||
+      !isCount(bytes) ||
+      !isCount(held)
+    ) {
+      return null;
+    }
+    read.push({ file, sha256, bytes, count: held });
+  }
+  return read.reduce((sum, part) => sum + part.count, 0) === count
+    ? { count, parts: read, durationMs }
+    : null;
 }
 
 /** The manifest of a set, checked field by field; anything else is manifest_invalid. */
@@ -135,7 +157,14 @@ export async function readManifest(set: string): Promise<BackupManifest> {
   if (new Set(valid.map((entry) => entry.name)).size !== valid.length) {
     throw new BackupError("manifest_invalid");
   }
-  return { format, createdAt, encryption, databases: valid };
+  const manifest: BackupManifest = { format, createdAt, encryption, databases: valid };
+  // A set made before TEH-159, or without the directory, has no `files`.
+  if (own["files"] !== undefined) {
+    const files = readFiles(own["files"]);
+    if (files === null) throw new BackupError("manifest_invalid");
+    manifest.files = files;
+  }
+  return manifest;
 }
 
 export type RestoreOptions = {
@@ -169,15 +198,7 @@ export async function restoreDatabaseBackup(options: RestoreOptions): Promise<Re
   const entry = manifest.databases.find((candidate) => candidate.name === options.name);
   if (entry === undefined) throw new BackupError("database_unknown");
   const file = join(options.set, entry.file);
-  let digest: { sha256: string; bytes: number };
-  try {
-    digest = await fileDigest(file);
-  } catch {
-    throw new BackupError("checksum_mismatch");
-  }
-  if (digest.sha256 !== entry.sha256 || digest.bytes !== entry.bytes) {
-    throw new BackupError("checksum_mismatch");
-  }
+  await checkDigest(file, entry);
 
   const clock = options.clock ?? (() => performance.now());
   const started = clock();
@@ -187,29 +208,7 @@ export async function restoreDatabaseBackup(options: RestoreOptions): Promise<Re
     ["--single-transaction", "--exit-on-error", "--no-password", `--dbname=${target.url}`],
     target.env,
   );
-  const exited = exitOf(child);
-  const diagnostics = keepTail(child.stderr);
-  drain(child.stdout);
-  const stdin = child.stdin;
-  if (stdin === null) throw new BackupError("restore_failed");
-  stdin.on("error", () => {});
-  const stdinClosed = closed(stdin).catch(() => {});
-  // A decryption that fails ends pg_restore's input, so the single
-  // transaction rolls back instead of waiting for more.
-  const decrypted = options.encryptor.decrypt(file, stdin).catch((error: unknown) => {
-    stdin.end();
-    throw error;
-  });
-  const [restore, decryption] = await Promise.allSettled([exited, decrypted]);
-  await stdinClosed;
-  if (decryption.status === "rejected") {
-    throw decryption.reason instanceof BackupError
-      ? decryption.reason
-      : new BackupError("decrypt_failed");
-  }
-  if (restore.status === "rejected" || restore.value !== 0) {
-    throw new BackupError("restore_failed", diagnostics());
-  }
+  await decryptInto(child, options.encryptor, file, "restore_failed");
   return {
     name: entry.name,
     dbmateVersion: entry.dbmateVersion,

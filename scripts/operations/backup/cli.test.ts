@@ -23,6 +23,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   AGE_IDENTITY_ENV,
   AGE_RECIPIENT_ENV,
+  ATTACHMENT_DIRECTORY_ENV,
   RESTORE_CONFIRM_ENV,
   S3_OFFSITE_ENV,
   ageEncryptor,
@@ -38,7 +39,7 @@ import {
   urlEnvOf,
 } from "./backup.ts";
 import { splitPassword } from "./launch.ts";
-import { RESTORE_URL_ENV, main as restore } from "./restore.ts";
+import { RESTORE_FILES_ENV, RESTORE_URL_ENV, main as restore } from "./restore.ts";
 
 const RECIPIENT = `age1${"q".repeat(58)}`;
 const dirs: string[] = [];
@@ -136,6 +137,19 @@ describe("backup:create", () => {
     ]);
     expect(r.started).toEqual([]);
     expect(existsSync(directory)).toBe(false);
+  });
+
+  it("exits 2 when the attachment directory cannot be read, before anything starts (TEH-159)", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "backup-cli-"));
+    dirs.push(directory);
+    const sets = join(directory, "sets");
+    const r = run();
+    const env = { ...backupEnv(sets), [ATTACHMENT_DIRECTORY_ENV]: join(directory, "nema") };
+    expect(await backup(env, r.write, r.launch)).toBe(2);
+    expect(r.started).toEqual([]);
+    expect(existsSync(sets)).toBe(false);
+    expect(r.lines.join("\n")).toContain("files_unreadable");
+    expect(r.lines.join("\n")).not.toContain("secret");
   });
 
   it("exits 2 on an argument it does not know", async () => {
@@ -488,6 +502,23 @@ describe("backup:restore", () => {
       expect(JSON.parse(r.lines[0] ?? "")).toEqual({ ok: false, problem });
       expect(r.lines.join("\n")).not.toContain("secret");
     }
+  });
+});
+
+describe("backup:restore of the stored files (TEH-159)", () => {
+  const files = { [RESTORE_FILES_ENV]: "/vraceno", [AGE_IDENTITY_ENV]: "/keys/id.txt" };
+  it.each([
+    [["/sets/a", "files"], { ...files, [RESTORE_FILES_ENV]: undefined }, "usage"],
+    // A database URL is not a place for files.
+    [["/sets/a", "files"], { [RESTORE_URL_ENV]: "postgres://localhost/x" }, "usage"],
+    [["/sets/a", "files", "--remote"], files, "usage"],
+    [["/sets/a", "files"], { ...files, [AGE_IDENTITY_ENV]: undefined }, "identity_missing"],
+    [["/sets/a", "files"], files, "manifest_invalid"],
+  ])("exits 2 for %j with %j: %s", async (argv, environment, shown) => {
+    const r = run();
+    expect(await restore(argv, environment, r.write, r.launch)).toBe(2);
+    expect(r.started).toEqual([]);
+    expect(r.lines.join("\n")).toContain(shown);
   });
 });
 
