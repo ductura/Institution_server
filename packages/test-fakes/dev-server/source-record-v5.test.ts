@@ -8,6 +8,7 @@ import {
   WorkSourceV5,
 } from "../../../server/contracts/index.ts";
 import {
+  listedMissing,
   missingSourceFields,
   SOURCE_TYPES,
   SOURCE_TYPES_V5,
@@ -118,10 +119,13 @@ describe("the v5 source record of a work", () => {
       }
       expect(Value.Check(WorkSourceEntryRecord, { id: bare.id, type })).toBe(false);
       const at = "2026-11-20T10:00:00.000Z";
-      const missing = missingSourceFields(bare);
+      // TEH-18: the contract cannot name the designation of a standard, so the server does not list it.
+      const missing = listedMissing(bare);
       const source = { id: bare.id, record: bare, missing, requirement: null };
       const full = { ...source, createdAt: at, updatedAt: at };
       expect(Value.Check(WorkSourceV5, full)).toBe(older);
+      const unfiltered = { ...full, hasStyleRule: older, missing: missingSourceFields(bare) };
+      expect(Value.Check(WorkSourceEntry, unfiltered)).toBe(type !== "standard");
       expect(Value.Check(WorkSourceEntry, { ...full, hasStyleRule: older })).toBe(true);
     },
   );

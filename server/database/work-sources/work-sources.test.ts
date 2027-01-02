@@ -195,6 +195,15 @@ describe("listRecords and saveRecord", () => {
     await expect(port.listRecords(TOKEN, ASSIGNMENT)).rejects.toThrow("invalid work source row");
   });
 
+  it("leaves the designation of a standard out of missing, which the contract cannot name", async () => {
+    const record = { id: SOURCE, type: "standard", title: "Ogledna norma" };
+    const { port } = fake([{ ...HELD, record }]);
+    expect(await port.listEntries(TOKEN, ASSIGNMENT)).toMatchObject({
+      status: "read",
+      sources: [{ record, missing: [] }],
+    });
+  });
+
   it("saves an entry, and refuses an unknown type or a closed field before the database", async () => {
     const { port, seen } = fake([HELD]);
     expect(

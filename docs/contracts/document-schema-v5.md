@@ -211,7 +211,7 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 - **Upis arhivske poveznice je zatvoren** dok je WEB validator ne čita (`SOURCE_FIELDS_NOT_WRITTEN`), po istom pravilu koje vrijedi i za novu vrstu u 2.12.1. Poslužitelj je čita, provjerava i ponavlja. U novom stanju rada odbija je 422 `invalid_document`, odnosno ishod `invalid`, a popis izvora rada 422. Zato je nijedan odgovor još ne sadrži.
 - DOI i ISBN imaju isti zapis kao u biblioteci izvora. `url` ostaje polje mrežne stranice, a polje druge vrste je `UNKNOWN_FIELD`.
 - Izvor koji vrijedi u v4 vrijedi u v5 s istim bajtovima. Radovi, pravila i hashovi v2 do v4 se ne mijenjaju: ondje je nepotpun izvor i dalje `SOURCE_FIELD_MISSING`, a novo polje `UNKNOWN_FIELD`.
-- **Ispis (izbor ugovora).** Nepotpun izvor ostaje u tekstu i u popisu. Dio kojeg nema izostavlja se, ništa se ne izmišlja, a na kraju stavke stoji `[nepotpuno]`. Bez autora stavka počinje naslovom, a naslov stoji i u navodu. Bez godine u navodu stoji oznaka na mjestu godine, a slovo uz godinu (a, b) se ne dodjeljuje.
+- **Ispis (izbor ugovora).** Nepotpun izvor ostaje u tekstu i u popisu. Dio kojeg nema izostavlja se, ništa se ne izmišlja, a na kraju stavke stoji `[nepotpuno]`. Bez autora stavka počinje naslovom, a naslov stoji i u navodu (norma se u navodu imenuje oznakom, kad je ima). Bez godine u navodu stoji oznaka na mjestu godine, a slovo uz godinu (a, b) se ne dodjeljuje.
 
 #### 2.12.1 Dodane vrste izvora
 
@@ -234,7 +234,7 @@ Uz `book`, `article`, `chapter` i `web` izvor v5 smije imati još jedanaest vrst
 | `legislation` | propis                    | `gazette`                             | `gazetteIssue`, `celex`, `eli`       |
 | `caseLaw`     | sudska odluka             | `court`, `caseNumber`, `decisionDate` | `ecli`                               |
 | `archival`    | arhivsko gradivo          | –                                     | `archive`, `collection`, `signature` |
-| `standard`    | norma                     | –                                     | `standardNumber`, `publisher`        |
+| `standard`    | norma                     | `standardNumber`                      | `publisher`                          |
 | `patent`      | patent                    | –                                     | `patentNumber`, `office`             |
 | `dataset`     | skup podataka             | –                                     | `repository`, `version`              |
 | `software`    | računalni program         | –                                     | `publisher`, `version`               |

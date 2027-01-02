@@ -18,7 +18,7 @@ import {
   isSourceType,
   isWrittenSourceType,
   judgeCandidate,
-  missingSourceFields,
+  listedMissing,
   SOURCE_TYPES_WITHOUT_STYLE_RULE,
   validateSources,
   type Duplicate,
@@ -238,7 +238,7 @@ export function heldV5Of(
   if (record === undefined || record.id !== row.id || typeof row.undated !== "boolean") {
     throw new Error("invalid work source row");
   }
-  return { id: record.id, record, missing: missingSourceFields(record) };
+  return { id: record.id, record, missing: listedMissing(record) };
 }
 
 /** The same for a source of any type, with whether the citation styles have a rule for it. */
