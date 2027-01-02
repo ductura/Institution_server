@@ -19,7 +19,17 @@ export type XmlElement = {
   readonly attributes: readonly XmlAttribute[];
   readonly children: (XmlElement | string)[];
 };
-export type XmlLimits = { readonly maxDepth: number; readonly maxAttributes: number };
+/**
+ * TEH-151: the elements one reading of a file may still make, shared by all its parts, so many
+ * tiny elements cannot take far more memory than their bytes. Running out is CONTENT_TOO_LARGE.
+ */
+export type XmlBudget = { elements: number };
+export const XML_MAX_ELEMENTS = 1_000_000;
+export type XmlLimits = {
+  readonly maxDepth: number;
+  readonly maxAttributes: number;
+  readonly budget?: XmlBudget;
+};
 export type XmlRead =
   | { readonly ok: true; readonly root: XmlElement }
   | { readonly ok: false; readonly code: ImportReadRejectCode };
@@ -241,6 +251,8 @@ function parse(text: string, limits: XmlLimits): XmlElement {
 
     if (root !== null && stack.length === 0) throw new Refusal("XML_INVALID");
     if (stack.length + 1 > limits.maxDepth) throw new Refusal("XML_TOO_DEEP");
+    if (limits.budget !== undefined && (limits.budget.elements -= 1) < 0)
+      throw new Refusal("CONTENT_TOO_LARGE");
     const parentScope = stack.at(-1)?.scope ?? rootScope;
     const element = build(pending, parentScope, names);
     const top = stack.at(-1);
