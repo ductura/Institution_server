@@ -5,7 +5,8 @@
 // tracked change, field instructions (INCLUDETEXT, INCLUDEPICTURE, DDE ...),
 // drawings, text boxes and alternate content are left out; a field keeps only
 // its stored result and nothing is ever run (K7). A hyperlink keeps its text,
-// its target never enters the content (K6). Author, date and rsid of a change
+// its target never enters the content (K6), except a web or mail address as the link of document v5
+// (V4Sink.linkTo). Author, date and rsid of a change
 // or comment are never read into the content (K8); the traces only count
 // insertions, deletions and comments. Text is NFC, without the FORBIDDEN code
 // points of document v2, a control character becoming a space.
@@ -82,6 +83,8 @@ export type StyleInfo = {
   /** The kind its name gives, read once per style. */
   heading: number | undefined;
   quote: boolean;
+  /** The built-in style of a caption, which Word names the same in every language. */
+  caption: boolean;
   /** The style it is based on, linked once; one the file does not define counts by its id. */
   basedOn: StyleInfo | undefined;
   outline: number | undefined;
@@ -125,12 +128,13 @@ const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
 const QUOTE_NAME = /^(?:quote|intense quote|citat|istaknuti citat)$/u;
 
 /** What a style name alone says about its paragraphs. */
-function kindOfName(rawName: string): Pick<StyleInfo, "heading" | "quote"> {
+function kindOfName(rawName: string): Pick<StyleInfo, "heading" | "quote" | "caption"> {
   const name = rawName.toLowerCase();
   const heading = HEADING_NAME.exec(name);
   return {
     heading: heading === null ? undefined : Number(heading[1]) - 1,
     quote: QUOTE_NAME.test(name),
+    caption: name === "caption",
   };
 }
 
@@ -233,6 +237,10 @@ export type V4Sink = {
   readonly lines?: boolean;
   /** A paragraph of the style of a horizontal rule, met before its `paragraph`; only with `lines`. */
   readonly rule?: () => void;
+  /** A paragraph in the style of a caption, met before its `paragraph`; only with `lines`. */
+  readonly caption?: () => void;
+  /** ED-POB-35-SRV: the address of a link, for its text to carry; undefined leaves the text alone. */
+  readonly linkTo?: (link: XmlElement) => string | undefined;
   /** For a published answer that has no `strike`, `sup`, `sub` or `look`: they are counted instead. */
   readonly narrow?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
@@ -361,7 +369,14 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
       case "hyperlink": {
         const before = runs.length;
         collectRuns(child, context, runs);
-        context.v4?.formatting?.link(child, runs.slice(before));
+        const linked = runs.slice(before);
+        const href = context.v4?.linkTo?.(child);
+        if (href === undefined) context.v4?.formatting?.link(child, linked);
+        else
+          for (const run of linked)
+            // A link inside a link keeps its own address: a text has one.
+            if ("text" in run && !run.look?.some((mark) => markV5Type(mark) === "link"))
+              run.look = [...(run.look ?? []), { type: "link", href }];
         break;
       }
       case "smartTag":
@@ -675,6 +690,12 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
     const stops = context.v4.lines === true ? (own?.layout?.tabStops ?? []) : undefined;
     if (named === RULE_STYLE && listed.kind === "paragraph" && runs.length === 0)
       context.v4.rule?.();
+    if (
+      named !== undefined &&
+      listed.kind === "paragraph" &&
+      styleOf(context.styles, named).caption
+    )
+      context.v4.caption?.();
     // Only a block of the body keeps its layout, and only a paragraph its alignment and indent.
     // Over a style every key the paragraph sets counts, also one that takes the style's away.
     const layout =

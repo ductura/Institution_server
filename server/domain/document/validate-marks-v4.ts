@@ -62,6 +62,10 @@ function isIndexText(value: unknown): boolean {
     !/[\p{Zl}\p{Zp}\uFFFE\uFFFF]/u.test(value)
   );
 }
+/** Whether a link mark may lead there (§3): a web or a mail address, nothing else. */
+export const isLinkHref = (value: unknown): value is string =>
+  typeof value === "string" && value.length <= MAX_LINK_HREF_LENGTH && HREF.test(value);
+
 /** The attributes of a mark, each with its rule. */
 type MarkRule = { required: Record<string, Rule>; optional: Record<string, Rule> };
 /** Each mark with attributes: its required and optional attributes (§3). */
@@ -81,8 +85,7 @@ const OBJECT_MARKS_V4: readonly (readonly [string, MarkRule])[] = [
     "link",
     {
       required: {
-        href: (value) =>
-          typeof value === "string" && value.length <= MAX_LINK_HREF_LENGTH && HREF.test(value),
+        href: isLinkHref,
       },
       optional: {},
     },
