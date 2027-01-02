@@ -2705,7 +2705,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Array.isArray(value['sections']) &&
       value['sections'].length <= 30 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && (typeof value['hint'] === 'string') && value['hint'].length <= 400 && value['hint'].length >= 0 && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['sections']) &&
-      (((value['citationStyle'] === 'fpzg')) || ((value['citationStyle'] === 'apa')) || ((value['citationStyle'] === 'chicago')) || ((value['citationStyle'] === 'ieee')) || ((value['citationStyle'] === 'vancouver')) || ((value['citationStyle'] === 'fusnote')) || ((value['citationStyle'] === null))) &&
+      (((value['citationStyle'] === 'fpzg')) || ((value['citationStyle'] === 'apa')) || ((value['citationStyle'] === 'chicago')) || ((value['citationStyle'] === 'ieee')) || ((value['citationStyle'] === 'vancouver')) || ((value['citationStyle'] === 'harvard')) || ((value['citationStyle'] === 'iso690')) || ((value['citationStyle'] === 'fusnote')) || ((value['citationStyle'] === null))) &&
       Object.getOwnPropertyNames(value).length === 4
     )
   }),
@@ -10975,7 +10975,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "work.citation-style.put:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (((value['style'] === 'fpzg')) || ((value['style'] === 'apa')) || ((value['style'] === 'chicago')) || ((value['style'] === 'ieee')) || ((value['style'] === 'vancouver')) || ((value['style'] === 'fusnote')) || ((value['style'] === null))) &&
+      (((value['style'] === 'fpzg')) || ((value['style'] === 'apa')) || ((value['style'] === 'chicago')) || ((value['style'] === 'ieee')) || ((value['style'] === 'vancouver')) || ((value['style'] === 'harvard')) || ((value['style'] === 'iso690')) || ((value['style'] === 'fusnote')) || ((value['style'] === null))) &&
       Object.getOwnPropertyNames(value).length === 1
     )
   }),

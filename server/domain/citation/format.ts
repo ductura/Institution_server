@@ -314,6 +314,83 @@ function body(
 const ended = (text: string): string => text && `${text}.`;
 const withPages = (text: string, pages: string): string => [text, pages].filter(Boolean).join(": ");
 
+/** The style whose list line is the ISO 690 name-year form; its in-text citation is the shared one. */
+const ISO690_FACULTY = "iso690";
+
+/** `NOVAK, Ivan`: ISO 690 writes the family name, or the organization, in capitals. */
+function isoName(author: Author): string {
+  const name = listName(author);
+  if (author.kind !== "person") return name.toLocaleUpperCase("hr");
+  const family = author.family.trim();
+  return `${family.toLocaleUpperCase("hr")}${name.slice(family.length)}`;
+}
+
+function isoEditorName(editor: Person): string {
+  return `${required(editor.given, "editor given name")} ${required(editor.family, "editor family name").toLocaleUpperCase("hr")}`;
+}
+
+/** As `body`, for ISO 690; a type only document v5 has keeps the order every style prints. */
+function isoBody(
+  source: IncompleteSource,
+  style: CitationStyle,
+  read: ReadField,
+  title: string,
+): string {
+  const b = style.bibliography;
+  const { type } = source;
+  const led = title && sentence(title);
+  if (!isSourceType(type)) return body(source, style, read, led);
+  const pages = source.pages === undefined ? "" : normalizePages(source.pages, style);
+  const paged = pages && `str. ${pages}`;
+  switch (type) {
+    case "book":
+      return spaced([led, ended(publishedAt(source, read))]);
+    case "article": {
+      const volume = source.volume?.trim() ?? "";
+      const issue = source.issue?.trim();
+      const numbering = `${volume}${issue ? `(${issue})` : ""}`;
+      const where = [numbering, paged].filter(Boolean).join(", ");
+      const journal = read(source.journal, "journal");
+      return spaced([led, journal && sentence(journal), where && sentence(where)]);
+    }
+    case "chapter": {
+      const editors = read(
+        joinList((source.editors ?? []).map(isoEditorName), b.authorJoiner),
+        "editor",
+      );
+      const book = read(source.bookTitle, "book title");
+      return spaced([
+        led,
+        editors || book ? b.inLabel : "",
+        editors && `${editors} (${b.editorLabel}).`,
+        book && sentence(book),
+        ended([publishedAt(source, read), paged].filter(Boolean).join(", ")),
+      ]);
+    }
+    case "web": {
+      const url = read(source.url, "url");
+      const accessed =
+        source.accessed === undefined && read === optional
+          ? ""
+          : formatAccessed(required(source.accessed, "accessed"), b.accessedLabel).slice(1, -1);
+      return spaced([
+        title ? `${title} [online].` : "[online].",
+        url && `Dostupno na: ${url}`,
+        accessed && `[${accessed}]`,
+      ]);
+    }
+  }
+}
+
+/** `NOVAK, Ivan, 2003. Naslov. ...`; without authors the title leads, as in the other styles. */
+function isoEntry(source: IncompleteSource, style: CitationStyle, read: ReadField): string {
+  const title = required(source.title, "title");
+  const authors = joinList((source.authors ?? []).map(isoName), style.bibliography.authorJoiner);
+  const lead = authors || title;
+  const head = source.year === undefined ? sentence(lead) : `${lead}, ${yearLabel(source)}.`;
+  return spaced([head, isoBody(source, style, read, authors ? title : "")]);
+}
+
 /** One bibliography entry, e.g. `Šiber, Ivan (2003) Politički marketing. Zagreb: Politička kultura.` */
 export function formatBibliographyEntry(
   source: IncompleteSource,
@@ -321,6 +398,9 @@ export function formatBibliographyEntry(
   incomplete?: string,
 ): string {
   const read = fieldReader(source, incomplete);
+  if (style.faculty === ISO690_FACULTY) {
+    return marked(isoEntry(source, style, read), read, incomplete);
+  }
   const b = style.bibliography;
   const title = required(source.title, "title");
   const authors = joinList((source.authors ?? []).map(listName), b.authorJoiner);

@@ -1,0 +1,57 @@
+{
+  "faculty": "iso690",
+  "style": "author-date",
+  "version": "2027-01-02.1",
+  "provenance": {
+    "decision": "ED-FAK-02: pravila su sažeta vlastitim riječima, bez prepisivanja tuđeg teksta; hrvatske oznake su naše (izvedene)",
+    "sourceWork": "HRN ISO 690, metoda ime i godina",
+    "sourceUrl": "https://www.iso.org/standard/72642.html",
+    "createdAt": "2027-01-02",
+    "verifiedWith": "nije potvrđeno s nositeljem stila ni s fakultetom; stavke status=derived čekaju potvrdu",
+    "limits": "Norma dopušta više oblika; ovdje je jedan: prezime velikim slovima, godina iza autora. Tekst norme nije preuzet"
+  },
+  "inText": {
+    "open": "(",
+    "close": ")",
+    "authorYearSeparator": ", ",
+    "pageSeparator": ", str. ",
+    "twoAuthorsJoiner": " i ",
+    "maxNamedAuthors": 2,
+    "manyAuthorsSuffix": " i sur."
+  },
+  "bibliography": {
+    "authorJoiner": " i ",
+    "editorLabel": "ur.",
+    "inLabel": "U:",
+    "accessedLabel": "pristupljeno",
+    "hangingIndentCm": 1.25,
+    "periodAfterYear": true
+  },
+  "rangeDash": "–",
+  "rules": [
+    {
+      "id": "in-text",
+      "status": "derived",
+      "rule": "Autor i godina u zagradi, stranica s oznakom „str.“",
+      "examples": [
+        "(Novak, 2007, str. 9)"
+      ],
+      "source": "ISO 690 (sažeto)"
+    },
+    {
+      "id": "book",
+      "status": "derived",
+      "rule": "PREZIME, Ime, godina. Naslov. Mjesto: Nakladnik.",
+      "examples": [
+        "MARIĆ, Ana, 2003. Atlas oglednih općina. Zagreb: Ogledna naklada."
+      ],
+      "source": "ISO 690 (sažeto)"
+    },
+    {
+      "id": "web",
+      "status": "derived",
+      "rule": "PREZIME, Ime, godina. Naslov [online]. Dostupno na: URL [pristupljeno D. M. GGGG.]",
+      "source": "ISO 690 (sažeto)"
+    }
+  ]
+}

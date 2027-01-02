@@ -57,6 +57,8 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
     "./styles/chicago.json",
     "./styles/ieee.json",
     "./styles/vancouver.json",
+    "./styles/harvard.json",
+    "./styles/iso690.json",
   ],
   // LEKTA-PRAVILA-PRI-PREDAJI: what each release changed (tests/unit/lekta/history.test.ts).
   "server/domain/lekta/history.ts": "./history.json",

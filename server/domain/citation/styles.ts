@@ -5,7 +5,9 @@ import fpzg from "./fpzg/citation.json" with { type: "json" };
 import { parseCitationStyle, type CitationStyle } from "./style.ts";
 import apa from "./styles/apa.json" with { type: "json" };
 import chicago from "./styles/chicago.json" with { type: "json" };
+import harvard from "./styles/harvard.json" with { type: "json" };
 import ieee from "./styles/ieee.json" with { type: "json" };
+import iso690 from "./styles/iso690.json" with { type: "json" };
 import vancouver from "./styles/vancouver.json" with { type: "json" };
 
 export const PRINTED_STYLE_IDS = [
@@ -14,6 +16,8 @@ export const PRINTED_STYLE_IDS = [
   "chicago",
   "ieee",
   "vancouver",
+  "harvard",
+  "iso690",
   "fusnote",
 ] as const;
 export type PrintedStyleId = (typeof PRINTED_STYLE_IDS)[number];
@@ -26,5 +30,7 @@ export const PRINTED_STYLES: Readonly<Record<PrintedStyleId, CitationStyle>> = O
   chicago: parseCitationStyle(chicago),
   ieee: parseCitationStyle(ieee),
   vancouver: parseCitationStyle(vancouver),
+  harvard: parseCitationStyle(harvard),
+  iso690: parseCitationStyle(iso690),
   fusnote: FPZG,
 });
