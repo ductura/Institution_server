@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.668.0",
+    "version": "1.672.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -195875,6 +195875,19 @@
                                     },
                                     { "type": "null" }
                                   ]
+                                },
+                                "aiPolicy": {
+                                  "description": "OC-53-SRV: the rule on AI help of the assignment's current version, which may be narrower than the course's.",
+                                  "anyOf": [
+                                    { "const": "prohibited", "type": "string" },
+                                    { "const": "partially_allowed", "type": "string" },
+                                    { "const": "encouraged", "type": "string" }
+                                  ]
+                                },
+                                "aiLevelKey": {
+                                  "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+                                  "description": "OC-53-SRV: the AI level of the assignment: the course's level while both have the same rule, otherwise the template level of the assignment's own rule (its aiPolicy).",
+                                  "type": "string"
                                 }
                               }
                             }

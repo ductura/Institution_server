@@ -646,6 +646,9 @@ export const TEACHER_HANDLERS: Handlers = {
             currentVersion: a.version,
             enrolledStudents: c.studentIds.length,
             requestKey: null,
+            aiPolicy: a.content.aiPolicy,
+            aiLevelKey:
+              a.content.aiPolicy === c.aiPolicy ? (c.aiLevelKey ?? c.aiPolicy) : a.content.aiPolicy,
           })),
       }));
     return { status: 200, body: { courses } };
