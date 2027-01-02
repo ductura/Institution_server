@@ -25,6 +25,7 @@ import {
   createStudentDataExportWorker,
   closePools,
   logsChainCheck,
+  createStoredFiles,
   createUnknownPrintVersionsCount,
   createWorkerChainPartStore,
   readReceiptKeys,
@@ -81,6 +82,7 @@ import {
   createNightlyChainCheckWorker,
   createNightlyPartReader,
   createPrintVersionCheckWorker,
+  createStoredFileCheckWorker,
   createPushWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
@@ -219,6 +221,8 @@ export type WorkerProcess = {
   readonly nightlyChainCheck: NightlyChainCheckWorker;
   /** The nightly count of submissions without a known print version (DAN-1684). */
   readonly printVersionCheck: RetentionWorker;
+  /** TEH-150: the weekly check of the stored files against their recorded sums. */
+  readonly storedFileCheck: RetentionWorker;
   /** The sender of Web Push (SRV-PUSH); off until the switch and the VAPID keys. */
   readonly push: PushWorker;
   /** Starts every worker: a pass now, then one every interval. */
@@ -542,6 +546,11 @@ export function createWorkerProcess(
     countUnknown: createUnknownPrintVersionsCount(db),
     log,
   });
+  const storedFileCheck = createStoredFileCheckWorker({
+    stored: createStoredFiles(db),
+    files: attachmentStorage(env, repositoryRoot),
+    log,
+  });
   // SRV-PUSH: off until the owner turns the switch on with the VAPID keys in the environment.
   const pushConfig = options.push ?? pushConfigOf(env);
   const push = createPushWorker({
@@ -565,6 +574,7 @@ export function createWorkerProcess(
     retention,
     nightlyChainCheck,
     printVersionCheck,
+    storedFileCheck,
     push,
   ] as const;
   let stopping: Promise<void> | null = null;
@@ -578,6 +588,7 @@ export function createWorkerProcess(
     retention,
     nightlyChainCheck,
     printVersionCheck,
+    storedFileCheck,
     push,
     start() {
       for (const worker of workers) worker.start();

@@ -3,7 +3,15 @@
 // refuses a body that differs from its signed SHA-256. Invented data only.
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Transform } from "node:stream";
@@ -129,6 +137,33 @@ describe("uploadBackupSet", () => {
     const firstGet = s3.requests.findIndex((r) => r.method === "GET");
     expect(firstGet).toBeGreaterThan(lastPut);
     expect(result.bytes).toBe([...s3.objects.values()].reduce((sum, b) => sum + b.length, 0));
+  });
+
+  it("sends the parts of the stored files before the manifest, and nothing when one is changed", async () => {
+    const s3 = await fake();
+    const set = localSet();
+    const content = Buffer.from("invented ciphertext of files");
+    const part = {
+      file: "files_001.dump.age",
+      sha256: createHash("sha256").update(content).digest("hex"),
+      bytes: content.length,
+      count: 1,
+    };
+    writeFileSync(join(set, part.file), content);
+    const path = join(set, "manifest.json");
+    const manifest = JSON.parse(readFileSync(path, "utf8")) as object;
+    const files = { count: 1, parts: [part], durationMs: 3 };
+    writeFileSync(path, JSON.stringify({ ...manifest, files }));
+    const upload = () =>
+      uploadBackupSet({ set, destination: destination(s3), now: () => NOW, retryDelaysMs: [] });
+    expect(await upload()).toMatchObject({ objects: 5, verified: true });
+    const puts = s3.requests.filter((r) => r.method === "PUT").map((r) => r.key.split("/").at(-1));
+    expect(puts.slice(-2)).toEqual([part.file, "manifest.json"]);
+
+    s3.requests.length = 0;
+    writeFileSync(join(set, part.file), "changed");
+    await expect(upload()).rejects.toMatchObject({ code: "checksum_mismatch" });
+    expect(s3.requests.filter((r) => r.method === "PUT")).toEqual([]);
   });
 
   it("removes only offsite sets older than the retention, page by page", async () => {

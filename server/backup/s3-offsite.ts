@@ -31,8 +31,8 @@ import {
   DEFAULT_RETENTION_DAYS,
   MAX_RETENTION_DAYS,
   backupSetTime,
-  fileDigest,
 } from "./create-database-backup.ts";
+import { fileDigest } from "./process-streams.ts";
 import { readManifest } from "./restore-database-backup.ts";
 
 export const S3_OFFSITE_ENV = {
@@ -569,7 +569,7 @@ export async function uploadBackupSet(
   if (!BACKUP_SET_PATTERN.test(name)) throw new BackupError("manifest_invalid");
   const manifest = await readManifest(options.set);
   const planned: PlannedObject[] = [];
-  for (const entry of manifest.databases) {
+  for (const entry of [...manifest.databases, ...(manifest.files?.parts ?? [])]) {
     const digest = await fileDigest(join(options.set, entry.file)).catch(() => null);
     if (digest === null || digest.sha256 !== entry.sha256 || digest.bytes !== entry.bytes) {
       throw new BackupError("checksum_mismatch");

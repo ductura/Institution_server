@@ -2519,6 +2519,14 @@ export {
   createUnknownPrintVersionsCount,
   type UnknownPrintVersionsCount,
 } from "./worker-print-versions/index.ts";
+// TEH-150: the files the attachment storage has to hold, for the worker's weekly check.
+export {
+  createStoredFiles,
+  STORED_FILES_PAGE,
+  type StoredFile,
+  type StoredFiles,
+} from "./worker-stored-files/index.ts";
+export { withStoredFilesAt } from "./stored-files-at.ts";
 export {
   createSourceChecks,
   type SourceCheckOutcome,
