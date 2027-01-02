@@ -6600,6 +6600,36 @@ const SESSION_ROUTES = {
   // Ductus#2028 (w1119o): the live view of a work the account does not own
   // or teach is the same 404 as a missing one. GET carries the protocol, PUT
   // the precondition of a first write and the exact JCS bytes of a document.
+  "teacher.work.live.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-uzivo/live",
+    body: () => undefined,
+    headers: { "ductus-protocol": "1" },
+    live: 404,
+  },
+  "student.work.revision-shares.get": {
+    method: "GET",
+    path: "/api/v1/student/works/izmisljeni-rad-uzivo/revision-shares",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work.revision-shares.post": {
+    path: "/api/v1/student/works/izmisljeni-rad-uzivo/revision-shares",
+    body: () => requestVector("student.work.revision-shares.post", "shared"),
+    live: 404,
+  },
+  "student.work.revision-share.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/works/izmisljeni-rad-uzivo/revision-shares/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "collaboration.shared-suggestions.post": {
+    path: "/api/v1/collaboration/suggestions/shared",
+    body: () => requestVector("collaboration.shared-suggestions.post", "suggested"),
+    headers: { "ductus-shown-state": `shared:${"a".repeat(64)}` },
+    live: 404,
+  },
   "live.document.get": {
     method: "GET",
     path: "/api/v1/live/izmisljeni-rad-uzivo",

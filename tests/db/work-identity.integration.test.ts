@@ -512,6 +512,7 @@ describe("the ids in the answers of the real server", () => {
     expect(Object.fromEntries(non404)).toEqual({
       "institution.work-work-language.get": 403,
       "live.document.get": 403,
+      "teacher.work.live.get": 403,
       "work.consultation-slot-details.get": 403,
       "work.consultation-slots.get": 403,
       "work.interview-pdf.get": 403,

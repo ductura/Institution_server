@@ -72,6 +72,7 @@ const faculty = randomUUID();
 const otherFaculty = randomUUID();
 const course = randomUUID();
 const assignment = randomUUID();
+const mainTeamId = randomUUID();
 const domain = randomUUID();
 // The two who write have one and the same name.
 const nameOf = (one: Person) =>
@@ -229,8 +230,10 @@ beforeAll(async () => {
      VALUES ($1, $2, true, 2, 4, 'student_choice', 'shared_document', $3)`,
     [faculty, assignment, teacher.id],
   );
-  for (const team of [[holder, member, leaving], otherTeam]) {
-    const teamId = randomUUID();
+  for (const [teamId, team] of [
+    [mainTeamId, [holder, member, leaving]],
+    [randomUUID(), otherTeam],
+  ] as const) {
     await admin.query(
       "INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by) VALUES ($1, $2, $3, $4)",
       [teamId, faculty, assignment, teacher.id],
@@ -502,6 +505,76 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect((await withAuthors(documentId, leaving.token)).status).toBe(200);
   });
 
+  it("the teacher cannot read an unsubmitted replay even with a valid page head", async () => {
+    const owner = await withAuthors(documentId, holder.token);
+    expect(owner.status).toBe(200);
+    expect(owner.body.segments).toEqual(written);
+    const missingId = `dokument-nepostojeci-${suffix}`;
+    const missing = await withAuthors(missingId, teacher.token);
+    expect(missing.status).toBe(404);
+    for (const page of [{ from: 0 }, { from: 2, head: owner.body.head }]) {
+      const reads = storageReads;
+      const hidden = await withAuthors(documentId, teacher.token, page);
+      expect(hidden.status).toBe(404);
+      expect(hidden.text).toBe(missing.text);
+      expect(storageReads).toBe(reads);
+    }
+    const reads = storageReads;
+    const plain = await replay(documentId, teacher.token);
+    expect(plain.status).toBe(404);
+    expect(plain.text).toBe((await replay(missingId, teacher.token)).text);
+    expect(storageReads).toBe(reads);
+    expect(await openings(teacher)).toEqual([]);
+  });
+
+  it("former team members lose access to both draft replays while the holder keeps the authors", async () => {
+    const before = await withAuthors(documentId, holder.token);
+    expect(before.status).toBe(200);
+    const teamAction = (one: Person, action: "leave" | "join") =>
+      createWithActor(app)(one.token, (tx) =>
+        tx.query("SELECT app.team_action($1, $2, $3)", [
+          assignment,
+          action,
+          action === "join" ? mainTeamId : null,
+        ]),
+      );
+    for (const one of [leaving, member]) await teamAction(one, "leave");
+    try {
+      for (const one of [leaving, member]) {
+        const answer = await withAuthors(documentId, one.token);
+        expect(answer.status).toBe(404);
+        expect(
+          (await withAuthors(documentId, one.token, { from: 2, head: before.body.head })).status,
+        ).toBe(404);
+        expect((await replay(documentId, one.token)).status).toBe(404);
+      }
+      const after = await withAuthors(documentId, holder.token);
+      expect(after.status).toBe(200);
+      expect(after.text).toBe(before.text);
+    } finally {
+      // Restore the team for the submitted-replay assertions. A submitted team cannot leave.
+      for (const one of [member, leaving]) await teamAction(one, "join");
+    }
+  });
+
+  it("publishes the shared record on the holder's first signed submission", async () => {
+    const before = await withAuthors(documentId, holder.token);
+    expect(before.status).toBe(200);
+    const submitted = await post(
+      "/api/v1/submission",
+      { documentId, revision: written.length },
+      holder.token,
+    );
+    expect(submitted.status, submitted.text).toBe(200);
+    expect(submitted.body).toMatchObject({
+      status: "submitted",
+      receipt: { signature: expect.any(Object) },
+    });
+    const after = await withAuthors(documentId, teacher.token);
+    expect(after.status, after.text).toBe(200);
+    expect(after.text).toBe(before.text);
+  });
+
   it("a partial transaction never changes the attribution visible to another session", async () => {
     const before = await withAuthors(documentId, teacher.token);
     expect(before.status).toBe(200);
@@ -570,7 +643,8 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
   });
 
   it("no identifier of a person is in the answer", async () => {
-    const { text } = await withAuthors(documentId, teacher.token);
+    const { status, text } = await withAuthors(documentId, teacher.token);
+    expect(status, text).toBe(200);
     for (const one of [teacher, ...students]) expect(text).not.toContain(one.id);
     expect(text).not.toContain("replay-authors.example");
     expect(text).not.toContain("issuer.example");
@@ -639,10 +713,15 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect((await withAuthors(documentId, member.token)).status).toBe(
       (await replay(documentId, member.token)).status,
     );
-    await createWithActor(app)(teacher.token, (tx) =>
-      tx.query("SELECT collaboration.reveal_anonymous_grading($1)", [assignment]),
-    );
+    await createWithActor(app)(teacher.token, async (tx) => {
+      await tx.query("SELECT collaboration.publish_assessment($1, 0, '[]', 'Izmišljeno.')", [
+        documentId,
+      ]);
+      await tx.query("SELECT collaboration.put_work_grade($1, '4', NULL, true)", [documentId]);
+      await tx.query("SELECT collaboration.reveal_anonymous_grading($1)", [assignment]);
+    });
     expect((await withAuthors(documentId, teacher.token)).text).toBe(whole.text);
+    expect((await replay(documentId, teacher.token)).status).toBe(200);
   });
 
   it("an author without a stored name keeps the segments, the label and no name", async () => {
@@ -683,8 +762,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
   });
 
   it("signs a non-holder's first click and returns that receipt on retries and in both histories", async () => {
-    // A submitted team cannot leave. Use the other team so the replay's
-    // membership change remains independent of this receipt.
+    // Use the other team so the non-holder's click makes its first submission.
     const owner = otherTeam[0]!;
     const clicker = otherTeam[1]!;
     const open = (one: Person) =>
@@ -732,29 +810,5 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect(await read(clicker)).toEqual(current);
     expect(first.text).not.toContain(nameOf(owner));
     expect(first.text).not.toContain(clicker.token);
-  });
-
-  it("who left the team reads what the replay without authors gives, and keeps the name for the rest", async () => {
-    const before = await withAuthors(documentId, teacher.token);
-    const leave = (one: Person) =>
-      createWithActor(app)(one.token, (tx) =>
-        tx.query("SELECT app.team_action($1, 'leave', NULL)", [assignment]),
-      );
-    await leave(leaving);
-    await leave(member);
-    for (const one of [leaving, member]) {
-      const answer = await withAuthors(documentId, one.token);
-      const later = await withAuthors(documentId, one.token, {
-        from: 2,
-        head: (before.body as Page).head,
-      });
-      expect(later.status).toBe(404);
-      const plain = await replay(documentId, one.token);
-      expect(answer.status).toBe(plain.status);
-      expect(answer.status).toBe(404);
-    }
-    const after = await withAuthors(documentId, teacher.token);
-    expect(after.status).toBe(200);
-    expect(after.text).toBe(before.text);
   });
 });

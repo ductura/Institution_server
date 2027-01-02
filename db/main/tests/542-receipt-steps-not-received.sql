@@ -82,7 +82,13 @@ SELECT is(pg_temp.commit('ana', 'a', 1, 'a', 'd', 'b', NULL, false), 'reserved',
 SELECT is(pg_temp.commit('ana', 'a', 2, 'd', 'e', 'c', 'b', false), 'reserved', 'fixture: revision 2 without it');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 2) $$), 'requested', 'fixture: revision 2 is requested');
 SELECT is(pg_temp.commit('ana', 'a', 3, 'e', 'f', '7', 'c', true), 'reserved', 'fixture: revision 3 with the statement');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$),
+  'not_found', 'an unrecorded attempt keeps the work private from the teacher');
+SELECT is(pg_temp.stated('vesna', $$app.read_process_summary_steps_not_received('doc-a', 'process_summary')$$),
+  '-', 'the later draft statement stays private before the submission is recorded');
 SELECT is(pg_temp.record_submission('ana', 'a', 'e'), 'recorded', 'fixture: revision 2 is submitted');
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$),
+  'found', 'the recorded submission opens its valid summary to the teacher');
 SELECT is(pg_temp.prepared('ana', 'a'), 'prepared|continuous', 'a statement after the submitted revision is not of the submitted record');
 CREATE TEMP TABLE first_attempt AS
   SELECT i.* FROM evidence.submission_receipt_issuance i WHERE i.principal_id = pg_temp.id('ana');

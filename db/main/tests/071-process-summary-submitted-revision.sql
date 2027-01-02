@@ -38,12 +38,12 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-3',
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: Ana commits revision 3');
 
--- A request alone is not a submission (B1, B4): the summary runs to the head.
-SELECT is(pg_temp.summary('vesna'), 'found 3 9', 'before the submission the teacher reads up to the package head');
-SELECT is(pg_temp.summary('ana'), 'found 3 9', 'and the student reads the same');
+-- A request alone is not a submission (B1, B4): only the author reads the head.
+SELECT is(pg_temp.summary('vesna'), 'not_found', 'a request alone does not publish the package to the teacher');
+SELECT is(pg_temp.summary('ana'), 'found 3 9', 'the student reads the full record');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),
   repeat('f', 64))), 'artifact_mismatch', 'fixture: a mismatching reconstruction records nothing');
-SELECT is(pg_temp.summary('vesna'), 'found 3 9', 'a refused submission does not cut the summary');
+SELECT is(pg_temp.summary('vesna'), 'not_found', 'a refused submission does not publish the summary');
 
 -- The submission of revision 1 cuts it there, for everyone who may read (B2).
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)', pg_temp.req(),

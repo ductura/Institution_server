@@ -245,6 +245,62 @@ AS $$
    LIMIT 1
 $$;
 SET LOCAL ROLE ductus_identity;
+CREATE OR REPLACE FUNCTION app.read_process_summary_source(p_document_id text)
+ RETURNS TABLE(outcome text, institution_id uuid, evidence_package_id text, segment_hashes text[])
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_scope record;
+  v_role text;
+  v_record record;
+  v_head text;
+  v_packages integer := 0;
+BEGIN
+  -- The session first, before the input: no session is ZD401 whatever is asked.
+  PERFORM institution.require_actor();
+  IF p_document_id IS NULL OR length(p_document_id) NOT BETWEEN 1 AND 256
+     OR p_document_id ~ '[[:cntrl:]]' OR p_document_id <> pg_catalog.btrim(p_document_id) THEN
+    RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  SELECT * INTO v_scope FROM collaboration.document_scope(p_document_id);
+  v_role := collaboration.actor_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id);
+  IF v_scope.institution_id IS NULL OR v_role IS NULL THEN
+    RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  IF v_role = 'teacher' AND app.work_teacher_review_limit(p_document_id) = 0 THEN
+    RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  IF v_role = 'teacher' THEN
+    PERFORM audit.record_work_opening(v_scope.institution_id, p_document_id, v_scope.assignment_id,
+                                      v_scope.principal_id, 'process_summary');
+  END IF;
+
+  FOR v_record IN
+    SELECT r.evidence_package_id, r.head_segment_hash, r.segment_hashes
+      FROM app.process_summary_record(p_document_id) r
+  LOOP
+    v_packages := v_packages + 1;
+    IF v_packages > 1 THEN
+      EXIT;
+    END IF;
+    evidence_package_id := v_record.evidence_package_id;
+    v_head := v_record.head_segment_hash;
+    segment_hashes := v_record.segment_hashes;
+  END LOOP;
+  IF v_packages <> 1
+     OR v_head IS DISTINCT FROM segment_hashes[pg_catalog.cardinality(segment_hashes)] THEN
+    RETURN QUERY SELECT 'unavailable'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  RETURN QUERY SELECT 'found'::text, v_scope.institution_id::uuid, evidence_package_id, segment_hashes;
+END
+$function$;
+
 CREATE OR REPLACE FUNCTION app.read_replay_source(p_document_id text)
 RETURNS TABLE (outcome text, institution_id uuid, evidence_package_id text, segment_hashes text[])
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -346,7 +402,6 @@ BEGIN
     ) sub$new$],
     ARRAY[$old$AND (sub.revision IS NULL OR cut.sequence_from IS NULL OR s.sequence_from <= cut.sequence_from)$old$, $new$AND (sub.revision IS NULL OR (cut.sequence_from IS NOT NULL AND s.sequence_from <= cut.sequence_from)
                    OR (cut.sequence_from IS NULL AND app.work_teacher_review_limit(p_document_id) IS NULL))$new$],
-    ARRAY[$old$CASE WHEN sub.revision IS NULL THEN p.head_segment_hash ELSE coalesce(cut.segment_hash, '') END$old$, $new$CASE WHEN sub.revision IS NULL THEN p.head_segment_hash ELSE cut.segment_hash END$new$],
     ARRAY[$old$   WHERE p.document_id = p_document_id
 $old$, $new$   WHERE p.document_id = p_document_id
      AND app.work_teacher_review_limit(p_document_id) IS DISTINCT FROM 0
@@ -450,7 +505,6 @@ BEGIN
      AND app.work_teacher_review_limit(p_document_id) IS DISTINCT FROM 0
 $old$, $new$   WHERE p.document_id = p_document_id
 $new$],
-    ARRAY[$old$CASE WHEN sub.revision IS NULL THEN p.head_segment_hash ELSE cut.segment_hash END$old$, $new$CASE WHEN sub.revision IS NULL THEN p.head_segment_hash ELSE coalesce(cut.segment_hash, '') END$new$],
     ARRAY[$old$AND (sub.revision IS NULL OR (cut.sequence_from IS NOT NULL AND s.sequence_from <= cut.sequence_from)
                    OR (cut.sequence_from IS NULL AND app.work_teacher_review_limit(p_document_id) IS NULL))$old$, $new$AND (sub.revision IS NULL OR cut.sequence_from IS NULL OR s.sequence_from <= cut.sequence_from)$new$],
     ARRAY[$old$         AND NOT evidence.submission_withdrawn(s.id))) AS revision
@@ -500,6 +554,58 @@ BEGIN
 END
 $$;
 SET LOCAL ROLE ductus_identity;
+CREATE OR REPLACE FUNCTION app.read_process_summary_source(p_document_id text)
+ RETURNS TABLE(outcome text, institution_id uuid, evidence_package_id text, segment_hashes text[])
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_scope record;
+  v_role text;
+  v_record record;
+  v_head text;
+  v_packages integer := 0;
+BEGIN
+  -- The session first, before the input: no session is ZD401 whatever is asked.
+  PERFORM institution.require_actor();
+  IF p_document_id IS NULL OR length(p_document_id) NOT BETWEEN 1 AND 256
+     OR p_document_id ~ '[[:cntrl:]]' OR p_document_id <> pg_catalog.btrim(p_document_id) THEN
+    RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  SELECT * INTO v_scope FROM collaboration.document_scope(p_document_id);
+  v_role := collaboration.actor_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id);
+  IF v_scope.institution_id IS NULL OR v_role IS NULL THEN
+    RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  IF v_role = 'teacher' THEN
+    PERFORM audit.record_work_opening(v_scope.institution_id, p_document_id, v_scope.assignment_id,
+                                      v_scope.principal_id, 'process_summary');
+  END IF;
+
+  FOR v_record IN
+    SELECT r.evidence_package_id, r.head_segment_hash, r.segment_hashes
+      FROM app.process_summary_record(p_document_id) r
+  LOOP
+    v_packages := v_packages + 1;
+    IF v_packages > 1 THEN
+      EXIT;
+    END IF;
+    evidence_package_id := v_record.evidence_package_id;
+    v_head := v_record.head_segment_hash;
+    segment_hashes := v_record.segment_hashes;
+  END LOOP;
+  IF v_packages <> 1
+     OR v_head IS DISTINCT FROM segment_hashes[pg_catalog.cardinality(segment_hashes)] THEN
+    RETURN QUERY SELECT 'unavailable'::text, NULL::uuid, NULL::text, NULL::text[];
+    RETURN;
+  END IF;
+  RETURN QUERY SELECT 'found'::text, v_scope.institution_id::uuid, evidence_package_id, segment_hashes;
+END
+$function$;
+
 CREATE OR REPLACE FUNCTION app.read_replay_source(p_document_id text)
 RETURNS TABLE (outcome text, institution_id uuid, evidence_package_id text, segment_hashes text[])
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''

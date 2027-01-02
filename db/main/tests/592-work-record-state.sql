@@ -169,7 +169,7 @@ SAVEPOINT unreadable;
 -- submission has a record that is read in order.
 SELECT pg_temp.withdraw(1);
 SELECT is(pg_temp.state('vesna'), 'unreadable f f', 'a withdrawal does not make the record readable');
-SELECT is(pg_temp.shown('vesna'), 'not_found unavailable', 'withdrawal hides the replay and its summary');
+SELECT is(pg_temp.shown('vesna'), 'not_found not_found', 'withdrawal hides the replay and its summary');
 SELECT pg_temp.expire();
 SELECT is(pg_temp.class(), '-|-|-; -|-|-', 'withdrawal does not reveal the private current text');
 SET LOCAL session_replication_role = replica;

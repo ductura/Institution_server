@@ -26,10 +26,11 @@ import {
 import { createActorReader } from "../../../server/database/index.ts";
 
 import { postTestRoute, startTestRoute } from "./http-route.ts";
+import { recordFixtureSubmission, removeFixtureSubmission } from "./recorded-submission-fixture.ts";
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 
 // DAN-344 PR A (contract on #923): the owner and the teacher get the same
-// replay bytes through the API (PRODUCT 5 rule 5), over the real read RPCs
+// submitted replay bytes through the API (PRODUCT 5 rule 5), over the real read RPCs
 // under withActor and the payloads stored in the local S3 store of
 // compose.yaml. Loopback only; one random login, one bucket and random
 // synthetic rows per run (database rows removed afterwards). Ana, Vesna and
@@ -64,6 +65,7 @@ const projectId = `project-${suffix}`;
 const documentId = `doc-${suffix}`;
 const packageId = `pkg-${suffix}`;
 const receiptId = randomUUID();
+const withdrawalKeyId = `replay-fixture-${suffix}`;
 const S3_ENDPOINT = process.env.S3_ENDPOINT ?? "http://127.0.0.1:9100";
 if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(S3_ENDPOINT).hostname)) {
   throw new Error("The replay test runs only against the local object store (S3_ENDPOINT).");
@@ -155,20 +157,17 @@ let fixtureReady = false;
 // The text a checkpoint holds for the document the third segment starts from.
 const RESUME_TEXT =
   '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-0000000000aa","type":"paragraph"}],"schemaVersion":1}';
+const FINAL_TEXT = RESUME_TEXT.replace('"children":[]', '"children":[{"text":"Lorem ipsum"}]');
 let resumeHash = "";
+let finalHash = "";
 let record: { id: string; payload: string; hash: string }[] = [];
 
 // Segment 1 starts from revision 0, segment 2 continues it, segment 3 starts
 // after a break, from a document a checkpoint holds.
 async function segments() {
   resumeHash = await sha256WebCrypto(RESUME_TEXT);
-  const documents = [
-    REVISION_ZERO_SHA256,
-    "1".repeat(64),
-    "2".repeat(64),
-    resumeHash,
-    "3".repeat(64),
-  ];
+  finalHash = await sha256WebCrypto(FINAL_TEXT);
+  const documents = [REVISION_ZERO_SHA256, "1".repeat(64), "2".repeat(64), resumeHash, finalHash];
   const out: { id: string; payload: string; hash: string }[] = [];
   for (const [i, minute] of ["10:00", "10:20", "11:30"].entries()) {
     const at = `2026-10-20T${minute}:00.000Z`;
@@ -279,28 +278,43 @@ async function insertFixture() {
       [assignmentId, people.vesna],
     );
     await client.query(
+      `INSERT INTO institution.notice_acknowledgment (assignment_id,version_no,student_id,institution_id)
+       VALUES ($1,1,$2,$3)`,
+      [assignmentId, people.ana, institutionId],
+    );
+    await client.query(
       "INSERT INTO evidence.domain (id, institution_id, region) VALUES ($1, $2, 'eu-central-1')",
       [domainId, institutionId],
+    );
+    // Key metadata for a synthetic withdrawal row. Receipt signing is exercised elsewhere.
+    await client.query(
+      `INSERT INTO evidence.signing_key
+         (key_id,key_version,evidence_domain_id,institution_id,purpose,algorithm,key_base64url,valid_from)
+       VALUES ($1,'1',$2,$3,'receipt','Ed25519',
+         'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11',32),'hex'),'base64'),'='),'+/','-_'),
+         date_trunc('minute',now()) - interval '1 day')`,
+      [withdrawalKeyId, domainId, institutionId],
     );
     await client.query(
       "INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES ($1, $2, $3, $4)",
       [projectId, institutionId, assignmentId, people.ana],
     );
     await client.query(
-      `INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [documentId, institutionId, projectId, people.ana, "a".repeat(64)],
+      `INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_revision, current_content_hash)
+       VALUES ($1, $2, $3, $4, 2, $5)`,
+      [documentId, institutionId, projectId, people.ana, finalHash],
     );
     await client.query(
       `INSERT INTO evidence.document_revision
          (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-       VALUES ($1, $2, 0, NULL, $3, $4), ($1, $2, 1, 0, $3, $5)`,
-      [documentId, institutionId, people.ana, "a".repeat(64), resumeHash],
+       VALUES ($1, $2, 0, NULL, $3, $4), ($1, $2, 1, 0, $3, $5), ($1, $2, 2, 1, $3, $6)`,
+      [documentId, institutionId, people.ana, "a".repeat(64), resumeHash, finalHash],
     );
-    // The seal trigger computes the hash from the text; the key ties it to revision 1.
+    // The seal trigger computes each checkpoint hash from its text.
     await client.query(
-      "INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body) VALUES ($1, $2, 1, $3)",
-      [documentId, institutionId, RESUME_TEXT],
+      `INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body)
+       VALUES ($1, $2, 1, $3), ($1, $2, 2, $4)`,
+      [documentId, institutionId, RESUME_TEXT, FINAL_TEXT],
     );
     await client.query(
       `INSERT INTO evidence.package (id, institution_id, evidence_domain_id, document_id, project_id, principal_id,
@@ -356,7 +370,7 @@ async function insertFixture() {
     await client.query(
       `INSERT INTO evidence.receipt (id, evidence_package_id, institution_id, evidence_domain_id, segment_id,
          principal_id, client_request_id, payload_sha256, descriptor, receipt_payload, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'request-ana', $7, '{}', '{}', 'pending_signature')`,
+       VALUES ($1, $2, $3, $4, $5, $6, 'request-ana', $7, '{}', '{"revision":2}', 'pending_signature')`,
       [receiptId, packageId, institutionId, domainId, last.id, people.ana, last.hash],
     );
     await client.query(
@@ -382,10 +396,13 @@ async function removeFixture() {
     // normal operation (same teardown as the other evidence tests).
     await admin.query("SET LOCAL session_replication_role = replica");
     await admin.query("DELETE FROM audit.access_log WHERE institution_id = $1", [institutionId]);
-    await admin.query("DELETE FROM evidence.submission WHERE assignment_id = $1", [assignmentId]);
-    await admin.query("DELETE FROM evidence.submission_request WHERE assignment_id = $1", [
+    await admin.query("DELETE FROM institution.notification WHERE institution_id = $1", [
+      institutionId,
+    ]);
+    await admin.query("DELETE FROM evidence.submission_withdrawal WHERE assignment_id = $1", [
       assignmentId,
     ]);
+    await removeFixtureSubmission(admin, documentId);
     await admin.query("DELETE FROM evidence.receipt WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.segment WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.package WHERE id = $1", [packageId]);
@@ -397,6 +414,10 @@ async function removeFixture() {
     ]);
     await admin.query("DELETE FROM evidence.document WHERE id = $1", [documentId]);
     await admin.query("DELETE FROM evidence.project WHERE id = $1", [projectId]);
+    await admin.query("DELETE FROM evidence.signing_key WHERE key_id = $1", [withdrawalKeyId]);
+    await admin.query("DELETE FROM institution.notice_acknowledgment WHERE assignment_id = $1", [
+      assignmentId,
+    ]);
     await admin.query("DELETE FROM evidence.domain WHERE id = $1", [domainId]);
     await admin.query("DELETE FROM institution.assignment_version WHERE assignment_id = $1", [
       assignmentId,
@@ -468,6 +489,31 @@ beforeAll(async () => {
     }),
     ORIGIN,
   );
+
+  const privateDraft = await ask("vesna");
+  expect(privateDraft.status).toBe(404);
+  expect(await privateDraft.json()).toStrictEqual({ status: "not_found" });
+  expect(await openings()).toStrictEqual([]);
+
+  const work = { institutionId, assignmentId, projectId, documentId, principalId: people.ana };
+  await recordFixtureSubmission(admin, withActor, tokens.ana, {
+    ...work,
+    revision: 1,
+    contentHash: resumeHash,
+  });
+  const returned = await withActor(tokens.vesna, (tx) =>
+    tx.query("SELECT outcome FROM app.return_work_for_revision($1, 'Doradi uvod.', NULL)", [
+      documentId,
+    ]),
+  );
+  expect(returned.rows).toEqual([{ outcome: "returned" }]);
+
+  await recordFixtureSubmission(admin, withActor, tokens.ana, {
+    ...work,
+    revision: 2,
+    contentHash: finalHash,
+    attempt: 2,
+  });
 });
 
 afterAll(async () => {
@@ -610,8 +656,8 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
     expect((await ask("ana")).status).toBe(200);
   });
 
-  // Last: the submission cuts the record for every test after it.
-  it("answers Vesna's next page with 409 when Ana submits between her two pages (DAN-537)", async () => {
+  // Last: withdrawing the latest submission cuts the teacher's record for later reads.
+  it("answers Vesna's next page with 409 when Ana's latest submission is withdrawn between pages (DAN-537)", async () => {
     const first = await ask("vesna");
     expect(first.status).toBe(200);
     const { head } = (await first.json()) as {
@@ -619,25 +665,19 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
     };
     expect(head).toStrictEqual({ segmentHash: record[2]!.hash, segmentCount: 3 });
 
-    // Ana's click named revision 1 (before segment 3 was accepted); she records it now, between the pages.
-    const requestId = randomUUID();
-    await admin.query(
-      `INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id,
-                                                document_id, principal_id, revision, content_hash, requested_at)
-       VALUES ($1, $2, $3, 1, $4, $5, $6, 1, $7, now())`,
-      [requestId, institutionId, assignmentId, projectId, documentId, people.ana, resumeHash],
+    // The replay test needs the recorded withdrawal, not the receipt-signing workflow.
+    const withdrawn = await admin.query(
+      `INSERT INTO evidence.submission_withdrawal
+         (id,submission_id,institution_id,principal_id,assignment_id,withdrawn_at,due_at,key_id,
+          key_version,signed_at,receipt_payload,payload_digest_sha256)
+       SELECT $1,s.id,s.institution_id,s.principal_id,s.assignment_id,now(),s.due_at,$2,'1',
+              now(),'fixture',encode(sha256(convert_to('fixture','UTF8')),'hex')
+         FROM evidence.submission s
+         JOIN evidence.submission_request q ON q.id = s.submission_request_id
+        WHERE q.document_id = $3 AND q.attempt = 2`,
+      [randomUUID(), withdrawalKeyId, documentId],
     );
-    const recorded = await withActor(
-      tokens.ana,
-      async (tx) =>
-        (
-          await tx.query<{ outcome: string }>("SELECT outcome FROM app.record_submission($1, $2)", [
-            requestId,
-            resumeHash,
-          ])
-        ).rows[0]!,
-    );
-    expect(recorded.outcome).toBe("recorded");
+    expect(withdrawn.rowCount).toBe(1);
 
     // The record now ends at segment 2, so it no longer holds the head of Vesna's first page.
     for (const from of [1, 2]) {

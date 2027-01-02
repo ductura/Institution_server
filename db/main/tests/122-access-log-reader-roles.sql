@@ -41,7 +41,7 @@ CREATE FUNCTION pg_temp.rows(p_document text) RETURNS text LANGUAGE sql STABLE A
     FROM audit.access_log l JOIN person r ON r.id = l.reader_id
    WHERE l.document_id = p_document
 $$;
-CREATE FUNCTION pg_temp.total() RETURNS bigint LANGUAGE sql STABLE AS $$ SELECT count(*) FROM audit.access_log $$;
+CREATE FUNCTION pg_temp.total() RETURNS bigint LANGUAGE sql STABLE AS $$ SELECT count(*) FROM audit.access_log WHERE institution_id = pg_temp.id('fak_a') $$;
 -- One read of the live channel; its outcome, or the error.
 CREATE FUNCTION pg_temp.live(p_actor text, p_document text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT outcome FROM collaboration.read_live_state(%L, %L)', p_document,
@@ -140,28 +140,46 @@ SELECT is(pg_temp.live('nina', 'doc-bm'), 'ZD403: forbidden', 'R8: and the text'
 SELECT is(pg_temp.rows('doc-bm'), '', 'R8: and writes nothing');
 
 -- 4. The other surfaces with the new roles (S3).
-SELECT is(pg_temp.summary('marko', 'doc-am'), 'unavailable', 'S3: Marko reads the summary of Ana''s thesis');
+SELECT is(pg_temp.summary('marko', 'doc-am'), 'not_found', 'S3: the unpublished thesis summary is private');
 SELECT is(pg_temp.replay('marko', 'doc-am'), 'not_found', 'S3: the unpublished replay is unavailable');
 SELECT is(pg_temp.fast_path('marko', 'doc-am'), 'ok', 'S3: and opens it in the fast path');
-SELECT is(pg_temp.summary('marko', 'doc-a'), 'unavailable', 'S3: the private package has no readable summary');
+SELECT is(pg_temp.summary('marko', 'doc-a'), 'not_found', 'S3: the private package has no readable summary');
 SELECT is(pg_temp.ask('marko', format('SELECT count(*)::text FROM app.read_replay_checkpoints(%L, ARRAY[%L])',
   'doc-a', pg_temp.h('a'))), '0', 'S3: and asks for its replay checkpoints');
 SELECT is(pg_temp.summary('ana', 'doc-am'), 'unavailable', 'S3: Ana reads her own summary');
+SELECT is(pg_temp.rows('doc-am'), 'marko mentor fast_path',
+  'S3: no summary is logged before submission');
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document_revision (document_id,institution_id,revision,base_revision,principal_id,content_hash)
+VALUES ('doc-am',pg_temp.id('fak_a'),1,0,pg_temp.id('ana'),pg_temp.h('f'));
+INSERT INTO evidence.document_checkpoint (document_id,institution_id,revision,body)
+VALUES ('doc-am',pg_temp.id('fak_a'),1,repeat('f',64));
+INSERT INTO evidence.submission_request
+  (institution_id,assignment_id,assignment_version,project_id,document_id,principal_id,revision,content_hash,requested_at)
+SELECT d.institution_id,pg_temp.id('zm1'),1,d.project_id,d.id,d.principal_id,1,pg_temp.h('f'),now()
+  FROM evidence.document d WHERE d.id='doc-am';
+RESET ROLE;
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT is(pg_temp.ask('ana',format('SELECT outcome FROM app.record_submission(%L::uuid,%L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id='doc-am'),pg_temp.h('f'))),
+  'recorded','fixture: Ana submits the thesis checkpoint');
+SELECT is(pg_temp.summary('marko','doc-am'),'unavailable',
+  'S3: the submitted thesis without a package is genuinely unreadable');
+
 SELECT is(pg_temp.rows('doc-am'),
   'marko mentor fast_path; marko mentor process_summary',
   'S3: the thesis audit names Marko a mentor, and Ana''s own read writes nothing');
-SELECT is(pg_temp.rows('doc-a'),
-  'marko seminar_teacher process_summary',
-  'S3: the summary audit names Marko a teacher of the seminar group');
+SELECT is(pg_temp.rows('doc-a'), '', 'S3: refusing the private record creates no summary audit');
 
 -- 5. Lists without content write nothing (S4).
-SELECT is(pg_temp.total(), 3::bigint, 'fixture: three rows so far');
+SELECT is(pg_temp.total(), 2::bigint, 'fixture: two rows so far');
 SELECT ok(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM app.assignment_works({z1}) $$) ~ '^[0-9]+$'
       AND pg_temp.ask('vesna', $$ SELECT count(*)::text FROM app.assignment_submissions({z1}) $$) ~ '^[0-9]+$'
       AND pg_temp.ask('marko', $$ SELECT count(*)::text FROM app.teacher_assignment_names({z1}) $$) ~ '^[0-9]+$'
       AND pg_temp.ask('vesna', $$ SELECT count(*)::text FROM app.teacher_course_students({k1}) $$) ~ '^[0-9]+$',
   'S4: Vesna and Marko list works, submissions, names and students');
-SELECT is(pg_temp.total(), 3::bigint, 'S4: and no list writes a row');
+SELECT is(pg_temp.total(), 2::bigint, 'S4: and no list writes a row');
 
 -- 6. The writer derives the role itself: called in a session that reaches no
 -- such role, it refuses and writes nothing, whatever the caller passes (R6).
@@ -174,14 +192,16 @@ SELECT is(pg_temp.ask_as('ductus_identity', 'petra', format(
 SELECT is(pg_temp.ask_as('ductus_identity', 'ana', format(
   'SELECT audit.record_work_opening(%L, %L, %L, %L, %L)::text', pg_temp.id('fak_a'), 'doc-a', pg_temp.id('z1'),
   pg_temp.id('ana'), 'live_view')), 'ZD403: forbidden', 'R5: and the owner herself');
-SELECT is(pg_temp.total(), 3::bigint, 'and nothing is written');
+SELECT is(pg_temp.total(), 2::bigint, 'and nothing is written');
 
 -- 7. A mentorship that ends before the read: the access check and the role
 -- are one decision, so the read is refused and nothing is written (R7).
 UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1');
 SELECT is(pg_temp.live('marko', 'doc-am'), 'ZD403: forbidden', 'R7: Marko, whose mentorship ended, is refused the text');
 SELECT is(pg_temp.summary('marko', 'doc-am'), 'not_found', 'R7: and the summary');
-SELECT is(pg_temp.total(), 3::bigint, 'R7: and nothing is written');
+SELECT is(pg_temp.total(), 2::bigint, 'R7: and nothing is written');
+
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey DEFERRED;
 
 -- 8. After the submission the live channel answers the submitted text, and a
 -- teacher's read of it is logged under its own surface (S1, S2).
@@ -197,6 +217,7 @@ SELECT is(pg_temp.live('ana', 'doc-a'), 'submitted', 'S2: Ana reads her submitte
 SELECT is(pg_temp.live('vesna', 'doc-a'), 'submitted', 'S2: Vesna reads it');
 SELECT is(pg_temp.live('marko', 'doc-a'), 'submitted', 'S2: and Marko');
 SELECT is(pg_temp.live('dora', 'doc-a'), 'ZD403: forbidden', 'S2: Dora is still refused');
+SELECT is(pg_temp.summary('marko','doc-a'),'found','S2: Marko reads the process summary of the recorded submission');
 SELECT is(pg_temp.ask('marko', format('SELECT body FROM app.read_replay_checkpoints(%L, ARRAY[%L])',
   'doc-a', pg_temp.h('d'))), repeat('d', 64), 'S2: Marko can read the submitted checkpoint for replay');
 SELECT is(pg_temp.ask('marko', format('SELECT body FROM app.read_replay_checkpoints(%L, ARRAY[%L])',

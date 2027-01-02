@@ -24,7 +24,8 @@ INSERT INTO evidence.document (id, institution_id, project_id, principal_id, cur
   ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), repeat('d', 64)),
   ('doc-b', pg_temp.id('fak_b'), 'project-b', pg_temp.id('tomo'), repeat('c', 64));
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
-SELECT id, institution_id, 0, principal_id, current_content_hash FROM evidence.document;
+SELECT id, institution_id, 0, principal_id, current_content_hash FROM evidence.document
+WHERE id IN ('doc-a', 'doc-d', 'doc-b');
 INSERT INTO evidence.package (
   id, institution_id, evidence_domain_id, document_id, project_id, principal_id, evidence_profile_id, max_payload_bytes
 ) VALUES
@@ -172,12 +173,11 @@ SELECT is(pg_temp.live('vesna', 'doc-a', encode(sha256(convert_to(pg_temp.val('b
 SELECT is(pg_temp.live('vesna', 'doc-d'), 'empty', 'Vesna opens the live view of doc-d, where nothing is published');
 SELECT is(pg_temp.summary('vesna', 'doc-a'), 'found', 'Vesna reads the summary of doc-a');
 SELECT is(pg_temp.summary('vesna', 'doc-a'), 'found', 'and again');
-SELECT is(pg_temp.summary('vesna', 'doc-d'), 'unavailable', 'Vesna opens the summary of doc-d, which has no record');
+SELECT is(pg_temp.summary('vesna', 'doc-d'), 'not_found', 'Vesna cannot open the summary of the unsubmitted doc-d');
 SELECT is(pg_temp.log(), ARRAY[
   'doc-a|fak_a|z1|ana|vesna|teacher|process_summary|now',
   'doc-a|fak_a|z1|ana|vesna|teacher|submitted_text|earlier',
-  'doc-a|fak_a|z1|ana|vesna|teacher|submitted_text|now',
-  'doc-d|fak_a|z1|dora|vesna|teacher|process_summary|now'
+  'doc-a|fak_a|z1|ana|vesna|teacher|submitted_text|now'
 ], 'one row per work, surface and interval, with the scope of the work and the reader from the session');
 
 -- No read without its row: a log that refuses the row fails the read.
@@ -190,14 +190,14 @@ SELECT is(pg_temp.summary('marko', 'doc-a'), 'ZD403: append-only row',
 SELECT is(pg_temp.live('ana', 'doc-a'), 'submitted', 'the owner''s read writes no row, so it is not affected');
 DROP TRIGGER access_log_refuse_insert ON audit.access_log;
 SELECT is(pg_temp.live('marko', 'doc-a'), 'submitted', 'with the log working again Marko reads');
-SELECT is(cardinality(pg_temp.log()), 5, 'and his opening is the one new row');
+SELECT is(cardinality(pg_temp.log()), 4, 'and his opening is the one new row');
 
 -- Revocation is immediate: a teacher who left the course reads and writes nothing.
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna');
 SELECT is(pg_temp.live('vesna', 'doc-a'), 'ZD403: forbidden', 'Vesna, gone from K1, reads no live view');
 SELECT is(pg_temp.summary('vesna', 'doc-a'), 'not_found', 'nor the summary');
-SELECT is(cardinality(pg_temp.log()), 5, 'and writes no row');
+SELECT is(cardinality(pg_temp.log()), 4, 'and writes no row');
 
 SELECT * FROM finish();
 ROLLBACK;

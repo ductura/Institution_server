@@ -46,7 +46,7 @@ const MINUTE_FORM = expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.00
 // DAN-818 c, attack plan ductura/server#136 A and C: open, commit and replay
 // through a real server over real PostgreSQL with RLS and a ductus_app login
 // (never an admin connection as the proof of a read, PLAN-MIGRACIJE §4a-1).
-// The owner and the teacher of the assignment get the same bytes; another
+// The owner and the teacher of the assignment get the same submitted bytes; another
 // student of the course and a student of another institution get the same
 // 404 as a work that does not exist, and storage is never read for them.
 // Every institution, person, token and key is random and synthetic; the
@@ -158,6 +158,30 @@ const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 let app: pg.Pool;
 let server: Running;
 
+async function addAssignment(
+  q: (text: string, values: unknown[]) => Promise<unknown>,
+  assignmentId: string,
+  studentIds: string[],
+): Promise<void> {
+  await q(
+    `INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+     VALUES ($1, $2, $3, 1, $4)`,
+    [assignmentId, id.k1, id.a, id.vesna],
+  );
+  await q(
+    `INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type,
+       opens_at, due_at, ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+     VALUES ($1, 1, 'Zadatak (test)', 'Upute za izmišljeni zadatak.', 'essay', now(),
+       now() + interval '30 days', 'partially_allowed', '{proofreading}', 'basic', true, $2)`,
+    [assignmentId, id.vesna],
+  );
+  await q(
+    `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+     SELECT $1::uuid, 1, unnest($2::uuid[]), $3::uuid`,
+    [assignmentId, studentIds, id.a],
+  );
+}
+
 async function fixture(): Promise<void> {
   const q = (text: string, values: unknown[] = []) => admin.query(text, values);
   await q("BEGIN");
@@ -215,23 +239,7 @@ async function fixture(): Promise<void> {
        SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
     [id.k1, id.a, id.vesna, studentIds],
   );
-  await q(
-    `INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
-     VALUES ($1, $2, $3, 1, $4)`,
-    [id.z1, id.k1, id.a, id.vesna],
-  );
-  await q(
-    `INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type,
-       opens_at, due_at, ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
-     VALUES ($1, 1, 'Zadatak (test)', 'Upute za izmišljeni zadatak.', 'essay', now(),
-       now() + interval '30 days', 'partially_allowed', '{proofreading}', 'basic', true, $2)`,
-    [id.z1, id.vesna],
-  );
-  await q(
-    `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
-     SELECT $1::uuid, 1, unnest($2::uuid[]), $3::uuid`,
-    [id.z1, studentIds, id.a],
-  );
+  await addAssignment(q, id.z1, studentIds);
   await q(
     "INSERT INTO evidence.domain (id, institution_id, region) VALUES ($1, $2, 'eu-central-1')",
     [id.domainA, id.a],
@@ -345,10 +353,10 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
   let segment = "";
   let start = "";
 
-  async function firstCommit(owner: Student) {
+  async function firstCommit(owner: Student, assignmentId = id.z1) {
     const opened = await post(
       "/api/v1/evidence/open",
-      { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
+      { assignmentId, start: true, maxWorkSchemaVersion: 4 },
       tokens[owner],
     );
     expect(opened.status).toBe(200);
@@ -366,7 +374,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       ...template,
       documentId,
       sessionId: `sesija-${suffix}`,
-      segmentId: `segment-${suffix}-${owner}-1`,
+      segmentId: `segment-${documentId}-1`,
       sequenceFrom: 1,
       sequenceTo: 1,
       initialDocumentHash: body.documentHash,
@@ -386,7 +394,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       "/api/v1/evidence/commit",
       {
         documentId,
-        clientTransactionId: `tx-${suffix}-${owner}-1`,
+        clientTransactionId: `tx-${documentId}-1`,
         baseRevision: 0,
         segments: [Buffer.from(segment, "utf8").toString("base64")],
         document: Buffer.from(document, "utf8").toString("base64"),
@@ -395,6 +403,49 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     );
     expect(committed.status).toBe(200);
     return { documentId, start, segment };
+  }
+
+  async function freshWork(owner: Student) {
+    const assignmentId = randomUUID();
+    const client = await admin.connect();
+    try {
+      await client.query("BEGIN");
+      await addAssignment((text, values) => client.query(text, values), assignmentId, [id[owner]]);
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    return firstCommit(owner, assignmentId);
+  }
+
+  async function expectPrivateReplay(documentId: string) {
+    const before = storageReads;
+    const denied = await replay({ documentId, from: 0 }, tokens.vesna);
+    expect(denied).toMatchObject({ status: 404, body: { status: "not_found" } });
+    expect(storageReads).toBe(before);
+  }
+
+  async function submitForReplay(owner: Student, documentId: string, revision: number) {
+    const withActor = createWithActor(app);
+    await expectPrivateReplay(documentId);
+    const requested = await withActor(tokens[owner], (tx) =>
+      tx.query<{ outcome: string; requestId: string }>(
+        'SELECT outcome, submission_request_id AS "requestId" FROM app.request_submission($1, $2)',
+        [documentId, revision],
+      ),
+    );
+    expect(requested.rows).toEqual([{ outcome: "requested", requestId: expect.any(String) }]);
+    // Recording a request alone grants no teacher replay access.
+    await expectPrivateReplay(documentId);
+    const recorded = await withActor(tokens[owner], (tx) =>
+      tx.query("SELECT outcome, submission_id FROM app.record_requested_submission($1)", [
+        requested.rows[0]!.requestId,
+      ]),
+    );
+    expect(recorded.rows).toEqual([{ outcome: "recorded", submission_id: expect.any(String) }]);
   }
 
   beforeAll(async () => {
@@ -430,6 +481,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
   });
 
   it("R-98: a teacher opening is recorded even if replay fails, and retrying leaves the same revisions", async () => {
+    const { documentId, segment } = await freshWork("ana");
     const request = { documentId, from: 0 };
     const head = { segmentHash: sha256(segment), segmentCount: 1 };
     const versions = async () =>
@@ -458,7 +510,8 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     expect(before).toContainEqual(
       expect.objectContaining({ head: head.segmentHash, current_revision: 1, revision: 1 }),
     );
-    // This is the first teacher read of Ana's work. Check the opening before any successful read.
+    await submitForReplay("ana", documentId, 1);
+    // Private reads did not record an opening. The first accessible read will fail in storage.
     expect(await openings()).toEqual([]);
     corruptBytes = new TextEncoder().encode(segment.replace("sesija-", "sesijA-"));
     try {
@@ -482,14 +535,35 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     expect(await versions()).toEqual(before);
   });
 
-  it("A3: the teacher of the assignment gets the same bytes (PRODUCT §5 rule 5)", async () => {
+  it("A3: the teacher of the assignment gets the same submitted bytes (PRODUCT §5 rule 5)", async () => {
+    const { documentId, segment } = await freshWork("ana");
+    await submitForReplay("ana", documentId, 1);
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
     expect(teacher.status).toBe(200);
     expect(teacher.text).toBe(owner.text);
+
+    const returned = await createWithActor(app)(tokens.vesna, (tx) =>
+      tx.query("SELECT outcome FROM app.return_work_for_revision($1, 'Doradi uvod.', NULL)", [
+        documentId,
+      ]),
+    );
+    expect(returned.rows).toEqual([{ outcome: "returned" }]);
+    const second = await secondCommit("ana", documentId, segment);
+    const draft = await replay({ documentId, from: 0 }, tokens.ana);
+    expect(draft.body).toMatchObject({ segments: [segment, second], segmentCount: 2 });
+    expect((await replay({ documentId, from: 0 }, tokens.vesna)).text).toBe(teacher.text);
+
+    const before = storageReads;
+    expect(
+      await replay({ documentId, from: 1, head: draft.body.head }, tokens.vesna),
+    ).toMatchObject({ status: 409, body: { status: "record_changed" } });
+    expect(storageReads).toBe(before);
   });
 
   it("A1, A2, A3: another student of the course, a teacher not of the course and a student of another institution get the 404 of a missing work; storage is not read", async () => {
+    const { documentId } = await freshWork("ana");
+    await submitForReplay("ana", documentId, 1);
     const missing = await replay(
       { documentId: `dokument-nepostojeci-${suffix}`, from: 0 },
       tokens.ana,
@@ -542,7 +616,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       ...template,
       documentId,
       sessionId: `sesija-${suffix}`,
-      segmentId: `segment-${suffix}-${owner}-2`,
+      segmentId: `segment-${documentId}-2`,
       sequenceFrom: 2,
       sequenceTo: 2,
       initialDocumentHash: sha256(before),
@@ -562,7 +636,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       "/api/v1/evidence/commit",
       {
         documentId,
-        clientTransactionId: `tx-${suffix}-${owner}-2`,
+        clientTransactionId: `tx-${documentId}-2`,
         baseRevision: 1,
         segments: [Buffer.from(second, "utf8").toString("base64")],
         document: Buffer.from(after, "utf8").toString("base64"),
@@ -613,8 +687,9 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
 
   it("R-153: the same session and replay head give no access after the teacher role expires", async () => {
     // Use a separate work so this also runs alone, without the record growth test.
-    const work = await firstCommit("ivo");
+    const work = await freshWork("ivo");
     const second = await secondCommit("ivo", work.documentId, work.segment);
+    await submitForReplay("ivo", work.documentId, 2);
     const first = { documentId: work.documentId, from: 0 };
     const opened = await replay(first, tokens.vesna);
     expect(opened.status).toBe(200);
@@ -648,6 +723,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
   });
 
   it("C19: a record that grows between pages is read up to the pinned head; a fresh first page sees the new head", async () => {
+    const { documentId, segment } = await freshWork("ana");
     const pinned = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
       segmentHash: string;
       segmentCount: number;
@@ -663,23 +739,31 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       next: null,
     });
     const head = fresh.body.head;
+    await submitForReplay("ana", documentId, 2);
     const later = await replay({ documentId, from: 1, head }, tokens.vesna);
     expect(later.body).toMatchObject({ from: 1, segments: [second], startDocument: null });
   });
-  it("F4-EDI-R05-SRV (B2): a stored resolution is on the page of its segment, the same bytes for owner and teacher", async () => {
-    // Written as the commit with a resolution writes it (B1): revision 2, kept over revision 0.
-    const second = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
-      segmentHash: string;
-      segmentCount: number;
-    };
+  async function storeSecondResolution(documentId: string, secondHash: string) {
     const written = await admin.query(
       `INSERT INTO evidence.revision_resolution (receipt_id, evidence_package_id, institution_id,
          principal_id, document_id, revision, conflict_base_revision, kind, created_at)
        SELECT r.id, r.evidence_package_id, r.institution_id, $3, $1, 2, 0, 'keep_local', now()
          FROM evidence.receipt r WHERE r.institution_id = $2 AND r.payload_sha256 = $4`,
-      [documentId, id.a, id.ana, second.segmentHash],
+      [documentId, id.a, id.ana, secondHash],
     );
     expect(written.rowCount).toBe(1);
+  }
+
+  it("F4-EDI-R05-SRV (B2): a stored resolution is on the page of its segment, the same bytes for owner and teacher", async () => {
+    const { documentId, segment } = await freshWork("ana");
+    await secondCommit("ana", documentId, segment);
+    // Written as the commit with a resolution writes it (B1): revision 2, kept over revision 0.
+    const second = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
+      segmentHash: string;
+      segmentCount: number;
+    };
+    await storeSecondResolution(documentId, second.segmentHash);
+    await submitForReplay("ana", documentId, 2);
     const resolved = { [second.segmentHash]: { kind: "keep_local", conflictBaseRevision: 0 } };
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
@@ -696,6 +780,9 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     }
   });
   it("F4-EDI-R05-SRV (B3): a commit with a resolution through the route is on the replay page; a wrong base or a changed retry writes nothing", async () => {
+    const { documentId, segment } = await freshWork("ana");
+    const second = await secondCommit("ana", documentId, segment);
+    await storeSecondResolution(documentId, sha256(second));
     const first = JSON.parse(segment) as { evidenceProfileId: string };
     const head = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
       segmentHash: string;
@@ -766,6 +853,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     );
     expect(stored.rows).toEqual([{ revision: 3, base: 1, kind: "keep_local" }]);
 
+    await submitForReplay("ana", documentId, 3);
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
     expect(owner.body).toMatchObject({ segmentCount: 3, head: { segmentHash: sha256(third) } });
@@ -782,6 +870,8 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     ]);
   });
   it("OPORAVAK-SLANJA: the client's statement is on the page of its own segment, the same bytes for owner and teacher, and no one else gets it", async () => {
+    const { documentId, segment } = await freshWork("ana");
+    await secondCommit("ana", documentId, segment);
     // Before: a record none of whose commits carried it has no key, on any page.
     const old = await replay({ documentId, from: 0 }, tokens.ana);
     expect(old.status).toBe(200);
@@ -833,6 +923,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
 
     const interruption = { cause: "offline", statedBy: "client" };
     const statement = { [sha256(marked)]: { statedBy: "client", interruption } };
+    await submitForReplay("ana", documentId, segmentCount + 1);
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
     expect(owner.body.stepsNotReceived).toEqual(statement);

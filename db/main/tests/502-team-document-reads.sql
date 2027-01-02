@@ -282,5 +282,25 @@ SELECT is(pg_temp.own('boris', 'doc-boris'), 'vlastiti | doc-boris:1 | doc-boris
 UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('boris');
 SELECT is(pg_temp.own('boris', 'doc-boris'), 'vlastiti | doc-boris:1 | doc-boris:1', 'also after leaving the course');
 
+-- A shared document follows the same submission boundary as an individual
+-- one. A member can keep writing while a request for the previous revision waits.
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$),
+  'not_found', 'the teacher cannot read the team summary before P1');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 5) $$),
+  'requested', 'the holder requests P1 for revision 5');
+-- The individual-work fixture set all constraints to immediate.
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey DEFERRED;
+SELECT is(pg_temp.commit('dora', 'r-6', 'seg-6', 6, 'prvi peti', 'prvi sesti', repeat('6', 64), repeat('5', 64)),
+  'reserved', 'the member writes revision 6 while the submission request is waiting');
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey IMMEDIATE;
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.read_process_summary_source('doc-a') $$),
+  'not_found', 'the request alone does not open the team summary');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_requested_submission(%L::uuid)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a' AND revision = 5))),
+  'recorded', 'the holder records P1 through the submission RPC');
+SELECT is(pg_temp.ask('vesna', $$ SELECT concat_ws('|', outcome, cardinality(segment_hashes), segment_hashes[5])
+  FROM app.read_process_summary_source('doc-a') $$), 'found|5|' || repeat('5', 64),
+  'the teacher reads the team summary through P1 and no part of revision 6');
+
 SELECT * FROM finish();
 ROLLBACK;

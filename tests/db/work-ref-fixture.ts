@@ -161,9 +161,14 @@ export const SUBMITTED_TEXT = JSON.stringify({
 });
 
 /** Submits the begun work of the scene, as it stands, in a minute that nothing else of the scene has. */
-export function submitWork(admin: pg.Pool, world: World, scene: Scene): Promise<void> {
+export function submitWork(
+  admin: pg.Pool,
+  world: World,
+  scene: Scene,
+  body = SUBMITTED_TEXT,
+): Promise<void> {
   return inOneTransaction(admin, async (client) => {
-    const hash = createHash("sha256").update(SUBMITTED_TEXT).digest("hex");
+    const hash = createHash("sha256").update(body).digest("hex");
     await client.query("SET LOCAL session_replication_role = replica");
     await client.query(
       `INSERT INTO evidence.document_revision
@@ -175,7 +180,7 @@ export function submitWork(admin: pg.Pool, world: World, scene: Scene): Promise<
       `INSERT INTO evidence.document_checkpoint
          (document_id, institution_id, revision, body, content_hash, created_at)
        VALUES ($1, $2, 1, $3, $4, now() - interval '1 minute')`,
-      [scene.document, world.institution, SUBMITTED_TEXT, hash],
+      [scene.document, world.institution, body, hash],
     );
     await client.query(
       "UPDATE evidence.document SET current_revision = 1, current_content_hash = $2 WHERE id = $1",
