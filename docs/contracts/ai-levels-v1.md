@@ -134,6 +134,7 @@ AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Migracija: `db/main/migrations/20261226
 - `institution.courses.post`, `teacher.course-openings.post` i `institution.admin-courses.post` primaju neobvezno `aiLevelKey` (`^[a-z][a-z0-9_-]{0,39}$`). Bez polja zahtjev je isti kao prije.
 - Novi odgovori nisu novi statusi: nepoznata, povučena ili tuđa razina i pravilo koje nije pravilo razine su postojeći 422 `invalid_input`; druga razina u ponovljenom zahtjevu je postojeći 409 `conflict` (samo `institution.courses.post` i `institution.admin-courses.post`).
 - `teacher.courses.get` za svaki kolegij daje i `aiLevelKey`: spremljeni ključ ili, kad ga nema, `aiPolicy` (ključ razine predloška). Polje je novo neobvezno polje odgovora. Ostala čitanja s pravilom kolegija (`institution.admin-course-openings.get`, pregled otvaranja godine) ostaju bez polja; to je zaseban zadatak.
+- OC-53-SRV: u istom čitanju i svaki zadatak daje `aiPolicy` i `aiLevelKey`. `aiPolicy` je pravilo njegove tekuće verzije, koje smije biti uže od pravila kolegija. `aiLevelKey` je razina kolegija dok su pravila jednaka, inače razina predloška ključa jednakog pravilu zadatka. Oba su nova neobvezna polja odgovora; zadatak nema spremljenu vlastitu razinu.
 - Verzija API-ja raste u minoru.
 
 ### 7.4 Testovi
@@ -152,6 +153,7 @@ AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Migracija: `db/main/migrations/20261226
 - **T12** Izbor razine drži zajedničku savjetodavnu bravu `ai_level:<ustanova>` do kraja transakcije.
 - **T13** HTTP: tri rute primaju `aiLevelKey`, odbijaju ključ krivog oblika (422) i prosljeđuju ga portu; bez polja port dobiva `NULL`; vektori 422 i 409.
 - **T14** `teacher.courses.get` daje `aiLevelKey`: spremljeni ključ ili `aiPolicy`.
+- **T15** `teacher.courses.get` za zadatak s pravilom kolegija daje razinu kolegija, a za zadatak s užim pravilom razinu predloška tog pravila.
 
 ## 8. Korak 2: HTTP rute
 

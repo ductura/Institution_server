@@ -33,7 +33,7 @@ function ruleOf(state: State, id: string) {
 }
 
 /** The late submissions of a history. The fake keeps only the last rule: null when set after the deadline. */
-function lateOf(state: State, assignmentId: string, studentId: string) {
+export function lateOf(state: State, assignmentId: string, studentId: string) {
   const assignment = state.assignments.find((a) => a.id === assignmentId)!;
   const dueAt = dueAtOf(state, assignmentId, studentId, assignment.content.dueAt);
   const last = ruleOf(state, assignmentId);

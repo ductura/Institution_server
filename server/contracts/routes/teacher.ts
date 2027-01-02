@@ -87,6 +87,22 @@ const TeacherAssignment = closed({
    * Only for assignments of the courses the teacher already sees.
    */
   requestKey: Type.Optional(Type.Union([Uuid, Type.Null()])),
+  aiPolicy: Type.Optional(
+    Type.Union(
+      [Type.Literal("prohibited"), Type.Literal("partially_allowed"), Type.Literal("encouraged")],
+      {
+        description:
+          "OC-53-SRV: the rule on AI help of the assignment's current version, which may be narrower than the course's.",
+      },
+    ),
+  ),
+  aiLevelKey: Type.Optional(
+    Type.String({
+      pattern: "^[a-z][a-z0-9_-]{0,39}$",
+      description:
+        "OC-53-SRV: the AI level of the assignment: the course's level while both have the same rule, otherwise the template level of the assignment's own rule (its aiPolicy).",
+    }),
+  ),
 });
 
 export const teacherCoursesGet = defineRoute({

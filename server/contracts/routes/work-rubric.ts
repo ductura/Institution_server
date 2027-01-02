@@ -13,8 +13,8 @@ import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
 // assignment's rubric (SRV-V17-RUBRIC-DEF), on one work, like a private note (D-130). A level is
 // 0, 1 or 2, the position of the level in the criterion from the lowest to the highest, or null;
-// there is no number of points, sum, weight, grade or rank in a mark and none is ever computed
-// from it. A mark names the rubric version it was made against, and the routes read and write
+// there is no number of points, sum, weight, grade or rank in a mark and none is computed from it
+// here; a sum the teacher switches on for the assignment is teacher.work-points.get (OC-9). A mark names the rubric version it was made against, and the routes read and write
 // the latest version only; while the teacher set no rubric the version is 0 and the criteria are
 // the six default ones. Only the teacher of the work who wrote a mark reads it. No student route,
 // summary, export or submission carries a mark. Identity, institution and author are never in the

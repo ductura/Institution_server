@@ -132,4 +132,13 @@ export {
   type PrintedReferences,
   type PrintedStyleId,
 } from "./citation/index.ts";
+// OC-9 and OC-45: the sum of a teacher's points and the deduction of a late submission.
+export {
+  latePercent,
+  pointsAfter,
+  sumPoints,
+  type LateDeduction,
+  type PointsCriterion,
+  type PointsSum,
+} from "./points-rule/index.ts";
 export { EVIDENCE_READ_AHEAD, orderedReads } from "./ordered-reads.ts";

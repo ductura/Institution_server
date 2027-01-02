@@ -17,7 +17,7 @@ const rubrics = new WeakMap<object, Map<string, Rubric>>();
 
 // OC-4: the scale of the latest version, by assignment; none stored is a rubric of words.
 const scales = new WeakMap<object, Map<string, ScaleEntry[]>>();
-const scaleOf = (state: State, assignmentId: string): ScaleEntry[] =>
+export const scaleOf = (state: State, assignmentId: string): ScaleEntry[] =>
   scales.get(state.assignments)?.get(assignmentId) ?? [];
 function keepScale(state: State, assignmentId: string, scale: ScaleEntry[]): void {
   const all = scales.get(state.assignments) ?? new Map<string, ScaleEntry[]>();

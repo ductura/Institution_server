@@ -1,0 +1,271 @@
+{
+  "route": "teacher.work-points.get",
+  "vectors": [
+    {
+      "name": "late-with-sum",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "sum": {
+            "rubricVersion": 1,
+            "points": 12.5,
+            "max": 20,
+            "missing": [],
+            "unscored": ["jezik"]
+          },
+          "late": {
+            "withheld": false,
+            "submissions": [
+              {
+                "submissionId": "00000000-0000-4000-8000-0000000000e1",
+                "attempt": 1,
+                "requestedAt": "2026-11-02T10:30:00.500Z",
+                "dueAt": "2026-11-01T22:59:00.000Z",
+                "lateBySeconds": 41461,
+                "rule": {
+                  "deduction": {
+                    "kind": "per_day",
+                    "percent": 10
+                  },
+                  "setAt": "2026-10-01T08:00:00.000Z"
+                },
+                "proposal": {
+                  "percent": 10,
+                  "points": 12.5,
+                  "pointsAfter": 11.2
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "sum-not-whole",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "sum": {
+            "rubricVersion": 1,
+            "points": 10,
+            "max": 20,
+            "missing": ["izvori"],
+            "unscored": []
+          },
+          "late": {
+            "withheld": false,
+            "submissions": [
+              {
+                "submissionId": "00000000-0000-4000-8000-0000000000e1",
+                "attempt": 1,
+                "requestedAt": "2026-11-02T10:30:00.500Z",
+                "dueAt": "2026-11-01T22:59:00.000Z",
+                "lateBySeconds": 41461,
+                "rule": null,
+                "proposal": null
+              },
+              {
+                "submissionId": "00000000-0000-4000-8000-0000000000e2",
+                "attempt": 2,
+                "requestedAt": "2026-11-03T22:59:00.000Z",
+                "dueAt": "2026-11-01T22:59:00.000Z",
+                "lateBySeconds": 172800,
+                "rule": {
+                  "deduction": {
+                    "kind": "threshold",
+                    "afterHours": 24,
+                    "percent": 30
+                  },
+                  "setAt": "2026-10-01T08:00:00.000Z"
+                },
+                "proposal": {
+                  "percent": 30,
+                  "points": null,
+                  "pointsAfter": null
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing-on",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "sum": null,
+          "late": {
+            "withheld": false,
+            "submissions": []
+          }
+        }
+      }
+    },
+    {
+      "name": "names-hidden",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "sum": {
+            "rubricVersion": 1,
+            "points": 12.5,
+            "max": 20,
+            "missing": [],
+            "unscored": []
+          },
+          "late": {
+            "withheld": true
+          }
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000672026"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-nema"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000672027"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000672028"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000672029",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    }
+  ]
+}

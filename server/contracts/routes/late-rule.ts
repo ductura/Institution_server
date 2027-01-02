@@ -7,7 +7,8 @@ import { MUTATION_GUARD } from "./shared.ts";
 // 5-M21-SRV (MASTER-5): the rule of an assignment about a submission after its
 // deadline: whether it is allowed and what follows from it, in the teacher's
 // own words, with the time since which the students see it. The text is only
-// shown: Ductura counts and takes no points (PG-10), the teacher decides.
+// shown and never applied, the teacher decides; a deduction the teacher switches on
+// is a setting of its own (OC-45, points-rule.ts).
 // Routes of their own: a new member of the late-submission routes would be a
 // major release of @ductura/contracts (scripts/release/README.md); they stay
 // as they are and read and write the same boolean. Database:

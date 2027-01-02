@@ -404,7 +404,8 @@ describe("fake server over HTTP", () => {
     // TEH-135: public.drawing-verification.post four framing vectors.
     // ED-POB-10.a: work.editing-place.put five.
     // R-205: work.paragraph-restores.post five.
-    expect(VECTORS.length - overHttp.length).toBe(2347);
+    // OC-9 and OC-45: teacher.assignment-points-rule.put five.
+    expect(VECTORS.length - overHttp.length).toBe(2352);
     expect(
       VECTORS.filter(
         (v) =>

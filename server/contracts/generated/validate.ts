@@ -4885,6 +4885,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "student.assignment-points-rule.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student.assignment-profile-tools.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -7395,6 +7403,34 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['assignmentId'] === 'string') &&
       value['assignmentId'].length >= 1 &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.assignment-points-rule.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.assignment-points-rule.put:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.assignment-points-rule.put:body": (function check(value: Record<string, unknown>): boolean {
+      const nestedLateDeduction = (typeof value === 'object' && value !== null ? value['lateDeduction'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['sumPoints'] === 'boolean') &&
+      (((((typeof value['lateDeduction'] === 'object' && value['lateDeduction'] !== null && !Array.isArray(value['lateDeduction'])) && (nestedLateDeduction['kind'] === 'per_day') && (typeof nestedLateDeduction['percent'] === 'number' && Number.isInteger(nestedLateDeduction['percent'])) && nestedLateDeduction['percent'] <= 100 && nestedLateDeduction['percent'] >= 1 && Object.getOwnPropertyNames(value['lateDeduction']).length === 2) || ((typeof value['lateDeduction'] === 'object' && value['lateDeduction'] !== null && !Array.isArray(value['lateDeduction'])) && (nestedLateDeduction['kind'] === 'threshold') && (typeof nestedLateDeduction['afterHours'] === 'number' && Number.isInteger(nestedLateDeduction['afterHours'])) && nestedLateDeduction['afterHours'] <= 720 && nestedLateDeduction['afterHours'] >= 0 && (typeof nestedLateDeduction['percent'] === 'number' && Number.isInteger(nestedLateDeduction['percent'])) && nestedLateDeduction['percent'] <= 100 && nestedLateDeduction['percent'] >= 1 && Object.getOwnPropertyNames(value['lateDeduction']).length === 3))) || ((value['lateDeduction'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }),
   "teacher.assignment-profile-tools.get:params": (() => {
@@ -10190,6 +10226,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
       (value['rubricVersion'] !== undefined ? ((typeof value['rubricVersion'] === 'number' && Number.isInteger(value['rubricVersion'])) && value['rubricVersion'] <= 2147483647 && value['rubricVersion'] >= 0) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey', 'rubricVersion'].includes(key))
+    )
+  }
+  })(),
+  "teacher.work-points.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
     )
   }
   })(),

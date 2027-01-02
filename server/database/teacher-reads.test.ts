@@ -49,6 +49,8 @@ const assignment = (id: string, due: string, title: string) => ({
   currentVersion: 1,
   enrolledStudents: 2,
   requestKey: null,
+  assignmentAiPolicy: "partially_allowed",
+  assignmentAiLevelKey: "partially_allowed",
 });
 const course = (id: string, name: string, year = "2026/2027") => ({
   courseId: id,
@@ -77,6 +79,8 @@ describe("teacherCoursesOf", () => {
       currentVersion: 1,
       enrolledStudents: 2,
       requestKey: null,
+      aiPolicy: "partially_allowed",
+      aiLevelKey: "partially_allowed",
     });
     expect(list[0]!.assignments).toEqual([]);
   });
@@ -107,6 +111,22 @@ describe("teacherCoursesOf", () => {
       { ...course(C1, "X"), ...assignment(A1, "2027-01-01T00:00:00Z", "T"), requestKey: undefined },
     ],
     [
+      "no AI rule of the assignment",
+      {
+        ...course(C1, "X"),
+        ...assignment(A1, "2027-01-01T00:00:00Z", "T"),
+        assignmentAiPolicy: null,
+      },
+    ],
+    [
+      "an AI level of the assignment of the wrong form",
+      {
+        ...course(C1, "X"),
+        ...assignment(A1, "2027-01-01T00:00:00Z", "T"),
+        assignmentAiLevelKey: "Razina",
+      },
+    ],
+    [
       "a text date",
       { ...course(C1, "X"), ...assignment(A1, "2027-01-01T00:00:00Z", "T"), dueAt: "2027" },
     ],
@@ -133,6 +153,28 @@ describe("teacherCoursesOf", () => {
       { ...course(C2, "Y"), assignmentId: null },
     ]);
     expect(list.map((c) => c.aiLevelKey)).toEqual(["jezik-uz-izjavu", "partially_allowed"]);
+  });
+
+  it("OC-53-SRV: carries each assignment's own AI rule and level", () => {
+    const list = teacherCoursesOf([
+      {
+        ...course(C1, "X"),
+        aiLevelKey: "jezik-uz-izjavu",
+        ...assignment(A1, "2027-01-01T00:00:00Z", "T"),
+        assignmentAiLevelKey: "jezik-uz-izjavu",
+      },
+      {
+        ...course(C1, "X"),
+        aiLevelKey: "jezik-uz-izjavu",
+        ...assignment(A2, "2027-02-01T00:00:00Z", "U"),
+        assignmentAiPolicy: "prohibited",
+        assignmentAiLevelKey: "prohibited",
+      },
+    ]);
+    expect(list[0]!.assignments.map((a) => [a.aiPolicy, a.aiLevelKey])).toEqual([
+      ["partially_allowed", "jezik-uz-izjavu"],
+      ["prohibited", "prohibited"],
+    ]);
   });
 
   it("throws when one course comes with two names", () => {

@@ -364,6 +364,24 @@ export function publishedGradeOf(state: State, documentId: string) {
   return { official: false as const, grade, points: points ?? null, publishedAt: recordedAt };
 }
 
+/** The account's own marks of a work in the latest rubric version, an unmarked criterion with nulls. */
+export function marksOf(
+  state: State,
+  accountId: string,
+  documentId: string,
+  assignmentId: string,
+): Operations["teacher.work-rubric.get"]["success"]["body"] {
+  const { version, ids } = latestRubricIds(state, assignmentId);
+  const stored = marks.get(state.assignments);
+  return {
+    rubricVersion: version,
+    marks: ids.map((criterionId) => {
+      const mark = stored?.get(keyOf(accountId, documentId, version, criterionId));
+      return { criterionId, level: mark?.level ?? null, note: mark?.note ?? null };
+    }),
+  };
+}
+
 export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.work-rubric.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -371,18 +389,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
       return { error: "not_found" };
     }
-    const { version, ids } = latestRubricIds(state, assignmentId);
-    const stored = marks.get(state.assignments);
-    return {
-      status: 200,
-      body: {
-        rubricVersion: version,
-        marks: ids.map((criterionId) => {
-          const mark = stored?.get(keyOf(account.id, params.documentId, version, criterionId));
-          return { criterionId, level: mark?.level ?? null, note: mark?.note ?? null };
-        }),
-      },
-    };
+    return { status: 200, body: marksOf(state, account.id, params.documentId, assignmentId) };
   },
   "teacher.work-rubric-mark.put": ({ state, account, params, body }) =>
     saveMark(state, account, params, body),

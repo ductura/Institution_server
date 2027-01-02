@@ -311,6 +311,7 @@ const ANSWER_THE_LABEL = [
   "teacher.work-conclusion-draft.get",
   "teacher.work-conclusion.get",
   "teacher.work-grade.get",
+  "teacher.work-points.get",
   "teacher.work-rubric-aids.get",
   "teacher.work-rubric.get",
   "teacher.work-submission-citation-styles.get",

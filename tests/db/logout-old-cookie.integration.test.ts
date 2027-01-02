@@ -327,6 +327,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createPointsRuleRoutesFor,
   createSourceRuleRoutesFor,
   createSubmissionContentsRoutesFor,
   createSubmissionReflectionRoutesFor,
@@ -3992,6 +3993,31 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // OC-9 and OC-45: the two settings about points and the account of one work, the same.
+  "teacher.assignment-points-rule.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/points-rule`,
+    body: () => ({ sumPoints: true, lateDeduction: { kind: "per_day", percent: 10 } }),
+    live: 404,
+  },
+  "teacher.assignment-points-rule.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/points-rule`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-points-rule.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/points-rule`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-points.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/points",
+    body: () => undefined,
+    live: 404,
+  },
   // TEH-54: what a submission was made of, the same.
   "teacher.submission-contents.get": {
     method: "GET",
@@ -7339,6 +7365,7 @@ const FACTORIES = [
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
   "createLateRuleRoutesFor",
+  "createPointsRuleRoutesFor",
   "createSourceRuleRoutesFor",
   "createSubmissionContentsRoutesFor",
   "createSubmissionReflectionRoutesFor",
@@ -7743,6 +7770,7 @@ const MOUNTED = [
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
   ...createLateRuleRoutesFor(databases.main),
+  ...createPointsRuleRoutesFor(databases.main),
   ...createSourceRuleRoutesFor(databases.main),
   ...createSubmissionContentsRoutesFor(databases.main),
   ...createSubmissionReflectionRoutesFor(databases.main),
