@@ -34,11 +34,20 @@ export type PrintedCitation = {
   readonly footnote: boolean;
 };
 
+/** The groups of a list split by the type of the source, in their order (v5 §2.38). */
+export const LITERATURE_GROUPS = ["books", "articles", "web", "other"] as const;
+export type LiteratureGroup = (typeof LITERATURE_GROUPS)[number];
+
 export type PrintedReferences = {
   /** One for every citation of the document, in its order, the ones inside footnotes too. */
   readonly citations: readonly PrintedCitation[];
   /** The list of literature: every cited source once, in the order of the style. */
   readonly entries: readonly string[];
+  /** The same entries by group, without the empty ones; only when the work asks for the groups. */
+  readonly groups?: readonly {
+    readonly group: LiteratureGroup;
+    readonly entries: readonly string[];
+  }[];
 };
 
 export type CitingDocument = CanonicalDocumentV2 | CanonicalDocumentV3 | RichDocument;
@@ -116,8 +125,23 @@ function joined(texts: readonly string[], touches: readonly boolean[], missing: 
   });
 }
 
+function groupOf({ type }: IncompleteSource): LiteratureGroup {
+  switch (type) {
+    case "book":
+    case "chapter":
+      return "books";
+    case "article":
+      return "articles";
+    case "web":
+      return "web";
+    default:
+      return "other";
+  }
+}
+
 type Listed = {
   readonly entries: readonly string[];
+  readonly groups?: PrintedReferences["groups"];
   readonly inText: (cited: CitedSourceV5) => string | null;
 };
 
@@ -167,6 +191,7 @@ function byAuthor(
   letters: boolean,
   { incomplete, locators }: CitationWords,
   spec: LektaCitationPackage | null,
+  grouped: boolean,
 ): Listed {
   const entryOf = (source: IncompleteSource) => formatBibliographyEntry(source, style, incomplete);
   // By id first, so that the letters do not depend on the order of the citations (as the sheet).
@@ -179,8 +204,18 @@ function byAuthor(
     letters && yearSuffix !== undefined ? { ...source, yearSuffix } : source,
   );
   const byId = new Map(ordered.map((source) => [source.id, source]));
+  const printed = ordered.map((source) => ({
+    group: groupOf(source),
+    text: (spec && specEntry(spec, source)) ?? entryOf(source),
+  }));
+  const groups = LITERATURE_GROUPS.map((group) => ({
+    group,
+    entries: printed.filter((entry) => entry.group === group).map(({ text }) => text),
+  })).filter(({ entries }) => entries.length > 0);
   return {
-    entries: ordered.map((source) => (spec && specEntry(spec, source)) ?? entryOf(source)),
+    ...(grouped
+      ? { entries: groups.flatMap(({ entries }) => entries), groups }
+      : { entries: printed.map(({ text }) => text) }),
     inText: ({ sourceId, locator, locatorKind, suppressAuthor }) => {
       const source = byId.get(sourceId);
       return source === undefined
@@ -278,14 +313,20 @@ export function printedReferences(
   const style = PRINTED_STYLES[styleId];
   const places = placesOf(document);
   const cited = citedSources(document, places, uncited, words);
+  // A list in the order of the citations has its numbers, so it is never split.
+  const grouped = "bibliographyGroups" in document && document.bibliographyGroups === "sourceType";
   if (styleId === "fusnote") {
-    const { entries } = byAuthor(cited, style, false, words, spec);
-    return { citations: inFootnotes(places, cited, style, words), entries };
+    const { entries, groups } = byAuthor(cited, style, false, words, spec, grouped);
+    return {
+      citations: inFootnotes(places, cited, style, words),
+      entries,
+      ...(groups && { groups }),
+    };
   }
   const list =
     style.style === "numeric"
       ? numbered(cited, style, words, spec)
-      : byAuthor(cited, style, true, words, spec);
+      : byAuthor(cited, style, true, words, spec, grouped);
   const inText = places.filter((place) => place.kind === "citation");
   const texts = joined(
     inText.map(({ node }) => {
@@ -300,5 +341,9 @@ export function printedReferences(
     inText.map(({ touches }) => touches),
     words.missingSource,
   );
-  return { citations: texts.map((text) => ({ text, footnote: false })), entries: list.entries };
+  return {
+    citations: texts.map((text) => ({ text, footnote: false })),
+    entries: list.entries,
+    ...(list.groups && { groups: list.groups }),
+  };
 }

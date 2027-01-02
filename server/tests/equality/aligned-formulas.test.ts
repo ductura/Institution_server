@@ -39,6 +39,7 @@ const LABELS: ExportLabels = {
   literature: {
     heading: "Literatura",
     ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
+    groups: { books: "Knjige", articles: "Članci", web: "Mrežni izvori", other: "Ostalo" },
   },
   codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
   codeLines: "redci",

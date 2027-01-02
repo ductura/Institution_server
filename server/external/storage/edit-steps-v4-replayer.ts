@@ -39,12 +39,20 @@ const digestOf = (toCanonical: typeof editStepsV4Canonical) =>
     toCanonical,
     documentOf: (state) => state.doc,
     withDocument: (state, doc) => ({ ...state, doc }),
-    bare: (doc) => ({ doc, sources: [], cover: null, paragraphStyles: null, formulaMacros: null }),
+    bare: (doc) => ({
+      doc,
+      sources: [],
+      cover: null,
+      paragraphStyles: null,
+      formulaMacros: null,
+      bibliographyGroups: null,
+    }),
     besideDocument: (state) => [
       state.sources,
       state.cover,
       state.paragraphStyles,
       state.formulaMacros,
+      state.bibliographyGroups,
     ],
   });
 const digestV4 = digestOf(editStepsV4Canonical);

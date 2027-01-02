@@ -1285,6 +1285,37 @@ describe("the paragraph styles of the student (§9, point 10)", () => {
   });
 });
 
+describe("the groups of the literature (§9, point 15)", () => {
+  const SET = { bibliographyGroups: "sourceType", stepType: "bibliographyGroupsSet" };
+  const REMOVE = { stepType: "bibliographyGroupsSet" };
+  const apply = (state: EditStepsV4Document, step: unknown) => replayer.apply(state, event([step]));
+
+  it("sets and removes the field, and refuses a step that changes nothing", () => {
+    const one = apply(zero(), SET);
+    expect(replayer.toCanonical(one)).toMatchObject({ bibliographyGroups: "sourceType" });
+    expect(() => apply(one, SET)).toThrow(/not_canonical/);
+    const none = apply(one, REMOVE);
+    // Back to the bytes of a work that never had it.
+    expect(canonicalizeJcs(replayer.toCanonical(none))).toBe(REVISION_ZERO_V5_JCS);
+    expect(() => apply(none, REMOVE)).toThrow(/not_canonical/);
+  });
+
+  it("hashes the document in parts as it hashes it whole, and reads it back", () => {
+    let state = apply(zero(), SET);
+    state = play(state, (tr) => tr.insert(1, schema.text("abc"))).state;
+    const canonical = replayer.toCanonical(state);
+    expect(canonical).toMatchObject({ bibliographyGroups: "sourceType" });
+    expect(replayer.digest(state).sha256).toBe(sha256(canonicalizeJcs(canonical)));
+    expect(replayer.toCanonical(replayer.load(canonical))).toEqual(canonical);
+    // The blocks stay, so only the field tells the two texts apart.
+    const without = apply(state, REMOVE);
+    expect(replayer.digest(without).sha256).toBe(
+      sha256(canonicalizeJcs(replayer.toCanonical(without))),
+    );
+    expect(replayer.digest(without).sha256).not.toBe(replayer.digest(state).sha256);
+  });
+});
+
 describe("the macros of the work (§9, point 11)", () => {
   const macros = (body: string) => [{ args: 0, body, name: "\\R" }];
   const set = (formulaMacros: unknown, old?: unknown) => ({

@@ -61,6 +61,7 @@ import {
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   type CrossReferenceForm,
   type DocumentCover,
+  type BibliographyGroups,
   type FormulaMacro,
   type ParagraphStyle,
   type DocumentSource,
@@ -1238,6 +1239,11 @@ export type EditStepFormulaMacrosSet = {
   removedSha256?: string;
   stepType: "formulaMacrosSet";
 };
+/** Sets `bibliographyGroups` of a document v5 or, without it, removes the field (v5 §9). */
+export type EditStepBibliographyGroupsSet = {
+  bibliographyGroups?: BibliographyGroups;
+  stepType: "bibliographyGroupsSet";
+};
 /** The steps of a rich format (v4, v5) over its own slice and mark. */
 type EditStepRichOf<Slice, StepMark, Source = DocumentSource> =
   | {
@@ -1287,7 +1293,8 @@ export type EditStepSliceV5 = {
 export type EditStepV5 =
   | EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5>
   | EditStepParagraphStylesSet
-  | EditStepFormulaMacrosSet;
+  | EditStepFormulaMacrosSet
+  | EditStepBibliographyGroupsSet;
 export type EditStepsV5Result =
   { ok: true; steps: EditStepV5[] } | { ok: false; code: EditStepRejection; path: string };
 
@@ -2004,6 +2011,16 @@ function formulaMacrosSetStep(value: unknown, path: string, budget: Budget): Edi
   };
 }
 
+/** The value is one, so no hash of the old one stands beside it. */
+function bibliographyGroupsSetStep(value: unknown, path: string): EditStepV5 {
+  const own = fields(value, path, ["stepType"], ["bibliographyGroups"]);
+  if (!("bibliographyGroups" in own)) return { stepType: "bibliographyGroupsSet" };
+  if (own.bibliographyGroups !== "sourceType") {
+    reject("invalid_value", `${path}.bibliographyGroups`);
+  }
+  return { bibliographyGroups: own.bibliographyGroups, stepType: "bibliographyGroupsSet" };
+}
+
 function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
   if (!isPlainObject(value)) {
     reject("not_object", path);
@@ -2035,6 +2052,11 @@ function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
       // v5 §9: v4 has no such field, so no such step either.
       return budget.version === 5
         ? formulaMacrosSetStep(value, path, budget)
+        : unknownStep(value, path);
+    case "bibliographyGroupsSet":
+      // v5 §9: v4 has no such field, so no such step either.
+      return budget.version === 5
+        ? bibliographyGroupsSetStep(value, path)
         : unknownStep(value, path);
     default:
       return unknownStep(value, path);

@@ -103,7 +103,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-64)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-65)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -168,6 +168,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "BOX_NUMBERING_INVALID",
       "LAYOUT_TAB_STOPS_INVALID",
       "HEADING_UNNUMBERED_INVALID",
+      "BIBLIOGRAPHY_GROUPS_INVALID",
     ]);
   });
 });
@@ -2229,5 +2230,30 @@ describe("title and numbering of a box (§2.35)", () => {
     for (const node of [box("lemma", { numbering: "own" }), box("proof", { numbering: "none" })]) {
       expect(errorsOf(doc(node))).toEqual([["$.nodes[0].numbering", "BOX_NUMBERING_INVALID"]]);
     }
+  });
+});
+
+describe("the groups of the literature (§2.38)", () => {
+  const PATH = "$.bibliographyGroups";
+  const withGroups = (bibliographyGroups: unknown) => ({ ...doc(paragraph()), bibliographyGroups });
+
+  it("takes the one value and refuses every other", () => {
+    expect(errorsOf(withGroups("sourceType"))).toEqual([]);
+    for (const bad of ["", "author", null, undefined, true, ["sourceType"]])
+      expect(errorsOf(withGroups(bad))).toEqual([[PATH, "BIBLIOGRAPHY_GROUPS_INVALID"]]);
+  });
+
+  it("is part of the content: kept by normalizing, seen by equality, unknown to v4", () => {
+    const value = withGroups("sourceType");
+    const outcome = validateDocumentV5(value);
+    const plain = validateDocumentV5(doc(paragraph()));
+    if (!outcome.ok || !plain.ok) throw new Error("the document is valid");
+    expect(normalizeDocument(outcome.doc)).toEqual(value);
+    expect(normalizeDocument(plain.doc)).not.toHaveProperty("bibliographyGroups");
+    expect(documentsEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(contentEqual(outcome.doc, plain.doc)).toBe(false);
+    expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
+      [PATH, "UNKNOWN_FIELD"],
+    ]);
   });
 });
