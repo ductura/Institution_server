@@ -88,6 +88,13 @@ export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree
     if (chars > MAX_EVIDENCE_SEGMENT_BYTES) throw new ContentTooLarge();
   };
 
+  // Reserve the same work as charging each copy, before allocating any repeated rows or cells.
+  const copiesOf = (element: XmlElement, attribute: string) => {
+    const count = Math.max(1, wholeOf(element, TABLE_NS, attribute, 1, 1_000_000));
+    charge(3 * count + (count > 1 ? (count - 1) * weightOf(element) : 0));
+    return count;
+  };
+
   const graphicOf = (element: XmlElement): XmlElement => {
     let box = false;
     for (const part of walk(element))
@@ -225,10 +232,8 @@ export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree
       for (const cell of elementsOf(element)) {
         const covered = is(cell, TABLE_NS, "covered-table-cell");
         if (!covered && !is(cell, TABLE_NS, "table-cell")) continue;
-        const repeated = wholeOf(cell, TABLE_NS, "number-columns-repeated", 1, 1_000_000);
-        const weight = repeated > 1 ? weightOf(cell) : 0;
-        for (let copy = 0; copy < Math.max(1, repeated); copy += 1, column += 1) {
-          charge(copy === 0 ? 3 : 3 + weight);
+        const repeated = copiesOf(cell, "number-columns-repeated");
+        for (let copy = 0; copy < repeated; copy += 1, column += 1) {
           const span = spans.get(column);
           if (covered) {
             if (span === undefined || span.rows === 0) continue;
@@ -263,10 +268,8 @@ export function toDocxTree(root: XmlElement, common: XmlElement | null): OdtTree
       for (const child of elementsOf(holder)) {
         if (child.ns !== TABLE_NS) continue;
         if (child.local === "table-row") {
-          const repeated = wholeOf(child, TABLE_NS, "number-rows-repeated", 1, 1_000_000);
-          const weight = repeated > 1 ? weightOf(child) : 0;
-          for (let copy = 0; copy < Math.max(1, repeated); copy += 1) {
-            charge(copy === 0 ? 3 : 3 + weight);
+          const repeated = copiesOf(child, "number-rows-repeated");
+          for (let copy = 0; copy < repeated; copy += 1) {
             row(child, header);
           }
         } else if (child.local === "table-header-rows") read(child, true);
