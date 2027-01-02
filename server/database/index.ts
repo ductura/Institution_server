@@ -2515,6 +2515,7 @@ export {
   type StoredFile,
   type StoredFiles,
 } from "./worker-stored-files/index.ts";
+export { withStoredFilesAt } from "./stored-files-at.ts";
 export {
   createSourceChecks,
   type SourceCheckOutcome,

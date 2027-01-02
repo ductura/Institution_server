@@ -14,6 +14,8 @@ Svaka baza iz `scripts/db/databases.ts`, istim redom kao `pnpm db:migrate`:
 
 Kopija je `pg_dump --format=custom` jedne baze. Ne sadrži uloge klastera ni prava na samu bazu (`CONNECT`), pa se prije vraćanja u novi klaster uloge postavljaju kao kod migracija (`db/*/local/migrator.sql` i datoteke prijava). Odsječci u bucketu nisu u kopiji baze; kopija bucketa (DAN-1017) je zaseban zadatak.
 
+**Prilozi (TEH-159).** Slike, crteži i istraživački prilozi nisu u bazi, nego u mapi `DUCTURA_ATTACHMENT_DIRECTORY`. Kad naredba ima tu varijablu, u isti skup ide i cijela mapa: `tar` kroz `age`, u dijelovima od oko 1 GiB (`files_001.dump.age` i dalje). Kopira se nakon baza, pa svaki redak iz kopije baze ima svoju datoteku. Bez varijable ispis ima `"files":"off"` i skup nosi samo baze.
+
 ## Izrada kopije
 
 ```
@@ -31,6 +33,7 @@ pnpm backup:create
 | `DUCTURA_BACKUP_AGE_RECIPIENT`  | Javni ključ `age` (`age1…`, obavezno); privatni ključ nikad nije na serveru       |
 | `DUCTURA_BACKUP_URL_<IME>`      | Adresa svake baze (`MAIN`, `LOGS`, `LEGAL`, obavezno)                             |
 | `DUCTURA_BACKUP_RETENTION_DAYS` | Rok čuvanja u danima, 1 do 3650 (zadano 30)                                       |
+| `DUCTURA_ATTACHMENT_DIRECTORY`  | Mapa priloga; ako se ne može čitati, `files_unreadable` i izlaz 2                 |
 | `DUCTURA_PG_BIN_DIR`            | Mapa s `pg_dump` i `psql` iste ili novije verzije od poslužitelja (zadano `PATH`) |
 
 Svaka pokrenuta sesija dobiva mapu `ductura-backup-GGGGMMDDTHHMMSSZ` (UTC) s datotekama `<ime>.dump.age` i `manifest.json`. Mape i datoteke su samo za vlasnika (0700 i 0600).
@@ -96,6 +99,28 @@ Ciljna baza mora postojati i biti prazna (`CREATE DATABASE …`), a uloge koje k
 
 Ispis je JSON s imenom, dbmate verzijom i trajanjem. Izlazni kodovi: 0 vraćeno, 1 provjera ili vraćanje nije uspjelo, 2 neupotrebljiva postavka ili odbijena meta.
 
+### Prilozi i proba cijelog rada (TEH-159)
+
+```
+DUCTURA_RESTORE_FILES_DIRECTORY=/srv/vraceni-prilozi \
+DUCTURA_BACKUP_AGE_IDENTITY_FILE=/sigurno/mjesto/backup-key.txt \
+pnpm backup:restore /srv/kopije/ductura-backup-20270102T031500Z files
+```
+
+Mapa mora biti prazna ili je naredba sama napravi (`files_target_not_empty`, izlaz 2). Prije raspakiravanja provjerava se SHA-256 svih dijelova, a nakon njega imena i broj datoteka; ako išta ne odgovara, mapa se isprazni i izlaz je 1. Skup bez priloga daje `files_not_in_set`.
+
+Proba povrata vraća bazu `main` u praznu lokalnu bazu i priloge u privremenu mapu, zatim svaku datoteku koju redak navodi uspoređuje s veličinom i SHA-256 iz trenutka pohrane:
+
+```
+DUCTURA_RESTORE_URL=postgres://ductus:…@127.0.0.1:54329/proba_povrata \
+DUCTURA_BACKUP_AGE_IDENTITY_FILE=/sigurno/mjesto/backup-key.txt \
+pnpm backup:trial /srv/kopije/ductura-backup-20270102T031500Z
+```
+
+Ispisuje trajanje povrata baze i priloga, ukupno trajanje te broj provjerenih, promijenjenih, izgubljenih i nečitljivih datoteka. Izlaz 0: sve je kao pri pohrani. Izlaz 1: `refs` navodi prve sporne datoteke. Udaljena meta se uvijek odbija. Vraćeni prilozi se na kraju brišu, a baza ostaje za pregled; obriši je nakon probe.
+
+Lokalno izmjereno 2. 1. 2027. s `age` i PostgreSQL 16 na izmišljenim podacima (200 datoteka, 36 MB): povrat baze 3,1 s, priloga 0,2 s, cijela proba 3,4 s. To nije procjena za produkciju.
+
 ### Udaljena meta (samo vlasnik, po ovom postupku)
 
 Vraćanje u udaljenu bazu (staging ili, u nuždi, produkcija) radi samo Daniel. Agent to nikad ne radi.
@@ -127,11 +152,14 @@ Ništa od ovoga nije u repou i ništa nije postavljeno iz agenta:
 5. **Varijable cron joba** iz popisa gore, kao tajne okoline u Renderu.
 6. **Prijava baze za kopiju:** uloga koja smije čitati sve tablice svake od triju baza, ne URL vlasnika koji Render prikazuje.
 7. **Obavijest o neuspjehu** cron joba (e-pošta ili Slack, „samo neuspjesi”).
-8. **Prvo pokretanje** na stagingu (ručno, „Trigger run”) i provjera da je skup u bucketu.
+8. **Kopija priloga.** Cron job na Renderu ne vidi disk web usluge, pa danas kopira samo baze. Za priloge naredba `backup:create` s `DUCTURA_ATTACHMENT_DIRECTORY` mora raditi ondje gdje je mapa priloga. Gdje i kada, odluka je vlasnika; do nje prilozi na produkciji nemaju ovu kopiju.
+9. **Prvo pokretanje** na stagingu (ručno, „Trigger run”) i provjera da je skup u bucketu.
 
 ## Dokaz vraćanja
 
 `tests/db/backup-restore.integration.test.ts` (`pnpm test:database`, CI „Testovi migracija”) klonira svaku od triju baza lokalnog stoga (`CREATE DATABASE … TEMPLATE`), radi kopiju klonova stvarnim `pg_dump`, vraća svaku stvarnim `pg_restore` u svježu bazu i uspoređuje broj redaka i kontrolni zbroj (`md5` uređenih redaka) svake tablice. Drugi testovi u stogu ostavljaju retke koji krše provjereni strani ključ (upisane uz `session_replication_role = replica`). Vjerna kopija takve baze ne može se vratiti, i to je ispravno, pa test te retke briše samo iz klona i ispisuje njihov broj. Sam stog test ne dira. Izmjerena trajanja ispisuje kao JSON redak `measured: backup-restore`. Provjerava i da se udaljena meta bez potvrde odbija prije pokretanja ijednog procesa. CI nema `age`, pa test koristi ubačeni testni šifrator (AES-256-CTR sa slučajnim ključem); adapter `age` pokriva `server/backup/age-encryptor.test.ts` s lažnim pokretačem procesa, a PR prilaže lokalni prolaz sa stvarnim `age`.
+
+Isti test u klon upisuje dva izmišljena priloga, kopira ih s bazama, vraća i uspoređuje s vraćenim retcima (`measured: backup-restore-files`).
 
 **Povrat na drugi poslužitelj (M5-19).** Isti test vraća i kopiju baze `main` na drugi poslužitelj (lokalni klaster zapisnika, 54330), na kojem nema uloga iz baze `main`. Dok uloge ne postoje, vraćanje staje s `restore_failed` i u ciljnoj bazi ne ostaje nijedna tablica. Kad se naprave, sve tablice imaju isti broj redaka i isti kontrolni zbroj, a nastavnik i student čitaju istu ocjenu. Lokalno izmjereno 31. 12. 2026. na izmišljenim podacima (420 tablica, 1579 redaka, PostgreSQL 16): 1,8 s zajedno s izradom devet uloga. To nije procjena za produkciju, jer trajanje raste s količinom podataka.
 
@@ -154,4 +182,5 @@ Kopija ne nosi uloge, njihova članstva ni lozinke. Test radi samo uloge bez pri
 - Cron job koji se nikad ne pokrene (obustavljen, neprimijenjen blueprint, kvar Rendera) ne javlja ništa: Render javlja samo neuspjelo pokretanje. Treba vanjska provjera da je najnoviji skup u bucketu mlađi od jednog dana.
 - Na stagingu baza `ductus_legal` zasad ne postoji, a `DUCTURA_BACKUP_URL_LEGAL` je obavezan, pa cron job stagingu izlazi s kodom 2 dok se baza ne stvori.
 - CI ne gradi sliku `infra/backup/Dockerfile` (za to treba izmjena u `.github/`); test provjerava njen sadržaj, ne gradnju.
+- Prilozi se svaki put kopiraju cijeli, pa svaki sačuvani skup zauzima koliko i mapa priloga.
 - Kopija bucketa (DAN-1017) i mjesečna proba s `ductus verify` (R-8, M10.Z2) nisu dio ovog postupka.
