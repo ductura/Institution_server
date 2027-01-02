@@ -55,7 +55,14 @@ SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ UPDATE evidence.docu
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ DELETE FROM evidence.document_revision
   WHERE document_id = 'doc-a' $$), '^ZD403:', 'a document revision cannot be deleted');
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ TRUNCATE evidence.document_revision CASCADE $$),
-  '^ZD403:', 'document revisions cannot be truncated');
+  '^42501: permission denied for table named_review_share$', 'the evidence role cannot truncate named review shares through a cascade');
+-- PostgreSQL checks privileges for all cascade targets before firing triggers.
+-- Grant the additional privilege only inside this rolled-back fixture so the
+-- test still verifies the revision trigger independently of that check.
+GRANT TRUNCATE ON collaboration.named_review_share TO ductus_evidence;
+SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ TRUNCATE evidence.document_revision CASCADE $$),
+  '^ZD403:', 'document revisions cannot be truncated even with privileges on the cascade targets');
+REVOKE TRUNCATE ON collaboration.named_review_share FROM ductus_evidence;
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ UPDATE evidence.segment
   SET storage_ref = 'synthetic://rewritten' WHERE id = 'segment-a' $$),
   '^ZD403:', 'an evidence segment cannot be updated');

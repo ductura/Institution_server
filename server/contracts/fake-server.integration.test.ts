@@ -404,7 +404,27 @@ describe("fake server over HTTP", () => {
     // TEH-135: public.drawing-verification.post four framing vectors.
     // ED-POB-10.a: work.editing-place.put five.
     // R-205: work.paragraph-restores.post five.
-    expect(VECTORS.length - overHttp.length).toBe(2347);
+    // AR0.2: three named-review mutations each add the five framing cases below.
+    expect(VECTORS.length - overHttp.length).toBe(2362);
+    for (const route of [
+      "collaboration.shared-suggestions.post",
+      "student.work.revision-share.delete",
+      "student.work.revision-shares.post",
+    ]) {
+      expect(
+        VECTORS.filter(
+          (v) => v.route === route && v.request.headers?.["content-length"] !== undefined,
+        )
+          .map((v) => v.name)
+          .sort(),
+      ).toEqual([
+        "body-stream-error",
+        "body-timeout",
+        "body-too-large",
+        "content-length-invalid",
+        "content-length-mismatch",
+      ]);
+    }
     expect(
       VECTORS.filter(
         (v) =>

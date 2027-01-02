@@ -3,6 +3,19 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 \ir fixtures/suggestion-receipt-signing.inc
 SELECT no_plan();
+
+SELECT ok(relrowsecurity AND relforcerowsecurity AND relowner = 'ductus_identity'::regrole,
+  'named review grants enforce RLS under the identity owner')
+FROM pg_class WHERE oid = 'collaboration.named_review_share'::regclass;
+SELECT is_empty(
+  $$ SELECT r.role FROM (
+       SELECT rolname::text AS role FROM pg_roles
+        WHERE rolname LIKE 'ductus\_%' AND NOT rolsuper AND NOT pg_has_role(oid, 'ductus_identity', 'MEMBER')
+       UNION ALL SELECT 'public'
+     ) r
+     WHERE has_table_privilege(r.role, 'collaboration.named_review_share', 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+        OR has_any_column_privilege(r.role, 'collaboration.named_review_share', 'SELECT,INSERT,UPDATE,REFERENCES') $$,
+  'no runtime role outside the owner role has direct table or column rights on named review grants');
 INSERT INTO ref VALUES ('named-r1-image',gen_random_uuid()::text), ('named-r2-image',gen_random_uuid()::text),
   ('named-wrong-hash',gen_random_uuid()::text);
 
@@ -83,6 +96,13 @@ SELECT is(pg_temp.ask('ana',$$ SELECT revision::text FROM collaboration.share_wo
 INSERT INTO ref SELECT 'first-grant',pg_temp.ask('ana',$$ SELECT share_id::text FROM collaboration.work_revision_shares('doc-a') $$);
 SELECT is(pg_temp.ask('ana',$$ SELECT share_id::text FROM collaboration.share_work_revision('doc-a',1,{vesna},'30411ab4-7af3-4f34-814f-a16e9812ac81') $$),
   (SELECT val FROM ref WHERE name='first-grant'),'a repeated share of the same revision returns the original grant');
+SELECT is(pg_temp.ask(who,$$ SELECT count(*)::text FROM collaboration.named_review_share $$),
+  '42501: permission denied for table named_review_share', who || ' reads shares only through the scoped API')
+FROM (VALUES ('ana'), ('vesna')) AS actor(who);
+SELECT is(pg_temp.ask('vesna',$$ UPDATE collaboration.named_review_share SET revoked_at = now()
+  WHERE id = {first-grant} RETURNING id::text $$),
+  '42501: permission denied for table named_review_share','the named recipient cannot change the active grant directly');
+
 SELECT is(pg_temp.named_live('vesna'),'shared|1|Odabrani tekst.','shared snapshot carries a revision and no attempt');
 SELECT is(pg_temp.named_live('vesna',pg_temp.sha(pg_temp.named_text('Odabrani tekst.'))),'shared|1','matching ETag keeps shared provenance');
 SELECT is(pg_temp.named_live('marko'),'empty','different eligible teacher cannot read R1');
