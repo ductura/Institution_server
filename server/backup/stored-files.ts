@@ -1,5 +1,5 @@
 // TEH-159: the files of the attachment storage (pictures, research attachments,
-// drawings) in a backup set. A database copy alone gives back a work whose
+// drawings, course files) in a backup set. A database copy alone gives back a work whose
 // pictures are gone. The files are read after the databases are dumped: a
 // file is written before its row, so every file a dumped row names is here.
 //

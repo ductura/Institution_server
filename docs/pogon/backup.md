@@ -14,7 +14,7 @@ Svaka baza iz `scripts/db/databases.ts`, istim redom kao `pnpm db:migrate`:
 
 Kopija je `pg_dump --format=custom` jedne baze. Ne sadrži uloge klastera ni prava na samu bazu (`CONNECT`), pa se prije vraćanja u novi klaster uloge postavljaju kao kod migracija (`db/*/local/migrator.sql` i datoteke prijava). Odsječci u bucketu nisu u kopiji baze; kopija bucketa (DAN-1017) je zaseban zadatak.
 
-**Prilozi (TEH-159).** Slike, crteži i istraživački prilozi nisu u bazi, nego u mapi `DUCTURA_ATTACHMENT_DIRECTORY`. Kad naredba ima tu varijablu, u isti skup ide i cijela mapa: `tar` kroz `age`, u dijelovima od oko 1 GiB (`files_001.dump.age` i dalje). Kopira se nakon baza, pa svaki redak iz kopije baze ima svoju datoteku. Bez varijable ispis ima `"files":"off"` i skup nosi samo baze.
+**Prilozi (TEH-159).** Slike, crteži, istraživački prilozi i materijali kolegija nisu u bazi, nego u mapi `DUCTURA_ATTACHMENT_DIRECTORY`. Kad naredba ima tu varijablu, u isti skup ide i cijela mapa: `tar` kroz `age`, u dijelovima od oko 1 GiB (`files_001.dump.age` i dalje). Kopira se nakon baza, pa svaki redak iz kopije baze ima svoju datoteku. Bez varijable ispis ima `"files":"off"` i skup nosi samo baze.
 
 ## Izrada kopije
 

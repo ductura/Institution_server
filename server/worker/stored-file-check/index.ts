@@ -1,5 +1,5 @@
-// TEH-150: once a week the worker reads every stored file (pictures, research attachments, drawings) and compares it
-// with the SHA-256 recorded when it was stored. A changed or lost file is one log line at level error with the counts
+// TEH-150: once a week the worker reads every stored file (pictures, research attachments, drawings, course
+// files) and compares it with the SHA-256 recorded when it was stored. A changed or lost file is one log line at level error with the counts
 // and the first storage references, so an operator can bring those files back from a backup; never a work or a person.
 import { createHash } from "node:crypto";
 
