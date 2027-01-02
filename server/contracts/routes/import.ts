@@ -43,7 +43,7 @@ const WorkId = Type.String({
 });
 export const ImportId = Type.String({ pattern: UUID_V4_PATTERN });
 export const Sha256 = Type.String({ pattern: SHA256_HEX_PATTERN });
-const Instant = Type.String({
+export const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z${END}`,
 });
 

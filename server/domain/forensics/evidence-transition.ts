@@ -1,6 +1,6 @@
 // R-194: the table of transitions of the record of origin for a new key, in one
 // place. The first row that matches decides; what matches none is allowed. The
-// database keeps the same table for the row of fault (20270102160000).
+// database keeps the same table for the row of fault (20270102190000).
 
 /** What the server holds of a work when a segment arrives. */
 export type EvidenceTransitionState = {

@@ -1,5 +1,5 @@
 // R-194: the row of fault a refused transition of the record of origin leaves
-// (app.record_refused_transition, 20270102160000). The database compares the
+// (app.record_refused_transition, 20270102190000). The database compares the
 // facts with its own state; nothing here is believed.
 import type { EvidenceTransition } from "../domain/index.ts";
 

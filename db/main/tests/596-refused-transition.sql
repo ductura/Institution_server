@@ -1,4 +1,4 @@
--- R-194 (20270102160000): an impossible transition of the record of origin
+-- R-194 (20270102190000): an impossible transition of the record of origin
 -- leaves one row of fault, and nothing else: the work, its package and its
 -- submission stay as they were, and no role of the application reads the row.
 -- Synthetic rows only.

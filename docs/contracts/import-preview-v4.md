@@ -166,3 +166,13 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 
 - **Sadržaj** je dokument v5 s istim oblicima kao iz Worda: boja i podloga, velika i mala slova, razmak slova, razmaci i uvlake, nazvani stilovi, tabulatori, prijelomi retka, vodoravna crta, popisi, tablice i fusnote.
 - **Ne donosi** komentare (samo broj u `traces` i `omitted`; `comments` je prazan), slike (broje se kao izostavljene) ni navode kao navode (ostaju tekst).
+
+## Uvoz cijelog sadržaja: `work.imports.file.post` (ED-POB-62-SRV)
+
+`POST /api/v1/works/{documentId}/imports/file` prima isto što i `preview-file` te neobavezan `requestKey`, a odgovara s 201: ista polja, `baseRevision` i `expiresAt` (60 minuta). Samo DOCX; ODT i PDF su 422 `invalid_document`.
+
+- **Kada**: tek kad student potvrdi uvoz, jer slike tada postaju privici rada. Prije toga pregled daje `review-file`, koji ne sprema ništa.
+- **Redoslijed**: `imports/file`, pa `work.imports.confirm.post` s `importId` i `manifestSha256` iz odgovora, pa `content` u rad. Oznaka `imported` je na svakom tekstu.
+- **Ponovljeni zahtjev** s istim `requestKey` daje isti uvoz i isti sadržaj, a ponovljena potvrda isti `eventId`. Isti ključ s drugom datotekom je 422 `invalid_input`.
+- **Navodi kao tekst**: uz `citations: false` navodi iz Zotera i Mendeleya ostaju tekst kakav se vidi u Wordu, a `content.sources` je prazan. Bez polja su navodi, kao u `preview-file`.
+- **Zastarjela osnovna verzija**: ako je rad nakon pripreme dobio novu verziju, potvrda je 409 `import_revision_changed` i uvoz se priprema ponovno.
