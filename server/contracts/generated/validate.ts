@@ -4335,13 +4335,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
-  "projection.process-summary-details.post:body": (function check(value: Record<string, unknown>): boolean {
+  "projection.process-summary-details.post:body": (() => {
+  const local0 = /^[0-9a-f]{64}$/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedReplayHead = (typeof value === 'object' && value !== null ? value['replayHead'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['documentId'] === 'string') &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['replayHead'] !== undefined ? ((typeof value['replayHead'] === 'object' && value['replayHead'] !== null && !Array.isArray(value['replayHead'])) && (typeof nestedReplayHead['segmentHash'] === 'string') && local0.test(nestedReplayHead['segmentHash']) && (typeof nestedReplayHead['segmentCount'] === 'number' && Number.isInteger(nestedReplayHead['segmentCount'])) && nestedReplayHead['segmentCount'] <= 9007199254740991 && nestedReplayHead['segmentCount'] >= 1 && Object.getOwnPropertyNames(value['replayHead']).length === 2) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'replayHead'].includes(key))
     )
-  }),
+  }
+  })(),
   "projection.process-summary.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

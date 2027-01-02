@@ -141,6 +141,113 @@
       }
     },
     {
+      "name": "summary-replay-activity",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "documentId": "izmisljeni-rad-0001",
+          "replayHead": {
+            "segmentCount": 2,
+            "segmentHash": "abababababababababababababababababababababababababababababababab"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "summary": {
+            "summaryFormat": "ductus-process-summary-v1",
+            "sessions": {
+              "evidenceKind": "observed",
+              "breakAboveMinutes": 30,
+              "count": 2,
+              "items": [
+                {
+                  "from": "2026-11-02T09:00:00.000Z",
+                  "to": "2026-11-02T09:15:00.000Z"
+                },
+                {
+                  "from": "2026-11-02T10:00:00.000Z",
+                  "to": "2026-11-02T10:15:00.000Z"
+                }
+              ]
+            },
+            "pastes": {
+              "evidenceKind": "observed",
+              "listedAboveCharacters": 200,
+              "listed": [],
+              "smallerCount": 2
+            },
+            "gaps": {
+              "evidenceKind": "observed",
+              "items": []
+            },
+            "recordState": "complete"
+          },
+          "activeEditingMinutes": 30,
+          "keyEvents": [],
+          "largestPasteCharacters": 0,
+          "deletionCount": 0,
+          "sessionWords": [
+            {
+              "from": "2026-11-02T09:00:00.000Z",
+              "to": "2026-11-02T09:15:00.000Z",
+              "wordsAdded": 206,
+              "wordsDeleted": 18
+            },
+            {
+              "from": "2026-11-02T10:00:00.000Z",
+              "to": "2026-11-02T10:15:00.000Z",
+              "wordsAdded": 206,
+              "wordsDeleted": 18
+            }
+          ],
+          "sessionRestores": [
+            {
+              "from": "2026-11-02T09:00:00.000Z",
+              "to": "2026-11-02T09:15:00.000Z",
+              "restored": false
+            },
+            {
+              "from": "2026-11-02T10:00:00.000Z",
+              "to": "2026-11-02T10:15:00.000Z",
+              "restored": false
+            }
+          ],
+          "replayActivity": {
+            "segmentCount": 2,
+            "segmentHash": "abababababababababababababababababababababababababababababababab",
+            "sessions": [
+              {
+                "firstIndex": 0,
+                "lastIndex": 1,
+                "activeMinutes": 30,
+                "parts": [
+                  {
+                    "firstIndex": 0,
+                    "lastIndex": 0,
+                    "activeMinutes": 15
+                  },
+                  {
+                    "firstIndex": 1,
+                    "lastIndex": 1,
+                    "activeMinutes": 15
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",

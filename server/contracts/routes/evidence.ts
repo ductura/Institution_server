@@ -721,7 +721,7 @@ export const submitV4 = defineRoute({
 export const MAX_REPLAY_PAGE_SEGMENTS = 256;
 
 /** EvidenceChainHeadV2: the last listed segment and how many there are. */
-const ReplayHead = closed({ segmentHash: Sha256, segmentCount: Positive });
+export const ReplayHead = closed({ segmentHash: Sha256, segmentCount: Positive });
 /** A whole UTC minute, the form of a receipt's acceptedAt. */
 const ReplayMinute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$" });
 

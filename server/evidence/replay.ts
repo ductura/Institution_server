@@ -71,6 +71,7 @@ import type {
 } from "../database/index.ts";
 import {
   orderedReads,
+  replaySessionRanges,
   canonicalizeJcs,
   type ClientInterruption,
   REVISION_ZERO_JCS,
@@ -293,27 +294,19 @@ export function sessionsOf(
   rows: readonly ReplaySegmentSession[],
 ): ReplaySession[] | null {
   const byHash = new Map(rows.map((row) => [row.segmentHash, row]));
-  const sessions: ReplaySession[] = [];
-  let previous: string | null = null;
-  for (let index = 0; index < hashes.length; index++) {
-    const row = byHash.get(hashes[index] as string);
-    if (row === undefined) return null;
-    const last = sessions.at(-1);
-    if (last === undefined || row.sessionId !== previous) {
-      sessions.push({
-        number: sessions.length + 1,
-        firstIndex: index,
-        lastIndex: index,
-        startedAt: row.acceptedAt,
-        endedAt: row.acceptedAt,
-      });
-    } else {
-      last.lastIndex = index;
-      last.endedAt = row.acceptedAt;
-    }
-    previous = row.sessionId;
+  const segments: ReplaySegmentSession[] = [];
+  for (const hash of hashes) {
+    const row = byHash.get(hash);
+    if (!row) return null;
+    segments.push(row);
   }
-  return sessions;
+  return replaySessionRanges(segments).map(({ firstIndex, lastIndex }, index) => ({
+    number: index + 1,
+    firstIndex,
+    lastIndex,
+    startedAt: segments[firstIndex]!.acceptedAt,
+    endedAt: segments[lastIndex]!.acceptedAt,
+  }));
 }
 
 /**
