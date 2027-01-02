@@ -119999,7 +119999,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.668.0",
+        "apiVersion": "1.670.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -120015,7 +120015,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.668.0",
+        "apiVersion": "1.670.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -230644,7 +230644,21 @@
                 "dueAt": "2026-12-15T22:59:00.000Z",
                 "currentVersion": 2,
                 "enrolledStudents": 14,
-                "requestKey": "7b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"
+                "requestKey": "7b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                "aiPolicy": "partially_allowed",
+                "aiLevelKey": "jezik-uz-izjavu"
+              },
+              {
+                "id": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02",
+                "title": "Esej bez pomoći",
+                "workType": "essay",
+                "opensAt": "2026-10-01T08:00:00.000Z",
+                "dueAt": "2027-01-15T22:59:00.000Z",
+                "currentVersion": 1,
+                "enrolledStudents": 14,
+                "requestKey": null,
+                "aiPolicy": "prohibited",
+                "aiLevelKey": null
               }
             ]
           },

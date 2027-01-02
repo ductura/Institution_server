@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { createTeacherCoursesReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
 import { createCourseCopyRouteFor } from "./index.ts";
@@ -106,6 +106,12 @@ it("copies a course's assignments with their milestones for a teacher of both, a
         },
         body: JSON.stringify(body),
       });
+    // OC-53: the list names the AI level of an assignment under its course's rule, none under a stricter one.
+    const listed = await createTeacherCoursesReader(withActor)(VESNA.repeat(43));
+    const first = listed.ok ? listed.courses.find((course) => course.id === K1)! : undefined;
+    expect(
+      Object.fromEntries(first!.assignments.map((a) => [a.id, [a.aiPolicy, a.aiLevelKey]])),
+    ).toMatchObject({ [Z1]: [first!.aiPolicy, first!.aiLevelKey], [Z7]: ["prohibited", null] });
     type Counts = { assignments: number; milestones: number; requests: number };
     const counts = async () => (await db.query<Counts>(COUNTS)).rows[0]!;
     const before = await counts();

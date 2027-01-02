@@ -412,6 +412,8 @@ describe("what reaches the readers", () => {
       currentVersion: 1,
       enrolledStudents: 3,
       requestKey,
+      aiPolicy: "prohibited" as const,
+      aiLevelKey: null,
     });
     const rows = [
       one("3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01", key),

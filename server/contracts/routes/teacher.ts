@@ -61,8 +61,13 @@ export const Name = Type.String({
   pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,255}${END}`,
 });
 const Count = (minimum: number) => Type.Integer({ minimum, maximum: Number.MAX_SAFE_INTEGER });
-const literals = <T extends string>(values: readonly T[]) =>
-  Type.Union(values.map((value) => Type.Literal(value)));
+const literals = <T extends string>(values: readonly T[], description?: string) =>
+  Type.Union(
+    values.map((value) => Type.Literal(value)),
+    description === undefined ? {} : { description },
+  );
+const AI_POLICIES = ["prohibited", "partially_allowed", "encouraged"] as const;
+const AiLevelKey = Type.String({ pattern: "^[a-z][a-z0-9_-]{0,39}$" });
 
 const READ_ERRORS = [error(401, "unauthorized"), error(403, "forbidden")] as const;
 
@@ -87,6 +92,15 @@ const TeacherAssignment = closed({
    * Only for assignments of the courses the teacher already sees.
    */
   requestKey: Type.Optional(Type.Union([Uuid, Type.Null()])),
+  aiPolicy: Type.Optional(
+    literals(AI_POLICIES, "OC-53: the AI rule of the assignment's current version."),
+  ),
+  aiLevelKey: Type.Optional(
+    Type.Union([AiLevelKey, Type.Null()], {
+      description:
+        "OC-53: the AI level of the assignment: the course's aiLevelKey while the assignment has the course's rule; null when its rule is stricter, which no level names.",
+    }),
+  ),
 });
 
 export const teacherCoursesGet = defineRoute({
@@ -108,7 +122,7 @@ export const teacherCoursesGet = defineRoute({
             id: Uuid,
             name: Type.String({ minLength: 1 }),
             academicYear: Type.String({ pattern: "^[0-9]{4}/[0-9]{4}$" }),
-            aiPolicy: literals(["prohibited", "partially_allowed", "encouraged"]),
+            aiPolicy: literals(AI_POLICIES),
             aiLevelKey: Type.Optional(
               Type.String({
                 pattern: "^[a-z][a-z0-9_-]{0,39}$",
