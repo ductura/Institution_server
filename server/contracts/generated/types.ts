@@ -5951,6 +5951,13 @@ export type Operations = {
     success: { status: 201; body: { "explanationId": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "work.export-chapter.get": {
+    params: { "documentId": string };
+    query: { "format": "docx"; "chapter": string; "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.export-choice.get": {
     params: { "documentId": string };
     query: { "highlights"?: "keep" | "none"; "uncited"?: string; "versionId"?: string };

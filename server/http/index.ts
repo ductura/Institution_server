@@ -863,6 +863,7 @@ export {
   createWorkExportCommentsRouteFor,
   createWorkExportWithListsRouteFor,
   createWorkExportWithAbbreviationsRouteFor,
+  createWorkExportChapterRouteFor,
   createWorkExportWithAllListsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,

@@ -111,6 +111,51 @@ export function withoutDanglingRefs(parts: readonly string[]): (xml: string) => 
     );
 }
 
+/**
+ * ED-POB-53-SRV: one chapter counts on from the whole work. The first field of each sequence in the
+ * file starts at its own number, or Word would count it from 1.
+ */
+export function continuedSequences(xml: string): string {
+  const seen = new Set<string>();
+  return xml.replace(
+    /<w:fldSimple w:instr="SEQ (\S+) \\\* ARABIC( \\r \d+)?">(.*?)<\/w:fldSimple>/g,
+    (field: string, id: string, reset: string | undefined, run: string) => {
+      if (seen.has(id)) return field;
+      seen.add(id);
+      const number = /<w:t[^>]*>(\d+)<\/w:t>/.exec(run)?.[1];
+      if (reset !== undefined || number === undefined) return field;
+      return field.replace('ARABIC">', `ARABIC \\r ${number}">`);
+    },
+  );
+}
+
+/** A reference with its page: where it points, what is written, and what stands without the place. */
+export type PageFallback = readonly [anchor: string, paged: string, plain: string];
+
+/**
+ * ED-POB-53-SRV: a chapter alone has references to places outside the file, where Word prints an
+ * error. Those keep the text they showed in the whole work; one with a page names its target instead.
+ */
+export function outsideChapter(
+  parts: readonly string[],
+  pages: readonly PageFallback[],
+): (xml: string) => string {
+  const anchored = new Set(
+    parts.flatMap((xml) => [...xml.matchAll(/w:name="(_(?:Ref|Chapter)\d+)"/g)].map((m) => m[1]!)),
+  );
+  return (xml) =>
+    pages
+      .reduce(
+        (all, [anchor, paged, plain]) =>
+          anchored.has(anchor) ? all : all.split(paged).join(plain),
+        xml,
+      )
+      .replace(
+        /<w:fldSimple w:instr=" ?(?:NOTE)?REF (_(?:Ref|Chapter)\d+) \\h ?">(.*?)<\/w:fldSimple>/g,
+        (field: string, anchor: string, run: string) => (anchored.has(anchor) ? field : run),
+      );
+}
+
 const style = (id: string, name: string, props: string, type = "paragraph"): string =>
   `<w:style w:type="${type}" w:styleId="${id}"><w:name w:val="${name}"/>${props}</w:style>`;
 
