@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { ReplayHead } from "./evidence.ts";
 import { Minute, ProcessSummaryV1 } from "./process-summary-shape.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
@@ -40,6 +41,10 @@ const processSummaryDetailsPost = defineRoute({
   ...processSummaryPost,
   id: "projection.process-summary-details.post",
   path: "/api/v1/process-summary/details",
+  request: {
+    ...processSummaryPost.request,
+    body: closed({ documentId: Type.String(), replayHead: Type.Optional(ReplayHead) }),
+  },
   inventory: "app/api/process-summary/details/route.ts",
   summary:
     "The same accepted record for the owner and course teacher, with active editing minutes (sum of session spans excluding record gaps) and the coarse times of recorded imports and assistant transfers.",
@@ -50,6 +55,45 @@ const processSummaryDetailsPost = defineRoute({
         "The summary and its details. Active editing minutes count overlapping session spans once and exclude both record gaps and entire pauses longer than five minutes between observed segments. The session boundary is independent of this threshold.",
       body: closed({
         summary: ProcessSummaryV1,
+        // PL-3R03. Strict v1 clients must never receive this without opting in.
+        replayActivity: Type.Optional(
+          closed({
+            ...ReplayHead.properties,
+            sessions: Type.Array(
+              closed({
+                firstIndex: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+                lastIndex: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+                activeMinutes: Type.Optional(
+                  Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+                ),
+                parts: Type.Optional(
+                  Type.Array(
+                    closed({
+                      firstIndex: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+                      lastIndex: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+                      activeMinutes: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+                    }),
+                    {
+                      minItems: 2,
+                      description:
+                        "Only when a pause above summary.sessions.breakAboveMinutes reliably " +
+                        "splits the opening. Contiguous inclusive segment indices in chain " +
+                        "order, covering the whole opening. Minutes exclude pauses above five.",
+                    },
+                  ),
+                ),
+              }),
+              {
+                minItems: 1,
+                description:
+                  "Only for an exact replayHead on a complete, unmasked record from revision zero. Match all " +
+                  "inclusive index ranges to evidence.replay.post sessions, never summary " +
+                  "ordinals. Observed minutes exclude whole pauses above five minutes. " +
+                  "Missing means unavailable, including ambiguous overlaps, not zero.",
+              },
+            ),
+          }),
+        ),
         activeEditingMinutes: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
         keyEvents: Type.Array(
           closed({

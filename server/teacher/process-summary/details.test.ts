@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 import type { EvidenceSegment } from "../../domain/index.ts";
 
-import { processSummaryDetails, type ProcessSummaryV1 } from "./details.ts";
+import { processSummaryDetails, replayActivity, type ProcessSummaryV1 } from "./details.ts";
 
 const minute = (hm: string) => `2026-11-20T${hm}:00.000Z`;
 const empty: ProcessSummaryV1 = {
@@ -198,4 +198,112 @@ it("counts overlapping session minutes once and keeps disjoint sessions separate
     sessions: { ...oneSession.sessions, count: items.length, items },
   };
   expect(processSummaryDetails(summary, segments).activeEditingMinutes).toBe(17);
+});
+
+const part = (sessionId: string, from: string, to: string) => ({
+  ...observed(from, to),
+  sessionId,
+});
+
+it("keeps the replay's runs and indices while excluding whole pauses over five minutes", () => {
+  const segments = [
+    part("a", "09:00", "09:02"),
+    part("a", "09:07", "09:09"),
+    part("a", "09:15", "09:19"),
+    part("b", "09:20", "09:20"),
+    part("a", "09:50", "09:51"),
+    part("a", "10:22", "10:23"),
+  ];
+  expect(replayActivity(segments, 30)).toStrictEqual([
+    { firstIndex: 0, lastIndex: 2, activeMinutes: 13 },
+    { firstIndex: 3, lastIndex: 3, activeMinutes: 0 },
+    {
+      firstIndex: 4,
+      lastIndex: 5,
+      activeMinutes: 2,
+      parts: [
+        { firstIndex: 4, lastIndex: 4, activeMinutes: 1 },
+        { firstIndex: 5, lastIndex: 5, activeMinutes: 1 },
+      ],
+    },
+  ]);
+  expect(replayActivity([], 30)).toStrictEqual([]);
+});
+
+it("counts a late overlap once, without reordering segments or charging an idle gap", () => {
+  const segments = [
+    part("a", "09:14", "09:17"),
+    part("a", "09:00", "09:05"),
+    part("a", "09:02", "09:08"),
+    part("b", "09:09", "09:11"),
+  ];
+  expect(replayActivity(segments, 30)).toStrictEqual([
+    { firstIndex: 0, lastIndex: 2, activeMinutes: 11 },
+    { firstIndex: 3, lastIndex: 3, activeMinutes: 2 },
+  ]);
+  expect(segments[0]?.observedStartedAt).toBe(minute("09:14"));
+});
+
+it("withholds ambiguous minutes across openings but preserves known zero and touching spans", () => {
+  expect(
+    replayActivity(
+      [
+        part("a", "09:00", "09:20"),
+        part("b", "09:02", "09:04"),
+        part("c", "09:08", "09:11"),
+        part("d", "09:10", "09:10"),
+        part("e", "09:20", "09:21"),
+      ],
+      30,
+    ),
+  ).toStrictEqual([
+    { firstIndex: 0, lastIndex: 0 },
+    { firstIndex: 1, lastIndex: 1 },
+    { firstIndex: 2, lastIndex: 2 },
+    { firstIndex: 3, lastIndex: 3, activeMinutes: 0 },
+    { firstIndex: 4, lastIndex: 4, activeMinutes: 1 },
+  ]);
+});
+
+it("keeps an exact thirty minute pause in one card and applies the configured boundary", () => {
+  const segments = [
+    part("a", "09:00", "09:04"),
+    part("a", "09:34", "09:36"),
+    part("a", "10:07", "10:08"),
+  ];
+  expect(replayActivity(segments, 30)).toStrictEqual([
+    {
+      firstIndex: 0,
+      lastIndex: 2,
+      activeMinutes: 7,
+      parts: [
+        { firstIndex: 0, lastIndex: 1, activeMinutes: 6 },
+        { firstIndex: 2, lastIndex: 2, activeMinutes: 1 },
+      ],
+    },
+  ]);
+  expect(replayActivity(segments, 31)).toStrictEqual([
+    { firstIndex: 0, lastIndex: 2, activeMinutes: 7 },
+  ]);
+});
+
+it("allows delayed observations to bridge an apparent pause without splitting or reordering", () => {
+  const segments = [
+    part("a", "09:00", "09:02"),
+    part("a", "09:40", "09:44"),
+    part("a", "09:21", "09:23"),
+  ];
+  expect(replayActivity(segments, 30)).toStrictEqual([
+    { firstIndex: 0, lastIndex: 2, activeMinutes: 8 },
+  ]);
+  expect(segments[1]?.observedStartedAt).toBe(minute("09:40"));
+});
+
+it("does not invent a cut or minutes for reversed or interleaved groups", () => {
+  const early = part("a", "09:00", "09:02");
+  const late = part("a", "10:00", "10:04");
+  expect(replayActivity([late, early], 30)).toStrictEqual([{ firstIndex: 0, lastIndex: 1 }]);
+  expect(replayActivity([early, late, part("a", "09:04", "09:07")], 30)).toStrictEqual([
+    { firstIndex: 0, lastIndex: 2 },
+  ]);
 });

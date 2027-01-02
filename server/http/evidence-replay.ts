@@ -60,7 +60,7 @@ export type EvidenceReplayOptions = {
 export type ReplayRequest = { documentId: string; from: number; pin: ReplayHead | null };
 
 /** Exactly `{segmentHash, segmentCount}`: a lowercase SHA-256 and a count of at least one. */
-function readHead(value: unknown): ReplayHead | null {
+export function readHead(value: unknown): ReplayHead | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   if (Object.keys(value).length !== 2) return null;
   const { segmentHash, segmentCount } = value as Record<string, unknown>;

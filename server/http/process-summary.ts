@@ -4,7 +4,8 @@
 // router: origin and Sec-Fetch-Site are pipeline step 7; then the session
 // cookie (401), Content-Type application/json with at most charset=utf-8
 // (415), the body under the contract's 1 KiB and 5 s, strict UTF-8 JSON (400)
-// and exactly {documentId} (422; a role, threshold or time is refused, never
+// and {documentId}, plus an optional replayHead only on the details route
+// (422; a role, threshold or time is refused, never
 // read). Who asks comes only from the session token, bound into the source
 // (app.read_process_summary_source under withActor), which also writes the
 // teacher's row of the access log with the surface process_summary in the
@@ -14,7 +15,7 @@
 // app.read_process_summary_steps_not_received on the same surface (OS-2).
 // Thresholds come from configuration (rule 12); a value that is set and invalid is 503 for every reader.
 import { ROUTES } from "../contracts/index.ts";
-import type { WithActor } from "../database/index.ts";
+import type { ReplayHead, WithActor } from "../database/index.ts";
 import { createSummaryRestoreReader } from "../database/replay-restores/index.ts";
 import { createSummaryStepsNotReceivedReader } from "../database/replay-steps-not-received/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
@@ -30,6 +31,7 @@ import { liveSessionTokenFromCookie } from "../session/index.ts";
 import { readProcessSummaryDetails } from "../teacher/process-summary/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
+import { readHead } from "./evidence-replay.ts";
 import { readBodyWithLimit } from "./mutation-request.ts";
 import { sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
@@ -51,7 +53,12 @@ const CONTRACT = (() => {
 
 /** The summary of one document for the session `token`; null when the thresholds are invalid. */
 export type ReadProcessSummary =
-  ((token: string, documentId: string) => Promise<ProcessSummaryReadResult>) | null;
+  | ((
+      token: string,
+      documentId: string,
+      replayHead?: ReplayHead,
+    ) => Promise<ProcessSummaryReadResult>)
+  | null;
 
 export type ProcessSummaryRouteOptions = {
   readonly read: ReadProcessSummary;
@@ -89,7 +96,21 @@ function processSummaryRoute(
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
-      const documentId = parseProcessSummaryBody(json.value);
+      let replayHead: ReplayHead | undefined;
+      let body = json.value;
+      if (
+        contract.id === "projection.process-summary-details.post" &&
+        typeof body === "object" &&
+        body !== null &&
+        "replayHead" in body
+      ) {
+        const { replayHead: pin, ...rest } = body;
+        const parsed = readHead(pin);
+        if (!parsed) return sendProblem(response, 422, "invalid_input");
+        replayHead = parsed;
+        body = rest;
+      }
+      const documentId = parseProcessSummaryBody(body);
       if (documentId === null) return sendProblem(response, 422, "invalid_input");
       if (options.read === null) {
         unavailable(response, "thresholds_invalid");
@@ -97,7 +118,9 @@ function processSummaryRoute(
       }
       let read: ProcessSummaryReadResult;
       try {
-        read = await options.read(token, documentId);
+        read = replayHead
+          ? await options.read(token, documentId, replayHead)
+          : await options.read(token, documentId);
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
@@ -181,7 +204,7 @@ export function createProcessSummaryDetailsRouteFor(
     read:
       thresholds === null
         ? null
-        : (token, documentId) =>
+        : (token, documentId, replayHead) =>
             readProcessSummaryDetails(
               (payloads) =>
                 readProcessSummary(
@@ -199,6 +222,7 @@ export function createProcessSummaryDetailsRouteFor(
                 ),
               deps.payloads,
               () => createSummaryRestoreReader(main.withActor, token).readRestores(documentId),
+              replayHead && { documentId, replayHead },
             ),
   });
 }
