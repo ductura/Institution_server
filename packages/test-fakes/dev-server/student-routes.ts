@@ -461,6 +461,13 @@ export const STUDENT_HANDLERS: Handlers = {
     )?.submissionReceipt;
     return { status: 200, body: { code: receipt == null ? null : fakeConfirmationCode(receipt) } };
   },
+  // R-203: the fake confirms every record it is sent, so no submission has this receipt.
+  "student.submission-unconfirmed-receipt.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (ownAssignment(state, account, params.assignmentId) === undefined)
+      return { error: "not_found" };
+    return { status: 200, body: { receipt: null } };
+  },
   "student.receipt-pdf.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);

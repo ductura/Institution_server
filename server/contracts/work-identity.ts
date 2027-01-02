@@ -63,6 +63,7 @@ export const WORK_IDENTITY = {
     "student.submission-history.get",
     "student.submission-package-link.post",
     "student.submission-package.get",
+    "student.submission-unconfirmed-receipt.get",
     "student.submission-withdrawal.post",
     "student.submission.get",
     "student.text-notes.get",

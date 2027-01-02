@@ -272,6 +272,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_note', '147-submission-note.sql'),
     ('evidence', 'submission_receipt', '067-submission-receipt.sql'),
     ('evidence', 'submission_receipt_issuance', '063-submission-receipt-issuance.sql'),
+    ('evidence', 'submission_receipt_unconfirmed', '597-submission-receipt-unconfirmed.sql'),
     ('evidence', 'submission_request', '060-submission-request.sql'),
     ('evidence', 'submission_request_contents', '567-submission-contents.sql'),
     ('evidence', 'submission_request_message', '411-submission-message.sql'),
@@ -536,7 +537,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 440, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 441, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

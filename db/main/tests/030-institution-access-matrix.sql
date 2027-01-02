@@ -1618,6 +1618,15 @@ FROM (VALUES
   ('tomo', '{z1}', 'not_found'), ('tomo', '{z3}', 'found'), ('ana', '{z3}', 'not_found'), ('petra', '{z3}', 'not_found')
 ) AS c (actor, assignment, outcome);
 SELECT is(
+  pg_temp.ask(c.actor, format('SELECT outcome FROM app.my_unconfirmed_submission_receipt(%s)', c.assignment)), c.outcome,
+  format('R-203: %s reads the own receipt of an unconfirmed record on %s: %s', c.actor, c.assignment, c.outcome)
+)
+FROM (VALUES
+  ('ana', '{z1}', 'found'), ('dora', '{z1}', 'found'), ('vesna', '{z1}', 'not_found'), ('marko', '{z1}', 'not_found'),
+  ('boris', '{z1}', 'not_found'), ('iva', '{z1}', 'not_found'), ('nina', '{z1}', 'not_found'),
+  ('tomo', '{z1}', 'not_found'), ('tomo', '{z3}', 'found'), ('ana', '{z3}', 'not_found'), ('petra', '{z3}', 'not_found')
+) AS c (actor, assignment, outcome);
+SELECT is(
   pg_temp.ask(c.actor, format('SELECT outcome FROM app.my_assignment_requirements(%s)', c.assignment)), c.outcome,
   format('SRV-20: %s reads the requirements of %s: %s', c.actor, c.assignment, c.outcome)
 )

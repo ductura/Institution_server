@@ -526,6 +526,10 @@ export type {
 export { createMyAssignmentSubmissionsReader } from "./my-assignment-submissions.ts";
 export { createMySubmissionConfirmationCodeReader } from "./my-submission-confirmation-code.ts";
 export type { MySubmissionConfirmationCodeReader } from "./my-submission-confirmation-code.ts";
+export {
+  createMyUnconfirmedSubmissionReceiptReader,
+  type MyUnconfirmedSubmissionReceiptReader,
+} from "./my-unconfirmed-submission-receipt.ts";
 export type {
   MyAssignmentSubmissionsReader,
   StoredAssignmentSubmission,
