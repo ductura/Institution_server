@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12693);
+SELECT plan(12697);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3048,7 +3048,12 @@ FROM (VALUES
   ('ductus_app', 'worker_student_data_export_submission_contents', '42501: permission denied for function worker_student_data_export_submission_contents'),
   ('ductus_retention', 'worker_student_data_export_submission_contents', '42501: permission denied for function worker_student_data_export_submission_contents'),
   ('ductus_auth', 'worker_student_data_export_submission_contents', '42501: permission denied for schema app'),
-  ('ductus_worker', 'worker_student_data_export_submission_contents', '0')
+  ('ductus_worker', 'worker_student_data_export_submission_contents', '0'),
+  -- The titles for the receipts of the package (601-submission-titles.sql).
+  ('ductus_app', 'worker_student_data_export_submission_titles', '42501: permission denied for function worker_student_data_export_submission_titles'),
+  ('ductus_retention', 'worker_student_data_export_submission_titles', '42501: permission denied for function worker_student_data_export_submission_titles'),
+  ('ductus_auth', 'worker_student_data_export_submission_titles', '42501: permission denied for schema app'),
+  ('ductus_worker', 'worker_student_data_export_submission_titles', '0')
 ) AS c (role, fn, result);
 -- SRV-DNEVNIK-WORKER-PRAVA: the two reads of the nightly chain check of the
 -- writing record. Only the worker runs them; the fixture has no segment in the
@@ -6927,6 +6932,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_late_submissions(uuid)'), ('app.teacher_late_submissions(uuid,uuid)'),
   -- TEH-54: every actor and case is in 567-submission-contents.sql.
   ('app.my_submission_contents(uuid)'), ('app.teacher_submission_contents(uuid,uuid)'),
+  ('app.my_submission_titles(uuid)'), ('app.teacher_submission_titles(uuid,uuid)'),
   -- EF-14: every actor and case is in 568-submission-reflection.sql.
   ('app.my_submission_reflections(uuid)'), ('app.teacher_submission_reflections(uuid,uuid)'),
   ('app.add_submission_reflection(uuid,uuid,text,uuid[],uuid)'),

@@ -365,7 +365,8 @@ SELECT ok((SELECT bool_and(pg_get_functiondef(f::regprocedure) LIKE '%app.studen
                                'app.worker_own_student_data_export_declarations(uuid)',
                                'app.worker_student_data_export_submissions(uuid)',
                                'app.worker_student_data_export_confirmation_codes(uuid)',
-                               'app.worker_student_data_export_submission_contents(uuid)']) AS f)
+                               'app.worker_student_data_export_submission_contents(uuid)',
+                               'app.worker_student_data_export_submission_titles(uuid)']) AS f)
           AND pg_get_functiondef('app.student_data_export_submission_ids(uuid)'::regprocedure)
             LIKE '%NOT app.team_submission_left(s.id, x.student_id)%',
   'nor a submission or declaration made after the holder left the team');

@@ -127,6 +127,7 @@ async function start(over: Partial<SubmissionPackageRouteDeps> = {}): Promise<st
       dailyRoot: async () => ({ status: "pending" }),
       origin: ORIGIN,
       code: await fakeCode(),
+      titles: async () => null,
       elements: async (_token, _assignmentId, id) => (id === SUBMISSION_ID ? ELEMENTS : null),
       now: () => clock,
       ...over,

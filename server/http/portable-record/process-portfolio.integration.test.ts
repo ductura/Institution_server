@@ -139,6 +139,7 @@ async function start(over: Partial<ProcessPortfolioRouteDeps> = {}): Promise<str
         origin: ORIGIN,
         code,
         // TEH-54: only the first submission has a stored list.
+        titles: async () => null,
         elements: async (_token, _assignmentId, id) =>
           id === PAYLOAD.submissionId ? ELEMENTS : null,
         labels: { receiptPdf: receiptPdfHr, portfolio: messagesHr.evidenceExport.portfolio },
