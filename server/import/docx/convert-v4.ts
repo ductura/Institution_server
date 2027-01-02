@@ -934,7 +934,12 @@ export function convertDocumentV4(
     if (parts.headersFooters > 0) counts.set("headerFooter", parts.headersFooters);
     const points = comments?.result() ?? NO_COMMENTS;
     return {
-      nodes: withCaptions(blocks, captions, new Set(points.comments.map(({ nodeId }) => nodeId))),
+      nodes: withCaptions(
+        blocks,
+        captions,
+        new Set(points.comments.map(({ nodeId }) => nodeId)),
+        counts,
+      ),
       paragraphStyles: ownStyles?.all() ?? [],
       sources: citations?.sources ?? [],
       traces: walked.traces,

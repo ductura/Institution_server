@@ -374,7 +374,9 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
         if (href === undefined) context.v4?.formatting?.link(child, linked);
         else
           for (const run of linked)
-            if ("text" in run) run.look = [...(run.look ?? []), { type: "link", href }];
+            // A link inside a link keeps its own address: a text has one.
+            if ("text" in run && !run.look?.some((mark) => markV5Type(mark) === "link"))
+              run.look = [...(run.look ?? []), { type: "link", href }];
         break;
       }
       case "smartTag":

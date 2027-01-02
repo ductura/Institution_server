@@ -776,6 +776,36 @@ describe("the file prepared for confirmation (ED-POB-62-SRV)", () => {
     );
   });
 
+  it("reads a link inside a link, and gives no title beside a picture left out (ED-POB-35-SRV)", async () => {
+    const to = (id: string, inner: string) => `<w:hyperlink r:id="${id}">${inner}</w:hyperlink>`;
+    const caption = (title: string) => formed('<w:pStyle w:val="Caption"/>', text(title));
+    const chart =
+      '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1" cy="1"/><wp:docPr id="2" name="c"/><a:graphic><a:graphicData/></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+    const file = docx(
+      caption("Slika 1. Prva") +
+        chart +
+        `<w:p>${to("rId9", to("rId10", text("Unutra")) + text("Vani"))}</w:p>`,
+      {
+        "word/_rels/document.xml.rels": strToU8(
+          `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/><Relationship Id="rId9" Type="${REL}/hyperlink" Target="https://vani.example.invalid/" TargetMode="External"/><Relationship Id="rId10" Type="${REL}/hyperlink" Target="https://unutra.example.invalid/" TargetMode="External"/></Relationships>`,
+        ),
+      },
+    );
+    const response = await prepare(undefined, file);
+    expect(response.status).toBe(201);
+    const { content, omitted } = (await response.json()) as Preview & {
+      omitted: { omittedKind: string; count: number }[];
+    };
+    expect(omitted).toContainEqual({ omittedKind: "image", count: 1 });
+    expect(content.nodes.filter((node) => "title" in node)).toEqual([]);
+    expect(JSON.stringify(content.nodes)).toContain("Slika 1. Prva");
+    const link = (href: string) => [{ type: "link", href }, "imported"];
+    expect(content.nodes.at(-1)?.children).toEqual([
+      { type: "text", text: "Unutra", marks: link("https://unutra.example.invalid/") },
+      { type: "text", text: "Vani", marks: link("https://vani.example.invalid/") },
+    ]);
+  });
+
   it("gives the same import and content for a repeat with the same key", async () => {
     const first = await (await prepare(KEY)).json();
     expect(await (await prepare(KEY.toUpperCase())).json()).toEqual(first);

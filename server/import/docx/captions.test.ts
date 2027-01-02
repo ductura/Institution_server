@@ -13,14 +13,17 @@ const p = (text: string, more: object = {}, marks: unknown[] = ["imported"]) => 
   ...more,
 });
 /** The types of the blocks after the pass, a figure with its title. */
-const pass = (blocks: object[], kept: string[] = [], captions?: string[]) => {
+const pass = (blocks: object[], kept: string[] = [], captions?: string[], left: string[] = []) => {
   const nodes = blocks.map((block, n) => ({
     ...block,
     id: `n${n}`,
   })) as unknown as DocumentNodeV5[];
-  return withCaptions(nodes, new Set(captions ?? nodes.map(({ id }) => id)), new Set(kept)).map(
-    (node) => ("title" in node ? `${node.type}: ${node.title}` : node.type),
-  );
+  return withCaptions(
+    nodes,
+    new Set(captions ?? nodes.map(({ id }) => id)),
+    new Set(kept),
+    new Set(left),
+  ).map((node) => ("title" in node ? `${node.type}: ${node.title}` : node.type));
 };
 
 describe("captions of a DOCX", () => {
@@ -63,6 +66,19 @@ describe("captions of a DOCX", () => {
     expect(pass(apart, [], ["n2"])).toEqual(["image", "paragraph", "paragraph"]);
     expect(pass([IMAGE, p("Slika 1. Hrast")], ["n1"])).toEqual(["image", "paragraph"]);
     expect(pass([IMAGE, p("Slika 1. Hrast")], [], [])).toEqual(["image", "paragraph"]);
+  });
+
+  it("take a dash after the number for a separator", () => {
+    expect(pass([IMAGE, p("Slika 1 – Hrast")])).toEqual(["image: Hrast"]);
+  });
+
+  it("stay paragraphs when a figure of their kind was left out", () => {
+    const blocks = [p("Slika 1. Prva"), IMAGE, p("Slika 2. Druga"), p("Tablica 1. Stabla"), TABLE];
+    const without = (...left: string[]) => pass(blocks, [], undefined, left);
+    const pictures = ["paragraph", "image", "paragraph", "table: Stabla"];
+    expect(without("image")).toEqual(pictures);
+    expect(without("textBox")).toEqual(pictures);
+    expect(without("table")).toEqual(["image: Prva", "paragraph", "paragraph", "table"]);
   });
 
   it("give a figure only one title", () => {
