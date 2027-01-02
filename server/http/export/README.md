@@ -10,6 +10,10 @@
 
 `GET .../export/pdf/choice?highlights=keep|none&uncited=...` (ED-POB-115) daje isti PDF s bojama markera ili bez njih. Prava i čitanje su isti; neispravan izbor daje 422 prije čitanja rada.
 
+ED-NOV-21-SRV. Sve tri rute na uspješnom odgovoru mogu poslati neobvezno zaglavlje `X-Export-Filename`. Vrijednost je `encodeURIComponent` cijelog naziva s nastavkom `.pdf`. Isti token i identifikator rada moraju potvrditi vlasnika kroz `createWorkFileNameReader`. Naslov se uzima iz polja ispisa tog izvoza, a naziv slaže `exportFileName` kao za Word i ODT. Ostali čitatelji i izvoz bez potvrđenih podataka dobivaju `rad.pdf`. Odgovor se ne sprema u predmemoriju. Ako zaglavlje nedostaje ili je neispravno, klijent može preuzeti datoteku kao `rad.pdf`.
+
+Tijelo zadržava `filename: "rad.pdf"`, iste bajtove i otisak. U `SuccessSpec.headers` navode se zaglavlja koja klijent zahtijeva i koja svaki uspješni vektor mora sadržavati (`server/contracts/vectors.ts`). Ova naznaka nije uvjet za čitanje ili preuzimanje. Postojeći vektori bez nje i dalje predstavljaju valjan odgovor. Test `work-pdf.integration.test.ts` provjerava stvarna HTTP zaglavlja i nepromijenjeno tijelo.
+
 Kad je PDF nastao iz predanog teksta, sve tri rute nakon izrade spremaju njegov SHA-256 (`app.record_issued_work_file`, R-94) da ga `work.submitted-file.get` poslije prepozna. Neuspjeh zapisa javlja se u dnevnik, a preuzimanje svejedno uspijeva.
 
 ## Tko ga zove

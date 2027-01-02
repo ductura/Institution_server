@@ -684,3 +684,67 @@ it("keeps the hash of a PDF issued from the submitted text, and only of that (R-
     await running.close();
   }
 });
+
+it("names only the owner's PDF from the print fields on all three successful routes", async () => {
+  const read = async (token: string): Promise<PdfSource> =>
+    token === NO_ACCESS
+      ? { status: "not_found" }
+      : {
+          status: "found",
+          kind: "saved",
+          body: BODY,
+          title: "Zadatak",
+          institution: "demo",
+          student: "",
+          faculty: null,
+          citationStyle: "fpzg",
+          workCitationStyle: { id: null, family: null, confirmed: false },
+          fields: { title: "Čitanje / i pisanje", mentor: null },
+          printVersion: 1,
+        };
+  const owner = vi.fn(async (token: string, document: string) => {
+    if (token === ENDED) throw new Error("izmišljeni kvar baze");
+    if (token !== OWNER || document !== "demo-work") return null;
+    return { author: "Ana Anić", year: 2027, workType: "essay" as const };
+  });
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute, createWorkPdfWithUncitedRoute, createWorkPdfChoiceRoute].map(
+      (create) => create(read, async () => PDF, undefined, undefined, owner),
+    ),
+  });
+  const get = (token: string, tail = "") =>
+    fetch(
+      `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf${tail}`,
+      { headers: { cookie: `__Host-ductus_session=${token}` } },
+    );
+  try {
+    const refused = await get(NO_ACCESS);
+    expect(refused.status).toBe(404);
+    expect(refused.headers.has("x-export-filename")).toBe(false);
+    expect(owner).not.toHaveBeenCalled();
+    for (const tail of ["", "/with-uncited?uncited=all", "/choice?highlights=none"]) {
+      for (const token of [OWNER, MENTOR, ENDED]) {
+        const response = await get(token, tail);
+        expect(response.status).toBe(200);
+        expect(owner).toHaveBeenLastCalledWith(token, "demo-work");
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        expect(response.headers.get("x-export-filename")).toBe(
+          token === OWNER
+            ? encodeURIComponent("Ana-Anić_2027_esej_Čitanje-i-pisanje.pdf")
+            : "rad.pdf",
+        );
+        expect(await response.json()).toMatchObject({
+          filename: "rad.pdf",
+          pdfBase64: PDF.toString("base64"),
+          outputSha256: sha(PDF),
+        });
+      }
+    }
+  } finally {
+    await running.close();
+  }
+});

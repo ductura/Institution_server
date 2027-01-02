@@ -1,10 +1,16 @@
 import { createHash } from "node:crypto";
 
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createWorkFiles, type WorkFiles } from "../../database/index.ts";
+import {
+  createWorkFileNameReader,
+  createWorkFiles,
+  type WorkFileNameReader,
+  type WorkFiles,
+} from "../../database/index.ts";
 import {
   type PrintedFacts,
   createSnapshotPdf,
+  exportFileName,
   freezePdfSource,
   hasListedSources,
   styledCitations,
@@ -25,7 +31,11 @@ import {
   type Route,
 } from "../index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
-import { createWorkImageLoaderFor, type ScopedImageLoader } from "../work-export/index.ts";
+import {
+  createWorkImageLoaderFor,
+  WORK_FILE_TYPES,
+  type ScopedImageLoader,
+} from "../work-export/index.ts";
 import { readPdfSource, type PdfSource, type ReadPdfSource } from "./read-source.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -42,6 +52,7 @@ type PdfDeps = readonly [
   images?: ScopedImageLoader | undefined,
   /** R-94: keeps the hash of a PDF issued from the submitted text. */
   issued?: WorkFiles["issued"] | undefined,
+  fileName?: WorkFileNameReader | undefined,
 ];
 
 export const createWorkPdfRoute = (...deps: PdfDeps): Route =>
@@ -96,7 +107,7 @@ type PdfChoice = {
 function pdfRoute(
   id: "work.export-pdf.get" | "work.export-pdf-with-uncited.get" | "work.export-pdf-choice.get",
   listed: (url: string | undefined) => PdfChoice | "invalid",
-  ...[read, convert, images, issued]: PdfDeps
+  ...[read, convert, images, issued, fileName]: PdfDeps
 ): Route {
   const contract = ROUTES.find((route) => route.id === id);
   if (contract === undefined) throw new Error(`Missing ${id} contract`);
@@ -156,16 +167,39 @@ function pdfRoute(
             reportServerError("route", error, requestIdOf(response), id);
           }
         }
-        return sendJson(response, 200, {
-          filename: "rad.pdf",
-          pdfBase64: pdf.toString("base64"),
-          format,
-          outputSha256,
-          reportHash,
-          ...(format === "pdf"
-            ? { docxBase64: docx.toString("base64"), noticeKey: "workExport.plainPdf" }
-            : {}),
-        });
+        // Reading the PDF also admits a teacher. Only the independent owner check
+        // for this token and document can name the file, never the cover.
+        let name = "rad.pdf";
+        try {
+          const facts = await fileName?.(token, document);
+          if (facts) {
+            name = exportFileName(
+              {
+                ...facts,
+                workType: WORK_FILE_TYPES[facts.workType],
+                title: source.fields.title,
+              },
+              "pdf",
+            );
+          }
+        } catch (error) {
+          reportServerError("route", error, requestIdOf(response), id);
+        }
+        return sendJson(
+          response,
+          200,
+          {
+            filename: "rad.pdf",
+            pdfBase64: pdf.toString("base64"),
+            format,
+            outputSha256,
+            reportHash,
+            ...(format === "pdf"
+              ? { docxBase64: docx.toString("base64"), noticeKey: "workExport.plainPdf" }
+              : {}),
+          },
+          { "x-export-filename": encodeURIComponent(name) },
+        );
       } catch {
         return sendProblem(response, 503, "unavailable");
       } finally {
@@ -186,6 +220,7 @@ const pdfDepsFor = (...[main, rendererOrigin, storage]: PdfFactoryArguments): Pd
   localPdfConverter(rendererOrigin),
   storage && createWorkImageLoaderFor(main, storage),
   createWorkFiles(main.withActor).issued,
+  createWorkFileNameReader(main.withActor),
 ];
 
 export function createWorkPdfRouteFor(...all: PdfFactoryArguments): Route {
