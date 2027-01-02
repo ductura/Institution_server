@@ -7583,7 +7583,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-S8b: every teacher's relation, a student, another course and no session in 435-work-relation-on-reads.sql.
   ('institution.actor_open_work_keys()'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.
-  ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()');
+  ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()'),
+  -- OC-241: the owner, the teacher, a classmate, another institution, an unknown work and no session in 609-work-grade-evidence-mark.sql.
+  ('collaboration.read_work_grade_marks(text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

@@ -35,11 +35,23 @@ export type EvidenceExportSegmentRow = {
   } | null;
 };
 
+/** OC-241: what one published grade of the work marked of its evidence package. */
+export type EvidenceExportGradeMarkRow = {
+  readonly gradeId: string;
+  /** ISO 8601, UTC. */
+  readonly publishedAt: string;
+  readonly evidencePackageId: string;
+  readonly segmentHash: string;
+  readonly segmentCount: number;
+};
+
 export type EvidenceExportSource = {
   readonly institutionId: string;
   readonly evidencePackageId: string;
   readonly segments: readonly EvidenceExportSegmentRow[];
   readonly keys: readonly EvidenceDomainKey[];
+  /** The marks of the published grades, oldest first; a grade without one is not listed. */
+  readonly gradeMarks: readonly EvidenceExportGradeMarkRow[];
 };
 
 export type EvidenceExportUnavailableReason =
@@ -47,6 +59,7 @@ export type EvidenceExportUnavailableReason =
   | "segment_malformed"
   | "receipt_malformed"
   | "key_malformed"
+  | "grade_mark_malformed"
   | "too_many_segments";
 
 export type EvidenceExportSourceRead =
@@ -83,6 +96,11 @@ const SEGMENTS_SQL = `SELECT s.segment_hash AS "segmentHash", r.receipt_payload 
  ORDER BY s.sequence_from
  LIMIT ${MAX_EXPORT_SEGMENT_ROWS + 1}`;
 
+const GRADE_MARKS_SQL = `SELECT grade_id::text AS "gradeId", published_at AS "publishedAt",
+       evidence_package_id AS "evidencePackageId", segment_hash AS "segmentHash",
+       segment_count AS "segmentCount"
+  FROM collaboration.read_work_grade_marks($1)`;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DOCUMENT_ID_MAX = 256;
 const CONTROL = /\p{Cc}/u;
@@ -117,6 +135,29 @@ function payloadOf(value: unknown): EvidenceReceiptPayloadV2 | null {
     return null;
   }
   return isEvidenceReceiptPayloadV2(parsed) && canonicalizeJcs(parsed) === value ? parsed : null;
+}
+
+function gradeMarkOf(row: Row): EvidenceExportGradeMarkRow | null {
+  const { gradeId, publishedAt, evidencePackageId, segmentHash, segmentCount } = row;
+  if (
+    typeof gradeId !== "string" ||
+    !UUID.test(gradeId) ||
+    !(publishedAt instanceof Date) ||
+    !Number.isFinite(publishedAt.getTime()) ||
+    typeof evidencePackageId !== "string" ||
+    !isSha256Hex(segmentHash) ||
+    !Number.isSafeInteger(segmentCount) ||
+    (segmentCount as number) < 1
+  ) {
+    return null;
+  }
+  return {
+    gradeId,
+    publishedAt: publishedAt.toISOString(),
+    evidencePackageId,
+    segmentHash,
+    segmentCount: segmentCount as number,
+  };
 }
 
 /** The reader over main's application withActor; the token is only presented, never a parameter. */
@@ -172,9 +213,15 @@ export function createEvidenceExportReader(withActor: WithActor): EvidenceExport
       }
       const keys = await receiptKeys(tx, domainId);
       if (keys === null) return unavailable("key_malformed");
+      const gradeMarks: EvidenceExportGradeMarkRow[] = [];
+      for (const row of (await tx.query<Row>(GRADE_MARKS_SQL, [documentId])).rows) {
+        const mark = gradeMarkOf(row);
+        if (mark === null) return unavailable("grade_mark_malformed");
+        gradeMarks.push(mark);
+      }
       return {
         status: "found",
-        source: { institutionId, evidencePackageId: packageId, segments, keys },
+        source: { institutionId, evidencePackageId: packageId, segments, keys, gradeMarks },
       };
     });
   };

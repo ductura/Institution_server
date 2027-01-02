@@ -34,6 +34,12 @@ import {
   segmentFileName,
   type EvidenceExportHead,
 } from "./format.ts";
+import {
+  checkGradeMarks,
+  readGradeMarks,
+  type EvidenceGradeMark,
+  type EvidenceGradeMarkCheck,
+} from "./grade-marks.ts";
 
 export type EvidenceExportProblem =
   | "manifest_malformed"
@@ -50,6 +56,7 @@ export type EvidenceExportProblem =
   | "receipt_segment_mismatch"
   | "notes_malformed"
   | "disputes_malformed"
+  | "grade_marks_malformed"
   | "notice_malformed"
   | "verification_unavailable";
 
@@ -61,6 +68,12 @@ export type EvidenceExportVerification =
       readonly segments: number;
       /** The distinct key ids that sign the receipts, in chain order of first use. */
       readonly receiptKeyIds: readonly string[];
+      /**
+       * OC-241: how many published grades carry a mark this package bears out, and how many one
+       * it does not. The package itself is checked on its own, so a difference is not a failure
+       * of the export; whoever reads the answer says so.
+       */
+      readonly gradeMarks: EvidenceGradeMarkCheck;
     }
   | {
       readonly ok: false;
@@ -331,6 +344,15 @@ export async function verifyEvidenceExport(
     if (disputes !== "missing" && !isDisputes(parseJcs(disputes)))
       return fail("disputes_malformed");
 
+    const marksBytes = read(FILES.gradeMarks, MAX.gradeMarks);
+    if (marksBytes === "too_large") return fail("file_too_large");
+    let marks: readonly EvidenceGradeMark[] = [];
+    if (marksBytes !== "missing") {
+      const listedMarks = readGradeMarks(parseJcs(marksBytes));
+      if (listedMarks === null) return fail("grade_marks_malformed");
+      marks = listedMarks;
+    }
+
     const chainBytes = read(FILES.chain, MAX.chain);
     if (chainBytes === "missing") return fail("file_missing");
     if (chainBytes === "too_large") return fail("file_too_large");
@@ -416,6 +438,11 @@ export async function verifyEvidenceExport(
       head: manifest.head,
       segments: segments.length,
       receiptKeyIds: keyIds,
+      gradeMarks: checkGradeMarks(
+        marks,
+        manifest.evidencePackageId,
+        segments.map((segment) => segment.sha256),
+      ),
     };
   } catch {
     return fail("verification_unavailable");

@@ -49,7 +49,12 @@ const SIGNATURE = {
   signatureBase64Url: "AAAA",
 };
 
-type Answers = { userId?: unknown; packages?: unknown[]; segments?: unknown[] };
+type Answers = {
+  userId?: unknown;
+  packages?: unknown[];
+  segments?: unknown[];
+  marks?: unknown[];
+};
 
 function fake(answers: Answers): WithActor {
   return (async (_token, fn) => {
@@ -60,6 +65,7 @@ function fake(answers: Answers): WithActor {
           rows = [{ userId: "userId" in answers ? answers.userId : "u" }];
         else if (sql.includes("FROM evidence.package")) rows = answers.packages ?? [];
         else if (sql.includes("FROM evidence.segment")) rows = answers.segments ?? [];
+        else if (sql.includes("read_work_grade_marks")) rows = answers.marks ?? [];
         return { rows: rows as never[], rowCount: rows.length };
       },
     };
@@ -117,6 +123,35 @@ describe("createEvidenceExportReader", () => {
       },
     });
   });
+
+  const MARK_ROW = {
+    gradeId: "00000000-0000-4000-8000-00000000a241",
+    publishedAt: new Date("2026-12-10T08:00:00.000Z"),
+    evidencePackageId: PACKAGE,
+    segmentHash: HASH_1,
+    segmentCount: 1,
+  };
+
+  it("gives the marks of the published grades (OC-241)", async () => {
+    const read = createEvidenceExportReader(fake({ packages: [PACKAGE_ROW], marks: [MARK_ROW] }));
+    expect(await read(TOKEN, DOCUMENT)).toMatchObject({
+      status: "found",
+      source: { gradeMarks: [{ ...MARK_ROW, publishedAt: "2026-12-10T08:00:00.000Z" }] },
+    });
+  });
+
+  it.each([{ segmentHash: "x" }, { segmentCount: 0 }, { publishedAt: null }, { gradeId: "1" }])(
+    "is unavailable for a malformed mark %o",
+    async (over) => {
+      const read = createEvidenceExportReader(
+        fake({ packages: [PACKAGE_ROW], marks: [{ ...MARK_ROW, ...over }] }),
+      );
+      expect(await read(TOKEN, DOCUMENT)).toEqual({
+        status: "unavailable",
+        reason: "grade_mark_malformed",
+      });
+    },
+  );
 
   it.each([
     ["another segment's receipt", payload(HASH_2)],

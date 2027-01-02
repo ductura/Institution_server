@@ -2227,6 +2227,12 @@ const en = {
       available:
         "Available: the check needs no network, no account and no access to Ductura. You can download the export again while you have access to the work.",
     },
+    gradeMarks: {
+      matching:
+        "The marks of the record beside the published grades (the file otisci-uz-ocjenu.json) match this record: the part of the record that existed at publication has not been changed. This says nothing about the grade or about who wrote the text.",
+      differing:
+        "The mark of the record beside at least one published grade (the file otisci-uz-ocjenu.json) does not match this record. The difference does not say why it came about. Contact the teacher or the institution.",
+    },
     notSubmission:
       "This is not a submission. The file holds the record of your work up to the last revision the server confirmed. A work is submitted only in the application.",
     integrity:

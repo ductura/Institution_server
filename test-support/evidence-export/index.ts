@@ -71,6 +71,7 @@ export const NOTICE: EvidenceExportNotice = {
     enduring: "q-enduring",
     available: "q-available",
   },
+  gradeMarks: { matching: "grade-marks-match", differing: "grade-marks-differ" },
   notSubmission: "notice-not-submission",
   integrity: "notice-integrity",
   times: "notice-times",

@@ -2214,6 +2214,13 @@ export const hr = {
       available:
         "Dostupnost: provjera ne traži mrežu, račun ni pristup Ducturi. Izvoz možete ponovno preuzeti dok imate pristup radu.",
     },
+    // OC-241: the mark of the record each published grade carries (collaboration.work_grade).
+    gradeMarks: {
+      matching:
+        "Otisci zapisa uz objavljene ocjene (datoteka otisci-uz-ocjenu.json) slažu se s ovim zapisom: dio zapisa koji je postojao pri objavi nije mijenjan. To ne govori ništa o ocjeni ni o tome tko je tekst napisao.",
+      differing:
+        "Otisak zapisa uz barem jednu objavljenu ocjenu (datoteka otisci-uz-ocjenu.json) ne slaže se s ovim zapisom. Neslaganje ne govori zašto je do njega došlo. Obratite se nastavniku ili ustanovi.",
+    },
     notSubmission:
       "Ovo nije predaja. Datoteka sadrži zapis Vašeg rada do zadnje revizije koju je poslužitelj potvrdio. Rad se predaje samo u aplikaciji.",
     integrity:

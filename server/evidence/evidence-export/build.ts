@@ -44,6 +44,12 @@ import {
   type EvidenceExportNotice,
 } from "./format.ts";
 import { createReceiptRunVerifier } from "../receipt-run/index.ts";
+import {
+  checkGradeMarks,
+  EVIDENCE_EXPORT_GRADE_MARKS_FORMAT,
+  MAX_GRADE_MARKS,
+  type EvidenceGradeMark,
+} from "./grade-marks.ts";
 import { verifyEvidenceExport, type EvidenceExportProblem } from "./verify.ts";
 
 /** One explanation as the database gives it; `createdAt` is any canonical instant. */
@@ -61,6 +67,8 @@ export type EvidenceExportInput = {
   readonly keys: readonly EvidenceDomainKey[];
   readonly notes: readonly EvidenceExportNoteInput[];
   readonly disputes: readonly EventDispute[];
+  /** OC-241: what each published grade marked; the time of any precision, kept to the minute. */
+  readonly gradeMarks: readonly EvidenceGradeMark[];
   /** The canonical starting document when the record does not start at a revision 0. */
   readonly initialDocument: string | null;
   /** What every submission was taken under, the oldest first; null: the list is not available. */
@@ -186,7 +194,10 @@ function qualityLines(
 // Keep each observed combination together, in first occurrence order. The
 // profile id can contain arbitrary text. Only print plain identifiers here.
 // The builder still checks the entire chain and its receipts before release.
-async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array | null> {
+async function versionedNotice(
+  input: EvidenceExportInput,
+  hashes: readonly string[],
+): Promise<Uint8Array | null> {
   const { notice, segments } = input;
   const labels = notice.versions;
   const combinations = new Set<string>();
@@ -212,6 +223,7 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
       );
     } else shortened = true;
   }
+  const marks = checkGradeMarks(input.gradeMarks, input.evidencePackageId, hashes);
   const header =
     [
       noticeText(notice),
@@ -221,6 +233,11 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
       `${labels.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`,
       labels.unknownClient,
       submissionLines(input.submissions, labels.submissions).trimEnd(),
+      ...(marks.differing > 0
+        ? [notice.gradeMarks.differing]
+        : marks.matching > 0
+          ? [notice.gradeMarks.matching]
+          : []),
       segments.length ? labels.rules : labels.empty,
     ].join("\n") + "\n";
   let lines = "";
@@ -250,9 +267,14 @@ export async function buildEvidenceExport(
     return { status: "refused", reason: "too_many_segments" };
   if (input.receipts.length !== count) return { status: "refused", reason: "count_mismatch" };
 
-  const last = input.segments[count - 1];
+  if (input.gradeMarks.length > MAX_GRADE_MARKS)
+    return { status: "refused", reason: "grade_marks_malformed" };
+
+  const hashes: string[] = [];
+  for (const segment of input.segments) hashes.push(await hexSha256(segment));
+  const last = hashes.at(-1);
   const head: EvidenceExportHead | null =
-    last === undefined ? null : { segmentHash: await hexSha256(last), segmentCount: count };
+    last === undefined ? null : { segmentHash: last, segmentCount: count };
 
   const body = new Map<string, Uint8Array>();
   const segmentNames = input.segments.map((_, index) => segmentFileName(index));
@@ -292,13 +314,24 @@ export async function buildEvidenceExport(
     body.set(FILES.disputes, jcs({ format: EVIDENCE_EXPORT_DISPUTES_FORMAT, records }));
   }
 
+  if (input.gradeMarks.length > 0) {
+    const grades = input.gradeMarks.map((mark) => ({
+      gradeId: mark.gradeId,
+      publishedAt: wholeMinute(mark.publishedAt),
+      evidencePackageId: mark.evidencePackageId,
+      segmentHash: mark.segmentHash,
+      segmentCount: mark.segmentCount,
+    }));
+    body.set(FILES.gradeMarks, jcs({ format: EVIDENCE_EXPORT_GRADE_MARKS_FORMAT, grades }));
+  }
+
   let total = 0;
   for (const bytes of body.values()) total += bytes.byteLength;
   if (total > MAX_EVIDENCE_EXPORT_BYTES) return { status: "refused", reason: "too_large" };
 
   if (input.segments.some((segment) => segment.byteLength > MAX.segment))
     return { status: "refused", reason: "file_too_large" };
-  const notice = await versionedNotice(input);
+  const notice = await versionedNotice(input, hashes);
   if (!notice) return { status: "refused", reason: "chain_invalid" };
   if (notice.byteLength > MAX.notice) return { status: "refused", reason: "file_too_large" };
   if (total + notice.byteLength > MAX_EVIDENCE_EXPORT_BYTES)

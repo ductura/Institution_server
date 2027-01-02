@@ -32,6 +32,8 @@ export const EVIDENCE_EXPORT_FILES = {
   notes: "napomene.json",
   /** The owner's amendments and disputes, in record order, only when present. */
   disputes: "prigovori.json",
+  /** OC-241: the mark of the package each published grade carries, only when there is one. */
+  gradeMarks: "otisci-uz-ocjenu.json",
   /** The canonical starting document, only when the record does not start at a revision 0. */
   initialDocument: "dokument-0.json",
 } as const;
@@ -50,6 +52,7 @@ export const MAX_EVIDENCE_EXPORT_FILE_BYTES = {
   keys: 1024 * 1024,
   notes: 4 * 1024 * 1024,
   disputes: 4 * 1024 * 1024,
+  gradeMarks: 512 * 1024,
   initialDocument: 16 * 1024 * 1024,
   // MAX_EVIDENCE_SEGMENT_BYTES of the domain.
   segment: 2 * 1024 * 1024,
@@ -155,6 +158,8 @@ export type EvidenceExportNotice = {
     readonly enduring: string;
     readonly available: string;
   };
+  /** OC-241: one line, only when a published grade carries a mark of the package. */
+  readonly gradeMarks: { readonly matching: string; readonly differing: string };
   readonly notSubmission: string;
   readonly integrity: string;
   readonly times: string;

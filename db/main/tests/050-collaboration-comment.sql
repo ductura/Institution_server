@@ -194,6 +194,8 @@ SELECT bag_eq(
             ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
             ('collaboration.read_work_grade_history(text)'),
             ('collaboration.read_work_grade(text)'),
+            -- OC-241 (609): the marks of the record beside the caller's published grades.
+            ('collaboration.read_work_grade_marks(text)'),
             ('collaboration.list_consultation_confirmations(text)'),
             ('collaboration.answer_consultation_record(text,uuid,text,text)'),
             ('collaboration.create_comment_draft(text,text,jsonb)'),

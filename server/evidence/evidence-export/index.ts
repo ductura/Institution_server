@@ -25,6 +25,11 @@ export {
   type EvidenceExportNotice,
 } from "./format.ts";
 export {
+  EVIDENCE_EXPORT_GRADE_MARKS_FORMAT,
+  type EvidenceGradeMark,
+  type EvidenceGradeMarkCheck,
+} from "./grade-marks.ts";
+export {
   readEvidenceExport,
   type EvidenceExportDeps,
   type EvidenceExportNotesReader,

@@ -188,6 +188,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.lti_launch_claim app.lti_score_outcome
     assistant.begin_request assistant.begin_tool_step assistant.mark_sent assistant.mark_outcome_unknown assistant.complete_request
     assistant.fail_request assistant.finish_tool_step assistant.finish_interview_suggestion assistant.read_conversation
+    collaboration.read_work_grade_marks
     collaboration.get_self_note_key collaboration.put_self_note_key collaboration.delete_self_note_key
     collaboration.delete_self_note_key_checked collaboration.list_group_guides_student collaboration.mark_group_guide_step
     declaration.list_conversations declaration.read_statement declaration.save_statement declaration.save_statement_answer

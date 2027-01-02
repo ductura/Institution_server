@@ -165,6 +165,7 @@ export async function readEvidenceExport(
     keys: source.keys,
     notes: notes.records,
     disputes: disputes.records,
+    gradeMarks: source.gradeMarks,
     initialDocument,
     submissions: submitted.status === "read" ? submitted.submissions : null,
     notice: deps.notice,

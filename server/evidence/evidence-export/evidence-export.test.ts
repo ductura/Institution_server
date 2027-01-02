@@ -40,6 +40,7 @@ import {
   MAX_EVIDENCE_EXPORT_FILE_BYTES as MAX,
   segmentFileName,
 } from "./format.ts";
+import { readGradeMarks, type EvidenceGradeMark } from "./grade-marks.ts";
 import { readEvidenceExport, type EvidenceExportDeps } from "./service.ts";
 import { verifyEvidenceExport } from "./verify.ts";
 
@@ -72,6 +73,7 @@ async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceE
     keys: record.keys,
     notes: [NOTE],
     disputes: [],
+    gradeMarks: [],
     initialDocument: null,
     submissions: [],
     notice: NOTICE,
@@ -486,6 +488,109 @@ describe("buildEvidenceExport", () => {
   });
 });
 
+// OC-241: what a published grade marked of its evidence package.
+describe("the marks beside the published grades", () => {
+  const mark = (record: SignedRecord, count: number, over: Partial<EvidenceGradeMark> = {}) => ({
+    gradeId: "00000000-0000-4000-8000-00000000a241",
+    publishedAt: "2026-12-09T10:15:42.517Z",
+    evidencePackageId: record.evidencePackageId,
+    segmentHash: record.segmentHashes[count - 1]!,
+    segmentCount: count,
+    ...over,
+  });
+  const text = (files: ReadonlyMap<string, Uint8Array>) =>
+    new TextDecoder().decode(files.get(FILES.notice));
+
+  it("match while the marked part of the record is the same, also with segments added later", async () => {
+    const record = await signedRecord();
+    expect(record.segments.length).toBeGreaterThan(1);
+    const files = await built({
+      gradeMarks: [
+        mark(record, 1),
+        mark(record, record.segments.length, { gradeId: "00000000-0000-4000-8000-00000000b241" }),
+      ],
+    });
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: true,
+      gradeMarks: { matching: 2, differing: 0 },
+    });
+    expect(json(files.get(FILES.gradeMarks))).toMatchObject({
+      format: "ductura.grade-evidence-marks.v1",
+      grades: [{ publishedAt: "2026-12-09T10:15:00.000Z", segmentCount: 1 }, {}],
+    });
+    expect(text(files)).toContain(NOTICE.gradeMarks.matching);
+    expect(text(files)).not.toContain(NOTICE.gradeMarks.differing);
+  });
+
+  it("do not match a package changed after the publication, and the export is still given", async () => {
+    const before = await signedRecord();
+    // The same work with another profile in its segments: a valid chain of its own, other hashes.
+    const after = await signedRecord(undefined, 2, ["profile-changed"]);
+    expect(after.segmentHashes[0]).not.toBe(before.segmentHashes[0]);
+    const files = await built({ ...after, gradeMarks: [mark(before, 1)] });
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: true,
+      gradeMarks: { matching: 0, differing: 1 },
+    });
+    expect(text(files)).toContain(NOTICE.gradeMarks.differing);
+    expect(text(files)).not.toContain(NOTICE.gradeMarks.matching);
+  });
+
+  it.each([
+    ["another package", { evidencePackageId: "paket-drugi" }],
+    ["more segments than the record has", { segmentCount: 999 }],
+  ])("do not match with %s", async (_name, over) => {
+    const record = await signedRecord();
+    const files = await built({ gradeMarks: [mark(record, 1, over)] });
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: true,
+      gradeMarks: { matching: 0, differing: 1 },
+    });
+  });
+
+  it("are absent, file and line, when no published grade carries one", async () => {
+    const files = await built();
+    expect(files.has(FILES.gradeMarks)).toBe(false);
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: true,
+      gradeMarks: { matching: 0, differing: 0 },
+    });
+    expect(text(files)).not.toMatch(/grade-marks-/u);
+  });
+
+  it("are a closed form: another key, a repeated grade or an empty list is refused", () => {
+    const one = {
+      gradeId: "00000000-0000-4000-8000-00000000a241",
+      publishedAt: "2026-12-09T10:15:00.000Z",
+      evidencePackageId: "paket",
+      segmentHash: "a".repeat(64),
+      segmentCount: 1,
+    };
+    const file = (grades: unknown) => ({ format: "ductura.grade-evidence-marks.v1", grades });
+    expect(readGradeMarks(file([one]))).toEqual([one]);
+    for (const grades of [
+      [],
+      [one, one],
+      [{ ...one, grade: 5 }],
+      [{ ...one, segmentCount: 0 }],
+      [{ ...one, publishedAt: "2026-12-09T10:15:42.517Z" }],
+      [{ ...one, segmentHash: "A".repeat(64) }],
+    ]) {
+      expect(readGradeMarks(file(grades))).toBeNull();
+    }
+  });
+
+  it("never claim legal validity, in both languages", () => {
+    const words = [messagesHr, messagesEn].flatMap((messages) =>
+      Object.values(messages.evidenceExport.gradeMarks),
+    );
+    expect(words).toHaveLength(4);
+    for (const word of words) {
+      expect(word).not.toMatch(/prav[noa]|vjerodostoj|dokaz|zakon|legal|law|proof|prove|valid/iu);
+    }
+  });
+});
+
 describe("verifyEvidenceExport", () => {
   it("detects notice edits and accepts an original v1 notice with its own manifest", async () => {
     const files = await built();
@@ -575,6 +680,7 @@ describe("readEvidenceExport", () => {
           institutionId: "9d4f1a2b-6c3e-4b57-8a90-1e2f3c4d5b6a",
           evidencePackageId: record.evidencePackageId,
           keys: record.keys,
+          gradeMarks: [],
           segments: hashes.map((segmentHash, i) => ({
             segmentHash,
             receipt:
